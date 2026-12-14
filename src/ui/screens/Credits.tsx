@@ -15,7 +15,12 @@ export default function Credits() {
         <p>
           <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">https://kanjivg.tagaini.net/</a>
         </p>
-        <p>改変: 筆画のパスを、手書きの判定のために点列に変換して利用しています（点列に変換して利用）。表示には元のパスも使っています。</p>
+        <p>
+          ライセンス:{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">https://creativecommons.org/licenses/by-sa/3.0/</a>
+        </p>
+        <p>改変: 筆画のパスを、手書きの判定のために点列に変換して利用しています。表示には元のパスも使っています。</p>
+        <p>変換した筆画データも、元と同じライセンスで共有します。</p>
       </section>
 
       <section>
@@ -52,6 +57,11 @@ export default function Credits() {
             </a>
           </li>
         </ul>
+      </section>
+
+      <section>
+        <h2>例文</h2>
+        <p>例文は AI が書き、AI が確認しました。人の目による確認はしていません。</p>
       </section>
     </main>
   )
