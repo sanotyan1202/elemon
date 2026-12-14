@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { checkData, formatReport } from './lib/check.mjs'
-import { availableGrades, hasExamples, loadExamples, loadExclude, loadMaster, parseGradeArg } from './lib/io.mjs'
+import { availableGrades, hasExamples, loadExamples, loadExclude, loadMaster, loadOtherExamples, parseGradeArg } from './lib/io.mjs'
 
 const OUT = 'public/data'
 const write = (name, value) => writeFileSync(`${OUT}/${name}`, `${JSON.stringify(value, null, 2)}\n`)
@@ -58,7 +58,7 @@ export function main(argv) {
   const targets = grade === undefined ? availableGrades() : [grade]
   for (const g of targets) {
     const examples = loadExamples(g)
-    const result = checkData({ master, grade: g, examples, exclude })
+    const result = checkData({ master, grade: g, examples, exclude, otherExamples: loadOtherExamples(g) })
     if (result.errors.length) {
       console.error(formatReport(result))
       console.error(`grade ${g}: check-data にエラーがあるので作らない`)

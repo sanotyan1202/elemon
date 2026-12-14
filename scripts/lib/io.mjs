@@ -8,6 +8,9 @@ export const readJson = (path) => JSON.parse(readFileSync(path, 'utf8').replace(
 export const loadMaster = () => readJson(MASTER_PATH)
 export const hasExamples = (grade) => existsSync(examplesPath(grade))
 export const loadExamples = (grade) => readJson(examplesPath(grade))
+/** Examples of every grade except `grade` (for the cross-grade duplicate check). */
+export const loadOtherExamples = (grade) =>
+  [1, 2, 3, 4, 5, 6].filter((g) => g !== grade && hasExamples(g)).flatMap((g) => loadExamples(g))
 export const EXCLUDE_PATH = 'data/source/quiz-exclude.json'
 export const loadExclude = () => (existsSync(EXCLUDE_PATH) ? readJson(EXCLUDE_PATH) : {})
 export const availableGrades = () => [1, 2, 3, 4, 5, 6].filter(hasExamples)

@@ -4,7 +4,7 @@
 // then a summary line. Exit code 1 if there is any ERROR.
 import { pathToFileURL } from 'node:url'
 import { checkData, formatReport } from './lib/check.mjs'
-import { availableGrades, hasExamples, loadExamples, loadExclude, loadMaster, parseGradeArg } from './lib/io.mjs'
+import { availableGrades, hasExamples, loadExamples, loadExclude, loadMaster, loadOtherExamples, parseGradeArg } from './lib/io.mjs'
 
 export function main(argv) {
   const grade = parseGradeArg(argv[0])
@@ -22,7 +22,7 @@ export function main(argv) {
   let failed = false
   for (const g of grades) {
     console.log(`== grade ${g}`)
-    const result = checkData({ master, grade: g, examples: loadExamples(g), exclude })
+    const result = checkData({ master, grade: g, examples: loadExamples(g), exclude, otherExamples: loadOtherExamples(g) })
     console.log(formatReport(result))
     if (result.errors.length) failed = true
   }

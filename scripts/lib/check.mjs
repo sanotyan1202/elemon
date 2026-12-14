@@ -99,7 +99,7 @@ const isValidExample = (ex) =>
  *   master = the full 1,026 list; examples = the sentences of `grade`
  * @returns {{errors: {id:string, rule:string, detail:string}[], reviews: {id:string, rule:string, detail:string}[]}}
  */
-export function checkData({ master, grade, examples, exclude = {} }) {
+export function checkData({ master, grade, examples, exclude = {}, otherExamples = [] }) {
   const errors = []
   const reviews = []
   const err = (id, rule, detail) => errors.push({ id, rule, detail })
@@ -187,6 +187,39 @@ export function checkData({ master, grade, examples, exclude = {} }) {
           o.readings.some((r) => canFormReading(r, ex.targetReading, ex.okurigana, ex.allowSoundChange === true)),
       )
       if (homo.length) rev(id, 'homophone', `同音: ${homo.map((o) => o.char).join('/')}`)
+    }
+  }
+
+  // duplicate sentences: against the same grade and every other grade's file (ERROR);
+  // the same multi-kanji compound used for two different target kanji (REVIEW)
+  const plain = (ex) => ex.segments.map((s) => s.t).join('').replace(/\s/g, '')
+  const compoundOf = (ex) => {
+    const idx = ex.segments.findIndex((s) => s.target)
+    if (idx < 0) return undefined
+    const isK = (s) => s.r !== undefined && hasKanji(s.t)
+    let a = idx
+    let b = idx
+    while (a > 0 && isK(ex.segments[a - 1])) a--
+    while (b < ex.segments.length - 1 && isK(ex.segments[b + 1])) b++
+    return b > a ? ex.segments.slice(a, b + 1).map((s) => s.t).join('') : undefined
+  }
+  const usable = (e) => isValidExample(e) && Array.isArray(e.segments)
+  const others = (otherExamples ?? []).filter(usable)
+  const firstSeen = new Map()
+  const byText = new Map()
+  for (const ex of others) {
+    const t = plain(ex)
+    if (!byText.has(t)) byText.set(t, ex.id)
+  }
+  for (const ex of valid) {
+    const t = plain(ex)
+    const prev = firstSeen.get(t) ?? byText.get(t)
+    if (prev !== undefined) err(ex.id, 'duplicate-sentence', `${prev} と同じ文: ${t}`)
+    else firstSeen.set(t, ex.id)
+    const c = compoundOf(ex)
+    if (c) {
+      const clash = [...valid, ...others].find((o) => o !== ex && o.char !== ex.char && compoundOf(o) === c)
+      if (clash) rev(ex.id, 'near-duplicate', `${c} を ${clash.id} (${clash.char}) とも使っている`)
     }
   }
 
