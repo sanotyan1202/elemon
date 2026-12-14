@@ -1,16 +1,55 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { HashRouter, Link, Route, Routes } from 'react-router-dom'
+import { loadGradeData, loadGradeMap } from './core/data'
+import { openStore } from './storage/db'
+import { AppContext, type AppContextValue } from './ui/AppContext'
+import GradeSelect from './ui/screens/GradeSelect'
 import Home from './ui/screens/Home'
+import ReadingTest from './ui/screens/ReadingTest'
+import Records from './ui/screens/Records'
+import TestTypeSelect from './ui/screens/TestTypeSelect'
 
-// Placeholder: replaced by the real AppContext type in Task 8.
-export type AppContextValue = Record<string, unknown>
-
-export default function App(_props: { context?: AppContextValue }) {
-  return (
-    <HashRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-      </Routes>
-    </HashRouter>
-  )
+async function buildContext(): Promise<AppContextValue> {
+  const [store, gradeMap] = await Promise.all([openStore(), loadGradeMap()])
+  return { store, loadGrade: loadGradeData, gradeMap, rng: Math.random }
 }
 
+export default function App({ context }: { context?: AppContextValue }) {
+  const [built, setBuilt] = useState<AppContextValue | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    if (context) return
+    let cancelled = false
+    buildContext().then(
+      (c) => {
+        if (!cancelled) setBuilt(c)
+      },
+      () => {
+        if (!cancelled) setFailed(true)
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [context])
+
+  const value = context ?? built
+  if (failed) return <p className="screen">よみこめなかったよ。もういちど ひらいてね</p>
+  if (!value) return <p className="screen">よみこみちゅう…</p>
+
+  return (
+    <AppContext.Provider value={value}>
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/test" element={<GradeSelect />} />
+          <Route path="/test/:grade" element={<TestTypeSelect />} />
+          <Route path="/test/:grade/read" element={<ReadingTest />} />
+          <Route path="/records" element={<Records />} />
+          <Route path="*" element={<main className="screen"><p>ページが ないよ</p><Link to="/">ホームへ</Link></main>} />
+        </Routes>
+      </HashRouter>
+    </AppContext.Provider>
+  )
+}
