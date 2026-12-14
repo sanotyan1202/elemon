@@ -1,0 +1,9250 @@
+[
+ {
+  "char": "愛",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "あい"
+  ]
+ },
+ {
+  "char": "悪",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "あく",
+   "わる.い"
+  ]
+ },
+ {
+  "char": "圧",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "あつ"
+  ]
+ },
+ {
+  "char": "安",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "あん",
+   "やす.い"
+  ]
+ },
+ {
+  "char": "案",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "あん"
+  ]
+ },
+ {
+  "char": "暗",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "あん",
+   "くら.い"
+  ]
+ },
+ {
+  "char": "以",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "い"
+  ]
+ },
+ {
+  "char": "衣",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "い"
+  ]
+ },
+ {
+  "char": "位",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "い",
+   "くらい"
+  ]
+ },
+ {
+  "char": "囲",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "い",
+   "かこ.む",
+   "かこ.う"
+  ]
+ },
+ {
+  "char": "医",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "い"
+  ]
+ },
+ {
+  "char": "委",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "い",
+   "ゆだ.ねる"
+  ]
+ },
+ {
+  "char": "胃",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "い"
+  ]
+ },
+ {
+  "char": "異",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "い",
+   "こと"
+  ]
+ },
+ {
+  "char": "移",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "い",
+   "うつ.る",
+   "うつ.す"
+  ]
+ },
+ {
+  "char": "意",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "い"
+  ]
+ },
+ {
+  "char": "遺",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "い"
+  ]
+ },
+ {
+  "char": "域",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "いき"
+  ]
+ },
+ {
+  "char": "育",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "いく",
+   "そだ.つ",
+   "そだ.てる",
+   "はぐく.む"
+  ]
+ },
+ {
+  "char": "一",
+  "grade": 1,
+  "strokeCount": 1,
+  "readings": [
+   "いち",
+   "いつ",
+   "ひと",
+   "ひと.つ"
+  ]
+ },
+ {
+  "char": "茨",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "いばら"
+  ]
+ },
+ {
+  "char": "引",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "いん",
+   "ひ.く",
+   "ひ.ける"
+  ]
+ },
+ {
+  "char": "印",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "いん",
+   "しるし"
+  ]
+ },
+ {
+  "char": "因",
+  "grade": 5,
+  "strokeCount": 6,
+  "readings": [
+   "いん"
+  ]
+ },
+ {
+  "char": "員",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "いん"
+  ]
+ },
+ {
+  "char": "院",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "いん"
+  ]
+ },
+ {
+  "char": "飲",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "いん",
+   "の.む"
+  ]
+ },
+ {
+  "char": "右",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "う",
+   "ゆう",
+   "みぎ"
+  ]
+ },
+ {
+  "char": "宇",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "う"
+  ]
+ },
+ {
+  "char": "羽",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "は",
+   "はね"
+  ]
+ },
+ {
+  "char": "雨",
+  "grade": 1,
+  "strokeCount": 8,
+  "readings": [
+   "う",
+   "あめ",
+   "あま"
+  ]
+ },
+ {
+  "char": "運",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "うん",
+   "はこ.ぶ"
+  ]
+ },
+ {
+  "char": "雲",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "うん",
+   "くも"
+  ]
+ },
+ {
+  "char": "永",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "えい",
+   "なが.い"
+  ]
+ },
+ {
+  "char": "泳",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "えい",
+   "およ.ぐ"
+  ]
+ },
+ {
+  "char": "英",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "えい"
+  ]
+ },
+ {
+  "char": "映",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "えい",
+   "うつ.る",
+   "うつ.す"
+  ]
+ },
+ {
+  "char": "栄",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "えい",
+   "さか.える"
+  ]
+ },
+ {
+  "char": "営",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "えい",
+   "いとな.む"
+  ]
+ },
+ {
+  "char": "衛",
+  "grade": 5,
+  "strokeCount": 16,
+  "readings": [
+   "えい"
+  ]
+ },
+ {
+  "char": "易",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "えき",
+   "い",
+   "やさ.しい"
+  ]
+ },
+ {
+  "char": "益",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "えき"
+  ]
+ },
+ {
+  "char": "液",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "えき"
+  ]
+ },
+ {
+  "char": "駅",
+  "grade": 3,
+  "strokeCount": 14,
+  "readings": [
+   "えき"
+  ]
+ },
+ {
+  "char": "円",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "えん",
+   "まる.い"
+  ]
+ },
+ {
+  "char": "延",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "えん",
+   "の.びる",
+   "の.べる",
+   "の.ばす"
+  ]
+ },
+ {
+  "char": "沿",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "えん",
+   "そ.う"
+  ]
+ },
+ {
+  "char": "媛",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "ひめ"
+  ]
+ },
+ {
+  "char": "園",
+  "grade": 2,
+  "strokeCount": 13,
+  "readings": [
+   "えん"
+  ]
+ },
+ {
+  "char": "遠",
+  "grade": 2,
+  "strokeCount": 13,
+  "readings": [
+   "えん",
+   "とお.い"
+  ]
+ },
+ {
+  "char": "塩",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "えん",
+   "しお"
+  ]
+ },
+ {
+  "char": "演",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "えん"
+  ]
+ },
+ {
+  "char": "王",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "おう"
+  ]
+ },
+ {
+  "char": "央",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "おう"
+  ]
+ },
+ {
+  "char": "応",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "おう",
+   "こた.える"
+  ]
+ },
+ {
+  "char": "往",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "おう"
+  ]
+ },
+ {
+  "char": "桜",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "さくら"
+  ]
+ },
+ {
+  "char": "横",
+  "grade": 3,
+  "strokeCount": 15,
+  "readings": [
+   "おう",
+   "よこ"
+  ]
+ },
+ {
+  "char": "岡",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "おか"
+  ]
+ },
+ {
+  "char": "屋",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "おく",
+   "や"
+  ]
+ },
+ {
+  "char": "億",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "おく"
+  ]
+ },
+ {
+  "char": "音",
+  "grade": 1,
+  "strokeCount": 9,
+  "readings": [
+   "おん",
+   "おと",
+   "ね"
+  ]
+ },
+ {
+  "char": "恩",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "おん"
+  ]
+ },
+ {
+  "char": "温",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "おん",
+   "あたた.か",
+   "あたた.かい",
+   "あたた.まる",
+   "あたた.める"
+  ]
+ },
+ {
+  "char": "下",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "か",
+   "げ",
+   "した",
+   "しも",
+   "さ.げる",
+   "さ.がる",
+   "くだ.る",
+   "くだ.す",
+   "くだ.さる",
+   "お.ろす",
+   "お.りる"
+  ]
+ },
+ {
+  "char": "化",
+  "grade": 3,
+  "strokeCount": 4,
+  "readings": [
+   "か",
+   "ば.ける",
+   "ば.かす"
+  ]
+ },
+ {
+  "char": "火",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "か",
+   "ひ"
+  ]
+ },
+ {
+  "char": "加",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "か",
+   "くわ.える",
+   "くわ.わる"
+  ]
+ },
+ {
+  "char": "可",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "か"
+  ]
+ },
+ {
+  "char": "仮",
+  "grade": 5,
+  "strokeCount": 6,
+  "readings": [
+   "か",
+   "かり"
+  ]
+ },
+ {
+  "char": "何",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "なに",
+   "なん"
+  ]
+ },
+ {
+  "char": "花",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "か",
+   "はな"
+  ]
+ },
+ {
+  "char": "価",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "か"
+  ]
+ },
+ {
+  "char": "果",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "か",
+   "は.たす",
+   "は.てる",
+   "は.て"
+  ]
+ },
+ {
+  "char": "河",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "か",
+   "かわ"
+  ]
+ },
+ {
+  "char": "科",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "か"
+  ]
+ },
+ {
+  "char": "夏",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "か",
+   "なつ"
+  ]
+ },
+ {
+  "char": "家",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "か",
+   "け",
+   "いえ",
+   "や"
+  ]
+ },
+ {
+  "char": "荷",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "に"
+  ]
+ },
+ {
+  "char": "貨",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "か"
+  ]
+ },
+ {
+  "char": "過",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "か",
+   "す.ぎる",
+   "す.ごす"
+  ]
+ },
+ {
+  "char": "歌",
+  "grade": 2,
+  "strokeCount": 14,
+  "readings": [
+   "か",
+   "うた",
+   "うた.う"
+  ]
+ },
+ {
+  "char": "課",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "か"
+  ]
+ },
+ {
+  "char": "我",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "われ"
+  ]
+ },
+ {
+  "char": "画",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "が",
+   "かく"
+  ]
+ },
+ {
+  "char": "芽",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "が",
+   "め"
+  ]
+ },
+ {
+  "char": "賀",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "が"
+  ]
+ },
+ {
+  "char": "回",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "かい",
+   "まわ.る",
+   "まわ.す"
+  ]
+ },
+ {
+  "char": "灰",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "はい"
+  ]
+ },
+ {
+  "char": "会",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "かい",
+   "あ.う"
+  ]
+ },
+ {
+  "char": "快",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "かい",
+   "こころよ.い"
+  ]
+ },
+ {
+  "char": "改",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "かい",
+   "あらた.める",
+   "あらた.まる"
+  ]
+ },
+ {
+  "char": "海",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "かい",
+   "うみ"
+  ]
+ },
+ {
+  "char": "界",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "かい"
+  ]
+ },
+ {
+  "char": "械",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "かい"
+  ]
+ },
+ {
+  "char": "絵",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "かい",
+   "え"
+  ]
+ },
+ {
+  "char": "開",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "かい",
+   "ひら.く",
+   "ひら.ける",
+   "あ.く",
+   "あ.ける"
+  ]
+ },
+ {
+  "char": "階",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "かい"
+  ]
+ },
+ {
+  "char": "解",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "かい",
+   "と.く",
+   "と.かす",
+   "と.ける"
+  ]
+ },
+ {
+  "char": "貝",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "かい"
+  ]
+ },
+ {
+  "char": "外",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "がい",
+   "そと",
+   "ほか",
+   "はず.す",
+   "はず.れる"
+  ]
+ },
+ {
+  "char": "害",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "がい"
+  ]
+ },
+ {
+  "char": "街",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "がい",
+   "まち"
+  ]
+ },
+ {
+  "char": "各",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "かく"
+  ]
+ },
+ {
+  "char": "角",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "かく",
+   "かど",
+   "つの"
+  ]
+ },
+ {
+  "char": "拡",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "かく"
+  ]
+ },
+ {
+  "char": "革",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "かく"
+  ]
+ },
+ {
+  "char": "格",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "かく"
+  ]
+ },
+ {
+  "char": "覚",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "かく",
+   "おぼ.える",
+   "さ.ます",
+   "さ.める"
+  ]
+ },
+ {
+  "char": "閣",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "かく"
+  ]
+ },
+ {
+  "char": "確",
+  "grade": 5,
+  "strokeCount": 15,
+  "readings": [
+   "かく",
+   "たし.か",
+   "たし.かめる"
+  ]
+ },
+ {
+  "char": "学",
+  "grade": 1,
+  "strokeCount": 8,
+  "readings": [
+   "がく",
+   "まな.ぶ"
+  ]
+ },
+ {
+  "char": "楽",
+  "grade": 2,
+  "strokeCount": 13,
+  "readings": [
+   "がく",
+   "らく",
+   "たの.しい",
+   "たの.しむ"
+  ]
+ },
+ {
+  "char": "額",
+  "grade": 5,
+  "strokeCount": 18,
+  "readings": [
+   "がく",
+   "ひたい"
+  ]
+ },
+ {
+  "char": "潟",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "かた"
+  ]
+ },
+ {
+  "char": "活",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "かつ"
+  ]
+ },
+ {
+  "char": "割",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "わ.る",
+   "わり",
+   "わ.れる"
+  ]
+ },
+ {
+  "char": "株",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "かぶ"
+  ]
+ },
+ {
+  "char": "干",
+  "grade": 6,
+  "strokeCount": 3,
+  "readings": [
+   "かん",
+   "ほ.す"
+  ]
+ },
+ {
+  "char": "刊",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "かん"
+  ]
+ },
+ {
+  "char": "完",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "かん"
+  ]
+ },
+ {
+  "char": "官",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "かん"
+  ]
+ },
+ {
+  "char": "巻",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "かん",
+   "ま.く",
+   "まき"
+  ]
+ },
+ {
+  "char": "看",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "かん"
+  ]
+ },
+ {
+  "char": "寒",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "かん",
+   "さむ.い"
+  ]
+ },
+ {
+  "char": "間",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "かん",
+   "けん",
+   "あいだ",
+   "ま"
+  ]
+ },
+ {
+  "char": "幹",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "かん",
+   "みき"
+  ]
+ },
+ {
+  "char": "感",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "かん"
+  ]
+ },
+ {
+  "char": "漢",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "かん"
+  ]
+ },
+ {
+  "char": "慣",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "かん",
+   "な.れる",
+   "な.らす"
+  ]
+ },
+ {
+  "char": "管",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "かん",
+   "くだ"
+  ]
+ },
+ {
+  "char": "関",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "かん",
+   "せき",
+   "かか.わる"
+  ]
+ },
+ {
+  "char": "館",
+  "grade": 3,
+  "strokeCount": 16,
+  "readings": [
+   "かん",
+   "やかた"
+  ]
+ },
+ {
+  "char": "簡",
+  "grade": 6,
+  "strokeCount": 18,
+  "readings": [
+   "かん"
+  ]
+ },
+ {
+  "char": "観",
+  "grade": 4,
+  "strokeCount": 18,
+  "readings": [
+   "かん"
+  ]
+ },
+ {
+  "char": "丸",
+  "grade": 2,
+  "strokeCount": 3,
+  "readings": [
+   "がん",
+   "まる",
+   "まる.い",
+   "まる.める"
+  ]
+ },
+ {
+  "char": "岸",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "がん",
+   "きし"
+  ]
+ },
+ {
+  "char": "岩",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "がん",
+   "いわ"
+  ]
+ },
+ {
+  "char": "眼",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "がん"
+  ]
+ },
+ {
+  "char": "顔",
+  "grade": 2,
+  "strokeCount": 18,
+  "readings": [
+   "がん",
+   "かお"
+  ]
+ },
+ {
+  "char": "願",
+  "grade": 4,
+  "strokeCount": 19,
+  "readings": [
+   "がん",
+   "ねが.う"
+  ]
+ },
+ {
+  "char": "危",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "き",
+   "あぶ.ない"
+  ]
+ },
+ {
+  "char": "机",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "つくえ"
+  ]
+ },
+ {
+  "char": "気",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "き",
+   "け"
+  ]
+ },
+ {
+  "char": "岐",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "ぎ"
+  ]
+ },
+ {
+  "char": "希",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "汽",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "季",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "紀",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "記",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "き",
+   "しる.す"
+  ]
+ },
+ {
+  "char": "起",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "き",
+   "お.きる",
+   "お.こる",
+   "お.こす"
+  ]
+ },
+ {
+  "char": "帰",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "き",
+   "かえ.る",
+   "かえ.す"
+  ]
+ },
+ {
+  "char": "基",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "寄",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "き",
+   "よ.る",
+   "よ.せる"
+  ]
+ },
+ {
+  "char": "規",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "喜",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "き",
+   "よろこ.ぶ"
+  ]
+ },
+ {
+  "char": "揮",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "期",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "貴",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "旗",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "き",
+   "はた"
+  ]
+ },
+ {
+  "char": "器",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "機",
+  "grade": 4,
+  "strokeCount": 16,
+  "readings": [
+   "き"
+  ]
+ },
+ {
+  "char": "技",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "ぎ"
+  ]
+ },
+ {
+  "char": "義",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "ぎ"
+  ]
+ },
+ {
+  "char": "疑",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "ぎ",
+   "うたが.う"
+  ]
+ },
+ {
+  "char": "議",
+  "grade": 4,
+  "strokeCount": 20,
+  "readings": [
+   "ぎ"
+  ]
+ },
+ {
+  "char": "客",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "きゃく"
+  ]
+ },
+ {
+  "char": "逆",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "ぎゃく",
+   "さか",
+   "さか.らう"
+  ]
+ },
+ {
+  "char": "九",
+  "grade": 1,
+  "strokeCount": 2,
+  "readings": [
+   "きゅう",
+   "く",
+   "ここの",
+   "ここの.つ"
+  ]
+ },
+ {
+  "char": "久",
+  "grade": 5,
+  "strokeCount": 3,
+  "readings": [
+   "きゅう",
+   "ひさ.しい"
+  ]
+ },
+ {
+  "char": "弓",
+  "grade": 2,
+  "strokeCount": 3,
+  "readings": [
+   "ゆみ"
+  ]
+ },
+ {
+  "char": "旧",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "きゅう"
+  ]
+ },
+ {
+  "char": "休",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "きゅう",
+   "やす.む",
+   "やす.まる",
+   "やす.める"
+  ]
+ },
+ {
+  "char": "吸",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "きゅう",
+   "す.う"
+  ]
+ },
+ {
+  "char": "求",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "きゅう",
+   "もと.める"
+  ]
+ },
+ {
+  "char": "究",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "きゅう"
+  ]
+ },
+ {
+  "char": "泣",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "な.く"
+  ]
+ },
+ {
+  "char": "急",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "きゅう",
+   "いそ.ぐ"
+  ]
+ },
+ {
+  "char": "級",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "きゅう"
+  ]
+ },
+ {
+  "char": "宮",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "きゅう",
+   "みや"
+  ]
+ },
+ {
+  "char": "救",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "きゅう",
+   "すく.う"
+  ]
+ },
+ {
+  "char": "球",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "きゅう",
+   "たま"
+  ]
+ },
+ {
+  "char": "給",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "きゅう"
+  ]
+ },
+ {
+  "char": "牛",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "ぎゅう",
+   "うし"
+  ]
+ },
+ {
+  "char": "去",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "きょ",
+   "こ",
+   "さ.る"
+  ]
+ },
+ {
+  "char": "居",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "きょ",
+   "い.る"
+  ]
+ },
+ {
+  "char": "挙",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "きょ",
+   "あ.げる",
+   "あ.がる"
+  ]
+ },
+ {
+  "char": "許",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "きょ",
+   "ゆる.す"
+  ]
+ },
+ {
+  "char": "魚",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "ぎょ",
+   "うお",
+   "さかな"
+  ]
+ },
+ {
+  "char": "漁",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "ぎょ",
+   "りょう"
+  ]
+ },
+ {
+  "char": "共",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "きょう",
+   "とも"
+  ]
+ },
+ {
+  "char": "京",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "きょう"
+  ]
+ },
+ {
+  "char": "供",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "きょう",
+   "そな.える",
+   "とも"
+  ]
+ },
+ {
+  "char": "協",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "きょう"
+  ]
+ },
+ {
+  "char": "胸",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "きょう",
+   "むね"
+  ]
+ },
+ {
+  "char": "強",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "きょう",
+   "つよ.い",
+   "つよ.まる",
+   "つよ.める"
+  ]
+ },
+ {
+  "char": "教",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "きょう",
+   "おし.える",
+   "おそ.わる"
+  ]
+ },
+ {
+  "char": "郷",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "きょう"
+  ]
+ },
+ {
+  "char": "境",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "きょう",
+   "さかい"
+  ]
+ },
+ {
+  "char": "橋",
+  "grade": 3,
+  "strokeCount": 16,
+  "readings": [
+   "きょう",
+   "はし"
+  ]
+ },
+ {
+  "char": "鏡",
+  "grade": 4,
+  "strokeCount": 19,
+  "readings": [
+   "きょう",
+   "かがみ"
+  ]
+ },
+ {
+  "char": "競",
+  "grade": 4,
+  "strokeCount": 20,
+  "readings": [
+   "きょう",
+   "けい"
+  ]
+ },
+ {
+  "char": "業",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "ぎょう"
+  ]
+ },
+ {
+  "char": "曲",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "きょく",
+   "ま.がる",
+   "ま.げる"
+  ]
+ },
+ {
+  "char": "局",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "きょく"
+  ]
+ },
+ {
+  "char": "極",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "きょく"
+  ]
+ },
+ {
+  "char": "玉",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "ぎょく",
+   "たま"
+  ]
+ },
+ {
+  "char": "均",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "きん"
+  ]
+ },
+ {
+  "char": "近",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "きん",
+   "ちか.い"
+  ]
+ },
+ {
+  "char": "金",
+  "grade": 1,
+  "strokeCount": 8,
+  "readings": [
+   "きん",
+   "こん",
+   "かね",
+   "かな"
+  ]
+ },
+ {
+  "char": "勤",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "きん",
+   "つと.める",
+   "つと.まる"
+  ]
+ },
+ {
+  "char": "筋",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "きん",
+   "すじ"
+  ]
+ },
+ {
+  "char": "禁",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "きん"
+  ]
+ },
+ {
+  "char": "銀",
+  "grade": 3,
+  "strokeCount": 14,
+  "readings": [
+   "ぎん"
+  ]
+ },
+ {
+  "char": "区",
+  "grade": 3,
+  "strokeCount": 4,
+  "readings": [
+   "く"
+  ]
+ },
+ {
+  "char": "句",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "く"
+  ]
+ },
+ {
+  "char": "苦",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "く",
+   "くる.しい",
+   "くる.しむ",
+   "くる.しめる",
+   "にが.い",
+   "にが.る"
+  ]
+ },
+ {
+  "char": "具",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "ぐ"
+  ]
+ },
+ {
+  "char": "空",
+  "grade": 1,
+  "strokeCount": 8,
+  "readings": [
+   "くう",
+   "そら",
+   "あ.く",
+   "あ.ける",
+   "から"
+  ]
+ },
+ {
+  "char": "熊",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "くま"
+  ]
+ },
+ {
+  "char": "君",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "くん",
+   "きみ"
+  ]
+ },
+ {
+  "char": "訓",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "くん"
+  ]
+ },
+ {
+  "char": "軍",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "ぐん"
+  ]
+ },
+ {
+  "char": "郡",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "ぐん"
+  ]
+ },
+ {
+  "char": "群",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "ぐん",
+   "む.れる",
+   "む.れ",
+   "むら"
+  ]
+ },
+ {
+  "char": "兄",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "きょう",
+   "あに"
+  ]
+ },
+ {
+  "char": "形",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "けい",
+   "ぎょう",
+   "かた",
+   "かたち"
+  ]
+ },
+ {
+  "char": "系",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "けい"
+  ]
+ },
+ {
+  "char": "径",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "けい"
+  ]
+ },
+ {
+  "char": "係",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "けい",
+   "かか.る",
+   "かかり"
+  ]
+ },
+ {
+  "char": "型",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "けい",
+   "かた"
+  ]
+ },
+ {
+  "char": "計",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "けい",
+   "はか.る",
+   "はか.らう"
+  ]
+ },
+ {
+  "char": "経",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "けい",
+   "へ.る"
+  ]
+ },
+ {
+  "char": "敬",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "けい",
+   "うやま.う"
+  ]
+ },
+ {
+  "char": "景",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "けい"
+  ]
+ },
+ {
+  "char": "軽",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "けい",
+   "かる.い"
+  ]
+ },
+ {
+  "char": "警",
+  "grade": 6,
+  "strokeCount": 19,
+  "readings": [
+   "けい"
+  ]
+ },
+ {
+  "char": "芸",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "げい"
+  ]
+ },
+ {
+  "char": "劇",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "げき"
+  ]
+ },
+ {
+  "char": "激",
+  "grade": 6,
+  "strokeCount": 16,
+  "readings": [
+   "げき",
+   "はげ.しい"
+  ]
+ },
+ {
+  "char": "欠",
+  "grade": 4,
+  "strokeCount": 4,
+  "readings": [
+   "けつ",
+   "か.ける",
+   "か.く"
+  ]
+ },
+ {
+  "char": "穴",
+  "grade": 6,
+  "strokeCount": 5,
+  "readings": [
+   "あな"
+  ]
+ },
+ {
+  "char": "血",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "けつ",
+   "ち"
+  ]
+ },
+ {
+  "char": "決",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "けつ",
+   "き.める",
+   "き.まる"
+  ]
+ },
+ {
+  "char": "結",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "けつ",
+   "むす.ぶ"
+  ]
+ },
+ {
+  "char": "潔",
+  "grade": 5,
+  "strokeCount": 15,
+  "readings": [
+   "けつ"
+  ]
+ },
+ {
+  "char": "月",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "げつ",
+   "がつ",
+   "つき"
+  ]
+ },
+ {
+  "char": "犬",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "けん",
+   "いぬ"
+  ]
+ },
+ {
+  "char": "件",
+  "grade": 5,
+  "strokeCount": 6,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "見",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "けん",
+   "み.る",
+   "み.える",
+   "み.せる"
+  ]
+ },
+ {
+  "char": "券",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "建",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "けん",
+   "た.てる",
+   "た.つ"
+  ]
+ },
+ {
+  "char": "研",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "県",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "健",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "険",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "けん",
+   "けわ.しい"
+  ]
+ },
+ {
+  "char": "検",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "絹",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "きぬ"
+  ]
+ },
+ {
+  "char": "権",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "憲",
+  "grade": 6,
+  "strokeCount": 16,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "験",
+  "grade": 4,
+  "strokeCount": 18,
+  "readings": [
+   "けん"
+  ]
+ },
+ {
+  "char": "元",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "げん",
+   "がん",
+   "もと"
+  ]
+ },
+ {
+  "char": "言",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "げん",
+   "ごん",
+   "い.う",
+   "こと"
+  ]
+ },
+ {
+  "char": "限",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "げん",
+   "かぎ.る"
+  ]
+ },
+ {
+  "char": "原",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "げん",
+   "はら"
+  ]
+ },
+ {
+  "char": "現",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "げん",
+   "あらわ.れる",
+   "あらわ.す"
+  ]
+ },
+ {
+  "char": "減",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "げん",
+   "へ.る",
+   "へ.らす"
+  ]
+ },
+ {
+  "char": "源",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "げん",
+   "みなもと"
+  ]
+ },
+ {
+  "char": "厳",
+  "grade": 6,
+  "strokeCount": 17,
+  "readings": [
+   "げん",
+   "きび.しい"
+  ]
+ },
+ {
+  "char": "己",
+  "grade": 6,
+  "strokeCount": 3,
+  "readings": [
+   "こ"
+  ]
+ },
+ {
+  "char": "戸",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "こ",
+   "と"
+  ]
+ },
+ {
+  "char": "古",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "こ",
+   "ふる.い",
+   "ふる.す"
+  ]
+ },
+ {
+  "char": "呼",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "こ",
+   "よ.ぶ"
+  ]
+ },
+ {
+  "char": "固",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "こ",
+   "かた.める",
+   "かた.まる",
+   "かた.い"
+  ]
+ },
+ {
+  "char": "故",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "こ"
+  ]
+ },
+ {
+  "char": "個",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "こ"
+  ]
+ },
+ {
+  "char": "庫",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "こ"
+  ]
+ },
+ {
+  "char": "湖",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "こ",
+   "みずうみ"
+  ]
+ },
+ {
+  "char": "五",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "ご",
+   "いつ",
+   "いつ.つ"
+  ]
+ },
+ {
+  "char": "午",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "ご"
+  ]
+ },
+ {
+  "char": "後",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "ご",
+   "こう",
+   "のち",
+   "うし.ろ",
+   "あと"
+  ]
+ },
+ {
+  "char": "語",
+  "grade": 2,
+  "strokeCount": 14,
+  "readings": [
+   "ご",
+   "かた.る",
+   "かた.らう"
+  ]
+ },
+ {
+  "char": "誤",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "ご",
+   "あやま.る"
+  ]
+ },
+ {
+  "char": "護",
+  "grade": 5,
+  "strokeCount": 20,
+  "readings": [
+   "ご"
+  ]
+ },
+ {
+  "char": "口",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "こう",
+   "く",
+   "くち"
+  ]
+ },
+ {
+  "char": "工",
+  "grade": 2,
+  "strokeCount": 3,
+  "readings": [
+   "こう",
+   "く"
+  ]
+ },
+ {
+  "char": "公",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "功",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "広",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "こう",
+   "ひろ.い",
+   "ひろ.まる",
+   "ひろ.める",
+   "ひろ.がる",
+   "ひろ.げる"
+  ]
+ },
+ {
+  "char": "交",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "こう",
+   "まじ.わる",
+   "まじ.える",
+   "ま.じる",
+   "ま.ざる",
+   "ま.ぜる"
+  ]
+ },
+ {
+  "char": "光",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "こう",
+   "ひか.る",
+   "ひかり"
+  ]
+ },
+ {
+  "char": "向",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "こう",
+   "む.く",
+   "む.ける",
+   "む.かう",
+   "む.こう"
+  ]
+ },
+ {
+  "char": "后",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "好",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "こう",
+   "この.む",
+   "す.く"
+  ]
+ },
+ {
+  "char": "考",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "こう",
+   "かんが.える"
+  ]
+ },
+ {
+  "char": "行",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "こう",
+   "ぎょう",
+   "い.く",
+   "ゆ.く",
+   "おこな.う"
+  ]
+ },
+ {
+  "char": "孝",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "効",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "こう",
+   "き.く"
+  ]
+ },
+ {
+  "char": "幸",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "こう",
+   "さいわ.い",
+   "しあわ.せ"
+  ]
+ },
+ {
+  "char": "厚",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "あつ.い"
+  ]
+ },
+ {
+  "char": "皇",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "こう",
+   "おう"
+  ]
+ },
+ {
+  "char": "紅",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "こう",
+   "べに"
+  ]
+ },
+ {
+  "char": "香",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "か",
+   "かお.り",
+   "かお.る"
+  ]
+ },
+ {
+  "char": "候",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "校",
+  "grade": 1,
+  "strokeCount": 10,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "耕",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "こう",
+   "たがや.す"
+  ]
+ },
+ {
+  "char": "航",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "降",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "こう",
+   "お.りる",
+   "お.ろす",
+   "ふ.る"
+  ]
+ },
+ {
+  "char": "高",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "こう",
+   "たか.い",
+   "たか",
+   "たか.まる",
+   "たか.める"
+  ]
+ },
+ {
+  "char": "康",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "黄",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "おう",
+   "き"
+  ]
+ },
+ {
+  "char": "港",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "こう",
+   "みなと"
+  ]
+ },
+ {
+  "char": "鉱",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "構",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "こう",
+   "かま.える",
+   "かま.う"
+  ]
+ },
+ {
+  "char": "興",
+  "grade": 5,
+  "strokeCount": 16,
+  "readings": [
+   "こう",
+   "きょう"
+  ]
+ },
+ {
+  "char": "鋼",
+  "grade": 6,
+  "strokeCount": 16,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "講",
+  "grade": 5,
+  "strokeCount": 17,
+  "readings": [
+   "こう"
+  ]
+ },
+ {
+  "char": "号",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "ごう"
+  ]
+ },
+ {
+  "char": "合",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "ごう",
+   "がっ",
+   "かっ",
+   "あ.う",
+   "あ.わす",
+   "あ.わせる"
+  ]
+ },
+ {
+  "char": "告",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "こく",
+   "つ.げる"
+  ]
+ },
+ {
+  "char": "谷",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "たに"
+  ]
+ },
+ {
+  "char": "刻",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "こく",
+   "きざ.む"
+  ]
+ },
+ {
+  "char": "国",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "こく",
+   "くに"
+  ]
+ },
+ {
+  "char": "黒",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "こく",
+   "くろ",
+   "くろ.い"
+  ]
+ },
+ {
+  "char": "穀",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "こく"
+  ]
+ },
+ {
+  "char": "骨",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "こつ",
+   "ほね"
+  ]
+ },
+ {
+  "char": "今",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "こん",
+   "いま"
+  ]
+ },
+ {
+  "char": "困",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "こん",
+   "こま.る"
+  ]
+ },
+ {
+  "char": "根",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "こん",
+   "ね"
+  ]
+ },
+ {
+  "char": "混",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "こん",
+   "ま.じる",
+   "ま.ざる",
+   "ま.ぜる",
+   "こ.む"
+  ]
+ },
+ {
+  "char": "左",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "さ",
+   "ひだり"
+  ]
+ },
+ {
+  "char": "佐",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "さ"
+  ]
+ },
+ {
+  "char": "査",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "さ"
+  ]
+ },
+ {
+  "char": "砂",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "さ",
+   "すな"
+  ]
+ },
+ {
+  "char": "差",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "さ",
+   "さ.す"
+  ]
+ },
+ {
+  "char": "座",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "ざ"
+  ]
+ },
+ {
+  "char": "才",
+  "grade": 2,
+  "strokeCount": 3,
+  "readings": [
+   "さい"
+  ]
+ },
+ {
+  "char": "再",
+  "grade": 5,
+  "strokeCount": 6,
+  "readings": [
+   "さい",
+   "さ",
+   "ふたた.び"
+  ]
+ },
+ {
+  "char": "災",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "さい"
+  ]
+ },
+ {
+  "char": "妻",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "さい",
+   "つま"
+  ]
+ },
+ {
+  "char": "採",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "さい",
+   "と.る"
+  ]
+ },
+ {
+  "char": "済",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "さい",
+   "す.む",
+   "す.ます"
+  ]
+ },
+ {
+  "char": "祭",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "さい",
+   "まつ.る",
+   "まつ.り"
+  ]
+ },
+ {
+  "char": "細",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "さい",
+   "ほそ.い",
+   "ほそ.る",
+   "こま.か",
+   "こま.かい"
+  ]
+ },
+ {
+  "char": "菜",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "さい",
+   "な"
+  ]
+ },
+ {
+  "char": "最",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "さい",
+   "もっと.も"
+  ]
+ },
+ {
+  "char": "裁",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "さい",
+   "さば.く"
+  ]
+ },
+ {
+  "char": "際",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "さい"
+  ]
+ },
+ {
+  "char": "埼",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "さい"
+  ]
+ },
+ {
+  "char": "在",
+  "grade": 5,
+  "strokeCount": 6,
+  "readings": [
+   "ざい",
+   "あ.る"
+  ]
+ },
+ {
+  "char": "材",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "ざい"
+  ]
+ },
+ {
+  "char": "財",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "ざい"
+  ]
+ },
+ {
+  "char": "罪",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "ざい",
+   "つみ"
+  ]
+ },
+ {
+  "char": "崎",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "さき"
+  ]
+ },
+ {
+  "char": "作",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "さく",
+   "さ",
+   "つく.る"
+  ]
+ },
+ {
+  "char": "昨",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "さく"
+  ]
+ },
+ {
+  "char": "策",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "さく"
+  ]
+ },
+ {
+  "char": "冊",
+  "grade": 6,
+  "strokeCount": 5,
+  "readings": [
+   "さつ"
+  ]
+ },
+ {
+  "char": "札",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "さつ",
+   "ふだ"
+  ]
+ },
+ {
+  "char": "刷",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "さつ",
+   "す.る"
+  ]
+ },
+ {
+  "char": "殺",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "さつ",
+   "ころ.す"
+  ]
+ },
+ {
+  "char": "察",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "さつ"
+  ]
+ },
+ {
+  "char": "雑",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "ざつ",
+   "ぞう"
+  ]
+ },
+ {
+  "char": "皿",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "さら"
+  ]
+ },
+ {
+  "char": "三",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "さん",
+   "み",
+   "み.つ",
+   "みっ.つ"
+  ]
+ },
+ {
+  "char": "山",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "さん",
+   "やま"
+  ]
+ },
+ {
+  "char": "参",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "さん",
+   "まい.る"
+  ]
+ },
+ {
+  "char": "蚕",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "さん",
+   "かいこ"
+  ]
+ },
+ {
+  "char": "産",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "さん",
+   "う.む",
+   "う.まれる"
+  ]
+ },
+ {
+  "char": "散",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "さん",
+   "ち.る",
+   "ち.らす",
+   "ち.らかす",
+   "ち.らかる"
+  ]
+ },
+ {
+  "char": "算",
+  "grade": 2,
+  "strokeCount": 14,
+  "readings": [
+   "さん"
+  ]
+ },
+ {
+  "char": "酸",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "さん"
+  ]
+ },
+ {
+  "char": "賛",
+  "grade": 5,
+  "strokeCount": 15,
+  "readings": [
+   "さん"
+  ]
+ },
+ {
+  "char": "残",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "ざん",
+   "のこ.る",
+   "のこ.す"
+  ]
+ },
+ {
+  "char": "士",
+  "grade": 5,
+  "strokeCount": 3,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "子",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "し",
+   "す",
+   "こ"
+  ]
+ },
+ {
+  "char": "支",
+  "grade": 5,
+  "strokeCount": 4,
+  "readings": [
+   "し",
+   "ささ.える"
+  ]
+ },
+ {
+  "char": "止",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "し",
+   "と.まる",
+   "と.める"
+  ]
+ },
+ {
+  "char": "氏",
+  "grade": 4,
+  "strokeCount": 4,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "仕",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "し",
+   "つか.える"
+  ]
+ },
+ {
+  "char": "史",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "司",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "四",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "し",
+   "よ",
+   "よ.つ",
+   "よっ.つ",
+   "よん"
+  ]
+ },
+ {
+  "char": "市",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "し",
+   "いち"
+  ]
+ },
+ {
+  "char": "矢",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "や"
+  ]
+ },
+ {
+  "char": "死",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "し",
+   "し.ぬ"
+  ]
+ },
+ {
+  "char": "糸",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "し",
+   "いと"
+  ]
+ },
+ {
+  "char": "至",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "し",
+   "いた.る"
+  ]
+ },
+ {
+  "char": "志",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "し",
+   "こころざ.す",
+   "こころざし"
+  ]
+ },
+ {
+  "char": "私",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "し",
+   "わたくし",
+   "わたし"
+  ]
+ },
+ {
+  "char": "使",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "し",
+   "つか.う"
+  ]
+ },
+ {
+  "char": "始",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "し",
+   "はじ.める",
+   "はじ.まる"
+  ]
+ },
+ {
+  "char": "姉",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "あね"
+  ]
+ },
+ {
+  "char": "枝",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "えだ"
+  ]
+ },
+ {
+  "char": "姿",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "し",
+   "すがた"
+  ]
+ },
+ {
+  "char": "思",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "し",
+   "おも.う"
+  ]
+ },
+ {
+  "char": "指",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "し",
+   "ゆび",
+   "さ.す"
+  ]
+ },
+ {
+  "char": "師",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "紙",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "し",
+   "かみ"
+  ]
+ },
+ {
+  "char": "視",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "詞",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "歯",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "し",
+   "は"
+  ]
+ },
+ {
+  "char": "試",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "し",
+   "こころ.みる"
+  ]
+ },
+ {
+  "char": "詩",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "資",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "飼",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "し",
+   "か.う"
+  ]
+ },
+ {
+  "char": "誌",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "示",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "じ",
+   "しめ.す"
+  ]
+ },
+ {
+  "char": "字",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "じ"
+  ]
+ },
+ {
+  "char": "寺",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "じ",
+   "てら"
+  ]
+ },
+ {
+  "char": "次",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "じ",
+   "つ.ぐ",
+   "つぎ"
+  ]
+ },
+ {
+  "char": "耳",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "みみ"
+  ]
+ },
+ {
+  "char": "自",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "じ",
+   "し",
+   "みずか.ら"
+  ]
+ },
+ {
+  "char": "似",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "に.る"
+  ]
+ },
+ {
+  "char": "児",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "じ"
+  ]
+ },
+ {
+  "char": "事",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "じ",
+   "こと"
+  ]
+ },
+ {
+  "char": "治",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "じ",
+   "ち",
+   "おさ.める",
+   "おさ.まる",
+   "なお.る",
+   "なお.す"
+  ]
+ },
+ {
+  "char": "持",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "じ",
+   "も.つ"
+  ]
+ },
+ {
+  "char": "時",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "じ",
+   "とき"
+  ]
+ },
+ {
+  "char": "滋",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "し"
+  ]
+ },
+ {
+  "char": "辞",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "じ"
+  ]
+ },
+ {
+  "char": "磁",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "じ"
+  ]
+ },
+ {
+  "char": "鹿",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "しか",
+   "か"
+  ]
+ },
+ {
+  "char": "式",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "しき"
+  ]
+ },
+ {
+  "char": "識",
+  "grade": 5,
+  "strokeCount": 19,
+  "readings": [
+   "しき"
+  ]
+ },
+ {
+  "char": "七",
+  "grade": 1,
+  "strokeCount": 2,
+  "readings": [
+   "しち",
+   "なな",
+   "なな.つ",
+   "なの"
+  ]
+ },
+ {
+  "char": "失",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "しつ",
+   "うしな.う"
+  ]
+ },
+ {
+  "char": "室",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "しつ"
+  ]
+ },
+ {
+  "char": "質",
+  "grade": 5,
+  "strokeCount": 15,
+  "readings": [
+   "しつ"
+  ]
+ },
+ {
+  "char": "実",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "じつ",
+   "み",
+   "みの.る"
+  ]
+ },
+ {
+  "char": "写",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "しゃ",
+   "うつ.す",
+   "うつ.る"
+  ]
+ },
+ {
+  "char": "社",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "しゃ",
+   "やしろ"
+  ]
+ },
+ {
+  "char": "車",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "しゃ",
+   "くるま"
+  ]
+ },
+ {
+  "char": "舎",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "しゃ"
+  ]
+ },
+ {
+  "char": "者",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "しゃ",
+   "もの"
+  ]
+ },
+ {
+  "char": "射",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "しゃ",
+   "い.る"
+  ]
+ },
+ {
+  "char": "捨",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "しゃ",
+   "す.てる"
+  ]
+ },
+ {
+  "char": "謝",
+  "grade": 5,
+  "strokeCount": 17,
+  "readings": [
+   "しゃ"
+  ]
+ },
+ {
+  "char": "尺",
+  "grade": 6,
+  "strokeCount": 4,
+  "readings": [
+   "しゃく"
+  ]
+ },
+ {
+  "char": "借",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "しゃく",
+   "か.りる"
+  ]
+ },
+ {
+  "char": "若",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "わか.い"
+  ]
+ },
+ {
+  "char": "弱",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "じゃく",
+   "よわ.い",
+   "よわ.る",
+   "よわ.まる",
+   "よわ.める"
+  ]
+ },
+ {
+  "char": "手",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "しゅ",
+   "て"
+  ]
+ },
+ {
+  "char": "主",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "しゅ",
+   "ぬし",
+   "おも"
+  ]
+ },
+ {
+  "char": "守",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "しゅ",
+   "す",
+   "まも.る"
+  ]
+ },
+ {
+  "char": "取",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "しゅ",
+   "と.る"
+  ]
+ },
+ {
+  "char": "首",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "しゅ",
+   "くび"
+  ]
+ },
+ {
+  "char": "酒",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "しゅ",
+   "さけ",
+   "さか"
+  ]
+ },
+ {
+  "char": "種",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "しゅ",
+   "たね"
+  ]
+ },
+ {
+  "char": "受",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "じゅ",
+   "う.ける",
+   "う.かる"
+  ]
+ },
+ {
+  "char": "授",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "じゅ"
+  ]
+ },
+ {
+  "char": "樹",
+  "grade": 6,
+  "strokeCount": 16,
+  "readings": [
+   "じゅ"
+  ]
+ },
+ {
+  "char": "収",
+  "grade": 6,
+  "strokeCount": 4,
+  "readings": [
+   "しゅう",
+   "おさ.める",
+   "おさ.まる"
+  ]
+ },
+ {
+  "char": "州",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "しゅう"
+  ]
+ },
+ {
+  "char": "周",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "しゅう",
+   "まわ.り"
+  ]
+ },
+ {
+  "char": "宗",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "しゅう"
+  ]
+ },
+ {
+  "char": "拾",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "ひろ.う"
+  ]
+ },
+ {
+  "char": "秋",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "しゅう",
+   "あき"
+  ]
+ },
+ {
+  "char": "修",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "しゅう",
+   "おさ.める",
+   "おさ.まる"
+  ]
+ },
+ {
+  "char": "終",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "しゅう",
+   "お.わる",
+   "お.える"
+  ]
+ },
+ {
+  "char": "習",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "しゅう",
+   "なら.う"
+  ]
+ },
+ {
+  "char": "週",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "しゅう"
+  ]
+ },
+ {
+  "char": "就",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "しゅう"
+  ]
+ },
+ {
+  "char": "衆",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "しゅう"
+  ]
+ },
+ {
+  "char": "集",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "しゅう",
+   "あつ.まる",
+   "あつ.める"
+  ]
+ },
+ {
+  "char": "十",
+  "grade": 1,
+  "strokeCount": 2,
+  "readings": [
+   "じゅう",
+   "じっ",
+   "とお",
+   "と"
+  ]
+ },
+ {
+  "char": "住",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "じゅう",
+   "す.む",
+   "す.まう"
+  ]
+ },
+ {
+  "char": "重",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "じゅう",
+   "ちょう",
+   "え",
+   "おも.い",
+   "かさ.ねる",
+   "かさ.なる"
+  ]
+ },
+ {
+  "char": "従",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "じゅう",
+   "したが.う",
+   "したが.える"
+  ]
+ },
+ {
+  "char": "縦",
+  "grade": 6,
+  "strokeCount": 16,
+  "readings": [
+   "じゅう",
+   "たて"
+  ]
+ },
+ {
+  "char": "祝",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "しゅく",
+   "いわ.う"
+  ]
+ },
+ {
+  "char": "宿",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "しゅく",
+   "やど",
+   "やど.る",
+   "やど.す"
+  ]
+ },
+ {
+  "char": "縮",
+  "grade": 6,
+  "strokeCount": 17,
+  "readings": [
+   "しゅく",
+   "ちぢ.む",
+   "ちぢ.まる",
+   "ちぢ.める",
+   "ちぢ.れる",
+   "ちぢ.らす"
+  ]
+ },
+ {
+  "char": "熟",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "じゅく"
+  ]
+ },
+ {
+  "char": "出",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "しゅつ",
+   "で.る",
+   "だ.す"
+  ]
+ },
+ {
+  "char": "述",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "じゅつ",
+   "の.べる"
+  ]
+ },
+ {
+  "char": "術",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "じゅつ"
+  ]
+ },
+ {
+  "char": "春",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "しゅん",
+   "はる"
+  ]
+ },
+ {
+  "char": "純",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "じゅん"
+  ]
+ },
+ {
+  "char": "順",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "じゅん"
+  ]
+ },
+ {
+  "char": "準",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "じゅん"
+  ]
+ },
+ {
+  "char": "処",
+  "grade": 6,
+  "strokeCount": 5,
+  "readings": [
+   "しょ"
+  ]
+ },
+ {
+  "char": "初",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "しょ",
+   "はじ.め",
+   "はじ.めて",
+   "はつ"
+  ]
+ },
+ {
+  "char": "所",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "しょ",
+   "ところ"
+  ]
+ },
+ {
+  "char": "書",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "しょ",
+   "か.く"
+  ]
+ },
+ {
+  "char": "暑",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "しょ",
+   "あつ.い"
+  ]
+ },
+ {
+  "char": "署",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "しょ"
+  ]
+ },
+ {
+  "char": "諸",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "しょ"
+  ]
+ },
+ {
+  "char": "女",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "じょ",
+   "おんな"
+  ]
+ },
+ {
+  "char": "助",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "じょ",
+   "たす.ける",
+   "たす.かる"
+  ]
+ },
+ {
+  "char": "序",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "じょ"
+  ]
+ },
+ {
+  "char": "除",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "じょ",
+   "のぞ.く"
+  ]
+ },
+ {
+  "char": "小",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "しょう",
+   "ちい.さい",
+   "こ",
+   "お"
+  ]
+ },
+ {
+  "char": "少",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "しょう",
+   "すく.ない",
+   "すこ.し"
+  ]
+ },
+ {
+  "char": "招",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "しょう",
+   "まね.く"
+  ]
+ },
+ {
+  "char": "承",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "しょう"
+  ]
+ },
+ {
+  "char": "松",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "しょう",
+   "まつ"
+  ]
+ },
+ {
+  "char": "昭",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "しょう"
+  ]
+ },
+ {
+  "char": "将",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "しょう"
+  ]
+ },
+ {
+  "char": "消",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "しょう",
+   "き.える",
+   "け.す"
+  ]
+ },
+ {
+  "char": "笑",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "わら.う"
+  ]
+ },
+ {
+  "char": "唱",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "しょう",
+   "とな.える"
+  ]
+ },
+ {
+  "char": "商",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "しょう"
+  ]
+ },
+ {
+  "char": "章",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "しょう"
+  ]
+ },
+ {
+  "char": "勝",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "しょう",
+   "か.つ"
+  ]
+ },
+ {
+  "char": "焼",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "や.く",
+   "や.ける"
+  ]
+ },
+ {
+  "char": "証",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "しょう"
+  ]
+ },
+ {
+  "char": "象",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "しょう",
+   "ぞう"
+  ]
+ },
+ {
+  "char": "傷",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "しょう",
+   "きず"
+  ]
+ },
+ {
+  "char": "照",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "しょう",
+   "て.る",
+   "て.らす",
+   "て.れる"
+  ]
+ },
+ {
+  "char": "障",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "しょう"
+  ]
+ },
+ {
+  "char": "賞",
+  "grade": 5,
+  "strokeCount": 15,
+  "readings": [
+   "しょう"
+  ]
+ },
+ {
+  "char": "上",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "じょう",
+   "うえ",
+   "うわ",
+   "かみ",
+   "あ.げる",
+   "あ.がる",
+   "のぼ.る"
+  ]
+ },
+ {
+  "char": "条",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "じょう"
+  ]
+ },
+ {
+  "char": "状",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "じょう"
+  ]
+ },
+ {
+  "char": "乗",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "じょう",
+   "の.る",
+   "の.せる"
+  ]
+ },
+ {
+  "char": "城",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "じょう",
+   "しろ"
+  ]
+ },
+ {
+  "char": "常",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "じょう",
+   "つね"
+  ]
+ },
+ {
+  "char": "情",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "じょう",
+   "なさ.け"
+  ]
+ },
+ {
+  "char": "場",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "じょう",
+   "ば"
+  ]
+ },
+ {
+  "char": "蒸",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "じょう"
+  ]
+ },
+ {
+  "char": "縄",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "なわ"
+  ]
+ },
+ {
+  "char": "色",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "しょく",
+   "しき",
+   "いろ"
+  ]
+ },
+ {
+  "char": "食",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "しょく",
+   "く.う",
+   "た.べる"
+  ]
+ },
+ {
+  "char": "植",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "しょく",
+   "う.える",
+   "う.わる"
+  ]
+ },
+ {
+  "char": "織",
+  "grade": 5,
+  "strokeCount": 18,
+  "readings": [
+   "しき",
+   "お.る"
+  ]
+ },
+ {
+  "char": "職",
+  "grade": 5,
+  "strokeCount": 18,
+  "readings": [
+   "しょく"
+  ]
+ },
+ {
+  "char": "心",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "しん",
+   "こころ"
+  ]
+ },
+ {
+  "char": "申",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "もう.す"
+  ]
+ },
+ {
+  "char": "臣",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "しん",
+   "じん"
+  ]
+ },
+ {
+  "char": "身",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "しん",
+   "み"
+  ]
+ },
+ {
+  "char": "信",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "しん"
+  ]
+ },
+ {
+  "char": "神",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "しん",
+   "じん",
+   "かみ"
+  ]
+ },
+ {
+  "char": "真",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "しん",
+   "ま"
+  ]
+ },
+ {
+  "char": "針",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "しん",
+   "はり"
+  ]
+ },
+ {
+  "char": "深",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "しん",
+   "ふか.い",
+   "ふか.まる",
+   "ふか.める"
+  ]
+ },
+ {
+  "char": "進",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "しん",
+   "すす.む",
+   "すす.める"
+  ]
+ },
+ {
+  "char": "森",
+  "grade": 1,
+  "strokeCount": 12,
+  "readings": [
+   "しん",
+   "もり"
+  ]
+ },
+ {
+  "char": "新",
+  "grade": 2,
+  "strokeCount": 13,
+  "readings": [
+   "しん",
+   "あたら.しい",
+   "あら.た",
+   "にい"
+  ]
+ },
+ {
+  "char": "親",
+  "grade": 2,
+  "strokeCount": 16,
+  "readings": [
+   "しん",
+   "おや",
+   "した.しい",
+   "した.しむ"
+  ]
+ },
+ {
+  "char": "人",
+  "grade": 1,
+  "strokeCount": 2,
+  "readings": [
+   "じん",
+   "にん",
+   "ひと"
+  ]
+ },
+ {
+  "char": "仁",
+  "grade": 6,
+  "strokeCount": 4,
+  "readings": [
+   "じん"
+  ]
+ },
+ {
+  "char": "図",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "ず",
+   "と"
+  ]
+ },
+ {
+  "char": "水",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "すい",
+   "みず"
+  ]
+ },
+ {
+  "char": "垂",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "すい",
+   "た.れる",
+   "た.らす"
+  ]
+ },
+ {
+  "char": "推",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "すい"
+  ]
+ },
+ {
+  "char": "数",
+  "grade": 2,
+  "strokeCount": 13,
+  "readings": [
+   "すう",
+   "かず",
+   "かぞ.える"
+  ]
+ },
+ {
+  "char": "寸",
+  "grade": 6,
+  "strokeCount": 3,
+  "readings": [
+   "すん"
+  ]
+ },
+ {
+  "char": "井",
+  "grade": 4,
+  "strokeCount": 4,
+  "readings": [
+   "い"
+  ]
+ },
+ {
+  "char": "世",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "せい",
+   "せ",
+   "よ"
+  ]
+ },
+ {
+  "char": "正",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "せい",
+   "しょう",
+   "ただ.しい",
+   "ただ.す",
+   "まさ"
+  ]
+ },
+ {
+  "char": "生",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "せい",
+   "しょう",
+   "い.きる",
+   "い.かす",
+   "い.ける",
+   "う.まれる",
+   "う.む",
+   "は.える",
+   "は.やす",
+   "なま"
+  ]
+ },
+ {
+  "char": "成",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "せい",
+   "な.る",
+   "な.す"
+  ]
+ },
+ {
+  "char": "西",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "せい",
+   "さい",
+   "にし"
+  ]
+ },
+ {
+  "char": "声",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "せい",
+   "こえ"
+  ]
+ },
+ {
+  "char": "制",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "せい"
+  ]
+ },
+ {
+  "char": "性",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "せい"
+  ]
+ },
+ {
+  "char": "青",
+  "grade": 1,
+  "strokeCount": 8,
+  "readings": [
+   "せい",
+   "あお",
+   "あお.い"
+  ]
+ },
+ {
+  "char": "政",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "せい"
+  ]
+ },
+ {
+  "char": "星",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "せい",
+   "ほし"
+  ]
+ },
+ {
+  "char": "省",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "せい",
+   "しょう",
+   "はぶ.く"
+  ]
+ },
+ {
+  "char": "清",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "せい",
+   "きよ.い",
+   "きよ.まる",
+   "きよ.める"
+  ]
+ },
+ {
+  "char": "盛",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "も.る"
+  ]
+ },
+ {
+  "char": "晴",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "せい",
+   "は.れる",
+   "は.らす"
+  ]
+ },
+ {
+  "char": "勢",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "せい",
+   "いきお.い"
+  ]
+ },
+ {
+  "char": "聖",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "せい"
+  ]
+ },
+ {
+  "char": "誠",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "せい"
+  ]
+ },
+ {
+  "char": "精",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "せい"
+  ]
+ },
+ {
+  "char": "製",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "せい"
+  ]
+ },
+ {
+  "char": "静",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "せい",
+   "しず",
+   "しず.か",
+   "しず.まる",
+   "しず.める"
+  ]
+ },
+ {
+  "char": "整",
+  "grade": 3,
+  "strokeCount": 16,
+  "readings": [
+   "せい",
+   "ととの.える",
+   "ととの.う"
+  ]
+ },
+ {
+  "char": "税",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ぜい"
+  ]
+ },
+ {
+  "char": "夕",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "ゆう"
+  ]
+ },
+ {
+  "char": "石",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "せき",
+   "しゃく",
+   "いし"
+  ]
+ },
+ {
+  "char": "赤",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "せき",
+   "あか",
+   "あか.い",
+   "あか.らむ",
+   "あか.らめる"
+  ]
+ },
+ {
+  "char": "昔",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "むかし"
+  ]
+ },
+ {
+  "char": "席",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "せき"
+  ]
+ },
+ {
+  "char": "責",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "せき",
+   "せ.める"
+  ]
+ },
+ {
+  "char": "積",
+  "grade": 4,
+  "strokeCount": 16,
+  "readings": [
+   "せき",
+   "つ.む",
+   "つ.もる"
+  ]
+ },
+ {
+  "char": "績",
+  "grade": 5,
+  "strokeCount": 17,
+  "readings": [
+   "せき"
+  ]
+ },
+ {
+  "char": "切",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "せつ",
+   "き.る",
+   "き.れる"
+  ]
+ },
+ {
+  "char": "折",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "せつ",
+   "お.る",
+   "おり",
+   "お.れる"
+  ]
+ },
+ {
+  "char": "接",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "せつ"
+  ]
+ },
+ {
+  "char": "設",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "せつ",
+   "もう.ける"
+  ]
+ },
+ {
+  "char": "雪",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "せつ",
+   "ゆき"
+  ]
+ },
+ {
+  "char": "節",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "せつ",
+   "ふし"
+  ]
+ },
+ {
+  "char": "説",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "せつ",
+   "と.く"
+  ]
+ },
+ {
+  "char": "舌",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "した"
+  ]
+ },
+ {
+  "char": "絶",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ぜつ",
+   "た.える",
+   "た.やす",
+   "た.つ"
+  ]
+ },
+ {
+  "char": "千",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "せん",
+   "ち"
+  ]
+ },
+ {
+  "char": "川",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "かわ"
+  ]
+ },
+ {
+  "char": "先",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "せん",
+   "さき"
+  ]
+ },
+ {
+  "char": "宣",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "せん"
+  ]
+ },
+ {
+  "char": "専",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "せん"
+  ]
+ },
+ {
+  "char": "泉",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "せん",
+   "いずみ"
+  ]
+ },
+ {
+  "char": "浅",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "あさ.い"
+  ]
+ },
+ {
+  "char": "洗",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "せん",
+   "あら.う"
+  ]
+ },
+ {
+  "char": "染",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "そ.める",
+   "そ.まる"
+  ]
+ },
+ {
+  "char": "船",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "せん",
+   "ふね",
+   "ふな"
+  ]
+ },
+ {
+  "char": "戦",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "せん",
+   "たたか.う"
+  ]
+ },
+ {
+  "char": "銭",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "せん"
+  ]
+ },
+ {
+  "char": "線",
+  "grade": 2,
+  "strokeCount": 15,
+  "readings": [
+   "せん"
+  ]
+ },
+ {
+  "char": "選",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "せん",
+   "えら.ぶ"
+  ]
+ },
+ {
+  "char": "全",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "ぜん",
+   "まった.く",
+   "すべ.て"
+  ]
+ },
+ {
+  "char": "前",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "ぜん",
+   "まえ"
+  ]
+ },
+ {
+  "char": "善",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "ぜん",
+   "よ.い"
+  ]
+ },
+ {
+  "char": "然",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "ぜん",
+   "ねん"
+  ]
+ },
+ {
+  "char": "祖",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "そ"
+  ]
+ },
+ {
+  "char": "素",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "そ"
+  ]
+ },
+ {
+  "char": "組",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "そ",
+   "く.む",
+   "くみ"
+  ]
+ },
+ {
+  "char": "早",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "そう",
+   "はや.い",
+   "はや.まる",
+   "はや.める"
+  ]
+ },
+ {
+  "char": "争",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "そう",
+   "あらそ.う"
+  ]
+ },
+ {
+  "char": "走",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "そう",
+   "はし.る"
+  ]
+ },
+ {
+  "char": "奏",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "そう"
+  ]
+ },
+ {
+  "char": "相",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "そう",
+   "あい"
+  ]
+ },
+ {
+  "char": "草",
+  "grade": 1,
+  "strokeCount": 9,
+  "readings": [
+   "そう",
+   "くさ"
+  ]
+ },
+ {
+  "char": "送",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "そう",
+   "おく.る"
+  ]
+ },
+ {
+  "char": "倉",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "そう",
+   "くら"
+  ]
+ },
+ {
+  "char": "巣",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "す"
+  ]
+ },
+ {
+  "char": "窓",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "そう",
+   "まど"
+  ]
+ },
+ {
+  "char": "創",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "そう",
+   "つく.る"
+  ]
+ },
+ {
+  "char": "装",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "そう"
+  ]
+ },
+ {
+  "char": "想",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "そう"
+  ]
+ },
+ {
+  "char": "層",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "そう"
+  ]
+ },
+ {
+  "char": "総",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "そう"
+  ]
+ },
+ {
+  "char": "操",
+  "grade": 6,
+  "strokeCount": 16,
+  "readings": [
+   "そう"
+  ]
+ },
+ {
+  "char": "造",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "ぞう",
+   "つく.る"
+  ]
+ },
+ {
+  "char": "像",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "ぞう"
+  ]
+ },
+ {
+  "char": "増",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "ぞう",
+   "ま.す",
+   "ふ.える",
+   "ふ.やす"
+  ]
+ },
+ {
+  "char": "蔵",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "ぞう"
+  ]
+ },
+ {
+  "char": "臓",
+  "grade": 6,
+  "strokeCount": 19,
+  "readings": [
+   "ぞう"
+  ]
+ },
+ {
+  "char": "束",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "そく",
+   "たば"
+  ]
+ },
+ {
+  "char": "足",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "そく",
+   "あし",
+   "た.りる",
+   "た.る",
+   "た.す"
+  ]
+ },
+ {
+  "char": "則",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "そく"
+  ]
+ },
+ {
+  "char": "息",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "そく",
+   "いき"
+  ]
+ },
+ {
+  "char": "速",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "そく",
+   "はや.い",
+   "はや.める",
+   "はや.まる"
+  ]
+ },
+ {
+  "char": "側",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "そく",
+   "がわ"
+  ]
+ },
+ {
+  "char": "測",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "そく",
+   "はか.る"
+  ]
+ },
+ {
+  "char": "族",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "ぞく"
+  ]
+ },
+ {
+  "char": "属",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ぞく"
+  ]
+ },
+ {
+  "char": "続",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "ぞく",
+   "つづ.く",
+   "つづ.ける"
+  ]
+ },
+ {
+  "char": "卒",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "そつ"
+  ]
+ },
+ {
+  "char": "率",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "りつ",
+   "ひき.いる"
+  ]
+ },
+ {
+  "char": "存",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "そん",
+   "ぞん"
+  ]
+ },
+ {
+  "char": "村",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "そん",
+   "むら"
+  ]
+ },
+ {
+  "char": "孫",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "そん",
+   "まご"
+  ]
+ },
+ {
+  "char": "尊",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "そん",
+   "たっと.い",
+   "とうと.い",
+   "たっと.ぶ",
+   "とうと.ぶ"
+  ]
+ },
+ {
+  "char": "損",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "そん"
+  ]
+ },
+ {
+  "char": "他",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "た",
+   "ほか"
+  ]
+ },
+ {
+  "char": "多",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "た",
+   "おお.い"
+  ]
+ },
+ {
+  "char": "打",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "だ",
+   "う.つ"
+  ]
+ },
+ {
+  "char": "太",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "たい",
+   "た",
+   "ふと.い",
+   "ふと.る"
+  ]
+ },
+ {
+  "char": "対",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "たい"
+  ]
+ },
+ {
+  "char": "体",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "たい",
+   "からだ"
+  ]
+ },
+ {
+  "char": "待",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "たい",
+   "ま.つ"
+  ]
+ },
+ {
+  "char": "退",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "たい",
+   "しりぞ.く",
+   "しりぞ.ける"
+  ]
+ },
+ {
+  "char": "帯",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "たい",
+   "お.びる",
+   "おび"
+  ]
+ },
+ {
+  "char": "貸",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "か.す"
+  ]
+ },
+ {
+  "char": "隊",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "たい"
+  ]
+ },
+ {
+  "char": "態",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "たい"
+  ]
+ },
+ {
+  "char": "大",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "だい",
+   "たい",
+   "おお",
+   "おお.きい",
+   "おお.いに"
+  ]
+ },
+ {
+  "char": "代",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "だい",
+   "たい",
+   "か.わる",
+   "か.える",
+   "よ"
+  ]
+ },
+ {
+  "char": "台",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "だい",
+   "たい"
+  ]
+ },
+ {
+  "char": "第",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "だい"
+  ]
+ },
+ {
+  "char": "題",
+  "grade": 3,
+  "strokeCount": 18,
+  "readings": [
+   "だい"
+  ]
+ },
+ {
+  "char": "宅",
+  "grade": 6,
+  "strokeCount": 6,
+  "readings": [
+   "たく"
+  ]
+ },
+ {
+  "char": "達",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "たつ"
+  ]
+ },
+ {
+  "char": "担",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "たん"
+  ]
+ },
+ {
+  "char": "単",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "たん"
+  ]
+ },
+ {
+  "char": "炭",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "たん",
+   "すみ"
+  ]
+ },
+ {
+  "char": "探",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "たん",
+   "さが.す"
+  ]
+ },
+ {
+  "char": "短",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "たん",
+   "みじか.い"
+  ]
+ },
+ {
+  "char": "誕",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "たん"
+  ]
+ },
+ {
+  "char": "団",
+  "grade": 5,
+  "strokeCount": 6,
+  "readings": [
+   "だん"
+  ]
+ },
+ {
+  "char": "男",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "だん",
+   "なん",
+   "おとこ"
+  ]
+ },
+ {
+  "char": "段",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "だん"
+  ]
+ },
+ {
+  "char": "断",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "だん",
+   "ことわ.る"
+  ]
+ },
+ {
+  "char": "暖",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "だん",
+   "あたた.か",
+   "あたた.かい",
+   "あたた.まる",
+   "あたた.める"
+  ]
+ },
+ {
+  "char": "談",
+  "grade": 3,
+  "strokeCount": 15,
+  "readings": [
+   "だん"
+  ]
+ },
+ {
+  "char": "地",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "ち",
+   "じ"
+  ]
+ },
+ {
+  "char": "池",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "ち",
+   "いけ"
+  ]
+ },
+ {
+  "char": "知",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "ち",
+   "し.る"
+  ]
+ },
+ {
+  "char": "値",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "ち",
+   "ね"
+  ]
+ },
+ {
+  "char": "置",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "ち",
+   "お.く"
+  ]
+ },
+ {
+  "char": "竹",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "ちく",
+   "たけ"
+  ]
+ },
+ {
+  "char": "築",
+  "grade": 5,
+  "strokeCount": 16,
+  "readings": [
+   "ちく",
+   "きず.く"
+  ]
+ },
+ {
+  "char": "茶",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "ちゃ"
+  ]
+ },
+ {
+  "char": "着",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "ちゃく",
+   "き.る",
+   "き.せる",
+   "つ.く",
+   "つ.ける"
+  ]
+ },
+ {
+  "char": "中",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "ちゅう",
+   "じゅう",
+   "なか"
+  ]
+ },
+ {
+  "char": "仲",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "なか"
+  ]
+ },
+ {
+  "char": "虫",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "ちゅう",
+   "むし"
+  ]
+ },
+ {
+  "char": "沖",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "おき"
+  ]
+ },
+ {
+  "char": "宙",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "ちゅう"
+  ]
+ },
+ {
+  "char": "忠",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "ちゅう"
+  ]
+ },
+ {
+  "char": "注",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "ちゅう",
+   "そそ.ぐ"
+  ]
+ },
+ {
+  "char": "昼",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "ちゅう",
+   "ひる"
+  ]
+ },
+ {
+  "char": "柱",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "ちゅう",
+   "はしら"
+  ]
+ },
+ {
+  "char": "著",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "ちょ"
+  ]
+ },
+ {
+  "char": "貯",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ちょ"
+  ]
+ },
+ {
+  "char": "丁",
+  "grade": 3,
+  "strokeCount": 2,
+  "readings": [
+   "ちょう"
+  ]
+ },
+ {
+  "char": "庁",
+  "grade": 6,
+  "strokeCount": 5,
+  "readings": [
+   "ちょう"
+  ]
+ },
+ {
+  "char": "兆",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "ちょう"
+  ]
+ },
+ {
+  "char": "町",
+  "grade": 1,
+  "strokeCount": 7,
+  "readings": [
+   "ちょう",
+   "まち"
+  ]
+ },
+ {
+  "char": "長",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "ちょう",
+   "なが.い"
+  ]
+ },
+ {
+  "char": "帳",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "ちょう"
+  ]
+ },
+ {
+  "char": "張",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "ちょう",
+   "は.る"
+  ]
+ },
+ {
+  "char": "頂",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "ちょう",
+   "いただ.く",
+   "いただき"
+  ]
+ },
+ {
+  "char": "鳥",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "ちょう",
+   "とり"
+  ]
+ },
+ {
+  "char": "朝",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "ちょう",
+   "あさ"
+  ]
+ },
+ {
+  "char": "腸",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "ちょう"
+  ]
+ },
+ {
+  "char": "潮",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "ちょう",
+   "しお"
+  ]
+ },
+ {
+  "char": "調",
+  "grade": 3,
+  "strokeCount": 15,
+  "readings": [
+   "ちょう",
+   "しら.べる"
+  ]
+ },
+ {
+  "char": "直",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "ちょく",
+   "じき",
+   "ただ.ちに",
+   "なお.す",
+   "なお.る"
+  ]
+ },
+ {
+  "char": "賃",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "ちん"
+  ]
+ },
+ {
+  "char": "追",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "つい",
+   "お.う"
+  ]
+ },
+ {
+  "char": "通",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "つう",
+   "とお.る",
+   "とお.す",
+   "かよ.う"
+  ]
+ },
+ {
+  "char": "痛",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "つう",
+   "いた.い",
+   "いた.む",
+   "いた.める"
+  ]
+ },
+ {
+  "char": "低",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "てい",
+   "ひく.い",
+   "ひく.める",
+   "ひく.まる"
+  ]
+ },
+ {
+  "char": "弟",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "だい",
+   "おとうと"
+  ]
+ },
+ {
+  "char": "定",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "てい",
+   "じょう",
+   "さだ.める",
+   "さだ.まる"
+  ]
+ },
+ {
+  "char": "底",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "てい",
+   "そこ"
+  ]
+ },
+ {
+  "char": "庭",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "てい",
+   "にわ"
+  ]
+ },
+ {
+  "char": "停",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "てい"
+  ]
+ },
+ {
+  "char": "提",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "てい"
+  ]
+ },
+ {
+  "char": "程",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "てい"
+  ]
+ },
+ {
+  "char": "的",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "てき",
+   "まと"
+  ]
+ },
+ {
+  "char": "笛",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "てき",
+   "ふえ"
+  ]
+ },
+ {
+  "char": "適",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "てき"
+  ]
+ },
+ {
+  "char": "敵",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "てき"
+  ]
+ },
+ {
+  "char": "鉄",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "てつ"
+  ]
+ },
+ {
+  "char": "天",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "てん",
+   "あま"
+  ]
+ },
+ {
+  "char": "典",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "てん"
+  ]
+ },
+ {
+  "char": "店",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "てん",
+   "みせ"
+  ]
+ },
+ {
+  "char": "点",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "てん"
+  ]
+ },
+ {
+  "char": "展",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "てん"
+  ]
+ },
+ {
+  "char": "転",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "てん",
+   "ころ.がる",
+   "ころ.げる",
+   "ころ.がす",
+   "ころ.ぶ"
+  ]
+ },
+ {
+  "char": "田",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "でん",
+   "た"
+  ]
+ },
+ {
+  "char": "伝",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "でん",
+   "つた.わる",
+   "つた.える",
+   "つた.う"
+  ]
+ },
+ {
+  "char": "電",
+  "grade": 2,
+  "strokeCount": 13,
+  "readings": [
+   "でん"
+  ]
+ },
+ {
+  "char": "徒",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "と"
+  ]
+ },
+ {
+  "char": "都",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "と",
+   "つ",
+   "みやこ"
+  ]
+ },
+ {
+  "char": "土",
+  "grade": 1,
+  "strokeCount": 3,
+  "readings": [
+   "ど",
+   "と",
+   "つち"
+  ]
+ },
+ {
+  "char": "努",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "ど",
+   "つと.める"
+  ]
+ },
+ {
+  "char": "度",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "ど"
+  ]
+ },
+ {
+  "char": "刀",
+  "grade": 2,
+  "strokeCount": 2,
+  "readings": [
+   "とう",
+   "かたな"
+  ]
+ },
+ {
+  "char": "冬",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "とう",
+   "ふゆ"
+  ]
+ },
+ {
+  "char": "灯",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "とう"
+  ]
+ },
+ {
+  "char": "当",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "とう",
+   "あ.たる",
+   "あ.てる"
+  ]
+ },
+ {
+  "char": "投",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "とう",
+   "な.げる"
+  ]
+ },
+ {
+  "char": "豆",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "とう",
+   "ず",
+   "まめ"
+  ]
+ },
+ {
+  "char": "東",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "とう",
+   "ひがし"
+  ]
+ },
+ {
+  "char": "島",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "とう",
+   "しま"
+  ]
+ },
+ {
+  "char": "討",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "とう"
+  ]
+ },
+ {
+  "char": "党",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "とう"
+  ]
+ },
+ {
+  "char": "湯",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "とう",
+   "ゆ"
+  ]
+ },
+ {
+  "char": "登",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "とう",
+   "と",
+   "のぼ.る"
+  ]
+ },
+ {
+  "char": "答",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "とう",
+   "こた.える",
+   "こた.え"
+  ]
+ },
+ {
+  "char": "等",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "とう",
+   "ひと.しい"
+  ]
+ },
+ {
+  "char": "統",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "とう"
+  ]
+ },
+ {
+  "char": "糖",
+  "grade": 6,
+  "strokeCount": 16,
+  "readings": [
+   "とう"
+  ]
+ },
+ {
+  "char": "頭",
+  "grade": 2,
+  "strokeCount": 16,
+  "readings": [
+   "とう",
+   "ず",
+   "あたま"
+  ]
+ },
+ {
+  "char": "同",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "どう",
+   "おな.じ"
+  ]
+ },
+ {
+  "char": "動",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "どう",
+   "うご.く",
+   "うご.かす"
+  ]
+ },
+ {
+  "char": "堂",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "どう"
+  ]
+ },
+ {
+  "char": "童",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "どう"
+  ]
+ },
+ {
+  "char": "道",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "どう",
+   "みち"
+  ]
+ },
+ {
+  "char": "働",
+  "grade": 4,
+  "strokeCount": 13,
+  "readings": [
+   "どう",
+   "はたら.く"
+  ]
+ },
+ {
+  "char": "銅",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "どう"
+  ]
+ },
+ {
+  "char": "導",
+  "grade": 5,
+  "strokeCount": 15,
+  "readings": [
+   "どう",
+   "みちび.く"
+  ]
+ },
+ {
+  "char": "特",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "とく"
+  ]
+ },
+ {
+  "char": "得",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "とく",
+   "え.る"
+  ]
+ },
+ {
+  "char": "徳",
+  "grade": 4,
+  "strokeCount": 14,
+  "readings": [
+   "とく"
+  ]
+ },
+ {
+  "char": "毒",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "どく"
+  ]
+ },
+ {
+  "char": "独",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "どく",
+   "ひと.り"
+  ]
+ },
+ {
+  "char": "読",
+  "grade": 2,
+  "strokeCount": 14,
+  "readings": [
+   "どく",
+   "とく",
+   "とう",
+   "よ.む"
+  ]
+ },
+ {
+  "char": "栃",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "とち"
+  ]
+ },
+ {
+  "char": "届",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "とど.ける",
+   "とど.く"
+  ]
+ },
+ {
+  "char": "奈",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "な"
+  ]
+ },
+ {
+  "char": "内",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "ない",
+   "うち"
+  ]
+ },
+ {
+  "char": "梨",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "なし"
+  ]
+ },
+ {
+  "char": "南",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "なん",
+   "みなみ"
+  ]
+ },
+ {
+  "char": "難",
+  "grade": 6,
+  "strokeCount": 18,
+  "readings": [
+   "なん",
+   "むずか.しい"
+  ]
+ },
+ {
+  "char": "二",
+  "grade": 1,
+  "strokeCount": 2,
+  "readings": [
+   "に",
+   "ふた",
+   "ふた.つ"
+  ]
+ },
+ {
+  "char": "肉",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "にく"
+  ]
+ },
+ {
+  "char": "日",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "にち",
+   "じつ",
+   "ひ",
+   "か"
+  ]
+ },
+ {
+  "char": "入",
+  "grade": 1,
+  "strokeCount": 2,
+  "readings": [
+   "にゅう",
+   "い.る",
+   "い.れる",
+   "はい.る"
+  ]
+ },
+ {
+  "char": "乳",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "にゅう",
+   "ちち"
+  ]
+ },
+ {
+  "char": "任",
+  "grade": 5,
+  "strokeCount": 6,
+  "readings": [
+   "にん",
+   "まか.せる",
+   "まか.す"
+  ]
+ },
+ {
+  "char": "認",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "みと.める"
+  ]
+ },
+ {
+  "char": "熱",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "ねつ",
+   "あつ.い"
+  ]
+ },
+ {
+  "char": "年",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "ねん",
+   "とし"
+  ]
+ },
+ {
+  "char": "念",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "ねん"
+  ]
+ },
+ {
+  "char": "燃",
+  "grade": 5,
+  "strokeCount": 16,
+  "readings": [
+   "ねん",
+   "も.える",
+   "も.やす",
+   "も.す"
+  ]
+ },
+ {
+  "char": "納",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "のう",
+   "おさ.める",
+   "おさ.まる"
+  ]
+ },
+ {
+  "char": "能",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "のう"
+  ]
+ },
+ {
+  "char": "脳",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "のう"
+  ]
+ },
+ {
+  "char": "農",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "のう"
+  ]
+ },
+ {
+  "char": "波",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "は",
+   "なみ"
+  ]
+ },
+ {
+  "char": "派",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "は"
+  ]
+ },
+ {
+  "char": "破",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "は",
+   "やぶ.る",
+   "やぶ.れる"
+  ]
+ },
+ {
+  "char": "馬",
+  "grade": 2,
+  "strokeCount": 10,
+  "readings": [
+   "ば",
+   "うま",
+   "ま"
+  ]
+ },
+ {
+  "char": "拝",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "はい",
+   "おが.む"
+  ]
+ },
+ {
+  "char": "背",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "はい",
+   "せ",
+   "せい"
+  ]
+ },
+ {
+  "char": "肺",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "はい"
+  ]
+ },
+ {
+  "char": "俳",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "はい"
+  ]
+ },
+ {
+  "char": "配",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "はい",
+   "くば.る"
+  ]
+ },
+ {
+  "char": "敗",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "はい",
+   "やぶ.れる"
+  ]
+ },
+ {
+  "char": "売",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "ばい",
+   "う.る",
+   "う.れる"
+  ]
+ },
+ {
+  "char": "倍",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "ばい"
+  ]
+ },
+ {
+  "char": "梅",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "ばい",
+   "うめ"
+  ]
+ },
+ {
+  "char": "買",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "ばい",
+   "か.う"
+  ]
+ },
+ {
+  "char": "白",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "はく",
+   "しろ",
+   "しら",
+   "しろ.い"
+  ]
+ },
+ {
+  "char": "博",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "はく"
+  ]
+ },
+ {
+  "char": "麦",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "むぎ"
+  ]
+ },
+ {
+  "char": "箱",
+  "grade": 3,
+  "strokeCount": 15,
+  "readings": [
+   "はこ"
+  ]
+ },
+ {
+  "char": "畑",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "はた",
+   "はたけ"
+  ]
+ },
+ {
+  "char": "八",
+  "grade": 1,
+  "strokeCount": 2,
+  "readings": [
+   "はち",
+   "や",
+   "や.つ",
+   "やっ.つ",
+   "よう"
+  ]
+ },
+ {
+  "char": "発",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "はつ"
+  ]
+ },
+ {
+  "char": "反",
+  "grade": 3,
+  "strokeCount": 4,
+  "readings": [
+   "はん",
+   "そ.る",
+   "そ.らす"
+  ]
+ },
+ {
+  "char": "半",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "はん",
+   "なか.ば"
+  ]
+ },
+ {
+  "char": "犯",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "はん"
+  ]
+ },
+ {
+  "char": "判",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "はん",
+   "ばん"
+  ]
+ },
+ {
+  "char": "坂",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "さか"
+  ]
+ },
+ {
+  "char": "阪",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "さか"
+  ]
+ },
+ {
+  "char": "板",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "はん",
+   "ばん",
+   "いた"
+  ]
+ },
+ {
+  "char": "版",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "はん"
+  ]
+ },
+ {
+  "char": "班",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "はん"
+  ]
+ },
+ {
+  "char": "飯",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "はん",
+   "めし"
+  ]
+ },
+ {
+  "char": "晩",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "ばん"
+  ]
+ },
+ {
+  "char": "番",
+  "grade": 2,
+  "strokeCount": 12,
+  "readings": [
+   "ばん"
+  ]
+ },
+ {
+  "char": "比",
+  "grade": 5,
+  "strokeCount": 4,
+  "readings": [
+   "ひ",
+   "くら.べる"
+  ]
+ },
+ {
+  "char": "皮",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "ひ",
+   "かわ"
+  ]
+ },
+ {
+  "char": "否",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "ひ"
+  ]
+ },
+ {
+  "char": "批",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "ひ"
+  ]
+ },
+ {
+  "char": "肥",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "ひ",
+   "こ.える",
+   "こえ",
+   "こ.やす",
+   "こ.やし"
+  ]
+ },
+ {
+  "char": "非",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "ひ"
+  ]
+ },
+ {
+  "char": "飛",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "ひ",
+   "と.ぶ",
+   "と.ばす"
+  ]
+ },
+ {
+  "char": "秘",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "ひ"
+  ]
+ },
+ {
+  "char": "悲",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "ひ",
+   "かな.しい",
+   "かな.しむ"
+  ]
+ },
+ {
+  "char": "費",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ひ"
+  ]
+ },
+ {
+  "char": "美",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "び",
+   "うつく.しい"
+  ]
+ },
+ {
+  "char": "備",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "び",
+   "そな.える",
+   "そな.わる"
+  ]
+ },
+ {
+  "char": "鼻",
+  "grade": 3,
+  "strokeCount": 14,
+  "readings": [
+   "はな"
+  ]
+ },
+ {
+  "char": "必",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "ひつ",
+   "かなら.ず"
+  ]
+ },
+ {
+  "char": "筆",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "ひつ",
+   "ふで"
+  ]
+ },
+ {
+  "char": "百",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "ひゃく"
+  ]
+ },
+ {
+  "char": "氷",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "ひょう",
+   "こおり"
+  ]
+ },
+ {
+  "char": "表",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "ひょう",
+   "おもて",
+   "あらわ.す",
+   "あらわ.れる"
+  ]
+ },
+ {
+  "char": "俵",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "ひょう",
+   "たわら"
+  ]
+ },
+ {
+  "char": "票",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "ひょう"
+  ]
+ },
+ {
+  "char": "評",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ひょう"
+  ]
+ },
+ {
+  "char": "標",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "ひょう"
+  ]
+ },
+ {
+  "char": "秒",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "びょう"
+  ]
+ },
+ {
+  "char": "病",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "びょう",
+   "やまい"
+  ]
+ },
+ {
+  "char": "品",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "ひん",
+   "しな"
+  ]
+ },
+ {
+  "char": "貧",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "びん",
+   "まず.しい"
+  ]
+ },
+ {
+  "char": "不",
+  "grade": 4,
+  "strokeCount": 4,
+  "readings": [
+   "ふ",
+   "ぶ"
+  ]
+ },
+ {
+  "char": "夫",
+  "grade": 4,
+  "strokeCount": 4,
+  "readings": [
+   "ふ",
+   "おっと"
+  ]
+ },
+ {
+  "char": "父",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "ふ",
+   "ちち"
+  ]
+ },
+ {
+  "char": "付",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "ふ",
+   "つ.ける",
+   "つ.く"
+  ]
+ },
+ {
+  "char": "布",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "ふ",
+   "ぬの"
+  ]
+ },
+ {
+  "char": "府",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "ふ"
+  ]
+ },
+ {
+  "char": "阜",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "ふ"
+  ]
+ },
+ {
+  "char": "負",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "ふ",
+   "ま.ける",
+   "ま.かす",
+   "お.う"
+  ]
+ },
+ {
+  "char": "婦",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "ふ"
+  ]
+ },
+ {
+  "char": "富",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "ふ",
+   "と.む",
+   "とみ"
+  ]
+ },
+ {
+  "char": "武",
+  "grade": 5,
+  "strokeCount": 8,
+  "readings": [
+   "ぶ",
+   "む"
+  ]
+ },
+ {
+  "char": "部",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "ぶ"
+  ]
+ },
+ {
+  "char": "風",
+  "grade": 2,
+  "strokeCount": 9,
+  "readings": [
+   "ふう",
+   "かぜ",
+   "かざ"
+  ]
+ },
+ {
+  "char": "服",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "ふく"
+  ]
+ },
+ {
+  "char": "副",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "ふく"
+  ]
+ },
+ {
+  "char": "復",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ふく"
+  ]
+ },
+ {
+  "char": "福",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "ふく"
+  ]
+ },
+ {
+  "char": "腹",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "ふく",
+   "はら"
+  ]
+ },
+ {
+  "char": "複",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "ふく"
+  ]
+ },
+ {
+  "char": "仏",
+  "grade": 5,
+  "strokeCount": 4,
+  "readings": [
+   "ぶつ",
+   "ほとけ"
+  ]
+ },
+ {
+  "char": "物",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "ぶつ",
+   "もつ",
+   "もの"
+  ]
+ },
+ {
+  "char": "粉",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "ふん",
+   "こ",
+   "こな"
+  ]
+ },
+ {
+  "char": "奮",
+  "grade": 6,
+  "strokeCount": 16,
+  "readings": [
+   "ふん",
+   "ふる.う"
+  ]
+ },
+ {
+  "char": "分",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "ぶん",
+   "ふん",
+   "ぶ",
+   "わ.ける",
+   "わ.かれる",
+   "わ.かる",
+   "わ.かつ"
+  ]
+ },
+ {
+  "char": "文",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "ぶん",
+   "もん"
+  ]
+ },
+ {
+  "char": "聞",
+  "grade": 2,
+  "strokeCount": 14,
+  "readings": [
+   "ぶん",
+   "き.く",
+   "き.こえる"
+  ]
+ },
+ {
+  "char": "平",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "へい",
+   "びょう",
+   "たい.ら",
+   "ひら"
+  ]
+ },
+ {
+  "char": "兵",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "へい",
+   "ひょう"
+  ]
+ },
+ {
+  "char": "並",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "な.み",
+   "なら.べる",
+   "なら.ぶ",
+   "なら.びに"
+  ]
+ },
+ {
+  "char": "陛",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "へい"
+  ]
+ },
+ {
+  "char": "閉",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "へい",
+   "と.じる",
+   "し.める",
+   "し.まる"
+  ]
+ },
+ {
+  "char": "米",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "べい",
+   "まい",
+   "こめ"
+  ]
+ },
+ {
+  "char": "別",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "べつ",
+   "わか.れる"
+  ]
+ },
+ {
+  "char": "片",
+  "grade": 6,
+  "strokeCount": 4,
+  "readings": [
+   "かた"
+  ]
+ },
+ {
+  "char": "辺",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "へん",
+   "あた.り",
+   "べ"
+  ]
+ },
+ {
+  "char": "返",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "へん",
+   "かえ.す",
+   "かえ.る"
+  ]
+ },
+ {
+  "char": "変",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "へん",
+   "か.わる",
+   "か.える"
+  ]
+ },
+ {
+  "char": "編",
+  "grade": 5,
+  "strokeCount": 15,
+  "readings": [
+   "へん",
+   "あ.む"
+  ]
+ },
+ {
+  "char": "弁",
+  "grade": 5,
+  "strokeCount": 5,
+  "readings": [
+   "べん"
+  ]
+ },
+ {
+  "char": "便",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "べん",
+   "びん",
+   "たよ.り"
+  ]
+ },
+ {
+  "char": "勉",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "べん"
+  ]
+ },
+ {
+  "char": "歩",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "ほ",
+   "ある.く",
+   "あゆ.む"
+  ]
+ },
+ {
+  "char": "保",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "ほ",
+   "たも.つ"
+  ]
+ },
+ {
+  "char": "補",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "ほ",
+   "おぎな.う"
+  ]
+ },
+ {
+  "char": "母",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "ぼ",
+   "はは"
+  ]
+ },
+ {
+  "char": "墓",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "ぼ",
+   "はか"
+  ]
+ },
+ {
+  "char": "暮",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "く.れる",
+   "く.らす"
+  ]
+ },
+ {
+  "char": "方",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "ほう",
+   "かた"
+  ]
+ },
+ {
+  "char": "包",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "ほう",
+   "つつ.む"
+  ]
+ },
+ {
+  "char": "宝",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "ほう",
+   "たから"
+  ]
+ },
+ {
+  "char": "放",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "ほう",
+   "はな.す",
+   "はな.つ",
+   "はな.れる",
+   "ほう.る"
+  ]
+ },
+ {
+  "char": "法",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "ほう"
+  ]
+ },
+ {
+  "char": "訪",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "ほう",
+   "たず.ねる"
+  ]
+ },
+ {
+  "char": "報",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ほう"
+  ]
+ },
+ {
+  "char": "豊",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "ほう",
+   "ゆた.か"
+  ]
+ },
+ {
+  "char": "亡",
+  "grade": 6,
+  "strokeCount": 3,
+  "readings": [
+   "ぼう"
+  ]
+ },
+ {
+  "char": "忘",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "わす.れる"
+  ]
+ },
+ {
+  "char": "防",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "ぼう",
+   "ふせ.ぐ"
+  ]
+ },
+ {
+  "char": "望",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "ぼう",
+   "のぞ.む"
+  ]
+ },
+ {
+  "char": "棒",
+  "grade": 6,
+  "strokeCount": 12,
+  "readings": [
+   "ぼう"
+  ]
+ },
+ {
+  "char": "貿",
+  "grade": 5,
+  "strokeCount": 12,
+  "readings": [
+   "ぼう"
+  ]
+ },
+ {
+  "char": "暴",
+  "grade": 5,
+  "strokeCount": 15,
+  "readings": [
+   "ぼう",
+   "あば.れる"
+  ]
+ },
+ {
+  "char": "北",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "ほく",
+   "きた"
+  ]
+ },
+ {
+  "char": "木",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "ぼく",
+   "もく",
+   "き",
+   "こ"
+  ]
+ },
+ {
+  "char": "牧",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "ぼく"
+  ]
+ },
+ {
+  "char": "本",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "ほん",
+   "もと"
+  ]
+ },
+ {
+  "char": "毎",
+  "grade": 2,
+  "strokeCount": 6,
+  "readings": [
+   "まい"
+  ]
+ },
+ {
+  "char": "妹",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "いもうと"
+  ]
+ },
+ {
+  "char": "枚",
+  "grade": 6,
+  "strokeCount": 8,
+  "readings": [
+   "まい"
+  ]
+ },
+ {
+  "char": "幕",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "まく",
+   "ばく"
+  ]
+ },
+ {
+  "char": "末",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "まつ",
+   "すえ"
+  ]
+ },
+ {
+  "char": "万",
+  "grade": 2,
+  "strokeCount": 3,
+  "readings": [
+   "まん"
+  ]
+ },
+ {
+  "char": "満",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "まん",
+   "み.ちる",
+   "み.たす"
+  ]
+ },
+ {
+  "char": "未",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "み"
+  ]
+ },
+ {
+  "char": "味",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "み",
+   "あじ",
+   "あじ.わう"
+  ]
+ },
+ {
+  "char": "密",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "みつ"
+  ]
+ },
+ {
+  "char": "脈",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "みゃく"
+  ]
+ },
+ {
+  "char": "民",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "みん"
+  ]
+ },
+ {
+  "char": "務",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "む",
+   "つと.める",
+   "つと.まる"
+  ]
+ },
+ {
+  "char": "無",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "む",
+   "ぶ",
+   "な.い"
+  ]
+ },
+ {
+  "char": "夢",
+  "grade": 5,
+  "strokeCount": 13,
+  "readings": [
+   "む",
+   "ゆめ"
+  ]
+ },
+ {
+  "char": "名",
+  "grade": 1,
+  "strokeCount": 6,
+  "readings": [
+   "めい",
+   "みょう",
+   "な"
+  ]
+ },
+ {
+  "char": "命",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "めい",
+   "いのち"
+  ]
+ },
+ {
+  "char": "明",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "めい",
+   "みょう",
+   "あ.かり",
+   "あか.るい",
+   "あか.るむ",
+   "あか.らむ",
+   "あき.らか",
+   "あ.ける",
+   "あ.く",
+   "あ.くる",
+   "あ.かす"
+  ]
+ },
+ {
+  "char": "迷",
+  "grade": 5,
+  "strokeCount": 9,
+  "readings": [
+   "まよ.う"
+  ]
+ },
+ {
+  "char": "盟",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "めい"
+  ]
+ },
+ {
+  "char": "鳴",
+  "grade": 2,
+  "strokeCount": 14,
+  "readings": [
+   "めい",
+   "な.く",
+   "な.る",
+   "な.らす"
+  ]
+ },
+ {
+  "char": "面",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "めん"
+  ]
+ },
+ {
+  "char": "綿",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "めん",
+   "わた"
+  ]
+ },
+ {
+  "char": "模",
+  "grade": 6,
+  "strokeCount": 14,
+  "readings": [
+   "も",
+   "ぼ"
+  ]
+ },
+ {
+  "char": "毛",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "もう",
+   "け"
+  ]
+ },
+ {
+  "char": "目",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "もく",
+   "め"
+  ]
+ },
+ {
+  "char": "門",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "もん"
+  ]
+ },
+ {
+  "char": "問",
+  "grade": 3,
+  "strokeCount": 11,
+  "readings": [
+   "もん",
+   "と.う",
+   "と.い",
+   "とん"
+  ]
+ },
+ {
+  "char": "夜",
+  "grade": 2,
+  "strokeCount": 8,
+  "readings": [
+   "や",
+   "よ",
+   "よる"
+  ]
+ },
+ {
+  "char": "野",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "や",
+   "の"
+  ]
+ },
+ {
+  "char": "役",
+  "grade": 3,
+  "strokeCount": 7,
+  "readings": [
+   "やく"
+  ]
+ },
+ {
+  "char": "約",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "やく"
+  ]
+ },
+ {
+  "char": "訳",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "やく",
+   "わけ"
+  ]
+ },
+ {
+  "char": "薬",
+  "grade": 3,
+  "strokeCount": 16,
+  "readings": [
+   "やく",
+   "くすり"
+  ]
+ },
+ {
+  "char": "由",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "ゆ",
+   "ゆう"
+  ]
+ },
+ {
+  "char": "油",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "ゆ",
+   "あぶら"
+  ]
+ },
+ {
+  "char": "輸",
+  "grade": 5,
+  "strokeCount": 16,
+  "readings": [
+   "ゆ"
+  ]
+ },
+ {
+  "char": "友",
+  "grade": 2,
+  "strokeCount": 4,
+  "readings": [
+   "ゆう",
+   "とも"
+  ]
+ },
+ {
+  "char": "有",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "ゆう",
+   "あ.る"
+  ]
+ },
+ {
+  "char": "勇",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "ゆう",
+   "いさ.む"
+  ]
+ },
+ {
+  "char": "郵",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "ゆう"
+  ]
+ },
+ {
+  "char": "遊",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "ゆう",
+   "あそ.ぶ"
+  ]
+ },
+ {
+  "char": "優",
+  "grade": 6,
+  "strokeCount": 17,
+  "readings": [
+   "ゆう"
+  ]
+ },
+ {
+  "char": "予",
+  "grade": 3,
+  "strokeCount": 4,
+  "readings": [
+   "よ"
+  ]
+ },
+ {
+  "char": "余",
+  "grade": 5,
+  "strokeCount": 7,
+  "readings": [
+   "よ",
+   "あま.る",
+   "あま.す"
+  ]
+ },
+ {
+  "char": "預",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "よ",
+   "あず.ける",
+   "あず.かる"
+  ]
+ },
+ {
+  "char": "幼",
+  "grade": 6,
+  "strokeCount": 5,
+  "readings": [
+   "よう",
+   "おさな.い"
+  ]
+ },
+ {
+  "char": "用",
+  "grade": 2,
+  "strokeCount": 5,
+  "readings": [
+   "よう",
+   "もち.いる"
+  ]
+ },
+ {
+  "char": "羊",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "よう",
+   "ひつじ"
+  ]
+ },
+ {
+  "char": "洋",
+  "grade": 3,
+  "strokeCount": 9,
+  "readings": [
+   "よう"
+  ]
+ },
+ {
+  "char": "要",
+  "grade": 4,
+  "strokeCount": 9,
+  "readings": [
+   "よう",
+   "かなめ"
+  ]
+ },
+ {
+  "char": "容",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "よう"
+  ]
+ },
+ {
+  "char": "葉",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "よう",
+   "は"
+  ]
+ },
+ {
+  "char": "陽",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "よう"
+  ]
+ },
+ {
+  "char": "様",
+  "grade": 3,
+  "strokeCount": 14,
+  "readings": [
+   "よう",
+   "さま"
+  ]
+ },
+ {
+  "char": "養",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "よう",
+   "やしな.う"
+  ]
+ },
+ {
+  "char": "曜",
+  "grade": 2,
+  "strokeCount": 18,
+  "readings": [
+   "よう"
+  ]
+ },
+ {
+  "char": "浴",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "よく",
+   "あ.びる",
+   "あ.びせる"
+  ]
+ },
+ {
+  "char": "欲",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "よく"
+  ]
+ },
+ {
+  "char": "翌",
+  "grade": 6,
+  "strokeCount": 11,
+  "readings": [
+   "よく"
+  ]
+ },
+ {
+  "char": "来",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "らい",
+   "く.る"
+  ]
+ },
+ {
+  "char": "落",
+  "grade": 3,
+  "strokeCount": 12,
+  "readings": [
+   "らく",
+   "お.ちる",
+   "お.とす"
+  ]
+ },
+ {
+  "char": "乱",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "らん",
+   "みだ.れる",
+   "みだ.す"
+  ]
+ },
+ {
+  "char": "卵",
+  "grade": 6,
+  "strokeCount": 7,
+  "readings": [
+   "たまご"
+  ]
+ },
+ {
+  "char": "覧",
+  "grade": 6,
+  "strokeCount": 17,
+  "readings": [
+   "らん"
+  ]
+ },
+ {
+  "char": "利",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "り"
+  ]
+ },
+ {
+  "char": "里",
+  "grade": 2,
+  "strokeCount": 7,
+  "readings": [
+   "り",
+   "さと"
+  ]
+ },
+ {
+  "char": "理",
+  "grade": 2,
+  "strokeCount": 11,
+  "readings": [
+   "り"
+  ]
+ },
+ {
+  "char": "裏",
+  "grade": 6,
+  "strokeCount": 13,
+  "readings": [
+   "うら"
+  ]
+ },
+ {
+  "char": "陸",
+  "grade": 4,
+  "strokeCount": 11,
+  "readings": [
+   "りく"
+  ]
+ },
+ {
+  "char": "立",
+  "grade": 1,
+  "strokeCount": 5,
+  "readings": [
+   "りつ",
+   "た.つ",
+   "た.てる"
+  ]
+ },
+ {
+  "char": "律",
+  "grade": 6,
+  "strokeCount": 9,
+  "readings": [
+   "りつ"
+  ]
+ },
+ {
+  "char": "略",
+  "grade": 5,
+  "strokeCount": 11,
+  "readings": [
+   "りゃく"
+  ]
+ },
+ {
+  "char": "流",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "りゅう",
+   "なが.れる",
+   "なが.す"
+  ]
+ },
+ {
+  "char": "留",
+  "grade": 5,
+  "strokeCount": 10,
+  "readings": [
+   "りゅう",
+   "る",
+   "と.める",
+   "と.まる"
+  ]
+ },
+ {
+  "char": "旅",
+  "grade": 3,
+  "strokeCount": 10,
+  "readings": [
+   "りょ",
+   "たび"
+  ]
+ },
+ {
+  "char": "両",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "りょう"
+  ]
+ },
+ {
+  "char": "良",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "りょう",
+   "よ.い"
+  ]
+ },
+ {
+  "char": "料",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "りょう"
+  ]
+ },
+ {
+  "char": "量",
+  "grade": 4,
+  "strokeCount": 12,
+  "readings": [
+   "りょう",
+   "はか.る"
+  ]
+ },
+ {
+  "char": "領",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "りょう"
+  ]
+ },
+ {
+  "char": "力",
+  "grade": 1,
+  "strokeCount": 2,
+  "readings": [
+   "りょく",
+   "りき",
+   "ちから"
+  ]
+ },
+ {
+  "char": "緑",
+  "grade": 3,
+  "strokeCount": 14,
+  "readings": [
+   "りょく",
+   "みどり"
+  ]
+ },
+ {
+  "char": "林",
+  "grade": 1,
+  "strokeCount": 8,
+  "readings": [
+   "りん",
+   "はやし"
+  ]
+ },
+ {
+  "char": "輪",
+  "grade": 4,
+  "strokeCount": 15,
+  "readings": [
+   "りん",
+   "わ"
+  ]
+ },
+ {
+  "char": "臨",
+  "grade": 6,
+  "strokeCount": 18,
+  "readings": [
+   "りん"
+  ]
+ },
+ {
+  "char": "類",
+  "grade": 4,
+  "strokeCount": 18,
+  "readings": [
+   "るい",
+   "たぐ.い"
+  ]
+ },
+ {
+  "char": "令",
+  "grade": 4,
+  "strokeCount": 5,
+  "readings": [
+   "れい"
+  ]
+ },
+ {
+  "char": "礼",
+  "grade": 3,
+  "strokeCount": 5,
+  "readings": [
+   "れい"
+  ]
+ },
+ {
+  "char": "冷",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "れい",
+   "つめ.たい",
+   "ひ.える",
+   "ひ.や",
+   "ひ.やす",
+   "ひ.やかす",
+   "さ.める",
+   "さ.ます"
+  ]
+ },
+ {
+  "char": "例",
+  "grade": 4,
+  "strokeCount": 8,
+  "readings": [
+   "れい",
+   "たと.える"
+  ]
+ },
+ {
+  "char": "歴",
+  "grade": 5,
+  "strokeCount": 14,
+  "readings": [
+   "れき"
+  ]
+ },
+ {
+  "char": "列",
+  "grade": 3,
+  "strokeCount": 6,
+  "readings": [
+   "れつ"
+  ]
+ },
+ {
+  "char": "連",
+  "grade": 4,
+  "strokeCount": 10,
+  "readings": [
+   "れん",
+   "つら.なる",
+   "つら.ねる",
+   "つ.れる"
+  ]
+ },
+ {
+  "char": "練",
+  "grade": 3,
+  "strokeCount": 14,
+  "readings": [
+   "れん",
+   "ね.る"
+  ]
+ },
+ {
+  "char": "路",
+  "grade": 3,
+  "strokeCount": 13,
+  "readings": [
+   "ろ",
+   "じ"
+  ]
+ },
+ {
+  "char": "老",
+  "grade": 4,
+  "strokeCount": 6,
+  "readings": [
+   "ろう",
+   "お.いる"
+  ]
+ },
+ {
+  "char": "労",
+  "grade": 4,
+  "strokeCount": 7,
+  "readings": [
+   "ろう"
+  ]
+ },
+ {
+  "char": "朗",
+  "grade": 6,
+  "strokeCount": 10,
+  "readings": [
+   "ろう"
+  ]
+ },
+ {
+  "char": "六",
+  "grade": 1,
+  "strokeCount": 4,
+  "readings": [
+   "ろく",
+   "む",
+   "む.つ",
+   "むっ.つ",
+   "むい"
+  ]
+ },
+ {
+  "char": "録",
+  "grade": 4,
+  "strokeCount": 16,
+  "readings": [
+   "ろく"
+  ]
+ },
+ {
+  "char": "論",
+  "grade": 6,
+  "strokeCount": 15,
+  "readings": [
+   "ろん"
+  ]
+ },
+ {
+  "char": "和",
+  "grade": 3,
+  "strokeCount": 8,
+  "readings": [
+   "わ"
+  ]
+ },
+ {
+  "char": "話",
+  "grade": 2,
+  "strokeCount": 13,
+  "readings": [
+   "わ",
+   "はな.す",
+   "はなし"
+  ]
+ }
+]
