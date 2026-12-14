@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { canFormReading, checkData } from '../../scripts/lib/check.mjs'
-import { mergeAvailable } from '../../scripts/build-grades.mjs'
+import { readFileSync } from 'node:fs'
+import { buildGradeData, mergeAvailable } from '../../scripts/build-grades.mjs'
 import { JUKUJIKUN } from '../../scripts/lib/jukujikun.mjs'
 
 type Seg = { t: string; r?: string; target?: true }
@@ -167,6 +168,16 @@ describe('checkData: errors', () => {
     expect(withSegs('今', [{ t: '今', r: 'きょ', target: true }, { t: '日', r: 'う' }], 'きょ')).toHaveLength(1)
   })
 
+  it('date words that are not 付表 pass (七日 なの+か, 十日 とお+か)', () => {
+    const more = [...extra, k('七', 1, ['しち', 'なの'])]
+    const ex = baseExamples()
+    ex.push({ id: 'x-1', char: '七', targetReading: 'なの', segments: [T('七', 'なの'), { t: '日', r: 'か' }] })
+    ex.push({ id: 'x-2', char: '十', targetReading: 'とお', segments: [T('十', 'とお'), { t: '日', r: 'か' }] })
+    const { errors } = checkData({ master: [...master, ...more], grade: 1, examples: ex })
+    expect(errors.filter((e) => e.id === 'x-1')).toEqual([])
+    expect(rules(errors, 'jukujikun')).toEqual([])
+  })
+
   it('okurigana must match the text after the target', () => {
     const ok = baseExamples()
     expect(rules(run(ok).errors, 'okurigana-mismatch')).toEqual([])
@@ -271,7 +282,57 @@ describe('JUKUJIKUN list', () => {
   })
 })
 
+describe('quiz-exclude', () => {
+  const runEx = (examples: Ex[], exclude: Record<string, string[]>) =>
+    checkData({ master, grade: 1, examples, exclude })
+
+  it('does not require coverage of an excluded reading', () => {
+    const ex = baseExamples().filter((e) => e.id !== '1-日-2')
+    expect(rules(runEx(ex, {}).errors, 'reading-uncovered')).toHaveLength(1)
+    expect(rules(runEx(ex, { 日: ['ひ'] }).errors, 'reading-uncovered')).toEqual([])
+  })
+
+  it('errors when an example targets an excluded reading', () => {
+    const { errors } = runEx(baseExamples(), { 日: ['ひ'] })
+    expect(rules(errors, 'excluded-reading').map((x) => x.id)).toEqual(['1-日-2'])
+  })
+
+  it('errors when an excluded reading is not in the master', () => {
+    const { errors } = runEx(baseExamples(), { 日: ['ぬ'], 猫: ['ねこ'] })
+    expect(rules(errors, 'exclude-unknown-reading').map((x) => x.id).sort()).toEqual(['日', '猫'])
+  })
+
+  it('build-grades moves excluded readings to extraReadings', () => {
+    const data = buildGradeData(master, 1, [], { 一: ['いち'], 上: ['あ.がる'] })
+    const one = data.kanji.find((x) => x.char === '一')!
+    expect(one.readings).toEqual(['ひと'])
+    expect(one.extraReadings).toEqual(['いち'])
+    expect(data.kanji.find((x) => x.char === '上')?.extraReadings).toEqual(['あ.がる'])
+    expect(data.kanji.find((x) => x.char === '日')).not.toHaveProperty('extraReadings')
+  })
+
+  it('the shipped quiz-exclude.json only names readings that exist in the master', () => {
+    const real = JSON.parse(readFileSync('data/source/kanji-master.json', 'utf8'))
+    const exclude = JSON.parse(readFileSync('data/source/quiz-exclude.json', 'utf8'))
+    for (const [c, rs] of Object.entries(exclude as Record<string, string[]>)) {
+      const m = real.find((x: { char: string }) => x.char === c)
+      for (const r of rs) expect(m?.readings, `${c} ${r}`).toContain(r)
+    }
+  })
+
+  it('malformed: non-string r or targetReading', () => {
+    const ex = baseExamples() as any[]
+    ex.push({ id: 'bad-r', char: '一', targetReading: 'いち', segments: [{ t: '一', r: 5, target: true }] })
+    ex.push({ id: 'bad-tr', char: '一', targetReading: 7, segments: [{ t: '一', r: 'いち', target: true }] })
+    expect(rules(run(ex).errors, 'malformed').map((x) => x.id)).toEqual(['bad-r', 'bad-tr'])
+  })
+})
+
 describe('grades.json available', () => {
+  it('drops grades whose grade{n}.json no longer exists', () => {
+    expect(mergeAvailable([1, 2], [3], (g) => g !== 2)).toEqual([1, 3])
+  })
+
   it('keeps earlier builds and adds the grade just built, sorted and unique', () => {
     expect(mergeAvailable([], [])).toEqual([])
     expect(mergeAvailable([2], [1])).toEqual([1, 2])

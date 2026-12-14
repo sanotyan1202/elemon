@@ -177,3 +177,16 @@ describe('なぞり書き', () => {
     expect(screen.getByText('さん')).toBeInTheDocument()
   })
 })
+
+test('quiz-exclude readings (extraReadings) are shown after the normal readings', async () => {
+  window.location.hash = '#/practice/1/%E4%B8%80'
+  const store = await openStore('test-practice-' + Math.random())
+  const data = {
+    grade: 1 as const,
+    kanji: [{ char: '一', grade: 1 as const, readings: ['いち', 'ひと'], extraReadings: ['いつ'], strokeCount: 1 }],
+    examples: [],
+  }
+  render(<App context={makeTestContext(store, { loadGrade: async () => data, gradeMap: { 一: 1 }, rng: seededRng(7) })} />)
+  await screen.findByText('いつ', { selector: 'li' })
+  expect([...document.querySelectorAll('.readings li')].map((li) => li.textContent)).toEqual(['いち', 'ひと', 'いつ'])
+})

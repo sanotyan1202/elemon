@@ -37,6 +37,9 @@ function parseKanji(v: any): KanjiEntry {
   if (!Array.isArray(v.readings) || v.readings.some((r: unknown) => typeof r !== 'string')) {
     fail(`kanji ${v.char}: readings must be strings`)
   }
+  if (v.extraReadings !== undefined && (!Array.isArray(v.extraReadings) || v.extraReadings.some((r: unknown) => typeof r !== 'string'))) {
+    fail(`kanji ${v.char}: extraReadings must be strings`)
+  }
   if (typeof v.strokeCount !== 'number' || v.strokeCount < 1) fail(`kanji ${v.char}: bad strokeCount`)
   return v as KanjiEntry
 }

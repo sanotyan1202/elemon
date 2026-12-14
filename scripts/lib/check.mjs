@@ -90,21 +90,32 @@ const isValidExample = (ex) =>
   ex &&
   typeof ex === 'object' &&
   typeof ex.char === 'string' &&
+  typeof ex.targetReading === 'string' &&
   Array.isArray(ex.segments) &&
-  ex.segments.every((s) => s && typeof s.t === 'string')
+  ex.segments.every((s) => s && typeof s.t === 'string' && (s.r === undefined || typeof s.r === 'string'))
 
 /**
  * @param {{master: {char:string, grade:number, strokeCount:number, readings:string[]}[], grade: number, examples: any[]}} input
  *   master = the full 1,026 list; examples = the sentences of `grade`
  * @returns {{errors: {id:string, rule:string, detail:string}[], reviews: {id:string, rule:string, detail:string}[]}}
  */
-export function checkData({ master, grade, examples }) {
+export function checkData({ master, grade, examples, exclude = {} }) {
   const errors = []
   const reviews = []
   const err = (id, rule, detail) => errors.push({ id, rule, detail })
   const rev = (id, rule, detail) => reviews.push({ id, rule, detail })
   const byChar = new Map(master.map((k) => [k.char, k]))
   const seen = new Set()
+  const excluded = (char) => new Set(exclude[char] ?? [])
+
+  // quiz-exclude.json: every excluded reading must exist in the master
+  for (const [char, list] of Object.entries(exclude)) {
+    const k = byChar.get(char)
+    if (k && k.grade !== grade) continue // reported when that grade is checked
+    for (const r of list) {
+      if (!k || !k.readings.includes(r)) err(char, 'exclude-unknown-reading', `quiz-exclude の ${r} が master の ${char} にない`)
+    }
+  }
 
   const valid = []
   for (const ex of examples) {
@@ -130,7 +141,11 @@ export function checkData({ master, grade, examples }) {
       if (target.r !== ex.targetReading) {
         err(id, 'target-reading-mismatch', `target.r=${target.r} と targetReading=${ex.targetReading} が違う`)
       }
-      if (kanji && !canForm(kanji, ex)) {
+      const formable = kanji ? kanji.readings.filter((r) => canFormReading(r, ex.targetReading, ex.okurigana, ex.allowSoundChange === true)) : []
+      const ex0 = excluded(ex.char)
+      if (formable.length && formable.every((r) => ex0.has(r))) {
+        err(id, 'excluded-reading', `${ex.char} の ${formable.join('・')} は quiz-exclude に入っている読み`)
+      } else if (kanji && !canForm(kanji, ex)) {
         const form = ex.okurigana ? `${ex.targetReading}+${ex.okurigana}` : ex.targetReading
         const soundHint = ex.allowSoundChange ? '' : '（音の変化なら allowSoundChange: true）'
         err(id, 'reading-not-in-kanji', `${ex.char} の読み ${kanji.readings.join('・')} から ${form} が作れない${soundHint}`)
@@ -178,8 +193,9 @@ export function checkData({ master, grade, examples }) {
   // every elementary reading of every kanji of this grade needs at least one example
   for (const k of master.filter((m) => m.grade === grade)) {
     const mine = valid.filter((e) => e.char === k.char)
+    const skip = excluded(k.char)
     const missing = k.readings.filter(
-      (r) => !mine.some((e) => canFormReading(r, e.targetReading, e.okurigana, e.allowSoundChange === true)),
+      (r) => !skip.has(r) && !mine.some((e) => canFormReading(r, e.targetReading, e.okurigana, e.allowSoundChange === true)),
     )
     if (missing.length) err(k.char, 'reading-uncovered', `例文のない読み: ${missing.join('・')}`)
   }

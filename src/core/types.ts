@@ -22,6 +22,8 @@ export interface KanjiEntry {
   char: string
   grade: Grade
   readings: string[]
+  /** クイズには出さないが、練習の一覧には見せる読み（data/source/quiz-exclude.json） */
+  extraReadings?: string[]
   strokeCount: number
 }
 export interface GradeData {

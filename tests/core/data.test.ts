@@ -49,6 +49,13 @@ describe('parseGradeData', () => {
     d.examples[0].segments.push({ t: '山' })
     expect(() => parseGradeData(d)).toThrow(/needs r/)
   })
+  it('validates extraReadings', () => {
+    const d = clone()
+    d.kanji[0].extraReadings = ['いつ']
+    expect(() => parseGradeData(d)).not.toThrow()
+    d.kanji[0].extraReadings = [1]
+    expect(() => parseGradeData(d)).toThrow(/extraReadings/)
+  })
   it('accepts a kanji segment that has r', () => {
     const d = clone()
     d.examples[0].segments.push({ t: '山', r: 'やま' })

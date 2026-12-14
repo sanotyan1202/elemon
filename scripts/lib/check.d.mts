@@ -15,7 +15,7 @@ export function canFormReading(
   okurigana?: string,
   allowSoundChange?: boolean,
 ): boolean
-export function checkData(input: { master: MasterKanji[]; grade: number; examples: unknown[] }): {
+export function checkData(input: { master: MasterKanji[]; grade: number; examples: unknown[]; exclude?: Record<string, string[]> }): {
   errors: Finding[]
   reviews: Finding[]
 }

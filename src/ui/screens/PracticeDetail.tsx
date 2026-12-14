@@ -99,7 +99,7 @@ function Detail({ grade, char }: { grade: Grade; char: string }) {
       <p className="kanji-big" aria-label={`かんじ ${kanji.char}`}>{kanji.char}</p>
       <h2>よみかた</h2>
       <ul className="readings">
-        {kanji.readings.map((r) => (
+        {[...kanji.readings, ...(kanji.extraReadings ?? [])].map((r) => (
           <li key={r}>{displayReading(r)}</li>
         ))}
       </ul>
