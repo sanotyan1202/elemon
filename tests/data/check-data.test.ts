@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canFormReading, checkData } from '../../scripts/lib/check.mjs'
+import { mergeAvailable } from '../../scripts/build-grades.mjs'
 import { JUKUJIKUN } from '../../scripts/lib/jukujikun.mjs'
 
 type Seg = { t: string; r?: string; target?: true }
@@ -147,6 +148,43 @@ describe('checkData: errors', () => {
     expect(hit[0].detail).toContain('一人')
   })
 
+  const extra = [k('中', 1, ['ちゅう']), k('二', 1, ['に']), k('十', 1, ['じゅう']), k('大', 1, ['だい']), k('数', 2, ['すう']), k('今', 2, ['こん'])]
+  const withSegs = (char: string, segments: Seg[], targetReading: string) => {
+    const ex = baseExamples()
+    ex.push({ id: 'x-1', char, targetReading, segments })
+    return rules(run(ex, extra).errors, 'jukujikun').filter((e) => e.id === 'x-1')
+  }
+
+  it('jukujikun is judged by reading: ついたち is an error, いちにちじゅう / にじゅうにん / おおにんずう pass', () => {
+    expect(withSegs('一', [T('一', 'ついたち'), { t: '日', r: '' }], 'ついたち')).toHaveLength(1)
+    expect(withSegs('一', [{ t: '一', r: 'つい', target: true }, { t: '日', r: 'たち' }], 'つい')).toHaveLength(1)
+    expect(withSegs('一', [T('一', 'いち'), { t: '日', r: 'にち' }, { t: '中', r: 'じゅう' }], 'いち')).toEqual([])
+    expect(withSegs('十', [{ t: '二', r: 'に' }, T('十', 'じゅう'), { t: '人', r: 'にん' }], 'じゅう')).toEqual([])
+    expect(withSegs('大', [{ t: '大', r: 'おお', target: true }, { t: '人', r: 'にん' }, { t: '数', r: 'ずう' }], 'おお')).toEqual([])
+  })
+
+  it('今日 read きょう is an error', () => {
+    expect(withSegs('今', [{ t: '今', r: 'きょ', target: true }, { t: '日', r: 'う' }], 'きょ')).toHaveLength(1)
+  })
+
+  it('okurigana must match the text after the target', () => {
+    const ok = baseExamples()
+    expect(rules(run(ok).errors, 'okurigana-mismatch')).toEqual([])
+    const bad = baseExamples()
+    bad[5].segments = [T('上', 'あ'), { t: 'げた' }]
+    expect(rules(run(bad).errors, 'okurigana-mismatch').map((x) => x.id)).toEqual(['1-上-2'])
+  })
+
+  it('malformed segments are an ERROR, not a crash', () => {
+    const ex = baseExamples() as any[]
+    ex.push({ id: 'bad-1', char: '一', targetReading: 'いち' })
+    ex.push({ id: 'bad-2', char: '一', targetReading: 'いち', segments: 'x' })
+    ex.push({ id: 'bad-3', char: '一', targetReading: 'いち', segments: [null] })
+    ex.push(null)
+    const { errors } = run(ex)
+    expect(rules(errors, 'malformed').map((x) => x.id)).toEqual(['bad-1', 'bad-2', 'bad-3', '?'])
+  })
+
   it('jukujikun elsewhere in the sentence (not containing target) is not flagged', () => {
     const ex = baseExamples()
     ex[7].segments = [T('日', 'ひ'), { t: 'に' }, { t: '一', r: 'ひと' }, { t: '人', r: 'り' }]
@@ -227,8 +265,17 @@ describe('canFormReading', () => {
 describe('JUKUJIKUN list', () => {
   it('contains the common 付表 words and no duplicates', () => {
     for (const w of ['今日', '明日', '昨日', '上手', '下手', '大人', '一人', '二人', '七夕', '時計', '眼鏡', '友達', '部屋', '真っ赤', '真っ青', '八百屋', '迷子', '博士']) {
-      expect(JUKUJIKUN, w).toContain(w)
+      expect(JUKUJIKUN.map((e) => e.word), w).toContain(w)
     }
-    expect(new Set(JUKUJIKUN).size).toBe(JUKUJIKUN.length)
+    expect(new Set(JUKUJIKUN.map((e) => `${e.word}/${e.reading}`)).size).toBe(JUKUJIKUN.length)
+  })
+})
+
+describe('grades.json available', () => {
+  it('keeps earlier builds and adds the grade just built, sorted and unique', () => {
+    expect(mergeAvailable([], [])).toEqual([])
+    expect(mergeAvailable([2], [1])).toEqual([1, 2])
+    expect(mergeAvailable([1, 2], [2])).toEqual([1, 2])
+    expect(mergeAvailable([9, 'x'] as any, [3])).toEqual([3])
   })
 })

@@ -65,18 +65,33 @@ const sentenceText = (ex) => ex.segments.map((s) => s.t).join('')
 function jukujikunHit(ex) {
   let pos = 0
   let targetPos = -1
+  const spans = []
   for (const s of ex.segments) {
     if (s.target) targetPos = pos
+    spans.push({ start: pos, end: pos + s.t.length, reading: s.r ?? s.t })
     pos += s.t.length
   }
   const text = sentenceText(ex)
-  for (const w of JUKUJIKUN) {
-    for (let i = text.indexOf(w); i >= 0; i = text.indexOf(w, i + 1)) {
-      if (targetPos >= i && targetPos < i + w.length) return w
+  for (const { word, reading } of JUKUJIKUN) {
+    for (let i = text.indexOf(word); i >= 0; i = text.indexOf(word, i + 1)) {
+      if (targetPos < i || targetPos >= i + word.length) continue
+      // the reading of the span as written in this sentence
+      const read = spans
+        .filter((sp) => sp.start < i + word.length && sp.end > i)
+        .map((sp) => sp.reading)
+        .join('')
+      if (read.includes(reading)) return `${word}(${reading})`
     }
   }
   return undefined
 }
+
+const isValidExample = (ex) =>
+  ex &&
+  typeof ex === 'object' &&
+  typeof ex.char === 'string' &&
+  Array.isArray(ex.segments) &&
+  ex.segments.every((s) => s && typeof s.t === 'string')
 
 /**
  * @param {{master: {char:string, grade:number, strokeCount:number, readings:string[]}[], grade: number, examples: any[]}} input
@@ -91,7 +106,13 @@ export function checkData({ master, grade, examples }) {
   const byChar = new Map(master.map((k) => [k.char, k]))
   const seen = new Set()
 
+  const valid = []
   for (const ex of examples) {
+    if (!isValidExample(ex)) {
+      err(ex && typeof ex === 'object' && ex.id !== undefined ? String(ex.id) : '?', 'malformed', 'char / segments の形が不正')
+      continue
+    }
+    valid.push(ex)
     const id = ex.id
     if (seen.has(id)) err(id, 'duplicate-id', `ID が重複している`)
     seen.add(id)
@@ -113,6 +134,13 @@ export function checkData({ master, grade, examples }) {
         const form = ex.okurigana ? `${ex.targetReading}+${ex.okurigana}` : ex.targetReading
         const soundHint = ex.allowSoundChange ? '' : '（音の変化なら allowSoundChange: true）'
         err(id, 'reading-not-in-kanji', `${ex.char} の読み ${kanji.readings.join('・')} から ${form} が作れない${soundHint}`)
+      }
+      if (ex.okurigana) {
+        const idx = ex.segments.findIndex((s) => s.target)
+        const after = ex.segments.slice(idx + 1).map((s) => s.t).join('')
+        if (!after.startsWith(ex.okurigana)) {
+          err(id, 'okurigana-mismatch', `target の後ろの文字 "${after}" が okurigana "${ex.okurigana}" で始まらない`)
+        }
       }
       const word = jukujikunHit(ex)
       if (word) err(id, 'jukujikun', `熟字訓: ${word}`)
@@ -149,7 +177,7 @@ export function checkData({ master, grade, examples }) {
 
   // every elementary reading of every kanji of this grade needs at least one example
   for (const k of master.filter((m) => m.grade === grade)) {
-    const mine = examples.filter((e) => e.char === k.char)
+    const mine = valid.filter((e) => e.char === k.char)
     const missing = k.readings.filter(
       (r) => !mine.some((e) => canFormReading(r, e.targetReading, e.okurigana, e.allowSoundChange === true)),
     )

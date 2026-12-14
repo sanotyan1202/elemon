@@ -5,7 +5,7 @@
 // - public/data/kanji-grades.json  char -> grade for ALL 1,026 kanji of the master
 // - public/data/grades.json        { "available": [grades that have an examples file] }
 // An examples file that fails check-data is not built.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { checkData, formatReport } from './lib/check.mjs'
 import { availableGrades, hasExamples, loadExamples, loadMaster, parseGradeArg } from './lib/io.mjs'
@@ -22,6 +22,20 @@ export function buildGradeData(master, grade, examples) {
 
 export function buildGradeMap(master) {
   return Object.fromEntries(master.map((k) => [k.char, k.grade]))
+}
+
+/** grades.json `available`: grades whose public/data/grade{n}.json was really built (earlier builds + this run). */
+export function mergeAvailable(previous, built) {
+  return [...new Set([...previous, ...built])].filter((g) => Number.isInteger(g) && g >= 1 && g <= 6).sort((a, b) => a - b)
+}
+
+function previousAvailable() {
+  try {
+    const v = JSON.parse(readFileSync(`${OUT}/grades.json`, 'utf8')).available
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
 }
 
 export function main(argv) {
@@ -45,7 +59,7 @@ export function main(argv) {
     console.log(`wrote ${OUT}/grade${g}.json`)
   }
   write('kanji-grades.json', buildGradeMap(master))
-  write('grades.json', { available: availableGrades() })
+  write('grades.json', { available: mergeAvailable(previousAvailable(), targets) })
   console.log(`wrote ${OUT}/kanji-grades.json (${master.length} kanji) and ${OUT}/grades.json`)
   return 0
 }

@@ -1,1 +1,1 @@
-export const JUKUJIKUN: string[]
+export const JUKUJIKUN: { word: string; reading: string }[]
