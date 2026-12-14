@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Point } from '../../../src/core/strokes'
-import { fitToTemplate, normalize, resample, strokeDistance } from '../../../src/core/handwriting/geometry'
+import {
+  endpointDistance,
+  endpointOverhang,
+  fitToTemplate,
+  normalize,
+  resample,
+  strokeDistance,
+  strokeLength,
+} from '../../../src/core/handwriting/geometry'
 
 describe('resample', () => {
   it('places n points evenly along the length', () => {
@@ -84,5 +92,51 @@ describe('fitToTemplate', () => {
   })
   it('returns [] strokes untouched for an empty template', () => {
     expect(fitToTemplate([[[0.1, 0.1]]], [])).toHaveLength(1)
+  })
+})
+
+describe('strokeLength', () => {
+  it('sums the segment lengths', () => {
+    expect(strokeLength([[0, 0], [3, 0], [3, 4]])).toBeCloseTo(7)
+    expect(strokeLength([[1, 1]])).toBe(0)
+  })
+})
+
+describe('endpointDistance', () => {
+  it('is the larger endpoint gap, using the closer of the two directions', () => {
+    const a: Point[] = [[0, 0], [1, 0]]
+    expect(endpointDistance(a, [[0, 0.1], [1, 0.3]])).toBeCloseTo(0.3)
+    // 向きが逆でも同じ
+    expect(endpointDistance(a, [[1, 0.3], [0, 0.1]])).toBeCloseTo(0.3)
+  })
+})
+
+describe('endpointOverhang', () => {
+  // 横線 y=0.3 と、その線から下へ伸びる縦線
+  const bar: Point[] = [[0.1, 0.3], [0.5, 0.3], [0.9, 0.3]]
+  const down = (top: number): Point[] => [[0.5, top], [0.5, 0.6], [0.5, 0.9]]
+
+  it('is positive when the end sticks out past the other stroke', () => {
+    expect(endpointOverhang(down(0.05), true, bar)).toBeCloseTo(0.25)
+  })
+
+  it('is negative when the end stops short of the other stroke', () => {
+    expect(endpointOverhang(down(0.4), true, bar)).toBeCloseTo(-0.1)
+  })
+
+  it('measures the far end too (the judge ignores far values)', () => {
+    expect(endpointOverhang(down(0.05), false, bar)).toBeCloseTo(-0.6)
+  })
+
+  it('is NaN when the end is beyond the ends of the other stroke', () => {
+    expect(endpointOverhang([[1.2, 0.1], [1.2, 0.9]], true, bar)).toBeNaN()
+  })
+
+  it('is NaN at a bend where the two sides disagree', () => {
+    // 「く」の字に折れた画の、折れ目の外側の点
+    const bent: Point[] = [[0.2, 0.2], [0.5, 0.5], [0.2, 0.8]]
+    // 端 (0.7,0.5) に最も近いのは折れ目 (0.5,0.5)。真ん中の点 (0.55,0.62) は
+    // 上の線から見ると反対側、下の線から見ると同じ側 → 決めない
+    expect(endpointOverhang([[0.7, 0.5], [0.55, 0.62], [0.4, 0.74]], true, bent)).toBeNaN()
   })
 })

@@ -1,7 +1,19 @@
 import type { Point } from '../strokes'
 import { assignMinCost } from './assign'
-import { MEAN_THRESHOLD, MIN_DRAWN_SIZE, RESAMPLE_POINTS, STROKE_THRESHOLD } from './config'
-import { normalize, resample, strokeDistance } from './geometry'
+import {
+  ENDPOINT_THRESHOLD,
+  LENGTH_RATIO_MIN,
+  LENGTH_RATIO_MIN_LEN,
+  MEAN_THRESHOLD,
+  MIN_DRAWN_SIZE,
+  OVERHANG_GAP,
+  OVERHANG_MIN,
+  OVERHANG_RANGE,
+  OVERHANG_TOUCH,
+  RESAMPLE_POINTS,
+  STROKE_THRESHOLD,
+} from './config'
+import { endpointGap, endpointOverhang, normalize, resample, strokeDistance, strokeLength } from './geometry'
 
 export interface JudgeResult {
   ok: boolean
@@ -37,8 +49,44 @@ export function judge(drawn: Point[][], template: Point[][]): JudgeResult {
   )
   const matches = assignMinCost(cost)
   const dists = matches.map((col, row) => cost[row][col])
-  const badStrokes = dists.flatMap((x, i) => (x > STROKE_THRESHOLD ? [i] : []))
+  // 書いた画を、対応した手本の画と同じ向きにそろえたもの（向きは問わないため）
+  const aligned = matches.map((col, row) => {
+    const reversed = endpointGap(t[row], d[col], true) < endpointGap(t[row], d[col], false)
+    return reversed ? [...d[col]].reverse() : d[col]
+  })
+  const badStrokes = dists.flatMap((x, row) =>
+    x > STROKE_THRESHOLD || !similarEnds(t[row], aligned[row]) || overhangDiffers(t, aligned, row) ? [row] : [],
+  )
   const mean = dists.reduce((a, b) => a + b, 0) / dists.length
   const ok = badStrokes.length === 0 && mean <= MEAN_THRESHOLD
   return { ok, reason: ok ? null : 'shape', badStrokes, matches }
+}
+
+/** 端の位置と長さが手本の画と合っているか（ds は ts と同じ向きにそろえ済み） */
+function similarEnds(ts: Point[], ds: Point[]): boolean {
+  // NaN を含む壊れた画は「合っていない」
+  if (!(endpointGap(ts, ds, false) <= ENDPOINT_THRESHOLD)) return false
+  const lt = strokeLength(ts)
+  const ld = strokeLength(ds)
+  const longer = Math.max(lt, ld)
+  return longer < LENGTH_RATIO_MIN_LEN || Math.min(lt, ld) / longer >= LENGTH_RATIO_MIN
+}
+
+/**
+ * 手本の画 row の両端について、ほかの画ごとに「突き抜け」を比べる。
+ * 片方が接している程度なのに、もう片方がはっきり突き抜けていれば true（午/牛・刀/力 など）。
+ */
+function overhangDiffers(t: Point[][], aligned: Point[][], row: number): boolean {
+  for (let j = 0; j < t.length; j++) {
+    if (j === row) continue
+    for (const atStart of [true, false]) {
+      const vt = endpointOverhang(t[row], atStart, t[j])
+      const vd = endpointOverhang(aligned[row], atStart, aligned[j])
+      if (!(Math.abs(vt) <= OVERHANG_RANGE && Math.abs(vd) <= OVERHANG_RANGE)) continue
+      const lo = Math.min(vt, vd)
+      const hi = Math.max(vt, vd)
+      if (lo > -OVERHANG_GAP && lo < OVERHANG_TOUCH && hi > OVERHANG_MIN) return true
+    }
+  }
+  return false
 }
