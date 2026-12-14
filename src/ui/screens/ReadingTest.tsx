@@ -54,6 +54,14 @@ function Loader({ grade }: { grade: Grade }) {
     )
   }
   if (!questions) return <main className="screen"><p>よみこみちゅう…</p></main>
+  if (questions.length === 0) {
+    return (
+      <main className="screen">
+        <Link className="back" to="/">ホームへ</Link>
+        <p className="notice">もんだいが まだ ないよ</p>
+      </main>
+    )
+  }
   return <Session grade={grade} questions={questions} />
 }
 
@@ -88,7 +96,9 @@ function Session({ grade, questions }: { grade: Grade; questions: SessionQuestio
     if (state.phase !== 'asking' || answeredIndex.current === state.index) return
     answeredIndex.current = state.index
     const correct = choice === correctReading
-    void store.recordAnswer(q.questionId, q.example.char, correct, Date.now())
+    store
+      .recordAnswer(q.questionId, q.example.char, 'read', correct, Date.now())
+      .catch((e) => console.warn('failed to record answer', e))
     dispatch({ type: 'answer', given: choice, correct })
   }
 

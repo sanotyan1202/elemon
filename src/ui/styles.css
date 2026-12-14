@@ -13,6 +13,7 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-height: 48px; padding: 10px 16px; border: 2px solid var(--line); border-radius: 12px;
   background: #fff; color: inherit; font: inherit; font-size: 1.25rem; text-decoration: none; cursor: pointer;
+  touch-action: manipulation;
 }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn small { font-size: 0.75rem; }
@@ -31,7 +32,8 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .result-list .ok .mark { color: var(--ok); }
 .result-list .ng .mark { color: var(--ng); }
 .records { list-style: none; padding: 0; }
-.records li { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }.kanji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+.records li { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.kanji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
 .kanji-cell { font-size: 1.75rem; min-width: 48px; min-height: 56px; padding: 4px; }
 .kanji-big { font-size: 6rem; line-height: 1.2; text-align: center; margin: 8px 0; }
 .readings { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }

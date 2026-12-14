@@ -121,6 +121,18 @@ test('3字だけのデータは3問で終わり 30てん / 30てん', async () =
   expect(await s.listTestRecords()).toHaveLength(1)
 })
 
+test('問題が0件なら もんだいが まだ ないよ と出て、記録は保存されない', async () => {
+  const empty: GradeData = { ...grade1Fixture, examples: [] }
+  const { store: s, user } = await setup(empty)
+  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await user.click(screen.getByRole('link', { name: '1ねん' }))
+  await user.click(screen.getByRole('link', { name: 'よみ' }))
+  expect(await screen.findByText('もんだいが まだ ないよ')).toBeInTheDocument()
+  expect(screen.queryByText(/もんめ/)).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'ホームへ' })).toBeInTheDocument()
+  expect(await s.listTestRecords()).toHaveLength(0)
+})
+
 test('StrictMode でも記録は1件だけ保存される', async () => {
   window.location.hash = '#/'
   const store = await openStore('test-strict-' + Math.random())
@@ -146,7 +158,7 @@ test('記録画面に保存済みの記録が出る / 無ければメッセー�
   expect(await screen.findByText('12/3 09:05')).toBeInTheDocument()
   expect(screen.getByText('1ねん')).toBeInTheDocument()
   expect(screen.getByText('よみ')).toBeInTheDocument()
-  expect(screen.getByText('70てん')).toBeInTheDocument()
+  expect(screen.getByText('70/100てん')).toBeInTheDocument()
 })
 
 test('きろくが のこせない環境ではホームに注意が出る', async () => {

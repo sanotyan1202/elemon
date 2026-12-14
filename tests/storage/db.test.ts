@@ -21,8 +21,8 @@ describe('openStore (IndexedDB)', () => {
   it('records wrong then right and reports weakness 0.5', async () => {
     const store = await openStore(uniqueName())
     expect(store.available).toBe(true)
-    await store.recordAnswer('q1', '日', false, 1000)
-    await store.recordAnswer('q1', '日', true, 2000)
+    await store.recordAnswer('q1', '日', 'read', false, 1000)
+    await store.recordAnswer('q1', '日', 'read', true, 2000)
     const stat = (await store.getStats(['q1', 'missing'])).get('q1')
     expect(stat).toMatchObject({ wrong: 1, right: 1, weakness: 0.5, lastCorrect: true, lastAt: 2000 })
     expect((await store.getStats(['missing'])).size).toBe(0)
@@ -38,8 +38,45 @@ describe('openStore (IndexedDB)', () => {
 
   it('keeps both updates for concurrent recordAnswer on the same id', async () => {
     const store = await openStore(uniqueName())
-    await Promise.all([store.recordAnswer('q1', '日', false, 1), store.recordAnswer('q1', '日', false, 2)])
+    await Promise.all([store.recordAnswer('q1', '日', 'read', false, 1), store.recordAnswer('q1', '日', 'read', false, 2)])
     expect((await store.getStats(['q1'])).get('q1')?.wrong).toBe(2)
+  })
+})
+
+describe('allStats', () => {
+  it('returns every stat with its type (IndexedDB)', async () => {
+    const store = await openStore(uniqueName())
+    expect(await store.allStats()).toEqual([])
+    await store.recordAnswer('a:read', '日', 'read', true, 1)
+    await store.recordAnswer('b:write', '月', 'write', false, 2)
+    const all = await store.allStats()
+    expect(all.map((s) => [s.id, s.char, s.type]).sort()).toEqual([
+      ['a:read', '日', 'read'],
+      ['b:write', '月', 'write'],
+    ])
+  })
+
+  it('returns every stat (memory fallback)', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(indexedDB, 'open').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    const store = await openStore(uniqueName())
+    await store.recordAnswer('a:read', '日', 'read', true, 1)
+    expect((await store.allStats()).map((s) => s.id)).toEqual(['a:read'])
+  })
+})
+
+describe('openStore (open timeout)', () => {
+  it('falls back to memory when open() never resolves', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    // 応答のないリクエストを返す（success/error が一切発火しない）
+    vi.spyOn(indexedDB, 'open').mockImplementation(() => ({}) as IDBOpenDBRequest)
+    const store = await openStore(uniqueName(), 30)
+    expect(store.available).toBe(false)
+    expect(warn).toHaveBeenCalled()
+    await store.recordAnswer('q1', '日', 'read', false, 1)
+    expect((await store.getStats(['q1'])).get('q1')?.wrong).toBe(1)
   })
 })
 
@@ -83,8 +120,8 @@ describe('openStore (IndexedDB unavailable)', () => {
     })
     const store = await openStore(uniqueName())
     expect(store.available).toBe(false)
-    await store.recordAnswer('q1', '日', false, 1)
-    await store.recordAnswer('q1', '日', true, 2)
+    await store.recordAnswer('q1', '日', 'read', false, 1)
+    await store.recordAnswer('q1', '日', 'read', true, 2)
     const stat = (await store.getStats(['q1'])).get('q1')
     expect(stat).toMatchObject({ wrong: 1, right: 1, weakness: 0.5 })
     await store.saveTestRecord(rec(1))

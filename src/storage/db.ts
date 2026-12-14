@@ -15,7 +15,9 @@ export interface TestRecord {
 export interface Store {
   available: boolean
   getStats(ids: string[]): Promise<Map<string, QuestionStat>>
-  recordAnswer(id: string, char: string, correct: boolean, now: number): Promise<QuestionStat>
+  recordAnswer(id: string, char: string, type: QuestionType, correct: boolean, now: number): Promise<QuestionStat>
+  /** 全問題の統計（弱点一覧などの後続機能用） */
+  allStats(): Promise<QuestionStat[]>
   saveTestRecord(r: TestRecord): Promise<void>
   listTestRecords(): Promise<TestRecord[]>
 }
@@ -27,6 +29,7 @@ interface Backend {
   getStats(ids: string[]): Promise<(QuestionStat | undefined)[]>
   /** 読み→更新→書きを不可分に行う */
   updateStat(id: string, fn: (cur: QuestionStat | undefined) => QuestionStat): Promise<QuestionStat>
+  allStats(): Promise<QuestionStat[]>
   addTest(r: TestRecord): Promise<void>
   allTests(): Promise<TestRecord[]>
 }
@@ -40,9 +43,10 @@ function createStore(backend: Backend, available: boolean): Store {
       for (const s of found) if (s) map.set(s.id, s)
       return map
     },
-    async recordAnswer(id, char, correct, now) {
-      return backend.updateStat(id, (cur) => applyAnswer(cur ?? emptyStat(id, char), correct, now))
+    async recordAnswer(id, char, type, correct, now) {
+      return backend.updateStat(id, (cur) => applyAnswer(cur ?? emptyStat(id, char, type), correct, now))
     },
+    allStats: () => backend.allStats(),
     async saveTestRecord(r) {
       await backend.addTest(r)
     },
@@ -63,6 +67,9 @@ function memoryBackend(): Backend {
     },
     async getStats(ids) {
       return ids.map((id) => stats.get(id))
+    },
+    async allStats() {
+      return [...stats.values()]
     },
     async updateStat(id, fn) {
       const next = fn(stats.get(id))
@@ -87,6 +94,7 @@ function dexieBackend(db: KanzyDb): Backend {
   return {
     getStat: (id) => db.stats.get(id),
     getStats: (ids) => db.stats.bulkGet(ids),
+    allStats: () => db.stats.toArray(),
     updateStat: (id, fn) =>
       db.transaction('rw', db.stats, async () => {
         const next = fn(await db.stats.get(id))
@@ -102,13 +110,20 @@ function dexieBackend(db: KanzyDb): Backend {
 
 const PROBE_ID = '__probe__'
 
-export async function openStore(name = 'kanzy'): Promise<Store> {
+const OPEN_TIMEOUT_MS = 3000
+
+export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Promise<Store> {
+  let timer: ReturnType<typeof setTimeout> | undefined
   try {
     const db = new Dexie(name) as KanzyDb
-    db.version(1).stores({ stats: 'id', tests: '++id, at' })
-    await db.open()
+    db.version(1).stores({ stats: 'id, char', tests: '++id, at' })
+    // open() が応答しない環境でアプリが固まらないよう時間切れでメモリに切り替える
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`IndexedDB open timed out after ${timeoutMs}ms`)), timeoutMs)
+    })
+    await Promise.race([db.open(), timeout])
     // 書き込めない環境（プライベートブラウズ等）を検出するための書き込み確認
-    await db.stats.put(emptyStat(PROBE_ID, ''))
+    await db.stats.put(emptyStat(PROBE_ID, '', 'read'))
     await db.stats.delete(PROBE_ID)
     // 永続ストレージを要求（ブラウザによる自動削除を避ける）。待たず、結果も問わない
     try {
@@ -120,5 +135,7 @@ export async function openStore(name = 'kanzy'): Promise<Store> {
   } catch (e) {
     console.warn('IndexedDB is unavailable; using in-memory store', e)
     return createStore(memoryBackend(), false)
+  } finally {
+    clearTimeout(timer)
   }
 }

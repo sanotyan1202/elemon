@@ -48,7 +48,7 @@ export default function Records() {
               <span>{formatAt(r.at)}</span>
               <span>{r.grade}ねん</span>
               <span>{r.type === 'read' ? 'よみ' : 'かき'}</span>
-              <strong>{r.score}てん</strong>
+              <strong>{r.score}/{r.max}てん</strong>
             </li>
           ))}
         </ul>

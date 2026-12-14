@@ -1,9 +1,11 @@
 import { WEAKNESS_RIGHT, WEAKNESS_WRONG, WEIGHT_FACTOR } from './config'
 import type { Rng } from './random'
+import type { QuestionType } from './types'
 
 export interface QuestionStat {
   id: string
   char: string
+  type: QuestionType
   wrong: number
   right: number
   weakness: number
@@ -11,8 +13,8 @@ export interface QuestionStat {
   lastAt: number | null
 }
 
-export function emptyStat(id: string, char: string): QuestionStat {
-  return { id, char, wrong: 0, right: 0, weakness: 0, lastCorrect: null, lastAt: null }
+export function emptyStat(id: string, char: string, type: QuestionType): QuestionStat {
+  return { id, char, type, wrong: 0, right: 0, weakness: 0, lastCorrect: null, lastAt: null }
 }
 
 export function applyAnswer(stat: QuestionStat, correct: boolean, now: number): QuestionStat {
@@ -22,7 +24,7 @@ export function applyAnswer(stat: QuestionStat, correct: boolean, now: number): 
 }
 
 export function weightOf(stat: QuestionStat | undefined): number {
-  return 1 + WEIGHT_FACTOR * (stat?.weakness ?? 0)
+  return 1 + WEIGHT_FACTOR * Math.max(0, stat?.weakness || 0)
 }
 
 export interface Candidate {
