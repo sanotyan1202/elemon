@@ -1,0 +1,234 @@
+import { describe, expect, it } from 'vitest'
+import { canFormReading, checkData } from '../../scripts/lib/check.mjs'
+import { JUKUJIKUN } from '../../scripts/lib/jukujikun.mjs'
+
+type Seg = { t: string; r?: string; target?: true }
+type Ex = {
+  id: string
+  char: string
+  segments: Seg[]
+  targetReading: string
+  okurigana?: string
+  allowSoundChange?: true
+}
+
+const k = (char: string, grade: number, readings: string[]) => ({ char, grade, strokeCount: 1, readings })
+
+const master = [
+  k('一', 1, ['いち', 'ひと']),
+  k('人', 1, ['じん', 'ひと']),
+  k('上', 1, ['じょう', 'あ.がる']),
+  k('日', 1, ['にち', 'ひ']),
+  k('校', 2, ['こう']),
+  k('学', 2, ['がく']),
+  k('先', 3, ['せん']),
+]
+
+const T = (t: string, r: string): Seg => ({ t, r, target: true })
+
+const baseExamples = (): Ex[] => [
+  { id: '1-一-1', char: '一', targetReading: 'いち', segments: [T('一', 'いち'), { t: 'ばんになった' }] },
+  { id: '1-一-2', char: '一', targetReading: 'ひと', segments: [T('一', 'ひと'), { t: 'つたべる' }] },
+  { id: '1-人-1', char: '人', targetReading: 'じん', segments: [T('人', 'じん'), { t: 'ぶつがでる' }] },
+  { id: '1-人-2', char: '人', targetReading: 'ひと', segments: [T('人', 'ひと'), { t: 'がいる' }] },
+  { id: '1-上-1', char: '上', targetReading: 'じょう', segments: [T('上', 'じょう'), { t: 'ずになる' }] },
+  {
+    id: '1-上-2',
+    char: '上',
+    targetReading: 'あ',
+    okurigana: 'がった',
+    segments: [T('上', 'あ'), { t: 'がった' }],
+  },
+  { id: '1-日-1', char: '日', targetReading: 'にち', segments: [T('日', 'にち'), { t: 'ようびだ' }] },
+  { id: '1-日-2', char: '日', targetReading: 'ひ', segments: [T('日', 'ひ'), { t: 'がのぼる' }] },
+]
+
+const run = (examples: Ex[], extraMaster: ReturnType<typeof k>[] = []) =>
+  checkData({ master: [...master, ...extraMaster], grade: 1, examples })
+
+const rules = (list: { id: string; rule: string; detail: string }[], rule: string) => list.filter((x) => x.rule === rule)
+
+describe('checkData: a clean set', () => {
+  it('has no errors', () => {
+    const { errors } = run(baseExamples())
+    expect(errors).toEqual([])
+  })
+  it('flags the 同音 of a shared reading as REVIEW only', () => {
+    const { reviews } = run(baseExamples())
+    const homo = rules(reviews, 'homophone')
+    expect(homo.map((x) => x.id).sort()).toEqual(['1-一-2', '1-人-2'])
+    expect(homo.find((x) => x.id === '1-一-2')?.detail).toBe('同音: 人')
+  })
+})
+
+describe('checkData: errors', () => {
+  it('char not in the grade', () => {
+    const ex = baseExamples()
+    ex.push({ id: '1-校-1', char: '校', targetReading: 'こう', segments: [T('校', 'こう')] })
+    const { errors } = run(ex)
+    expect(rules(errors, 'char-not-in-grade').map((x) => x.id)).toEqual(['1-校-1'])
+  })
+
+  it('duplicate id', () => {
+    const ex = baseExamples()
+    ex[1].id = ex[0].id
+    expect(rules(run(ex).errors, 'duplicate-id')).toHaveLength(1)
+  })
+
+  it('target segment count and length', () => {
+    const none = baseExamples()
+    none[0].segments = [{ t: '一', r: 'いち' }, { t: 'ばん' }]
+    expect(rules(run(none).errors, 'target-segment').map((x) => x.id)).toEqual(['1-一-1'])
+
+    const two = baseExamples()
+    two[0].segments = [T('一', 'いち'), T('一', 'いち')]
+    expect(rules(run(two).errors, 'target-segment').map((x) => x.id)).toEqual(['1-一-1'])
+
+    const long = baseExamples()
+    long[0].segments = [{ t: '一人', r: 'いち', target: true }]
+    expect(rules(run(long).errors, 'target-segment').map((x) => x.id)).toEqual(['1-一-1'])
+  })
+
+  it('target r differs from targetReading', () => {
+    const ex = baseExamples()
+    ex[0].segments = [T('一', 'いっ'), { t: 'ばん' }]
+    expect(rules(run(ex).errors, 'target-reading-mismatch').map((x) => x.id)).toEqual(['1-一-1'])
+  })
+
+  it('reading cannot be formed from the kanji readings', () => {
+    const ex = baseExamples()
+    ex[0].targetReading = 'いお'
+    ex[0].segments = [T('一', 'いお'), { t: 'ばん' }]
+    expect(rules(run(ex).errors, 'reading-not-in-kanji').map((x) => x.id)).toEqual(['1-一-1'])
+  })
+
+  it('okurigana reading needs okurigana; wrong okurigana is rejected', () => {
+    const none = baseExamples()
+    delete none[5].okurigana
+    expect(rules(run(none).errors, 'reading-not-in-kanji').map((x) => x.id)).toEqual(['1-上-2'])
+    const wrong = baseExamples()
+    wrong[5].okurigana = 'げた'
+    expect(rules(run(wrong).errors, 'reading-not-in-kanji').map((x) => x.id)).toEqual(['1-上-2'])
+  })
+
+  it('sound change only with allowSoundChange', () => {
+    const ex = baseExamples()
+    ex.push({ id: '1-日-3', char: '日', targetReading: 'にっ', segments: [T('日', 'にっ'), { t: 'きをかく' }] })
+    expect(rules(run(ex).errors, 'reading-not-in-kanji').map((x) => x.id)).toEqual(['1-日-3'])
+    ex[ex.length - 1].allowSoundChange = true
+    expect(rules(run(ex).errors, 'reading-not-in-kanji')).toEqual([])
+  })
+
+  it('kanji segment without r', () => {
+    const ex = baseExamples()
+    ex[0].segments = [T('一', 'いち'), { t: '番' }]
+    const { errors } = run(ex, [k('番', 1, ['ばん'])])
+    expect(rules(errors, 'missing-ruby').map((x) => x.id)).toEqual(['1-一-1'])
+  })
+
+  it('same kanji outside the target', () => {
+    const ex = baseExamples()
+    ex[0].segments = [T('一', 'いち'), { t: 'と' }, { t: '一', r: 'ひと' }]
+    expect(rules(run(ex).errors, 'same-char-elsewhere').map((x) => x.id)).toEqual(['1-一-1'])
+  })
+
+  it('kanji not in the master', () => {
+    const ex = baseExamples()
+    ex[0].segments = [T('一', 'いち'), { t: '猫', r: 'ねこ' }]
+    expect(rules(run(ex).errors, 'unknown-kanji').map((x) => x.id)).toEqual(['1-一-1'])
+  })
+
+  it('jukujikun containing the target', () => {
+    const ex = baseExamples()
+    ex[1].segments = [T('一', 'ひと'), { t: '人', r: 'り' }, { t: 'でいく' }]
+    const { errors } = run(ex)
+    const hit = rules(errors, 'jukujikun')
+    expect(hit.map((x) => x.id)).toEqual(['1-一-2'])
+    expect(hit[0].detail).toContain('一人')
+  })
+
+  it('jukujikun elsewhere in the sentence (not containing target) is not flagged', () => {
+    const ex = baseExamples()
+    ex[7].segments = [T('日', 'ひ'), { t: 'に' }, { t: '一', r: 'ひと' }, { t: '人', r: 'り' }]
+    expect(rules(run(ex).errors, 'jukujikun')).toEqual([])
+  })
+
+  it('a reading with 0 examples', () => {
+    const ex = baseExamples().filter((e) => e.id !== '1-日-2')
+    const cov = rules(run(ex).errors, 'reading-uncovered')
+    expect(cov).toHaveLength(1)
+    expect(cov[0].id).toBe('日')
+    expect(cov[0].detail).toContain('ひ')
+  })
+})
+
+describe('checkData: reviews', () => {
+  it('3+ above-grade kanji', () => {
+    const ex = baseExamples()
+    ex[0].segments = [
+      T('一', 'いち'),
+      { t: '校', r: 'こう' },
+      { t: '学', r: 'がく' },
+      { t: '先', r: 'せん' },
+    ]
+    const { errors, reviews } = run(ex)
+    expect(errors).toEqual([])
+    expect(rules(reviews, 'upper-grade-kanji').map((x) => x.id)).toEqual(['1-一-1'])
+  })
+
+  it('2 above-grade kanji is fine', () => {
+    const ex = baseExamples()
+    ex[0].segments = [T('一', 'いち'), { t: '校', r: 'こう' }, { t: '学', r: 'がく' }]
+    expect(rules(run(ex).reviews, 'upper-grade-kanji')).toEqual([])
+  })
+
+  it('longer than 20 characters', () => {
+    const ex = baseExamples()
+    ex[0].segments = [T('一', 'いち'), { t: 'あ'.repeat(20) }]
+    expect(rules(run(ex).reviews, 'too-long').map((x) => x.id)).toEqual(['1-一-1'])
+    ex[0].segments = [T('一', 'いち'), { t: 'あ'.repeat(19) }]
+    expect(rules(run(ex).reviews, 'too-long')).toEqual([])
+  })
+})
+
+describe('canFormReading', () => {
+  it('plain readings must match exactly', () => {
+    expect(canFormReading('ひと', 'ひと')).toBe(true)
+    expect(canFormReading('ひと', 'ひ')).toBe(false)
+    expect(canFormReading('ひと', 'ひと', 'り')).toBe(false)
+  })
+  it('okurigana readings compare the stem and require okurigana', () => {
+    expect(canFormReading('あ.がる', 'あ', 'がる')).toBe(true)
+    expect(canFormReading('あ.がる', 'あ', 'がった')).toBe(true)
+    expect(canFormReading('あ.がる', 'あ')).toBe(false)
+    expect(canFormReading('あ.がる', 'あ', 'げる')).toBe(false)
+    expect(canFormReading('あ.がる', 'う', 'がる')).toBe(false)
+  })
+  it('single-kana okurigana may conjugate freely', () => {
+    expect(canFormReading('か.く', 'か', 'いた')).toBe(true)
+    expect(canFormReading('み.る', 'み', 'た')).toBe(true)
+  })
+  it('sound change: dakuten/handakuten on the first kana, final つち く き to っ, nothing else', () => {
+    expect(canFormReading('かみ', 'がみ', undefined, true)).toBe(true)
+    expect(canFormReading('かみ', 'がみ')).toBe(false)
+    expect(canFormReading('はつ', 'ばつ', undefined, true)).toBe(true)
+    expect(canFormReading('はつ', 'ぱつ', undefined, true)).toBe(true)
+    expect(canFormReading('はつ', 'ぱっ', undefined, true)).toBe(true)
+    expect(canFormReading('にち', 'にっ', undefined, true)).toBe(true)
+    expect(canFormReading('がく', 'がっ', undefined, true)).toBe(true)
+    expect(canFormReading('いき', 'いっ', undefined, true)).toBe(true)
+    expect(canFormReading('こう', 'ごう', undefined, true)).toBe(true)
+    expect(canFormReading('かみ', 'かび', undefined, true)).toBe(false)
+    expect(canFormReading('かみ', 'ほみ', undefined, true)).toBe(false)
+    expect(canFormReading('しん', 'しっ', undefined, true)).toBe(false)
+  })
+})
+
+describe('JUKUJIKUN list', () => {
+  it('contains the common 付表 words and no duplicates', () => {
+    for (const w of ['今日', '明日', '昨日', '上手', '下手', '大人', '一人', '二人', '七夕', '時計', '眼鏡', '友達', '部屋', '真っ赤', '真っ青', '八百屋', '迷子', '博士']) {
+      expect(JUKUJIKUN, w).toContain(w)
+    }
+    expect(new Set(JUKUJIKUN).size).toBe(JUKUJIKUN.length)
+  })
+})

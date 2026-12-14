@@ -34,6 +34,26 @@ describe('parseGradeData', () => {
     d.examples[0].targetReading = 'ちがう'
     expect(() => parseGradeData(d)).toThrow(Error)
   })
+  it('throws when an example char is not in kanji', () => {
+    const d = clone()
+    d.kanji = d.kanji.filter((k: any) => k.char !== d.examples[0].char)
+    expect(() => parseGradeData(d)).toThrow(/not in kanji/)
+  })
+  it('throws on duplicate example ids', () => {
+    const d = clone()
+    d.examples[1].id = d.examples[0].id
+    expect(() => parseGradeData(d)).toThrow(/duplicate/)
+  })
+  it('throws when a segment with kanji has no r', () => {
+    const d = clone()
+    d.examples[0].segments.push({ t: '山' })
+    expect(() => parseGradeData(d)).toThrow(/needs r/)
+  })
+  it('accepts a kanji segment that has r', () => {
+    const d = clone()
+    d.examples[0].segments.push({ t: '山', r: 'やま' })
+    expect(() => parseGradeData(d)).not.toThrow()
+  })
 })
 
 describe('questionId', () => {

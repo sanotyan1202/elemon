@@ -12,6 +12,10 @@ export interface Example {
   char: string
   segments: Segment[]
   targetReading: string
+  /** 送り仮名つきの読みのとき、target の後ろに続く送り仮名（例: 上がった → 'がった'） */
+  okurigana?: string
+  /** 促音・連濁・半濁音など、読みの音の変化を許す */
+  allowSoundChange?: true
 }
 /** readings: 小学校で習う読み（ひらがな。音読みもひらがな） */
 export interface KanjiEntry {

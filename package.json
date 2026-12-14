@@ -10,7 +10,9 @@
     "test": "vitest run",
     "preview": "vite preview",
     "strokes": "node scripts/build-strokes.mjs",
-    "master": "node scripts/build-master.mjs"
+    "master": "node scripts/build-master.mjs",
+    "check-data": "node scripts/check-data.mjs",
+    "grades": "node scripts/build-grades.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

@@ -6,10 +6,13 @@ const fail = (msg: string): never => {
 
 const isGrade = (v: unknown): v is Grade => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 6
 
+const HAN = /\p{Script=Han}|々/u
+
 function parseSegment(v: any, where: string): Segment {
   if (!v || typeof v.t !== 'string') fail(`${where}: segment.t must be a string`)
   if (v.r !== undefined && typeof v.r !== 'string') fail(`${where}: segment.r must be a string`)
   if (v.target !== undefined && v.target !== true) fail(`${where}: segment.target must be true`)
+  if (HAN.test(v.t) && !v.r) fail(`${where}: segment "${v.t}" contains kanji and needs r`)
   return v as Segment
 }
 
@@ -44,7 +47,14 @@ export function parseGradeData(json: unknown): GradeData {
   if (!isGrade(v.grade)) fail('bad grade')
   if (!Array.isArray(v.kanji) || !Array.isArray(v.examples)) fail('kanji and examples must be arrays')
   const kanji = v.kanji.map(parseKanji)
-  const examples = v.examples.map(parseExample)
+  const examples: Example[] = v.examples.map(parseExample)
+  const chars = new Set(kanji.map((k: KanjiEntry) => k.char))
+  const ids = new Set<string>()
+  for (const e of examples) {
+    if (ids.has(e.id)) fail(`example ${e.id}: duplicate id`)
+    ids.add(e.id)
+    if (!chars.has(e.char)) fail(`example ${e.id}: char ${e.char} not in kanji`)
+  }
   return { grade: v.grade, kanji, examples }
 }
 
