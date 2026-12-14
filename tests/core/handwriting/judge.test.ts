@@ -65,9 +65,23 @@ describe('judge', () => {
     const r = judge(drawn, JU)
     expect(r.ok).toBe(false)
     expect(r.reason).toBe('shape')
-    // 重心でそろえるので、2画の字では動かしていない縦線も一緒にずれて見える（両方とも赤になる）
-    expect(r.badStrokes).toContain(0)
+    expect(r.badStrokes).toEqual([0])
     expect(r.matches).toEqual([0, 1])
+  })
+
+  it('marks only the moved stroke in 十 (horizontal shifted down by 0.3), not the vertical', () => {
+    const drawn: Point[][] = [JU[0].map(([x, y]) => [x, y + 0.3] as Point), JU[1]]
+    const r = judge(drawn, JU)
+    expect(r.ok).toBe(false)
+    expect(r.badStrokes).toEqual([0])
+  })
+
+  it('marks only the moved stroke in 十 even when strokes are drawn in another order and direction', () => {
+    const drawn: Point[][] = [reversed(JU[1]), reversed(JU[0]).map(([x, y]) => [x, y + 0.3] as Point)]
+    const r = judge(drawn, JU)
+    expect(r.ok).toBe(false)
+    expect(r.badStrokes).toEqual([0])
+    expect(r.matches).toEqual([1, 0])
   })
 
   it('reports only the moved stroke when the character has many strokes', () => {

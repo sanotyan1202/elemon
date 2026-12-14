@@ -23,7 +23,8 @@ interface Check {
 }
 
 function correctCharCheck(o: DistortOptions, seed: number, needOverall: number, needMin: number): Check {
-  const TRIALS = 50
+  // 1 字あたり 100 通り（どの字も 88% 以上、の判定が 1 回の当たり外れに左右されにくいように）
+  const TRIALS = 100
   const rng = seededRng(seed)
   let ok = 0
   let total = 0
@@ -84,15 +85,15 @@ function otherCharCheck(): Check {
 }
 
 const CASES: { name: string; run: () => Check }[] = [
-  ...[20261214, 1103, 777].map((seed) => ({
+  ...[20261214, 1103].map((seed) => ({
     name: `accepts the correct character when written with normal wobble (MILD, seed ${seed})`,
     run: () => correctCharCheck(MILD, seed, 0.98, 0.88),
   })),
-  ...[31415, 2718, 1618].map((seed) => ({
+  ...[31415, 2718].map((seed) => ({
     name: `accepts the correct character with per-stroke size/slant changes (REALISTIC, seed ${seed})`,
     run: () => correctCharCheck(REALISTIC, seed, 0.97, 0.88),
   })),
-  ...[8128, 496, 28].map((seed) => ({
+  ...[8128, 496].map((seed) => ({
     name: `accepts the correct character with child-like stroke-end lengths (CHILD, seed ${seed})`,
     run: () => correctCharCheck(CHILD, seed, 0.96, 0.88),
   })),

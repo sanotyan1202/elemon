@@ -25,9 +25,10 @@ export const NORMALIZE_SPREAD = 2.6
 // 子どもは端の長さがそろわない（CHILD）ので大きめ。0.35 で 古/右・牛/午 の取りこぼしを拾う。
 export const ENDPOINT_THRESHOLD = 0.35
 // 対応した画どうしの長さの比（短い方/長い方）の下限。見/貝 の最後の画（乚 と ヽ）を分ける。
+// 0.6 だと CHILD で 夕/風 が下がる（夕 93.6→97.7%）。0.5 でも 見/貝 は 100%。
 // 短い画（点など）は比がぶれやすく、全画にかけると 雲 などが 0% になるので、
 // 長い方が LENGTH_RATIO_MIN_LEN 以上の組にだけかける。
-export const LENGTH_RATIO_MIN = 0.6
+export const LENGTH_RATIO_MIN = 0.5
 export const LENGTH_RATIO_MIN_LEN = 0.4
 // 突き抜け（geometry.endpointOverhang）: 画の端が別の画を越えて出ている長さ（+）/届かない長さ（-）。
 // 「接している」= -OVERHANG_GAP < 値 < OVERHANG_TOUCH。次のどちらかならその画は bad:
@@ -37,9 +38,11 @@ export const LENGTH_RATIO_MIN_LEN = 0.4
 // (2) の長さに比例する余裕は、子どもが画の端を少し短く書いても（CHILD: 長さの ±15%）
 // 手本の突き抜けが残る画だけを見るため。毛/手 の 乚 の上端（約 0.20、長い画）はこれで外れ、
 // 牛/力/古/右 の突き抜け（長さに対して大きい）は残る。
-export const OVERHANG_TOUCH = 0.04
-export const OVERHANG_GAP = 0.12
-// 0.20 だと CHILD で 母/年 が 86%、0.22 だと 力 を 刀 の手本で書いたときの ✕ が 9/11 に落ちる（記録参照）。
+// 「接している」の幅。0.04/0.12 より狭めると CHILD で 魚/年 が上がり（94→96%、97→98%）、
+// 似た字は 刀→力 99→88%、石→右 97→93% と少し下がる（どれも 75% 以上）。
+export const OVERHANG_TOUCH = 0.03
+export const OVERHANG_GAP = 0.08
+// 0.25 にすると 力 を 刀 の手本で書いたときの ✕ が 84→61% に落ちる（記録参照）。
 export const OVERHANG_MIN = 0.21
 export const OVERHANG_TEMPLATE_MIN = 0.12
 export const OVERHANG_TEMPLATE_PER_LEN = 0.1

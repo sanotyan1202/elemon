@@ -16,7 +16,15 @@ import {
   RESAMPLE_POINTS,
   STROKE_THRESHOLD,
 } from './config'
-import { endpointGap, endpointOverhang, normalizeBySpread, resample, strokeDistance, strokeLength } from './geometry'
+import {
+  endpointGap,
+  endpointOverhang,
+  normalize,
+  normalizeBySpread,
+  resample,
+  strokeDistance,
+  strokeLength,
+} from './geometry'
 
 export interface JudgeResult {
   ok: boolean
@@ -52,6 +60,35 @@ export function judge(drawn: Point[][], template: Point[][]): JudgeResult {
   )
   const matches = assignMinCost(cost)
   const dists = matches.map((col, row) => cost[row][col])
+  const bad = badRows(t, d, matches, dists)
+  const mean = dists.reduce((a, b) => a + b, 0) / dists.length
+  const ok = bad.length === 0 && mean <= MEAN_THRESHOLD
+  if (ok) return { ok, reason: null, badStrokes: [], matches }
+  return { ok, reason: 'shape', badStrokes: markedStrokes(strokes, template, matches, bad), matches }
+}
+
+/**
+ * 赤くする画。重心でそろえると、1 本を大きくずらしたとき（とくに画の少ない字）重心も動き、
+ * ずらしていない画までずれて見える（十 の横線を下げると縦線も赤くなる）。
+ * そこで外接矩形でそろえた見方でも同じ検査をし、両方の見方で bad な画だけを赤くする。
+ * 両方で bad な画がない（見方によって割れる）ときは、判定に使った重心の見方の結果を使う。
+ * ○✕ の判定そのものは重心の見方だけで決める（ここは表示だけ）。
+ */
+function markedStrokes(strokes: Point[][], template: Point[][], matches: number[], bad: number[]): number[] {
+  if (bad.length <= 1) return bad
+  const d = normalize(strokes).map((s) => resample(s, RESAMPLE_POINTS))
+  const t = normalize(template).map((s) => resample(s, RESAMPLE_POINTS))
+  const dists = matches.map((col, row) => {
+    const x = strokeDistance(t[row], d[col])
+    return Number.isFinite(x) ? x : DISTANCE_CAP
+  })
+  const inBox = new Set(badRows(t, d, matches, dists))
+  const both = bad.filter((row) => inBox.has(row))
+  return both.length > 0 ? both : bad
+}
+
+/** 画ごとの検査（距離・端・長さ・突き抜け）で bad な手本の画の番号 */
+function badRows(t: Point[][], d: Point[][], matches: number[], dists: number[]): number[] {
   // 書いた画を、対応した手本の画と同じ向きにそろえたもの（向きは問わないため）。
   // 向きは「両端のずれが小さい方」で決める。strokeDistance の向き（全点の平均距離が小さい方）とは
   // 違うことがある: 曲がった画や、端だけ長さが違う画では、平均では逆向きが近く見えても端どうしは
@@ -60,12 +97,9 @@ export function judge(drawn: Point[][], template: Point[][]): JudgeResult {
     const reversed = endpointGap(t[row], d[col], true) < endpointGap(t[row], d[col], false)
     return reversed ? [...d[col]].reverse() : d[col]
   })
-  const badStrokes = dists.flatMap((x, row) =>
+  return dists.flatMap((x, row) =>
     x > STROKE_THRESHOLD || !similarEnds(t[row], aligned[row]) || overhangDiffers(t, aligned, row) ? [row] : [],
   )
-  const mean = dists.reduce((a, b) => a + b, 0) / dists.length
-  const ok = badStrokes.length === 0 && mean <= MEAN_THRESHOLD
-  return { ok, reason: ok ? null : 'shape', badStrokes, matches }
 }
 
 /** 端の位置と長さが手本の画と合っているか（ds は ts と同じ向きにそろえ済み） */
