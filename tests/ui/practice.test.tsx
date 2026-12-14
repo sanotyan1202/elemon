@@ -1,11 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import App from '../../src/App'
 import { seededRng } from '../../src/core/random'
 import { openStore } from '../../src/storage/db'
+import type { AppContextValue } from '../../src/ui/AppContext'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext } from './testContext'
+import { makeTestContext, strokeFixture } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
@@ -58,4 +59,91 @@ test('不正な学年や知らない漢字は戻る', async () => {
 test('知らない漢字は一覧へ戻る', async () => {
   await setup('#/practice/1/%E7%8C%AB')
   expect(await screen.findByRole('link', { name: '三' })).toBeInTheDocument()
+})
+
+describe('なぞり書き', () => {
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect,
+    )
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  const SAN = '#/practice/1/%E4%B8%89'
+  const area = () => screen.getByRole('img', { name: 'かく ところ' })
+  const drawStroke = (pts: readonly (readonly [number, number])[]) => {
+    const at = (p: readonly [number, number]) => ({ pointerId: 1, clientX: p[0] * 100, clientY: p[1] * 100 })
+    fireEvent.pointerDown(area(), at(pts[0]))
+    pts.slice(1, -1).forEach((p) => fireEvent.pointerMove(area(), at(p)))
+    fireEvent.pointerUp(area(), at(pts[pts.length - 1]))
+  }
+  const drawModel = (char: string) => strokeFixture[char].pts.forEach((s) => drawStroke(s))
+  const guidePaths = () => document.querySelectorAll('.hw-pad__guide path')
+
+  async function setupTracing(hash = SAN, over: Partial<AppContextValue> = {}) {
+    window.location.hash = hash
+    const store = await openStore('test-practice-' + Math.random())
+    render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7), ...over })} />)
+    await screen.findByText('かいて みよう', { selector: 'h2' }).catch(() => undefined)
+    return { store, user: userEvent.setup() }
+  }
+
+  test('手本どおり3画で 〇、store には何も書かない', async () => {
+    const { store, user } = await setupTracing()
+    await screen.findByRole('img', { name: 'かく ところ' })
+    expect(guidePaths()).toHaveLength(3)
+    drawModel('三')
+    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+    expect(screen.getByText('〇 できた！')).toBeInTheDocument()
+    expect(await store.allStats()).toHaveLength(0)
+  })
+
+  test('1画だけだと ✕ と かくすう の案内、もういちどで書き直し', async () => {
+    const { store, user } = await setupTracing()
+    await screen.findByRole('img', { name: 'かく ところ' })
+    drawStroke(strokeFixture['三'].pts[0] as never)
+    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+    expect(screen.getByText('✕ もういちど')).toBeInTheDocument()
+    expect(screen.getByText('かくすうが ちがうよ（てほんは 3かく）')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'もういちど' }))
+    expect(screen.queryByText('✕ もういちど')).toBeNull()
+    expect(screen.getByText('0かく')).toBeInTheDocument()
+    expect(await store.allStats()).toHaveLength(0)
+  })
+
+  test('てほん なし で手本が消え、てほん あり で戻る', async () => {
+    const { user } = await setupTracing()
+    await screen.findByRole('img', { name: 'かく ところ' })
+    expect(screen.getByRole('button', { name: 'てほん あり' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'てほん なし' }))
+    expect(guidePaths()).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'てほん なし' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'てほん あり' }))
+    expect(guidePaths()).toHaveLength(3)
+  })
+
+  test('つぎへ移動すると なぞりの状態が消える', async () => {
+    const { user } = await setupTracing()
+    await screen.findByRole('img', { name: 'かく ところ' })
+    drawModel('三')
+    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+    await user.click(screen.getByRole('link', { name: 'つぎ' }))
+    await screen.findByText('かいて みよう')
+    expect(screen.queryByText('〇 できた！')).toBeNull()
+    expect(screen.getByText('0かく')).toBeInTheDocument()
+  })
+
+  test('線データが無い字は じゅんびちゅう で枠は出ず、読みは見える', async () => {
+    const { 三: _omit, ...rest } = strokeFixture
+    await setupTracing(SAN, { loadStrokes: async () => rest })
+    expect(await screen.findByText('かく れんしゅうは じゅんびちゅう')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'かく ところ' })).toBeNull()
+    expect(screen.getByText('さん')).toBeInTheDocument()
+  })
+
+  test('線データの読み込み失敗でも じゅんびちゅう', async () => {
+    await setupTracing(SAN, { loadStrokes: async () => { throw new Error('x') } })
+    expect(await screen.findByText('かく れんしゅうは じゅんびちゅう')).toBeInTheDocument()
+    expect(screen.getByText('さん')).toBeInTheDocument()
+  })
 })

@@ -1,16 +1,69 @@
+import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { judge, type JudgeResult } from '../../core/handwriting/judge'
 import { toDisplayParts } from '../../core/sentence'
+import type { Point } from '../../core/strokes'
 import type { Grade } from '../../core/types'
 import { useApp } from '../AppContext'
 import { parseGrade } from '../grade'
+import { HandwritingPad } from '../HandwritingPad'
+import { KanjiOverlay } from '../KanjiOverlay'
 import { SentenceView } from '../SentenceView'
 import { useGradeData } from '../useGradeData'
+import { useStrokes } from '../useStrokes'
 
 export default function PracticeDetail() {
   const { grade: g, char } = useParams()
   const grade = parseGrade(g)
   if (!grade || !char) return <Navigate to="/practice" replace />
   return <Detail grade={grade} char={char} />
+}
+
+function Tracing({ grade, char }: { grade: Grade; char: string }) {
+  const { strokes, loading } = useStrokes(grade)
+  const [withGuide, setWithGuide] = useState(true)
+  const [round, setRound] = useState(0)
+  const [attempt, setAttempt] = useState<{ drawn: Point[][]; result: JudgeResult } | null>(null)
+
+  if (loading) return <p>よみこみちゅう…</p>
+  const model = strokes?.[char]
+  if (!model) return <p className="notice">かく れんしゅうは じゅんびちゅう</p>
+
+  return (
+    <div className="tracing">
+      <div className="pager">
+        <button type="button" className="btn" aria-pressed={withGuide} onClick={() => setWithGuide(true)}>
+          てほん あり
+        </button>
+        <button type="button" className="btn" aria-pressed={!withGuide} onClick={() => setWithGuide(false)}>
+          てほん なし
+        </button>
+      </div>
+      <HandwritingPad
+        key={round}
+        guide={withGuide ? model.d : undefined}
+        disabled={attempt !== null}
+        onSubmit={(drawn) => setAttempt({ drawn, result: judge(drawn, model.pts) })}
+      />
+      {attempt && (
+        <div className="feedback" role="status">
+          {attempt.result.ok ? <p className="ok">〇 できた！</p> : <p className="ng">✕ もういちど</p>}
+          {attempt.result.reason === 'stroke-count' && <p>かくすうが ちがうよ（てほんは {model.pts.length}かく）</p>}
+          <KanjiOverlay strokes={model} drawn={attempt.drawn} badStrokes={attempt.result.badStrokes} />
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => {
+              setAttempt(null)
+              setRound((r) => r + 1)
+            }}
+          >
+            もういちど
+          </button>
+        </div>
+      )}
+    </div>
+  )
 }
 
 function Detail({ grade, char }: { grade: Grade; char: string }) {
@@ -51,6 +104,8 @@ function Detail({ grade, char }: { grade: Grade; char: string }) {
       {examples.map((ex) => (
         <SentenceView key={ex.id} parts={toDisplayParts(ex, 'read', grade, gradeMap)} />
       ))}
+      <h2>かいて みよう</h2>
+      <Tracing key={char} grade={grade} char={char} />
       <div className="pager">
         {prev ? (
           <Link className="btn" to={to(prev.char)}>まえ</Link>

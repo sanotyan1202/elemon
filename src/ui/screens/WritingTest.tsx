@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { judge, type JudgeResult } from '../../core/handwriting/judge'
 import { toDisplayParts } from '../../core/sentence'
@@ -10,6 +10,7 @@ import { KanjiOverlay } from '../KanjiOverlay'
 import { SentenceView } from '../SentenceView'
 import { useApp } from '../AppContext'
 import { parseGrade } from '../grade'
+import { useStrokes } from '../useStrokes'
 import { useTestQuestions, useTestRunner } from '../useTestRunner'
 import TestResult from './TestResult'
 
@@ -29,27 +30,11 @@ function Notice({ children }: { children: string }) {
 }
 
 function StrokeLoader({ grade }: { grade: Grade }) {
-  const { loadStrokes } = useApp()
-  const [res, setRes] = useState<{ grade: Grade; strokes: StrokeSet | null; failed: boolean } | null>(null)
+  const { strokes, failed, loading } = useStrokes(grade)
 
-  useEffect(() => {
-    let cancelled = false
-    loadStrokes(grade).then(
-      (strokes) => {
-        if (!cancelled) setRes({ grade, strokes, failed: false })
-      },
-      () => {
-        if (!cancelled) setRes({ grade, strokes: null, failed: true })
-      },
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [grade, loadStrokes])
-
-  if (!res || res.grade !== grade) return <main className="screen"><p>よみこみちゅう…</p></main>
-  if (res.failed || !res.strokes) return <Notice>もんだいを よみこめなかったよ</Notice>
-  return <Loader grade={grade} strokes={res.strokes} />
+  if (loading) return <main className="screen"><p>よみこみちゅう…</p></main>
+  if (failed || !strokes) return <Notice>もんだいを よみこめなかったよ</Notice>
+  return <Loader grade={grade} strokes={strokes} />
 }
 
 function Loader({ grade, strokes }: { grade: Grade; strokes: StrokeSet }) {
