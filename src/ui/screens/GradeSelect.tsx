@@ -22,7 +22,7 @@ export default function GradeSelect({
             <Link key={g} className="btn" to={`${basePath}/${g}`}>{g}ねん</Link>
           ) : (
             <button key={g} type="button" className="btn" disabled>
-              {g}ねんせい<small>じゅんびちゅう</small>
+              {g}ねん<small>じゅんびちゅう</small>
             </button>
           ),
         )}

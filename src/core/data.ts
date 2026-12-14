@@ -40,6 +40,8 @@ function parseKanji(v: any): KanjiEntry {
   if (v.extraReadings !== undefined && (!Array.isArray(v.extraReadings) || v.extraReadings.some((r: unknown) => typeof r !== 'string'))) {
     fail(`kanji ${v.char}: extraReadings must be strings`)
   }
+  const all: string[] = [...v.readings, ...(v.extraReadings ?? [])]
+  if (new Set(all).size !== all.length) fail(`kanji ${v.char}: duplicate reading (readings / extraReadings must not repeat or overlap)`)
   if (typeof v.strokeCount !== 'number' || v.strokeCount < 1) fail(`kanji ${v.char}: bad strokeCount`)
   return v as KanjiEntry
 }
@@ -71,13 +73,15 @@ export async function loadGradeData(grade: Grade): Promise<GradeData> {
   return parseGradeData(await fetchJson(`./data/grade${grade}.json`))
 }
 
-/** データのある学年。取れなければ [] （全学年「じゅんびちゅう」）。 */
+export const ALL_GRADES: Grade[] = [1, 2, 3, 4, 5, 6]
+
+/** データのある学年。grades.json が取れなければ全学年（学年ごとの読み込み失敗は各画面が扱う）。 */
 export async function loadAvailableGrades(): Promise<Grade[]> {
   try {
     const json = (await fetchJson('./data/grades.json')) as { available?: unknown }
-    return Array.isArray(json.available) ? json.available.filter(isGrade) : []
+    return Array.isArray(json.available) ? json.available.filter(isGrade) : ALL_GRADES
   } catch {
-    return []
+    return ALL_GRADES
   }
 }
 

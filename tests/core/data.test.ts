@@ -56,6 +56,17 @@ describe('parseGradeData', () => {
     d.kanji[0].extraReadings = [1]
     expect(() => parseGradeData(d)).toThrow(/extraReadings/)
   })
+  it('rejects duplicate readings and readings/extraReadings overlap', () => {
+    const dup = clone()
+    dup.kanji[0].readings = [dup.kanji[0].readings[0], dup.kanji[0].readings[0]]
+    expect(() => parseGradeData(dup)).toThrow(/duplicate reading/)
+    const overlap = clone()
+    overlap.kanji[0].extraReadings = [overlap.kanji[0].readings[0]]
+    expect(() => parseGradeData(overlap)).toThrow(/duplicate reading/)
+    const dupExtra = clone()
+    dupExtra.kanji[0].extraReadings = ['いつ', 'いつ']
+    expect(() => parseGradeData(dupExtra)).toThrow(/duplicate reading/)
+  })
   it('accepts a kanji segment that has r', () => {
     const d = clone()
     d.examples[0].segments.push({ t: '山', r: 'やま' })
