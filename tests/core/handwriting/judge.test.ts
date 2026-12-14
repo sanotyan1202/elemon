@@ -68,4 +68,13 @@ describe('judge', () => {
     expect(r.badStrokes).toEqual([0])
     expect(r.matches).toEqual([0, 1])
   })
+  it('rejects a drawing whose longest side is under MIN_DRAWN_SIZE as too-small', () => {
+    const tiny = JU.map((s) => s.map(([x, y]) => [x * 0.1 + 0.4, y * 0.1 + 0.4] as Point))
+    expect(judge(tiny, JU)).toEqual({ ok: false, reason: 'too-small', badStrokes: [], matches: [] })
+  })
+
+  it('still accepts a normal-size (but smaller than the box) copy', () => {
+    const small = JU.map((s) => s.map(([x, y]) => [x * 0.3 + 0.35, y * 0.3 + 0.35] as Point))
+    expect(judge(small, JU).ok).toBe(true)
+  })
 })

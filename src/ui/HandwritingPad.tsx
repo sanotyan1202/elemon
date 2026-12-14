@@ -121,6 +121,7 @@ export function HandwritingPad({
         onPointerMove={onMove}
         onPointerUp={(e) => onEnd(e, true)}
         onPointerCancel={(e) => onEnd(e, false)}
+        onLostPointerCapture={(e) => onEnd(e, false)}
       >
         <line x1="0.5" y1="0" x2="0.5" y2="1" className="hw-pad__axis" />
         <line x1="0" y1="0.5" x2="1" y2="0.5" className="hw-pad__axis" />
@@ -165,7 +166,7 @@ export function HandwritingPad({
             } else commitDone(doneRef.current.slice(0, -1))
           }}
         >
-          ひとつもどす
+          もどす
         </button>
         <button type="button" className="btn" disabled={empty} onClick={() => onSubmit(done.map((s) => [...s]))}>
           {submitLabel}

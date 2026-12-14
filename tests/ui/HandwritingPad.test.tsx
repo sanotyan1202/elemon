@@ -40,7 +40,7 @@ test('undo removes the last stroke, clear removes all', () => {
   render(<HandwritingPad onSubmit={() => {}} />)
   stroke(1, [[10, 10], [50, 50]])
   stroke(1, [[20, 80], [80, 20]])
-  fireEvent.click(btn('ひとつもどす'))
+  fireEvent.click(btn('もどす'))
   expect(screen.getByText('1かく')).toBeTruthy()
   stroke(1, [[20, 80], [80, 20]])
   fireEvent.click(btn('けす'))
@@ -49,7 +49,7 @@ test('undo removes the last stroke, clear removes all', () => {
 
 test('all buttons disabled with zero strokes', () => {
   render(<HandwritingPad onSubmit={() => {}} />)
-  for (const n of ['こたえあわせ', 'けす', 'ひとつもどす']) expect(btn(n).disabled).toBe(true)
+  for (const n of ['こたえあわせ', 'けす', 'もどす']) expect(btn(n).disabled).toBe(true)
 })
 
 test('records points outside the box', () => {
@@ -104,6 +104,16 @@ test('pointercancel drops a single-point stroke but keeps multi-point ones', () 
   expect(screen.getByText('1かく')).toBeTruthy()
 })
 
+test('lostpointercapture ends the stroke so the pad never stays locked', () => {
+  render(<HandwritingPad onSubmit={() => {}} />)
+  down(1, 10, 10)
+  move(1, 50, 50)
+  fireEvent.lostPointerCapture(area(), { pointerId: 1 })
+  expect(screen.getByText('1かく')).toBeTruthy()
+  stroke(2, [[20, 20], [60, 60]])
+  expect(screen.getByText('2かく')).toBeTruthy()
+})
+
 test('zero-size rect ignores input (no NaN points)', () => {
   rect = { left: 0, top: 0, width: 0, height: 0 }
   render(<HandwritingPad onSubmit={() => {}} />)
@@ -115,14 +125,14 @@ test('disabled ignores input and disables buttons', () => {
   render(<HandwritingPad onSubmit={() => {}} disabled />)
   stroke(1, [[10, 10], [50, 50]])
   expect(screen.getByText('0かく')).toBeTruthy()
-  for (const n of ['こたえあわせ', 'けす', 'ひとつもどす']) expect(btn(n).disabled).toBe(true)
+  for (const n of ['こたえあわせ', 'けす', 'もどす']) expect(btn(n).disabled).toBe(true)
 })
 
 test('disabled after drawing disables the buttons', () => {
   const { rerender } = render(<HandwritingPad onSubmit={() => {}} />)
   stroke(1, [[10, 10], [50, 50]])
   rerender(<HandwritingPad onSubmit={() => {}} disabled />)
-  for (const n of ['こたえあわせ', 'けす', 'ひとつもどす']) expect(btn(n).disabled).toBe(true)
+  for (const n of ['こたえあわせ', 'けす', 'もどす']) expect(btn(n).disabled).toBe(true)
 })
 
 test('renders guide paths and custom submit label', () => {

@@ -6,3 +6,5 @@ export const RESAMPLE_POINTS = 16
 // 子ども向けにゆるめを優先し、別の字の取り違えが出始める手前の値にした。
 export const STROKE_THRESHOLD = 0.18 // 1画の平均距離の上限
 export const MEAN_THRESHOLD = 0.12 // 全画の平均距離の上限
+// 書いた字の外接矩形の長辺がこれ未満なら「ちいさすぎ」（パッド座標: 枠の大きさ=1）
+export const MIN_DRAWN_SIZE = 0.1

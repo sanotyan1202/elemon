@@ -37,7 +37,10 @@ export function KanjiOverlay({ strokes, drawn, badStrokes = [] }: KanjiOverlayPr
           strokeLinejoin="round"
         />
       ))}
-      {fitted.map((s, i) => (
+      {fitted.map((s, i) =>
+        s.length === 1 ? (
+          <circle key={i} cx={s[0][0] * SIZE} cy={s[0][1] * SIZE} r={2} fill="#2563eb" fillOpacity={0.6} />
+        ) : (
         <polyline
           key={i}
           points={s.map((p) => `${p[0] * SIZE},${p[1] * SIZE}`).join(' ')}
@@ -48,7 +51,8 @@ export function KanjiOverlay({ strokes, drawn, badStrokes = [] }: KanjiOverlayPr
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-      ))}
+        ),
+      )}
     </svg>
   )
 }

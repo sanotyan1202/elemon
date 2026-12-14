@@ -33,3 +33,9 @@ test('drawn strokes are overlaid as one polyline each', () => {
   const { container } = render(<KanjiOverlay strokes={ju} drawn={drawn} />)
   expect(container.querySelectorAll('polyline')).toHaveLength(2)
 })
+
+test('a one-point drawn stroke renders as a circle', () => {
+  const { container } = render(<KanjiOverlay strokes={ju} drawn={[[[0.5, 0.5]], [[0.1, 0.1], [0.9, 0.9]]]} />)
+  expect(container.querySelectorAll('circle')).toHaveLength(1)
+  expect(container.querySelectorAll('polyline')).toHaveLength(1)
+})

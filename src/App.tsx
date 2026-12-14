@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import { loadGradeData, loadGradeMap } from './core/data'
+import { memoByGrade } from './core/memoByGrade'
 import { loadStrokes } from './core/strokes'
 import { openStore } from './storage/db'
 import { AppContext, type AppContextValue } from './ui/AppContext'
@@ -15,7 +16,7 @@ import WritingTest from './ui/screens/WritingTest'
 
 async function buildContext(): Promise<AppContextValue> {
   const [store, gradeMap] = await Promise.all([openStore(), loadGradeMap()])
-  return { store, loadGrade: loadGradeData, loadStrokes, gradeMap, rng: Math.random }
+  return { store, loadGrade: memoByGrade(loadGradeData), loadStrokes: memoByGrade(loadStrokes), gradeMap, rng: Math.random }
 }
 
 export default function App({ context }: { context?: AppContextValue }) {
@@ -51,7 +52,7 @@ export default function App({ context }: { context?: AppContextValue }) {
           <Route path="/test/:grade" element={<TestTypeSelect />} />
           <Route path="/test/:grade/read" element={<ReadingTest />} />
           <Route path="/test/:grade/write" element={<WritingTest />} />
-          <Route path="/practice"element={<GradeSelect basePath="/practice" title="なんねんせいの かんじ？" />} />
+          <Route path="/practice" element={<GradeSelect basePath="/practice" title="なんねんせいの かんじ？" />} />
           <Route path="/practice/:grade" element={<PracticeList />} />
           <Route path="/practice/:grade/:char" element={<PracticeDetail />} />
           <Route path="/records" element={<Records />} />

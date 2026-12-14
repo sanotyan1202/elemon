@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Rng } from '../core/random'
 import type { StrokeSet } from '../core/strokes'
-import type { Grade,GradeData, GradeMap } from '../core/types'
+import type { Grade, GradeData, GradeMap } from '../core/types'
 import type { Store } from '../storage/db'
 
 export interface AppContextValue {
