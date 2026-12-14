@@ -23,6 +23,8 @@ export interface Store {
 /** 永続化の差し替え口。Store のロジックは IndexedDB でもメモリでも共通。 */
 interface Backend {
   getStat(id: string): Promise<QuestionStat | undefined>
+  /** まとめて読む（Dexie は単一トランザクション） */
+  getStats(ids: string[]): Promise<(QuestionStat | undefined)[]>
   /** 読み→更新→書きを不可分に行う */
   updateStat(id: string, fn: (cur: QuestionStat | undefined) => QuestionStat): Promise<QuestionStat>
   addTest(r: TestRecord): Promise<void>
@@ -33,7 +35,7 @@ function createStore(backend: Backend, available: boolean): Store {
   return {
     available,
     async getStats(ids) {
-      const found = await Promise.all(ids.map((id) => backend.getStat(id)))
+      const found = await backend.getStats(ids)
       const map = new Map<string, QuestionStat>()
       for (const s of found) if (s) map.set(s.id, s)
       return map
@@ -59,6 +61,9 @@ function memoryBackend(): Backend {
     async getStat(id) {
       return stats.get(id)
     },
+    async getStats(ids) {
+      return ids.map((id) => stats.get(id))
+    },
     async updateStat(id, fn) {
       const next = fn(stats.get(id))
       stats.set(id, next)
@@ -81,6 +86,7 @@ type KanzyDb = Dexie & {
 function dexieBackend(db: KanzyDb): Backend {
   return {
     getStat: (id) => db.stats.get(id),
+    getStats: (ids) => db.stats.bulkGet(ids),
     updateStat: (id, fn) =>
       db.transaction('rw', db.stats, async () => {
         const next = fn(await db.stats.get(id))
@@ -104,6 +110,12 @@ export async function openStore(name = 'kanzy'): Promise<Store> {
     // 書き込めない環境（プライベートブラウズ等）を検出するための書き込み確認
     await db.stats.put(emptyStat(PROBE_ID, ''))
     await db.stats.delete(PROBE_ID)
+    // 永続ストレージを要求（ブラウザによる自動削除を避ける）。待たず、結果も問わない
+    try {
+      void navigator.storage?.persist?.()?.catch(() => {})
+    } catch {
+      // 未対応環境では何もしない
+    }
     return createStore(dexieBackend(db), true)
   } catch (e) {
     console.warn('IndexedDB is unavailable; using in-memory store', e)

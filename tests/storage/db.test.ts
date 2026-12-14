@@ -43,6 +43,28 @@ describe('openStore (IndexedDB)', () => {
   })
 })
 
+describe('openStore (persistent storage)', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'storage')
+  })
+
+  it('requests persist() without blocking, even if it rejects', async () => {
+    const persist = vi.fn(() => Promise.reject(new Error('denied')))
+    Object.defineProperty(navigator, 'storage', { value: { persist }, configurable: true })
+    const store = await openStore(uniqueName())
+    expect(store.available).toBe(true)
+    expect(persist).toHaveBeenCalledTimes(1)
+  })
+
+  it('works when persist() throws synchronously', async () => {
+    const persist = vi.fn(() => {
+      throw new Error('boom')
+    })
+    Object.defineProperty(navigator, 'storage', { value: { persist }, configurable: true })
+    expect((await openStore(uniqueName())).available).toBe(true)
+  })
+})
+
 describe('openStore (IndexedDB unavailable)', () => {
   it('falls back when open succeeds but writes fail', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})

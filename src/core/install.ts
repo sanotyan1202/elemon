@@ -1,8 +1,8 @@
 /** iPhone/iPad の Safari で、ホーム画面から起動していないときだけ true。 */
-export function shouldShowInstallGuide(ua: string, standalone: boolean): boolean {
+export function shouldShowInstallGuide(ua: string, standalone: boolean, maxTouchPoints = 0): boolean {
   if (standalone) return false
-  // iPadOS 13+ は Macintosh を名乗るが、ここでは UA に iPhone/iPad/iPod を含むものを対象にする
-  const isIos = /iPhone|iPad|iPod/.test(ua)
+  // iPadOS 13+ の Safari は Macintosh を名乗るので、タッチ対応(maxTouchPoints > 1)で見分ける
+  const isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && maxTouchPoints > 1)
   if (!isIos) return false
   // iOS の Chrome/Firefox/Edge などは「ホーム画面に追加」の手順が異なるので対象外
   const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)
