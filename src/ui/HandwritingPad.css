@@ -1,0 +1,59 @@
+.hw-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hw-pad__area {
+  width: min(100%, 320px);
+  aspect-ratio: 1 / 1;
+  background: #fff;
+  border: 2px solid #888;
+  border-radius: 8px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hw-pad__axis {
+  stroke: #bbb;
+  stroke-width: 0.006;
+  stroke-dasharray: 0.03 0.03;
+}
+
+.hw-pad__guide {
+  fill: none;
+  stroke: #000;
+  stroke-opacity: 0.18;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.hw-pad__stroke {
+  fill: none;
+  stroke: #111;
+  stroke-width: 0.04;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.hw-pad__dot {
+  fill: #111;
+  pointer-events: none;
+}
+
+.hw-pad__count {
+  margin: 0;
+  font-weight: bold;
+}
+
+.hw-pad__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
