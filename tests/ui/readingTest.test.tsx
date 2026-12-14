@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { StrictMode } from 'react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import App from '../../src/App'
@@ -86,10 +87,17 @@ test('選択肢を続けてクリックしても1回しか数えない', async (
   await startTest(user)
   const ex = currentExample(data)
   const btn = screen.getByRole('button', { name: ex.targetReading })
-  await user.click(btn)
-  await user.click(btn)
-  const stat = (await s.getStats([questionId(ex.id, 'read')])).get(questionId(ex.id, 'read'))
-  expect((stat?.wrong ?? 0) + (stat?.right ?? 0)).toBe(1)
+  act(() => {
+    fireEvent.click(btn)
+    fireEvent.click(btn)
+  })
+  const total = async () => {
+    const stat = (await s.getStats([questionId(ex.id, 'read')])).get(questionId(ex.id, 'read'))
+    return (stat?.wrong ?? 0) + (stat?.right ?? 0)
+  }
+  await waitFor(async () => expect(await total()).toBe(1))
+  await new Promise((r) => setTimeout(r, 50))
+  expect(await total()).toBe(1)
 })
 
 test('途中でホームに戻ると記録は保存されず 答えた分の stat は残る', async () => {
@@ -111,6 +119,21 @@ test('3字だけのデータは3問で終わり 30てん / 30てん', async () =
   for (let i = 0; i < 3; i++) await answerCorrectly(user, data)
   expect(await screen.findByText('30てん / 30てん')).toBeInTheDocument()
   expect(await s.listTestRecords()).toHaveLength(1)
+})
+
+test('StrictMode でも記録は1件だけ保存される', async () => {
+  window.location.hash = '#/'
+  const store = await openStore('test-strict-' + Math.random())
+  const user = userEvent.setup()
+  render(
+    <StrictMode>
+      <App context={{ store, loadGrade: async () => tinyFixture, gradeMap, rng: seededRng(3) }} />
+    </StrictMode>,
+  )
+  await startTest(user)
+  for (let i = 0; i < 3; i++) await answerCorrectly(user, tinyFixture)
+  expect(await screen.findByText('30てん / 30てん')).toBeInTheDocument()
+  expect(await store.listTestRecords()).toHaveLength(1)
 })
 
 test('記録画面に保存済みの記録が出る / 無ければメッセージ', async () => {

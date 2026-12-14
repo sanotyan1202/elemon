@@ -14,12 +14,18 @@ export function formatAt(at: number): string {
 export default function Records() {
   const { store } = useApp()
   const [records, setRecords] = useState<TestRecord[] | null>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    store.listTestRecords().then((r) => {
-      if (!cancelled) setRecords(r)
-    })
+    store.listTestRecords().then(
+      (r) => {
+        if (!cancelled) setRecords(r)
+      },
+      () => {
+        if (!cancelled) setFailed(true)
+      },
+    )
     return () => {
       cancelled = true
     }
@@ -29,7 +35,9 @@ export default function Records() {
     <main className="screen">
       <Link className="back" to="/">ホームへ</Link>
       <h1>きろく</h1>
-      {records === null ? (
+      {failed ? (
+        <p>きろくが よみこめませんでした</p>
+      ) : records === null ? (
         <p>よみこみちゅう…</p>
       ) : records.length === 0 ? (
         <p>まだ きろくが ないよ</p>

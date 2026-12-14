@@ -67,14 +67,14 @@ function Session({ grade, questions }: { grade: Grade; questions: SessionQuestio
     if (state.phase !== 'finished' || saved.current) return
     saved.current = true
     const { score, max } = scoreOf(state)
-    void store.saveTestRecord({
+    store.saveTestRecord({
       at: Date.now(),
       grade,
       type: 'read',
       score,
       max,
       items: state.answers.map((a) => ({ questionId: a.questionId, char: a.char, correct: a.correct })),
-    })
+    }).catch((e) => console.warn('failed to save test record', e))
   }, [state, store, grade])
 
   if (state.phase === 'finished') return <TestResult state={state} />
