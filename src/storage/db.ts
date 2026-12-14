@@ -23,7 +23,8 @@ export interface Store {
 /** 永続化の差し替え口。Store のロジックは IndexedDB でもメモリでも共通。 */
 interface Backend {
   getStat(id: string): Promise<QuestionStat | undefined>
-  putStat(stat: QuestionStat): Promise<void>
+  /** 読み→更新→書きを不可分に行う */
+  updateStat(id: string, fn: (cur: QuestionStat | undefined) => QuestionStat): Promise<QuestionStat>
   addTest(r: TestRecord): Promise<void>
   allTests(): Promise<TestRecord[]>
 }
@@ -38,10 +39,7 @@ function createStore(backend: Backend, available: boolean): Store {
       return map
     },
     async recordAnswer(id, char, correct, now) {
-      const current = (await backend.getStat(id)) ?? emptyStat(id, char)
-      const next = applyAnswer(current, correct, now)
-      await backend.putStat(next)
-      return next
+      return backend.updateStat(id, (cur) => applyAnswer(cur ?? emptyStat(id, char), correct, now))
     },
     async saveTestRecord(r) {
       await backend.addTest(r)
@@ -61,8 +59,10 @@ function memoryBackend(): Backend {
     async getStat(id) {
       return stats.get(id)
     },
-    async putStat(stat) {
-      stats.set(stat.id, stat)
+    async updateStat(id, fn) {
+      const next = fn(stats.get(id))
+      stats.set(id, next)
+      return next
     },
     async addTest(r) {
       tests.push({ ...r, id: nextId++ })
@@ -81,9 +81,12 @@ type KanzyDb = Dexie & {
 function dexieBackend(db: KanzyDb): Backend {
   return {
     getStat: (id) => db.stats.get(id),
-    async putStat(stat) {
-      await db.stats.put(stat)
-    },
+    updateStat: (id, fn) =>
+      db.transaction('rw', db.stats, async () => {
+        const next = fn(await db.stats.get(id))
+        await db.stats.put(next)
+        return next
+      }),
     async addTest(r) {
       await db.tests.add(r)
     },
@@ -91,13 +94,19 @@ function dexieBackend(db: KanzyDb): Backend {
   }
 }
 
+const PROBE_ID = '__probe__'
+
 export async function openStore(name = 'kanzy'): Promise<Store> {
   try {
     const db = new Dexie(name) as KanzyDb
     db.version(1).stores({ stats: 'id', tests: '++id, at' })
     await db.open()
+    // 書き込めない環境（プライベートブラウズ等）を検出するための書き込み確認
+    await db.stats.put(emptyStat(PROBE_ID, ''))
+    await db.stats.delete(PROBE_ID)
     return createStore(dexieBackend(db), true)
-  } catch {
+  } catch (e) {
+    console.warn('IndexedDB is unavailable; using in-memory store', e)
     return createStore(memoryBackend(), false)
   }
 }

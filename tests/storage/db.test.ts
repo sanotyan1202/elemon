@@ -35,10 +35,27 @@ describe('openStore (IndexedDB)', () => {
     const list = await store.listTestRecords()
     expect(list.map((r) => r.at)).toEqual([200, 100])
   })
+
+  it('keeps both updates for concurrent recordAnswer on the same id', async () => {
+    const store = await openStore(uniqueName())
+    await Promise.all([store.recordAnswer('q1', '日', false, 1), store.recordAnswer('q1', '日', false, 2)])
+    expect((await store.getStats(['q1'])).get('q1')?.wrong).toBe(2)
+  })
 })
 
 describe('openStore (IndexedDB unavailable)', () => {
+  it('falls back when open succeeds but writes fail', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+      throw new Error('read-only')
+    })
+    const store = await openStore(uniqueName())
+    expect(store.available).toBe(false)
+    expect(warn).toHaveBeenCalled()
+  })
+
   it('falls back to an in-memory store', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
     vi.spyOn(indexedDB, 'open').mockImplementation(() => {
       throw new Error('blocked')
     })
