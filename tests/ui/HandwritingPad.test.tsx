@@ -90,7 +90,18 @@ test('pointercancel ends the stroke so a new pointer can draw', () => {
   down(1, 10, 10)
   fireEvent.pointerCancel(area(), { pointerId: 1, clientX: 10, clientY: 10 })
   stroke(2, [[20, 20], [60, 60]])
-  expect(screen.getByText('2かく')).toBeTruthy()
+  expect(screen.getByText('1かく')).toBeTruthy()
+})
+
+test('pointercancel drops a single-point stroke but keeps multi-point ones', () => {
+  render(<HandwritingPad onSubmit={() => {}} />)
+  down(1, 10, 10)
+  fireEvent.pointerCancel(area(), { pointerId: 1, clientX: 10, clientY: 10 })
+  expect(screen.getByText('0かく')).toBeTruthy()
+  down(1, 10, 10)
+  move(1, 50, 50)
+  fireEvent.pointerCancel(area(), { pointerId: 1, clientX: 50, clientY: 50 })
+  expect(screen.getByText('1かく')).toBeTruthy()
 })
 
 test('zero-size rect ignores input (no NaN points)', () => {
