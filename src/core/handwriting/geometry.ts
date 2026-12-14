@@ -48,6 +48,44 @@ export function normalize(strokes: Point[][]): Point[][] {
   )
 }
 
+/**
+ * 線の重心が (0.5, 0.5)、大きさ（spread × 重心からの二乗平均距離）が 1 になるようにそろえる。
+ * 重心・広がりは線の長さで重みをつける（点の数や書く速さに左右されない）。
+ * 線の長さが 0（点だけ）のときは normalize（外接矩形）にまかせる。
+ */
+export function normalizeBySpread(strokes: Point[][], spread: number): Point[][] {
+  let w = 0
+  let sx = 0
+  let sy = 0
+  for (const s of strokes) {
+    for (let i = 1; i < s.length; i++) {
+      const l = dist(s[i - 1], s[i])
+      w += l
+      sx += (l * (s[i - 1][0] + s[i][0])) / 2
+      sy += (l * (s[i - 1][1] + s[i][1])) / 2
+    }
+  }
+  if (!(w > 1e-9)) return normalize(strokes)
+  const cx = sx / w
+  const cy = sy / w
+  let v = 0
+  for (const s of strokes) {
+    for (let i = 1; i < s.length; i++) {
+      // 線分上を一様にならした |p - 重心|^2 の積分（端点 a, b は重心からの位置）
+      const ax = s[i - 1][0] - cx
+      const ay = s[i - 1][1] - cy
+      const dx = s[i][0] - s[i - 1][0]
+      const dy = s[i][1] - s[i - 1][1]
+      const l = Math.hypot(dx, dy)
+      v += l * (ax * ax + ay * ay + ax * dx + ay * dy + (dx * dx + dy * dy) / 3)
+    }
+  }
+  const r = Math.sqrt(v / w)
+  if (!(r > 1e-9) || !Number.isFinite(r)) return normalize(strokes)
+  const k = 1 / (spread * r)
+  return strokes.map((s) => s.map(([x, y]) => [(x - cx) * k + 0.5, (y - cy) * k + 0.5] as Point))
+}
+
 function meanDistance(a: Point[], b: Point[]): number {
   let sum = 0
   for (let i = 0; i < a.length; i++) sum += dist(a[i], b[i])

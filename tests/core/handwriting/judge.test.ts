@@ -65,8 +65,23 @@ describe('judge', () => {
     const r = judge(drawn, JU)
     expect(r.ok).toBe(false)
     expect(r.reason).toBe('shape')
-    expect(r.badStrokes).toEqual([0])
+    // 重心でそろえるので、2画の字では動かしていない縦線も一緒にずれて見える（両方とも赤になる）
+    expect(r.badStrokes).toContain(0)
     expect(r.matches).toEqual([0, 1])
+  })
+
+  it('reports only the moved stroke when the character has many strokes', () => {
+    // 横線 4 本の字で、2 本目だけを右へ大きくずらす
+    const SAN: Point[][] = [
+      [[0.2, 0.2], [0.5, 0.2], [0.8, 0.2]],
+      [[0.25, 0.5], [0.5, 0.5], [0.75, 0.5]],
+      [[0.1, 0.8], [0.5, 0.8], [0.9, 0.8]],
+      [[0.1, 0.95], [0.5, 0.95], [0.9, 0.95]],
+    ]
+    const drawn = SAN.map((s, i) => (i === 1 ? s.map(([x, y]) => [x + 0.35, y] as Point) : s))
+    const r = judge(drawn, SAN)
+    expect(r.ok).toBe(false)
+    expect(r.badStrokes).toEqual([1])
   })
   it('rejects a drawing whose longest side is under MIN_DRAWN_SIZE as too-small', () => {
     const tiny = JU.map((s) => s.map(([x, y]) => [x * 0.1 + 0.4, y * 0.1 + 0.4] as Point))

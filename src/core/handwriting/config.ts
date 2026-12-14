@@ -9,25 +9,39 @@ export const MEAN_THRESHOLD = 0.12 // 全画の平均距離の上限
 // 書いた字の外接矩形の長辺がこれ未満なら「ちいさすぎ」（パッド座標: 枠の大きさ=1）
 export const MIN_DRAWN_SIZE = 0.1
 
+// 判定のための大きさ・位置そろえ（Task 11 fix）。外接矩形ではなく、線の重心と広がりでそろえる:
+// 字の大きさ = NORMALIZE_SPREAD × （線の長さで重みをつけた、重心からの二乗平均距離）。
+// 外接矩形だと、1 本の画の端が少しのびただけで字全体が縮み、全部の画がずれて見える
+// （CHILD で 園/図/丸 が 64〜80%）。重心と広がりは端ののびに鈍い。2.6 のとき、1・2年の手本の外接矩形の長辺は
+// 平均 1.08（0.85〜1.34）で、外接矩形でそろえていたころとほぼ同じ大きさ（しきい値をそのまま使える）。
+export const NORMALIZE_SPREAD = 2.6
+
 // --- 似た字（午/牛・刀/力・右/石・見/貝 など）を分けるための画ごとの検査（Task 11） ---
 // 平均距離だけでは「平行な 2 画のどちらが長いか」「縦画が横画を突き抜けるか」が見えないため足した。
-// どれも書き順・画の向きは問わない。値は 1・2年の acceptance と confusables で調整
+// どれも書き順・画の向きは問わない。値は 1・2年の acceptance（MILD・REALISTIC・CHILD）と confusables で調整
 // （記録: .superpowers/sdd/2026-12-14-kanzy-3-full-data/task-11-report.md）。
 //
 // 対応した画どうしの、始点・終点のずれの上限（向きは近い方の組み合わせ）。
-// 0.20 だと REALISTIC で 大/太/園 が 80% 台に落ちる。0.25 はほぼ無料で 古/右・入/八 に効く。
-export const ENDPOINT_THRESHOLD = 0.25
+// 子どもは端の長さがそろわない（CHILD）ので大きめ。0.35 で 古/右・牛/午 の取りこぼしを拾う。
+export const ENDPOINT_THRESHOLD = 0.35
 // 対応した画どうしの長さの比（短い方/長い方）の下限。見/貝 の最後の画（乚 と ヽ）を分ける。
 // 短い画（点など）は比がぶれやすく、全画にかけると 雲 などが 0% になるので、
 // 長い方が LENGTH_RATIO_MIN_LEN 以上の組にだけかける。
 export const LENGTH_RATIO_MIN = 0.6
 export const LENGTH_RATIO_MIN_LEN = 0.4
 // 突き抜け（geometry.endpointOverhang）: 画の端が別の画を越えて出ている長さ（+）/届かない長さ（-）。
-// 片方が「ほぼ接している」（-OVERHANG_GAP < 値 < OVERHANG_TOUCH）のに、
-// もう片方が OVERHANG_MIN より長く突き抜けていたら、その画は bad。
-// 牛 の縦画は上の横画を約 0.25 突き抜け、午 は接するだけ。刀/力・右/石 も同じ形の違い。
+// 「接している」= -OVERHANG_GAP < 値 < OVERHANG_TOUCH。次のどちらかならその画は bad:
+//   (1) 手本が接している のに、書いた画が OVERHANG_MIN より長く突き抜けている（牛 を 午 の手本で）
+//   (2) 手本が OVERHANG_TEMPLATE_MIN + OVERHANG_TEMPLATE_PER_LEN × 手本の画の長さ 以上
+//       突き抜けている のに、書いた画が接している（午 を 牛 の手本で）
+// (2) の長さに比例する余裕は、子どもが画の端を少し短く書いても（CHILD: 長さの ±15%）
+// 手本の突き抜けが残る画だけを見るため。毛/手 の 乚 の上端（約 0.20、長い画）はこれで外れ、
+// 牛/力/古/右 の突き抜け（長さに対して大きい）は残る。
 export const OVERHANG_TOUCH = 0.04
 export const OVERHANG_GAP = 0.12
-export const OVERHANG_MIN = 0.18
+// 0.20 だと CHILD で 母/年 が 86%、0.22 だと 力 を 刀 の手本で書いたときの ✕ が 9/11 に落ちる（記録参照）。
+export const OVERHANG_MIN = 0.21
+export const OVERHANG_TEMPLATE_MIN = 0.12
+export const OVERHANG_TEMPLATE_PER_LEN = 0.1
 // 端から別の画までがこれより遠いときは突き抜けを測らない
 export const OVERHANG_RANGE = 0.35

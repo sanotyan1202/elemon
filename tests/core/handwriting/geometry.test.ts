@@ -5,6 +5,7 @@ import {
   endpointOverhang,
   fitToTemplate,
   normalize,
+  normalizeBySpread,
   resample,
   strokeDistance,
   strokeLength,
@@ -92,6 +93,30 @@ describe('fitToTemplate', () => {
   })
   it('returns [] strokes untouched for an empty template', () => {
     expect(fitToTemplate([[[0.1, 0.1]]], [])).toHaveLength(1)
+  })
+})
+
+describe('normalizeBySpread', () => {
+  it('centers the length-weighted centroid at 0.5 and scales by the spread', () => {
+    // 長さ 2 の横線: 重心 (1, 0)、二乗平均距離 sqrt(1/3)
+    const [s] = normalizeBySpread([[[0, 0], [2, 0]]], 2)
+    const r = Math.sqrt(1 / 3)
+    expect(s[0][0]).toBeCloseTo(0.5 - 1 / (2 * r))
+    expect(s[1][0]).toBeCloseTo(0.5 + 1 / (2 * r))
+    expect(s[0][1]).toBeCloseTo(0.5)
+  })
+
+  it('does not care about point density or position/size', () => {
+    const a = normalizeBySpread([[[0, 0], [1, 0], [1, 1]]], 2.6)
+    const b = normalizeBySpread([[[5, 5], [6, 5], [7, 5], [7, 6], [7, 7]]], 2.6)
+    expect(b[0][0][0]).toBeCloseTo(a[0][0][0])
+    expect(b[0][0][1]).toBeCloseTo(a[0][0][1])
+    expect(b[0][4][0]).toBeCloseTo(a[0][2][0])
+    expect(b[0][4][1]).toBeCloseTo(a[0][2][1])
+  })
+
+  it('falls back to the bounding box when there is no length (dots only)', () => {
+    expect(normalizeBySpread([[[0.3, 0.3]], [[0.7, 0.7]]], 2.6)).toEqual(normalize([[[0.3, 0.3]], [[0.7, 0.7]]]))
   })
 })
 

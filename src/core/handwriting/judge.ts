@@ -6,14 +6,17 @@ import {
   LENGTH_RATIO_MIN_LEN,
   MEAN_THRESHOLD,
   MIN_DRAWN_SIZE,
+  NORMALIZE_SPREAD,
   OVERHANG_GAP,
   OVERHANG_MIN,
   OVERHANG_RANGE,
+  OVERHANG_TEMPLATE_MIN,
+  OVERHANG_TEMPLATE_PER_LEN,
   OVERHANG_TOUCH,
   RESAMPLE_POINTS,
   STROKE_THRESHOLD,
 } from './config'
-import { endpointGap, endpointOverhang, normalize, resample, strokeDistance, strokeLength } from './geometry'
+import { endpointGap, endpointOverhang, normalizeBySpread, resample, strokeDistance, strokeLength } from './geometry'
 
 export interface JudgeResult {
   ok: boolean
@@ -37,8 +40,8 @@ export function judge(drawn: Point[][], template: Point[][]): JudgeResult {
   const ys = strokes.flat().map((p) => p[1])
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
   if (size < MIN_DRAWN_SIZE) return { ok: false, reason: 'too-small', badStrokes: [], matches: [] }
-  const d = normalize(strokes).map((s) => resample(s, RESAMPLE_POINTS))
-  const t = normalize(template).map((s) => resample(s, RESAMPLE_POINTS))
+  const d = normalizeBySpread(strokes, NORMALIZE_SPREAD).map((s) => resample(s, RESAMPLE_POINTS))
+  const t = normalizeBySpread(template, NORMALIZE_SPREAD).map((s) => resample(s, RESAMPLE_POINTS))
   // 行 = 手本の画、列 = 書いた画
   const cost = t.map((ts) =>
     d.map((ds) => {
@@ -49,7 +52,10 @@ export function judge(drawn: Point[][], template: Point[][]): JudgeResult {
   )
   const matches = assignMinCost(cost)
   const dists = matches.map((col, row) => cost[row][col])
-  // 書いた画を、対応した手本の画と同じ向きにそろえたもの（向きは問わないため）
+  // 書いた画を、対応した手本の画と同じ向きにそろえたもの（向きは問わないため）。
+  // 向きは「両端のずれが小さい方」で決める。strokeDistance の向き（全点の平均距離が小さい方）とは
+  // 違うことがある: 曲がった画や、端だけ長さが違う画では、平均では逆向きが近く見えても端どうしは
+  // 順向きの方が合う。端・長さ・突き抜けの検査は端の対応が大事なので、端で決める。
   const aligned = matches.map((col, row) => {
     const reversed = endpointGap(t[row], d[col], true) < endpointGap(t[row], d[col], false)
     return reversed ? [...d[col]].reverse() : d[col]
@@ -73,8 +79,10 @@ function similarEnds(ts: Point[], ds: Point[]): boolean {
 }
 
 /**
- * 手本の画 row の両端について、ほかの画ごとに「突き抜け」を比べる。
- * 片方が接している程度なのに、もう片方がはっきり突き抜けていれば true（午/牛・刀/力 など）。
+ * 手本の画 row の両端について、ほかの画ごとに「突き抜け」を比べる（午/牛・刀/力 など）。
+ * (1) 手本が接しているのに、書いた画がはっきり突き抜けている
+ * (2) 手本が（画の長さに見合った余裕をもって）突き抜けているのに、書いた画が接している
+ * のどちらかなら true。(2) の余裕は、子どもが端を少し短く書いただけで ✕ にしないため。
  */
 function overhangDiffers(t: Point[][], aligned: Point[][], row: number): boolean {
   for (let j = 0; j < t.length; j++) {
@@ -83,10 +91,15 @@ function overhangDiffers(t: Point[][], aligned: Point[][], row: number): boolean
       const vt = endpointOverhang(t[row], atStart, t[j])
       const vd = endpointOverhang(aligned[row], atStart, aligned[j])
       if (!(Math.abs(vt) <= OVERHANG_RANGE && Math.abs(vd) <= OVERHANG_RANGE)) continue
-      const lo = Math.min(vt, vd)
-      const hi = Math.max(vt, vd)
-      if (lo > -OVERHANG_GAP && lo < OVERHANG_TOUCH && hi > OVERHANG_MIN) return true
+      if (touching(vt) && vd > OVERHANG_MIN) return true
+      const clear = OVERHANG_TEMPLATE_MIN + OVERHANG_TEMPLATE_PER_LEN * strokeLength(t[row])
+      if (vt >= clear && touching(vd)) return true
     }
   }
   return false
+}
+
+/** 突き抜けの値が「接している」範囲か（少し届かない〜少し越える） */
+function touching(v: number): boolean {
+  return v > -OVERHANG_GAP && v < OVERHANG_TOUCH
 }

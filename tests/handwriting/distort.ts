@@ -21,6 +21,12 @@ export interface DistortOptions {
   reverseProb: number
   /** 画の順番を入れ替えるか */
   shuffle: boolean
+  /**
+   * 画の片方の端（どちらかを乱数で選ぶ）を、その画の長さの ±endWobble 倍まで
+   * のばす（端の向きのまま延長）／ちぢめる（線に沿って削る）。子どもが「はね・止め」の
+   * 長さをそろえられないことのまね。0 のときは乱数を使わない（MILD・REALISTIC の結果を変えないため）。
+   */
+  endWobble?: number
 }
 
 export const MILD: DistortOptions = {
@@ -37,6 +43,58 @@ export const MILD: DistortOptions = {
 
 /** MILD に、画ごとの長さ・傾きのぶれを足したもの */
 export const REALISTIC: DistortOptions = { ...MILD, strokeScale: 0.15, strokeRotateDeg: 8 }
+
+/** 子どもらしいぶれ: REALISTIC に、画の端の長さのぶれ（±15%）を足したもの */
+export const CHILD: DistortOptions = { ...REALISTIC, endWobble: 0.15 }
+
+const segLen = (a: Point, b: Point): number => Math.hypot(b[0] - a[0], b[1] - a[1])
+
+/** 画の終点側を frac×長さ だけのばす（frac>0、終点の向きに延長）／ちぢめる（frac<0、線に沿って削る） */
+function adjustTail(s: Point[], frac: number): Point[] {
+  const out = s.map((p) => [p[0], p[1]] as Point)
+  if (out.length < 2) return out
+  let total = 0
+  for (let i = 1; i < out.length; i++) total += segLen(out[i - 1], out[i])
+  if (total < 1e-9) return out
+  const delta = frac * total
+  if (delta > 0) {
+    // 終点の向き: 終点から長さの約 10% 戻った点 → 終点
+    let back = 0
+    let k = out.length - 1
+    while (k > 0 && back < 0.1 * total) {
+      back += segLen(out[k - 1], out[k])
+      k--
+    }
+    const e = out[out.length - 1]
+    const n = segLen(out[k], e) || 1
+    out.push([e[0] + ((e[0] - out[k][0]) / n) * delta, e[1] + ((e[1] - out[k][1]) / n) * delta])
+    return out
+  }
+  let rem = -delta
+  while (out.length > 2) {
+    const a = out[out.length - 2]
+    const b = out[out.length - 1]
+    const seg = segLen(a, b)
+    if (seg > rem) {
+      const t = (seg - rem) / seg
+      out[out.length - 1] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+      return out
+    }
+    rem -= seg
+    out.pop()
+  }
+  return out
+}
+
+/** 片方の端の長さをぶらす。endWobble が 0 のときは乱数を使わない */
+function wobbleEnd(s: Point[], o: DistortOptions, rng: Rng): Point[] {
+  const m = o.endWobble ?? 0
+  if (m === 0) return s
+  const atStart = rng() < 0.5
+  const frac = sym(rng, m)
+  if (!atStart) return adjustTail(s, frac)
+  return adjustTail([...s].reverse(), frac).reverse()
+}
 
 /** 画を重心のまわりで拡大縮小・回転する。量が 0 のときは乱数を使わない（MILD の結果を変えないため） */
 function perStroke(s: Point[], o: DistortOptions, rng: Rng): Point[] {
@@ -85,7 +143,7 @@ export function distort(t: Point[][], o: DistortOptions, rng: Rng): Point[][] {
   const out = t.map((s) => {
     const ox = sym(rng, o.strokeShift)
     const oy = sym(rng, o.strokeShift)
-    const pts = perStroke(s, o, rng).map(([x, y]) => {
+    const pts = perStroke(wobbleEnd(s, o, rng), o, rng).map(([x, y]) => {
       const px = (x - cx) * sx
       const py = (y - cy) * sy
       return [
