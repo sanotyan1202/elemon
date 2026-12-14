@@ -1,14 +1,12 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { makeReadingChoices } from '../../core/choices'
-import { QUESTIONS_PER_TEST } from '../../core/config'
 import { toDisplayParts } from '../../core/sentence'
-import { scoreOf, sessionReducer, startSession, type SessionQuestion } from '../../core/testSession'
+import type { SessionQuestion } from '../../core/testSession'
 import { questionId, type Grade } from '../../core/types'
-import { pickQuestions } from '../../core/weakness'
 import { SentenceView } from '../SentenceView'
 import { useApp } from '../AppContext'
 import { parseGrade } from '../grade'
+import { useTestQuestions, useTestRunner } from '../useTestRunner'
 import TestResult from './TestResult'
 
 export default function ReadingTest() {
@@ -18,32 +16,12 @@ export default function ReadingTest() {
 }
 
 function Loader({ grade }: { grade: Grade }) {
-  const { store, loadGrade, rng } = useApp()
-  const [questions, setQuestions] = useState<SessionQuestion[] | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    setQuestions(null)
-    setFailed(false)
-    ;(async () => {
-      const data = await loadGrade(grade)
-      const cands = data.examples.map((ex) => ({ id: questionId(ex.id, 'read'), char: ex.char }))
-      const stats = await store.getStats(cands.map((c) => c.id))
-      const picked = pickQuestions(cands, stats, QUESTIONS_PER_TEST, rng)
-      const byId = new Map(data.examples.map((ex) => [questionId(ex.id, 'read'), ex]))
-      const qs = picked.map((c): SessionQuestion => {
-        const example = byId.get(c.id)!
-        return { questionId: c.id, example, choices: makeReadingChoices(example, data.kanji, rng) }
-      })
-      if (!cancelled) setQuestions(qs)
-    })().catch(() => {
-      if (!cancelled) setFailed(true)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [grade, store, loadGrade, rng])
+  const { rng } = useApp()
+  const { questions, failed } = useTestQuestions(grade, 'read', (example, data) => ({
+    questionId: questionId(example.id, 'read'),
+    example,
+    choices: makeReadingChoices(example, data.kanji, rng),
+  }))
 
   if (failed) {
     return (
@@ -66,41 +44,17 @@ function Loader({ grade }: { grade: Grade }) {
 }
 
 function Session({ grade, questions }: { grade: Grade; questions: SessionQuestion[] }) {
-  const { store, gradeMap } = useApp()
-  const [state, dispatch] = useReducer(sessionReducer, questions, startSession)
-  const answeredIndex = useRef(-1)
-  const saved = useRef(false)
+  const { gradeMap } = useApp()
+  const { state, answer, next, saveFailed } = useTestRunner(grade, 'read', questions)
 
-  useEffect(() => {
-    if (state.phase !== 'finished' || saved.current) return
-    saved.current = true
-    const { score, max } = scoreOf(state)
-    store.saveTestRecord({
-      at: Date.now(),
-      grade,
-      type: 'read',
-      score,
-      max,
-      items: state.answers.map((a) => ({ questionId: a.questionId, char: a.char, correct: a.correct })),
-    }).catch((e) => console.warn('failed to save test record', e))
-  }, [state, store, grade])
-
-  if (state.phase === 'finished') return <TestResult state={state} />
+  if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} />
 
   const q = state.questions[state.index]
   const correctReading = q.example.targetReading
   const last = state.answers[state.answers.length - 1]
   const given = state.phase === 'feedback' ? last.given : null
 
-  const choose = (choice: string) => {
-    if (state.phase !== 'asking' || answeredIndex.current === state.index) return
-    answeredIndex.current = state.index
-    const correct = choice === correctReading
-    store
-      .recordAnswer(q.questionId, q.example.char, 'read', correct, Date.now())
-      .catch((e) => console.warn('failed to record answer', e))
-    dispatch({ type: 'answer', given: choice, correct })
-  }
+  const choose = (choice: string) => answer(choice, choice === correctReading)
 
   return (
     <main className="screen">
@@ -130,7 +84,7 @@ function Session({ grade, questions }: { grade: Grade; questions: SessionQuestio
             <p className="ng">✕ ざんねん</p>
           )}
           <p>せいかいは「{correctReading}」</p>
-          <button type="button" className="btn primary" onClick={() => dispatch({ type: 'next' })}>
+          <button type="button" className="btn primary" onClick={next}>
             つぎへ
           </button>
         </div>

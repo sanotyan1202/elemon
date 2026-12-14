@@ -2,12 +2,13 @@ import { Link } from 'react-router-dom'
 import type { SessionState } from '../../core/testSession'
 import { scoreOf } from '../../core/testSession'
 
-export default function TestResult({ state }: { state: SessionState }) {
+export default function TestResult({ state, saveFailed = false }: { state: SessionState; saveFailed?: boolean }) {
   const { score, max } = scoreOf(state)
   return (
     <main className="screen">
       <h1>けっか</h1>
       <p className="score">{score}てん / {max}てん</p>
+      {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
       <ol className="result-list">
         {state.answers.map((a) => (
           <li key={a.questionId} className={a.correct ? 'ok' : 'ng'}>

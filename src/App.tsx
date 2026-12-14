@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import { loadGradeData, loadGradeMap } from './core/data'
+import { loadStrokes } from './core/strokes'
 import { openStore } from './storage/db'
 import { AppContext, type AppContextValue } from './ui/AppContext'
 import GradeSelect from './ui/screens/GradeSelect'
@@ -13,7 +14,7 @@ import TestTypeSelect from './ui/screens/TestTypeSelect'
 
 async function buildContext(): Promise<AppContextValue> {
   const [store, gradeMap] = await Promise.all([openStore(), loadGradeMap()])
-  return { store, loadGrade: loadGradeData, gradeMap, rng: Math.random }
+  return { store, loadGrade: loadGradeData, loadStrokes, gradeMap, rng: Math.random }
 }
 
 export default function App({ context }: { context?: AppContextValue }) {

@@ -5,13 +5,14 @@ import App from '../../src/App'
 import { seededRng } from '../../src/core/random'
 import { openStore } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
+import { makeTestContext } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
 async function setup(hash = '#/') {
   window.location.hash = hash
   const store = await openStore('test-practice-' + Math.random())
-  render(<App context={{ store, loadGrade: async () => grade1Fixture, gradeMap, rng: seededRng(7) }} />)
+  render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7) })} />)
   return userEvent.setup()
 }
 
