@@ -18,11 +18,16 @@ export function toDisplayParts(
   grade: Grade,
   gradeOf: GradeMap,
 ): DisplayPart[] {
-  return ex.segments.map((seg): DisplayPart => {
+  const okuri = ex.okurigana ?? ''
+  const targetIndex = ex.segments.findIndex((s) => s.target)
+  return ex.segments.map((seg, i): DisplayPart => {
     if (seg.target) {
       return mode === 'write'
         ? { text: `（${seg.r ?? ex.targetReading}）`, kind: 'blank' }
-        : { text: seg.t, kind: 'target' }
+        : { text: seg.t + okuri, kind: 'target' }
+    }
+    if (mode === 'read' && okuri && i === targetIndex + 1 && seg.t.startsWith(okuri)) {
+      return { text: seg.t.slice(okuri.length), kind: 'plain' }
     }
     if (seg.r !== undefined && hasKanjiAboveGrade(seg.t, grade, gradeOf)) {
       return { text: seg.r, kind: 'plain' }

@@ -1,5 +1,6 @@
 import type { Example, KanjiEntry } from './types'
 import type { Rng } from './random'
+import { answerReading, plainReading } from './reading'
 
 const FILLERS = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ']
 
@@ -14,7 +15,7 @@ function shuffle<T>(arr: T[], rng: Rng): T[] {
 
 /** 読みの4択。長さ4・重複なし・正解をちょうど1つ含み、順番はシャッフル。 */
 export function makeReadingChoices(ex: Example, sameGrade: KanjiEntry[], rng: Rng): string[] {
-  const correct = ex.targetReading
+  const correct = answerReading(ex)
   const picked: string[] = []
   const seen = new Set<string>([correct])
 
@@ -28,9 +29,9 @@ export function makeReadingChoices(ex: Example, sameGrade: KanjiEntry[], rng: Rn
   }
 
   const own = sameGrade.find((e) => e.char === ex.char)
-  const others = sameGrade.filter((e) => e.char !== ex.char).flatMap((e) => e.readings)
+  const others = sameGrade.filter((e) => e.char !== ex.char).flatMap((e) => e.readings.map(plainReading))
 
-  take(own ? own.readings : [])
+  take(own ? own.readings.map(plainReading) : [])
   take(others.filter((r) => r.length === correct.length))
   take(others)
   take(FILLERS)

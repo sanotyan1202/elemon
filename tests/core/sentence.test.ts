@@ -36,6 +36,38 @@ describe('toDisplayParts', () => {
       { text: 'にのぼる', kind: 'plain' },
     ])
   })
+  it('read: target includes okurigana and the next segment is shortened', () => {
+    const ex: Example = {
+      id: 'a1',
+      char: '上',
+      segments: [{ t: '階段を' }, { t: '上', r: 'あ', target: true }, { t: 'がる' }],
+      targetReading: 'あ',
+      okurigana: 'がる',
+    }
+    expect(toDisplayParts(ex, 'read', 1, gradeOf)).toEqual([
+      { text: '階段を', kind: 'plain' },
+      { text: '上がる', kind: 'target' },
+      { text: '', kind: 'plain' },
+    ])
+    const ex2: Example = { ...ex, segments: [{ t: '上', r: 'あ', target: true }, { t: 'がるよ' }] }
+    expect(toDisplayParts(ex2, 'read', 1, gradeOf)).toEqual([
+      { text: '上がる', kind: 'target' },
+      { text: 'よ', kind: 'plain' },
+    ])
+  })
+  it('write: okurigana example stays （あ）がる', () => {
+    const ex: Example = {
+      id: 'a1',
+      char: '上',
+      segments: [{ t: '上', r: 'あ', target: true }, { t: 'がる' }],
+      targetReading: 'あ',
+      okurigana: 'がる',
+    }
+    expect(toDisplayParts(ex, 'write', 1, gradeOf)).toEqual([
+      { text: '（あ）', kind: 'blank' },
+      { text: 'がる', kind: 'plain' },
+    ])
+  })
   it('keeps kanji at or below the grade', () => {
     const parts = toDisplayParts(tegami, 'read', 2, gradeOf)
     expect(parts.map((p) => p.text)).toEqual(['手', '紙', 'を', '書', 'く'])

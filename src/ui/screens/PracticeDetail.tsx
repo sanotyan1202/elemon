@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { judge, type JudgeResult } from '../../core/handwriting/judge'
+import { displayReading } from '../../core/reading'
 import { toDisplayParts } from '../../core/sentence'
 import type { Point } from '../../core/strokes'
 import type { Grade } from '../../core/types'
@@ -99,7 +100,7 @@ function Detail({ grade, char }: { grade: Grade; char: string }) {
       <h2>よみかた</h2>
       <ul className="readings">
         {kanji.readings.map((r) => (
-          <li key={r}>{r}</li>
+          <li key={r}>{displayReading(r)}</li>
         ))}
       </ul>
       <h2>れいぶん</h2>

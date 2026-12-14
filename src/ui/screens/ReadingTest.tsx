@@ -1,5 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { makeReadingChoices } from '../../core/choices'
+import { answerReading } from '../../core/reading'
 import { toDisplayParts } from '../../core/sentence'
 import type { SessionQuestion } from '../../core/testSession'
 import { questionId, type Grade } from '../../core/types'
@@ -50,7 +51,7 @@ function Session({ grade, questions }: { grade: Grade; questions: SessionQuestio
   if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} />
 
   const q = state.questions[state.index]
-  const correctReading = q.example.targetReading
+  const correctReading = answerReading(q.example)
   const last = state.answers[state.answers.length - 1]
   const given = state.phase === 'feedback' ? last.given : null
 

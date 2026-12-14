@@ -53,6 +53,32 @@ describe('makeReadingChoices', () => {
     }
   })
 
+  it('送り仮名あり: 正解は「あがる」ちょうど1つで「あ」単独は出ない', () => {
+    const ue: Example = {
+      id: 'u1',
+      char: '上',
+      segments: [{ t: '上', r: 'あ', target: true }, { t: 'がる' }],
+      targetReading: 'あ',
+      okurigana: 'がる',
+    }
+    const grade = [k('上', ['うえ', 'あ.がる', 'のぼ.る', 'ジョウ']), k('下', ['した', 'さ.がる', 'くだ.る'])]
+    for (let s = 1; s <= 30; s++) {
+      const c = makeReadingChoices(ue, grade, seededRng(s))
+      check(c, 'あがる')
+      expect(c).not.toContain('あ')
+      expect(c.every((x) => !x.includes('.'))).toBe(true)
+    }
+  })
+
+  it('読みに「.」があっても同じ字の別読みは「.」なしで出る', () => {
+    const grade = [k('登', ['のぼ.る', 'と']), k('川', ['かわ', 'せん'])]
+    const ex2: Example = { ...ex('登', 'と'), targetReading: 'と' }
+    const seen = new Set<string>()
+    for (let s = 1; s <= 20; s++) makeReadingChoices(ex2, grade, seededRng(s)).forEach((x) => seen.add(x))
+    expect(seen.has('のぼる')).toBe(true)
+    expect(seen.has('のぼ.る')).toBe(false)
+  })
+
   it('同じシードなら同じ結果', () => {
     const grade = [k('山', ['やま', 'さん']), k('川', ['かわ', 'せん']), k('日', ['ひ', 'にち'])]
     const a = makeReadingChoices(ex('山', 'やま'), grade, seededRng(7))

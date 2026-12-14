@@ -36,6 +36,19 @@ test('三を開くと読みと例文が出る', async () => {
   expect(document.querySelector('.sentence')!.textContent).toContain('にんであそぶ')
 })
 
+test('送り仮名つきの読みは あ（がる） と表示される', async () => {
+  window.location.hash = '#/practice/1/%E4%B8%8A'
+  const store = await openStore('test-practice-' + Math.random())
+  const data = {
+    grade: 1 as const,
+    kanji: [{ char: '上', grade: 1 as const, readings: ['うえ', 'あ.がる'], strokeCount: 3 }],
+    examples: [],
+  }
+  render(<App context={makeTestContext(store, { loadGrade: async () => data, gradeMap: { 上: 1 }, rng: seededRng(7) })} />)
+  expect(await screen.findByText('あ（がる）', { selector: 'li' })).toBeInTheDocument()
+  expect(screen.getByText('うえ', { selector: 'li' })).toBeInTheDocument()
+})
+
 test('まえ・つぎで移動でき 端では押せない', async () => {
   const user = await setup('#/practice/1/%E4%B8%80')
   const prev = await screen.findByText('まえ')
