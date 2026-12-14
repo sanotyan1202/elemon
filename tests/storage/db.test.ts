@@ -1,0 +1,55 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { openStore, type TestRecord } from '../../src/storage/db'
+
+let n = 0
+const uniqueName = () => `kanzy-test-${Date.now()}-${n++}`
+
+const rec = (at: number): TestRecord => ({
+  at,
+  grade: 1,
+  type: 'read',
+  score: 1,
+  max: 2,
+  items: [{ questionId: 'q1', char: '日', correct: true }],
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('openStore (IndexedDB)', () => {
+  it('records wrong then right and reports weakness 0.5', async () => {
+    const store = await openStore(uniqueName())
+    expect(store.available).toBe(true)
+    await store.recordAnswer('q1', '日', false, 1000)
+    await store.recordAnswer('q1', '日', true, 2000)
+    const stat = (await store.getStats(['q1', 'missing'])).get('q1')
+    expect(stat).toMatchObject({ wrong: 1, right: 1, weakness: 0.5, lastCorrect: true, lastAt: 2000 })
+    expect((await store.getStats(['missing'])).size).toBe(0)
+  })
+
+  it('lists test records newest first', async () => {
+    const store = await openStore(uniqueName())
+    await store.saveTestRecord(rec(100))
+    await store.saveTestRecord(rec(200))
+    const list = await store.listTestRecords()
+    expect(list.map((r) => r.at)).toEqual([200, 100])
+  })
+})
+
+describe('openStore (IndexedDB unavailable)', () => {
+  it('falls back to an in-memory store', async () => {
+    vi.spyOn(indexedDB, 'open').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    const store = await openStore(uniqueName())
+    expect(store.available).toBe(false)
+    await store.recordAnswer('q1', '日', false, 1)
+    await store.recordAnswer('q1', '日', true, 2)
+    const stat = (await store.getStats(['q1'])).get('q1')
+    expect(stat).toMatchObject({ wrong: 1, right: 1, weakness: 0.5 })
+    await store.saveTestRecord(rec(1))
+    await store.saveTestRecord(rec(2))
+    expect((await store.listTestRecords()).map((r) => r.at)).toEqual([2, 1])
+  })
+})
