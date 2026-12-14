@@ -1,0 +1,12 @@
+.sentence-target {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.sentence-blank {
+  display: inline-block;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 0 0.25em;
+  margin: 0 0.1em;
+}
