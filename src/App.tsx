@@ -11,6 +11,7 @@ import PracticeList from './ui/screens/PracticeList'
 import ReadingTest from './ui/screens/ReadingTest'
 import Records from './ui/screens/Records'
 import TestTypeSelect from './ui/screens/TestTypeSelect'
+import WritingTest from './ui/screens/WritingTest'
 
 async function buildContext(): Promise<AppContextValue> {
   const [store, gradeMap] = await Promise.all([openStore(), loadGradeMap()])
@@ -49,7 +50,8 @@ export default function App({ context }: { context?: AppContextValue }) {
           <Route path="/test" element={<GradeSelect />} />
           <Route path="/test/:grade" element={<TestTypeSelect />} />
           <Route path="/test/:grade/read" element={<ReadingTest />} />
-          <Route path="/practice" element={<GradeSelect basePath="/practice" title="なんねんせいの かんじ？" />} />
+          <Route path="/test/:grade/write" element={<WritingTest />} />
+          <Route path="/practice"element={<GradeSelect basePath="/practice" title="なんねんせいの かんじ？" />} />
           <Route path="/practice/:grade" element={<PracticeList />} />
           <Route path="/practice/:grade/:char" element={<PracticeDetail />} />
           <Route path="/records" element={<Records />} />

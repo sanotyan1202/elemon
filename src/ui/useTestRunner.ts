@@ -57,13 +57,15 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
 }
 
 /**
- * 出題を作る。build が null を返した例文は候補から外す（pickQuestions の前に除外するので枠を取らない）。
- * build はインラインで渡されてよい（最新のものを ref で持ち、再出題はしない）。
+ * 出題を作る。include が false の例文は pickQuestions の前に候補から外す。
+ * build は選ばれた例文にだけ走り、null を返したらその問題は落とす（フォールバック）。
+ * include / build はインラインで渡されてよい（最新のものを ref で持ち、再出題はしない）。
  */
 export function useTestQuestions(
   grade: Grade,
   type: QuestionType,
   build: (ex: Example, data: GradeData) => SessionQuestion | null,
+  include?: (ex: Example, data: GradeData) => boolean,
 ): { questions: SessionQuestion[] | null; failed: boolean } {
   const { store, rng } = useApp()
   const { data, failed: loadFailed } = useGradeData(grade)
@@ -75,23 +77,28 @@ export function useTestQuestions(
   }>({ data: null, type, questions: null, failed: false })
   const buildRef = useRef(build)
   buildRef.current = build
+  const includeRef = useRef(include)
+  includeRef.current = include
 
   useEffect(() => {
     if (!data) return
     let cancelled = false
     setResult({ data, type, questions: null, failed: false })
     ;(async () => {
-      const built = new Map<string, SessionQuestion>()
-      for (const ex of data.examples) {
-        const q = buildRef.current(ex, data)
-        if (q) built.set(questionId(ex.id, type), q)
-      }
+      const examples = new Map<string, Example>()
       const cands = data.examples
-        .filter((ex) => built.has(questionId(ex.id, type)))
-        .map((ex) => ({ id: questionId(ex.id, type), char: ex.char }))
+        .filter((ex) => includeRef.current?.(ex, data) ?? true)
+        .map((ex) => {
+          const id = questionId(ex.id, type)
+          examples.set(id, ex)
+          return { id, char: ex.char }
+        })
       const stats = await store.getStats(cands.map((c) => c.id))
       const picked = pickQuestions(cands, stats, QUESTIONS_PER_TEST, rng)
-      const qs = picked.map((c) => built.get(c.id)!)
+      const qs = picked.flatMap((c) => {
+        const q = buildRef.current(examples.get(c.id)!, data)
+        return q ? [q] : []
+      })
       if (!cancelled) setResult({ data, type, questions: qs, failed: false })
     })().catch(() => {
       if (!cancelled) setResult({ data, type, questions: null, failed: true })

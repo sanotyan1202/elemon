@@ -42,14 +42,6 @@ beforeEach(() => {
   window.location.hash = '#/'
 })
 
-test('かきは押せず じゅんびちゅう と出る', async () => {
-  const { user } = await setup()
-  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
-  await user.click(screen.getByRole('link', { name: '1ねん' }))
-  expect(screen.getByRole('button', { name: /かき/ })).toBeDisabled()
-  expect(screen.getByText('じゅんびちゅう')).toBeInTheDocument()
-})
-
 test('毎回正解を選ぶと 100てん で記録が1件保存される', async () => {
   const { store: s, user, data } = await setup()
   store = s

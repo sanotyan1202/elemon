@@ -10,10 +10,7 @@ export default function TestTypeSelect() {
       <h1>{grade}ねん</h1>
       <nav className="menu">
         <Link className="btn" to={`/test/${grade}/read`}>よみ</Link>
-        <button className="btn" type="button" disabled>
-          かき
-          <small>じゅんびちゅう</small>
-        </button>
+        <Link className="btn" to={`/test/${grade}/write`}>かき</Link>
       </nav>
     </main>
   )
