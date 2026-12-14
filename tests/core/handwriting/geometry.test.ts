@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Point } from '../../../src/core/strokes'
-import { normalize, resample, strokeDistance } from '../../../src/core/handwriting/geometry'
+import { fitToTemplate, normalize, resample, strokeDistance } from '../../../src/core/handwriting/geometry'
 
 describe('resample', () => {
   it('places n points evenly along the length', () => {
@@ -64,5 +64,25 @@ describe('strokeDistance', () => {
   it('is about the shift for a shifted copy', () => {
     const b = a.map(([x, y]) => [x, y + 0.1] as Point)
     expect(strokeDistance(a, b)).toBeCloseTo(0.1)
+  })
+})
+
+describe('fitToTemplate', () => {
+  it('maps a scaled/shifted copy of the template back onto the template', () => {
+    const template: Point[][] = [
+      [[0.2, 0.3], [0.8, 0.3]],
+      [[0.5, 0.1], [0.5, 0.9]],
+    ]
+    const drawn = template.map((s) => s.map(([x, y]) => [x * 0.5 + 0.1, y * 0.5 + 0.3] as Point))
+    const out = fitToTemplate(drawn, template)
+    out.forEach((s, i) =>
+      s.forEach((p, j) => {
+        expect(p[0]).toBeCloseTo(template[i][j][0])
+        expect(p[1]).toBeCloseTo(template[i][j][1])
+      }),
+    )
+  })
+  it('returns [] strokes untouched for an empty template', () => {
+    expect(fitToTemplate([[[0.1, 0.1]]], [])).toHaveLength(1)
   })
 })
