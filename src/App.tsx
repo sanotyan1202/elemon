@@ -5,6 +5,8 @@ import { openStore } from './storage/db'
 import { AppContext, type AppContextValue } from './ui/AppContext'
 import GradeSelect from './ui/screens/GradeSelect'
 import Home from './ui/screens/Home'
+import PracticeDetail from './ui/screens/PracticeDetail'
+import PracticeList from './ui/screens/PracticeList'
 import ReadingTest from './ui/screens/ReadingTest'
 import Records from './ui/screens/Records'
 import TestTypeSelect from './ui/screens/TestTypeSelect'
@@ -46,6 +48,9 @@ export default function App({ context }: { context?: AppContextValue }) {
           <Route path="/test" element={<GradeSelect />} />
           <Route path="/test/:grade" element={<TestTypeSelect />} />
           <Route path="/test/:grade/read" element={<ReadingTest />} />
+          <Route path="/practice" element={<GradeSelect basePath="/practice" title="なんねんせいの かんじ？" />} />
+          <Route path="/practice/:grade" element={<PracticeList />} />
+          <Route path="/practice/:grade/:char" element={<PracticeDetail />} />
           <Route path="/records" element={<Records />} />
           <Route path="*" element={<main className="screen"><p>ページが ないよ</p><Link to="/">ホームへ</Link></main>} />
         </Routes>
