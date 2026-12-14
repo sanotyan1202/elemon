@@ -2,10 +2,14 @@
  * Hungarian algorithm (O(n^3)) for a square cost matrix.
  * Returns r where r[i] is the column assigned to row i, minimising total cost.
  * Pure: the input is not mutated.
+ * Non-finite costs (NaN, ±Infinity) are treated as NON_FINITE_COST so the loop always terminates.
  */
-export function assignMinCost(cost: number[][]): number[] {
-  const n = cost.length
+const NON_FINITE_COST = 1e9
+
+export function assignMinCost(input: number[][]): number[] {
+  const n = input.length
   if (n === 0) return []
+  const cost = input.map((row) => row.map((x) => (Number.isFinite(x) ? x : NON_FINITE_COST)))
 
   // 1-indexed potentials formulation; index 0 is a sentinel.
   const u = new Array<number>(n + 1).fill(0)

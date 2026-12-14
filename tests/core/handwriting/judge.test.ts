@@ -38,6 +38,14 @@ describe('judge', () => {
     expect(r.reason).toBeNull()
   })
 
+  it('rejects (and terminates on) a stroke containing NaN points', () => {
+    const drawn: Point[][] = [JU[0], [[NaN, NaN], [0.5, 0.9]]]
+    const r = judge(drawn, JU)
+    expect(r.ok).toBe(false)
+    expect(r.reason).toBe('shape')
+    expect([...r.matches].sort()).toEqual([0, 1])
+  })
+
   it('does not care about stroke order or direction', () => {
     const r = judge([reversed(KUCHI[2]), KUCHI[0], reversed(KUCHI[1])], KUCHI)
     expect(r.ok).toBe(true)

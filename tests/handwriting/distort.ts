@@ -13,6 +13,10 @@ export interface DistortOptions {
   jitter: number
   /** 画ごとの平行移動の最大量（±） */
   strokeShift: number
+  /** 画ごとの長さの拡大縮小（その画の重心を中心に 1±strokeScale） */
+  strokeScale: number
+  /** 画ごとの傾き（その画の重心を中心に ±度） */
+  strokeRotateDeg: number
   /** 画の向きを逆にする確率 */
   reverseProb: number
   /** 画の順番を入れ替えるか */
@@ -25,8 +29,29 @@ export const MILD: DistortOptions = {
   rotateDeg: 6,
   jitter: 0.012,
   strokeShift: 0.03,
+  strokeScale: 0,
+  strokeRotateDeg: 0,
   reverseProb: 0.5,
   shuffle: true,
+}
+
+/** MILD に、画ごとの長さ・傾きのぶれを足したもの */
+export const REALISTIC: DistortOptions = { ...MILD, strokeScale: 0.15, strokeRotateDeg: 8 }
+
+/** 画を重心のまわりで拡大縮小・回転する。量が 0 のときは乱数を使わない（MILD の結果を変えないため） */
+function perStroke(s: Point[], o: DistortOptions, rng: Rng): Point[] {
+  if (o.strokeScale === 0 && o.strokeRotateDeg === 0) return s
+  const k = o.strokeScale === 0 ? 1 : 1 + sym(rng, o.strokeScale)
+  const rad = o.strokeRotateDeg === 0 ? 0 : (sym(rng, o.strokeRotateDeg) * Math.PI) / 180
+  const cos = Math.cos(rad)
+  const sin = Math.sin(rad)
+  const gx = s.reduce((a, p) => a + p[0], 0) / s.length
+  const gy = s.reduce((a, p) => a + p[1], 0) / s.length
+  return s.map(([x, y]) => {
+    const px = (x - gx) * k
+    const py = (y - gy) * k
+    return [gx + px * cos - py * sin, gy + px * sin + py * cos] as Point
+  })
 }
 
 const between = (rng: Rng, lo: number, hi: number): number => lo + (hi - lo) * rng()
@@ -60,7 +85,7 @@ export function distort(t: Point[][], o: DistortOptions, rng: Rng): Point[][] {
   const out = t.map((s) => {
     const ox = sym(rng, o.strokeShift)
     const oy = sym(rng, o.strokeShift)
-    const pts = s.map(([x, y]) => {
+    const pts = perStroke(s, o, rng).map(([x, y]) => {
       const px = (x - cx) * sx
       const py = (y - cy) * sy
       return [

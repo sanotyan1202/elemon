@@ -65,6 +65,19 @@ describe('assignMinCost', () => {
     expect(assignMinCost([[7]])).toEqual([0])
   })
 
+  it('terminates and returns a permutation when costs are NaN or Infinity', () => {
+    const cost = [
+      [NaN, NaN, NaN],
+      [1, Infinity, 2],
+      [Infinity, 0, -Infinity],
+    ]
+    const r = assignMinCost(cost)
+    expect([...r].sort((a, b) => a - b)).toEqual([0, 1, 2])
+    // 有限の値どうしでは最小になる対応を選ぶ（非有限は大きな値として扱う）
+    expect(r[1]).toBe(0)
+    expect(r[2]).toBe(1)
+  })
+
   it('does not mutate the input', () => {
     const cost = [
       [4, 1],

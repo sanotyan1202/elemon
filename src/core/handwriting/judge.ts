@@ -13,7 +13,7 @@ export interface JudgeResult {
   matches: number[]
 }
 
-/** Infinity などでハンガリアン法が壊れないよう、距離はこの値で頭打ちにする */
+/** NaN / Infinity でハンガリアン法が壊れないよう、距離はこの値で頭打ちにする */
 const DISTANCE_CAP = 10
 
 export function judge(drawn: Point[][], template: Point[][]): JudgeResult {
@@ -24,7 +24,13 @@ export function judge(drawn: Point[][], template: Point[][]): JudgeResult {
   const d = normalize(strokes).map((s) => resample(s, RESAMPLE_POINTS))
   const t = normalize(template).map((s) => resample(s, RESAMPLE_POINTS))
   // 行 = 手本の画、列 = 書いた画
-  const cost = t.map((ts) => d.map((ds) => Math.min(strokeDistance(ts, ds), DISTANCE_CAP)))
+  const cost = t.map((ts) =>
+    d.map((ds) => {
+      const x = strokeDistance(ts, ds)
+      // NaN（壊れた入力）や Infinity も「とても遠い」として扱う
+      return Number.isFinite(x) ? Math.min(x, DISTANCE_CAP) : DISTANCE_CAP
+    }),
+  )
   const matches = assignMinCost(cost)
   const dists = matches.map((col, row) => cost[row][col])
   const badStrokes = dists.flatMap((x, i) => (x > STROKE_THRESHOLD ? [i] : []))

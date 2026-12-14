@@ -3,36 +3,44 @@ import { describe, expect, it } from 'vitest'
 import { judge } from '../../../src/core/handwriting/judge'
 import { seededRng } from '../../../src/core/random'
 import { parseStrokeSet } from '../../../src/core/strokes'
-import { distort, MILD } from '../../handwriting/distort'
+import { distort, type DistortOptions, MILD, REALISTIC } from '../../handwriting/distort'
 
 const set = parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g1.json', 'utf8')))
 const chars = Object.keys(set)
 
 const pct = (x: number): string => `${(x * 100).toFixed(1)}%`
 
+function correctCharCheck(o: DistortOptions, seed: number, needOverall: number, needMin: number) {
+  const TRIALS = 50
+  const rng = seededRng(seed)
+  let ok = 0
+  let total = 0
+  const perChar: { c: string; rate: number }[] = []
+  for (const c of chars) {
+    const t = set[c].pts
+    let n = 0
+    for (let i = 0; i < TRIALS; i++) if (judge(distort(t, o, rng), t).ok) n++
+    ok += n
+    total += TRIALS
+    perChar.push({ c, rate: n / TRIALS })
+  }
+  const overall = ok / total
+  perChar.sort((a, b) => a.rate - b.rate)
+  const worst = perChar[0]
+  const msg =
+    `correct-char accept: overall ${pct(overall)} (need >= ${pct(needOverall)}), ` +
+    `min ${worst.c} ${pct(worst.rate)} (need >= ${pct(needMin)}); worst: ` +
+    perChar.slice(0, 6).map((p) => `${p.c} ${pct(p.rate)}`).join(', ')
+  expect(overall >= needOverall && worst.rate >= needMin, msg).toBe(true)
+}
+
 describe('acceptance (strokes-g1.json, seeded distortions)', () => {
-  it('accepts the correct character when written with normal wobble', () => {
-    const TRIALS = 30
-    const rng = seededRng(20261214)
-    let ok = 0
-    let total = 0
-    const perChar: { c: string; rate: number }[] = []
-    for (const c of chars) {
-      const t = set[c].pts
-      let n = 0
-      for (let i = 0; i < TRIALS; i++) if (judge(distort(t, MILD, rng), t).ok) n++
-      ok += n
-      total += TRIALS
-      perChar.push({ c, rate: n / TRIALS })
-    }
-    const overall = ok / total
-    perChar.sort((a, b) => a.rate - b.rate)
-    const worst = perChar[0]
-    const msg =
-      `correct-char accept: overall ${pct(overall)} (need >= 98%), ` +
-      `min ${worst.c} ${pct(worst.rate)} (need >= 90%); worst: ` +
-      perChar.slice(0, 6).map((p) => `${p.c} ${pct(p.rate)}`).join(', ')
-    expect(overall >= 0.98 && worst.rate >= 0.9, msg).toBe(true)
+  it('accepts the correct character when written with normal wobble (MILD)', () => {
+    correctCharCheck(MILD, 20261214, 0.98, 0.9)
+  })
+
+  it('accepts the correct character with per-stroke size/slant changes (REALISTIC)', () => {
+    correctCharCheck(REALISTIC, 31415, 0.97, 0.88)
   })
 
   it('rejects a different character with the same stroke count', () => {
