@@ -1,13 +1,14 @@
-// Convert KanjiVG SVG files into stroke data (display paths + 32-point polylines).
+// Convert KanjiVG SVG files into stroke data (display paths + 16-point polylines).
 //   node scripts/build-strokes.mjs <kanjiDir> <grade>
 //   node scripts/build-strokes.mjs <kanjiDir> --chars 一二三 --out some.json
 // KanjiVG content is untrusted: only regex/string operations are applied to it.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { svgPathProperties } from 'svg-path-properties'
 
 const SIZE = 109
-const SAMPLES = 32
+const SAMPLES = 16
 
 export function extractPaths(svg) {
   const ds = []
@@ -40,7 +41,7 @@ function loadChar(dir, ch) {
   return { d, pts: d.map(samplePath) }
 }
 
-function main(argv) {
+export function main(argv) {
   const dir = argv[0]
   if (!dir) throw new Error('usage: build-strokes.mjs <kanjiDir> <grade> | --chars <chars> --out <file>')
   let chars
@@ -53,9 +54,10 @@ function main(argv) {
   } else {
     const grade = Number(argv[1])
     if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new Error('grade must be 1..6')
-    const data = JSON.parse(readFileSync(`public/data/grade${grade}.json`, 'utf8'))
-    chars = data.kanji.map((k) => k.char)
-    counts = new Map(data.kanji.map((k) => [k.char, k.strokeCount]))
+    const master = JSON.parse(readFileSync('data/source/kanji-master.json', 'utf8')).filter((k) => k.grade === grade)
+    if (master.length === 0) throw new Error(`no kanji of grade ${grade} in kanji-master.json`)
+    chars = master.map((k) => k.char)
+    counts = new Map(master.map((k) => [k.char, k.strokeCount]))
     out = `public/data/strokes-g${grade}.json`
   }
   const result = {}
@@ -63,7 +65,7 @@ function main(argv) {
   for (const ch of chars) {
     result[ch] = loadChar(dir, ch)
     if (counts && counts.get(ch) !== result[ch].pts.length) {
-      bad.push(`${ch}: grade data ${counts.get(ch)} vs KanjiVG ${result[ch].pts.length}`)
+      bad.push(`${ch}: master ${counts.get(ch)} vs KanjiVG ${result[ch].pts.length}`)
     }
   }
   if (bad.length) {
@@ -74,4 +76,4 @@ function main(argv) {
   console.log(`wrote ${out} (${chars.length} kanji)`)
 }
 
-main(process.argv.slice(2))
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2))

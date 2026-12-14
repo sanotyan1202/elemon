@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { parseGradeData } from '../../src/core/data'
 import { parseStrokeSet } from '../../src/core/strokes'
 
 const good = () => ({
@@ -32,16 +31,41 @@ describe('parseStrokeSet', () => {
   })
 })
 
-describe('public/data/strokes-g1.json', () => {
-  const set = parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g1.json', 'utf8')))
-  const grade = parseGradeData(JSON.parse(readFileSync('public/data/grade1.json', 'utf8')))
-  it('covers every grade 1 kanji with a matching stroke count', () => {
-    for (const k of grade.kanji) {
+type MasterEntry = { char: string; grade: number; strokeCount: number }
+const master: MasterEntry[] = JSON.parse(readFileSync('data/source/kanji-master.json', 'utf8'))
+
+// 3-6年は生成したら GRADES に足す（node scripts/build-strokes.mjs .cache/kanjivg/kanji <grade>）
+const GRADES = [1, 2]
+
+describe.each(GRADES)('public/data/strokes-g%i.json', (g) => {
+  const file = `public/data/strokes-g${g}.json`
+  const set = parseStrokeSet(JSON.parse(readFileSync(file, 'utf8')))
+  const kanji = master.filter((k) => k.grade === g)
+  it('has master kanji for this grade', () => {
+    expect(kanji.length).toBeGreaterThan(0)
+  })
+  it('covers every master kanji with a matching stroke count', () => {
+    for (const k of kanji) {
       expect(set[k.char], k.char).toBeDefined()
       expect(set[k.char].pts.length, k.char).toBe(k.strokeCount)
     }
   })
-  it('has known stroke counts', () => {
+  it('has no kanji outside the grade', () => {
+    expect(Object.keys(set).length).toBe(kanji.length)
+  })
+  it('samples 16 points per stroke', () => {
+    for (const [ch, s] of Object.entries(set)) {
+      for (const stroke of s.pts) expect(stroke.length, ch).toBe(16)
+    }
+  })
+  it('is smaller than 2 MiB', () => {
+    expect(statSync(file).size).toBeLessThan(2 * 1024 * 1024)
+  })
+})
+
+describe('known stroke counts (g1)', () => {
+  const set = parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g1.json', 'utf8')))
+  it('matches', () => {
     expect(set['一'].pts.length).toBe(1)
     expect(set['三'].pts.length).toBe(3)
     expect(set['火'].pts.length).toBe(4)
