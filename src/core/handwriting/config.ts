@@ -1,3 +1,8 @@
 export const RESAMPLE_POINTS = 16
-export const STROKE_THRESHOLD = 0.16 // 1画の平均距離の上限（字の大きさ=1 に対して）。Task 4 で調整
-export const MEAN_THRESHOLD = 0.1 // 全画の平均距離の上限。Task 4 で調整
+// しきい値は字の大きさ=1 に対する距離。Task 4 の acceptance（distort MILD）で調整:
+//   0.16/0.10 → 正しい字 98.7%（最小 二 93%）、別の字 ✕ 100%
+//   0.18/0.12 → 正しい字 99.4%（最小 二 93%）、別の字 ✕ 100%（大きめの試行でも 99.96%）
+//   0.20/0.14 → 正しい字 99.8%、別の字 ✕ 98.7%（火/水/木 を取り違え始める）
+// 子ども向けにゆるめを優先し、別の字の取り違えが出始める手前の値にした。
+export const STROKE_THRESHOLD = 0.18 // 1画の平均距離の上限
+export const MEAN_THRESHOLD = 0.12 // 全画の平均距離の上限
