@@ -5003,7 +5003,7 @@
       "id": "1-生-5",
       "char": "生",
       "targetReading": "い",
-      "okurigana": "き",
+      "okurigana": "きる",
       "segments": [
         {
           "t": "さかなが "
@@ -5014,7 +5014,7 @@
           "target": true
         },
         {
-          "t": "きて いる"
+          "t": "きる"
         }
       ]
     },
@@ -5022,7 +5022,7 @@
       "id": "1-生-6",
       "char": "生",
       "targetReading": "い",
-      "okurigana": "か",
+      "okurigana": "かす",
       "segments": [
         {
           "t": "つった さかなを "
@@ -5033,7 +5033,7 @@
           "target": true
         },
         {
-          "t": "かして おく"
+          "t": "かす"
         }
       ]
     },

@@ -63,6 +63,24 @@ describe('checkData: a clean set', () => {
   })
 })
 
+describe('checkData: okurigana-not-dictionary', () => {
+  it('REVIEW when the example okurigana differs from the master okurigana', () => {
+    const { reviews, errors } = run(baseExamples())
+    expect(rules(errors, 'okurigana-mismatch')).toEqual([])
+    expect(rules(reviews, 'okurigana-not-dictionary').map((x) => x.id)).toEqual(['1-上-2'])
+  })
+  it('no review when the okurigana is the dictionary form', () => {
+    const ex = baseExamples()
+    ex[5].okurigana = 'がる'
+    ex[5].segments = [T('上', 'あ'), { t: 'がる' }]
+    expect(rules(run(ex).reviews, 'okurigana-not-dictionary')).toEqual([])
+  })
+  it('no review for readings without okurigana', () => {
+    const ex = baseExamples().filter((e) => e.id !== '1-上-2')
+    expect(rules(run(ex).reviews, 'okurigana-not-dictionary')).toEqual([])
+  })
+})
+
 describe('checkData: errors', () => {
   it('char not in the grade', () => {
     const ex = baseExamples()

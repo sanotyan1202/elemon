@@ -150,6 +150,12 @@ export function checkData({ master, grade, examples, exclude = {}, otherExamples
         const soundHint = ex.allowSoundChange ? '' : '（音の変化なら allowSoundChange: true）'
         err(id, 'reading-not-in-kanji', `${ex.char} の読み ${kanji.readings.join('・')} から ${form} が作れない${soundHint}`)
       }
+      // the sentence should show the dictionary form: a child who reads "生きて" as いき may meet いきる as a distractor
+      const dotted = formable.filter((r) => r.includes('.'))
+      if (dotted.length && !dotted.some((r) => r.slice(r.indexOf('.') + 1) === (ex.okurigana ?? ''))) {
+        const dicts = [...new Set(dotted.map((r) => r.slice(r.indexOf('.') + 1)))].join('・')
+        rev(id, 'okurigana-not-dictionary', `okurigana "${ex.okurigana ?? ''}" が master の "${dicts}" と違う（辞書形にする）`)
+      }
       if (ex.okurigana) {
         const idx = ex.segments.findIndex((s) => s.target)
         const after = ex.segments.slice(idx + 1).map((s) => s.t).join('')

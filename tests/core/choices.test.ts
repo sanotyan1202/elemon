@@ -79,6 +79,44 @@ describe('makeReadingChoices', () => {
     expect(seen.has('のぼ.る')).toBe(false)
   })
 
+  it('同じ漢字の別読みが正解の語尾違い（いき / いきる）なら選択肢に出さない', () => {
+    const ikiru: Example = {
+      id: 'i1',
+      char: '生',
+      segments: [{ t: '生', r: 'い', target: true }, { t: 'きて' }],
+      targetReading: 'い',
+      okurigana: 'き',
+    }
+    const grade = [k('生', ['い.きる', 'い.かす', 'う.まれる', 'セイ']), k('川', ['かわ', 'せん'])]
+    // 「いき」を作る例: 正解 いき、いきる は出ない
+    for (let s = 1; s <= 30; s++) {
+      const c = makeReadingChoices(ikiru, grade, seededRng(s))
+      check(c, 'いき')
+      expect(c).not.toContain('いきる')
+    }
+  })
+
+  it('他の漢字の読みでも正解と前方一致するものは出さない', () => {
+    const grade = [k('山', ['やま']), k('矢', ['や']), k('谷', ['やまと']), k('川', ['かわ']), k('日', ['ひ']), k('月', ['つき'])]
+    for (let s = 1; s <= 30; s++) {
+      const c = makeReadingChoices(ex('山', 'やま'), grade, seededRng(s))
+      check(c, 'やま')
+      expect(c).not.toContain('や')
+      expect(c).not.toContain('やまと')
+    }
+  })
+
+  it('前方一致を除いてもフィラーで4つそろう', () => {
+    const grade = [k('生', ['い.きる', 'い.かす'])]
+    const ikiru: Example = { ...ex('生', 'い'), segments: [{ t: '生', r: 'いき', target: true }], targetReading: 'いき' }
+    for (let s = 1; s <= 30; s++) {
+      const c = makeReadingChoices(ikiru, grade, seededRng(s))
+      check(c, 'いき')
+      expect(c).not.toContain('いきる')
+      expect(c).not.toContain('い')
+    }
+  })
+
   it('同じシードなら同じ結果', () => {
     const grade = [k('山', ['やま', 'さん']), k('川', ['かわ', 'せん']), k('日', ['ひ', 'にち'])]
     const a = makeReadingChoices(ex('山', 'やま'), grade, seededRng(7))

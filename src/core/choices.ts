@@ -23,6 +23,8 @@ export function makeReadingChoices(ex: Example, sameGrade: KanjiEntry[], rng: Rn
     for (const r of shuffle(candidates, rng)) {
       if (picked.length >= 3) return
       if (seen.has(r)) continue
+      // 正解の語幹・活用形（いき/いきる など）は、読めた子ほど迷う紛らわしい選択肢なので出さない
+      if (r.startsWith(correct) || correct.startsWith(r)) continue
       seen.add(r)
       picked.push(r)
     }
