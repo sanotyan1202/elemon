@@ -53,7 +53,8 @@
 
 .hw-pad__buttons {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr 1.8fr;
+  align-items: stretch;
   gap: 6px;
   width: min(100%, 300px);
 }
@@ -63,4 +64,18 @@
   padding-left: 4px;
   padding-right: 4px;
   white-space: nowrap;
+}
+
+/* こたえあわせ だけ大きく・色付きで目立たせる */
+.hw-pad__buttons .hw-pad__submit {
+  font-size: 1.25rem;
+  font-weight: bold;
+  background: #f97316;
+  border-color: #ea580c;
+  color: #fff;
+  box-shadow: 0 3px 0 #c2410c;
+}
+.hw-pad__buttons .hw-pad__submit:disabled {
+  opacity: 0.45;
+  box-shadow: none;
 }

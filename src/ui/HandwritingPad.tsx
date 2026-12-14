@@ -168,7 +168,12 @@ export function HandwritingPad({
         >
           もどす
         </button>
-        <button type="button" className="btn" disabled={empty} onClick={() => onSubmit(done.map((s) => [...s]))}>
+        <button
+          type="button"
+          className="btn primary hw-pad__submit"
+          disabled={empty}
+          onClick={() => onSubmit(done.map((s) => [...s]))}
+        >
           {submitLabel}
         </button>
       </div>

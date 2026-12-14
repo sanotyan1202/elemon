@@ -4,8 +4,11 @@ export const RESAMPLE_POINTS = 16
 //   0.18/0.12 → 正しい字 99.4%（最小 二 93%）、別の字 ✕ 100%（大きめの試行でも 99.96%）
 //   0.20/0.14 → 正しい字 99.8%、別の字 ✕ 98.7%（火/水/木 を取り違え始める）
 // 子ども向けにゆるめを優先し、別の字の取り違えが出始める手前の値にした。
-export const STROKE_THRESHOLD = 0.18 // 1画の平均距離の上限
-export const MEAN_THRESHOLD = 0.12 // 全画の平均距離の上限
+// 2026-12-15: 実機で触ったユーザーから「少しきつい」→ 0.20/0.14、端 0.40、長さの比 0.4（0.5 以上の画だけ）に緩めた。
+//   もっと崩した字（ROUGH: 画ごとのずれ 0.05・長さ ±22%・傾き ±12°・端 ±22%）の〇: 71.8% → 89.9%
+//   CHILD 99.3%、別の字 ✕ 99.8%、似た字はすべて 75% 以上（右→古 76%、貝→見 79% が最も低い）
+export const STROKE_THRESHOLD = 0.2 // 1画の平均距離の上限
+export const MEAN_THRESHOLD = 0.14 // 全画の平均距離の上限
 // 書いた字の外接矩形の長辺がこれ未満なら「ちいさすぎ」（パッド座標: 枠の大きさ=1）
 export const MIN_DRAWN_SIZE = 0.1
 
@@ -23,13 +26,13 @@ export const NORMALIZE_SPREAD = 2.6
 //
 // 対応した画どうしの、始点・終点のずれの上限（向きは近い方の組み合わせ）。
 // 子どもは端の長さがそろわない（CHILD）ので大きめ。0.35 で 古/右・牛/午 の取りこぼしを拾う。
-export const ENDPOINT_THRESHOLD = 0.35
+export const ENDPOINT_THRESHOLD = 0.4
 // 対応した画どうしの長さの比（短い方/長い方）の下限。見/貝 の最後の画（乚 と ヽ）を分ける。
 // 0.6 だと CHILD で 夕/風 が下がる（夕 93.6→97.7%）。0.5 でも 見/貝 は 100%。
 // 短い画（点など）は比がぶれやすく、全画にかけると 雲 などが 0% になるので、
 // 長い方が LENGTH_RATIO_MIN_LEN 以上の組にだけかける。
-export const LENGTH_RATIO_MIN = 0.5
-export const LENGTH_RATIO_MIN_LEN = 0.4
+export const LENGTH_RATIO_MIN = 0.4
+export const LENGTH_RATIO_MIN_LEN = 0.5
 // 突き抜け（geometry.endpointOverhang）: 画の端が別の画を越えて出ている長さ（+）/届かない長さ（-）。
 // 「接している」= -OVERHANG_GAP < 値 < OVERHANG_TOUCH。次のどちらかならその画は bad:
 //   (1) 手本が接している のに、書いた画が OVERHANG_MIN より長く突き抜けている（牛 を 午 の手本で）
