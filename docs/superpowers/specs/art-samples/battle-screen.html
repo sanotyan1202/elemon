@@ -1,0 +1,70 @@
+<h2>テスト中の画面（戦いの見本）</h2>
+<p class="subtitle">左が答える前、右が正解した直後。絵は仮のものです（本物は画像生成AIの描き込んだイラストになります）。</p>
+
+<style>
+  .phone{width:300px;margin:0 auto;border:3px solid #333;border-radius:24px;overflow:hidden;background:#fff;font-family:sans-serif}
+  .arena{height:170px;background:linear-gradient(#3b2a6b,#7a4fa0 70%,#4a7a4a 70%);position:relative}
+  .hp{position:absolute;top:8px;font-size:11px;color:#fff}
+  .bar{width:90px;height:8px;background:#333;border-radius:4px;overflow:hidden;margin-top:2px}
+  .bar i{display:block;height:100%;background:#4ade80}
+  .mon{position:absolute;bottom:18px;left:22px;width:80px;height:70px;background:#1e2a4a;border-radius:40% 60% 30% 50%;color:#7dd3fc;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .enemy{position:absolute;bottom:40px;right:26px;width:70px;height:70px;background:#7f1d1d;border-radius:50%;color:#fecaca;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .q{padding:12px;text-align:center}
+  .qnum{font-size:12px;color:#666}
+  .sent{font-size:22px;margin:10px 0}
+  .ch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 14px}
+  .ch div{border:2px solid #999;border-radius:10px;padding:10px;text-align:center;font-size:18px}
+  .ok{border-color:#16a34a!important;background:#dcfce7}
+  .result{font-size:36px;color:#dc2626;font-weight:bold}
+  .slash{position:absolute;right:30px;bottom:50px;font-size:42px;color:#fde047;text-shadow:0 0 8px #fff}
+</style>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">答える前</div>
+    <div class="mockup-body">
+      <div class="phone">
+        <div class="arena">
+          <div class="hp" style="left:10px">ふでドラゴン Lv.12</div>
+          <div class="hp" style="right:10px;text-align:right">おに火<div class="bar"><i style="width:70%"></i></div></div>
+          <div class="mon">自分</div>
+          <div class="enemy">敵</div>
+        </div>
+        <div class="q">
+          <div class="qnum">よみ　3 / 10</div>
+          <div class="sent"><b style="border-bottom:3px solid #f59e0b">山</b>にのぼる</div>
+        </div>
+        <div class="ch"><div>かわ</div><div>やま</div><div>さん</div><div>うみ</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">正解した直後</div>
+    <div class="mockup-body">
+      <div class="phone">
+        <div class="arena">
+          <div class="hp" style="left:10px">ふでドラゴン Lv.12</div>
+          <div class="hp" style="right:10px;text-align:right">おに火<div class="bar"><i style="width:55%"></i></div></div>
+          <div class="mon" style="left:120px">自分 →</div>
+          <div class="enemy" style="opacity:.6">敵</div>
+          <div class="slash">✦</div>
+        </div>
+        <div class="q">
+          <div class="result">〇 せいかい！</div>
+          <div class="sent"><b>山</b>にのぼる → <b>やま</b></div>
+        </div>
+        <div class="ch"><div>かわ</div><div class="ok">やま</div><div>さん</div><div>うみ</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px">
+  <h3>戦いの流れ（案）</h3>
+  <ul>
+    <li>正解 → 自分のモンスターが飛び出して攻撃。敵のHPが減る</li>
+    <li>不正解 → 敵が攻撃してきて、自分のモンスターがよろける（負けて倒れることはない）</li>
+    <li>10問のうち6問正解すると敵を倒せる（たおした！の演出）。6問未満なら敵が逃げていく</li>
+    <li>敵は毎回ランダム。モンスターの成長は「覚えた漢字の数」だけで決まり、勝ち負けは関係しない</li>
+  </ul>
+</div>
