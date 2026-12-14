@@ -9,6 +9,8 @@ export interface AppContextValue {
   loadGrade: (g: Grade) => Promise<GradeData>
   loadStrokes: (g: Grade) => Promise<StrokeSet>
   gradeMap: GradeMap
+  /** データが入っている学年（public/data/grades.json）。 */
+  availableGrades: Grade[]
   rng: Rng
 }
 

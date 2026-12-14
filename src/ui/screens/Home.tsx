@@ -14,6 +14,7 @@ export default function Home() {
         <Link className="btn" to="/test">しょうテスト</Link>
         <Link className="btn" to="/records">きろく</Link>
       </nav>
+      <p className="credits-link"><Link to="/credits">しゅってん</Link></p>
     </main>
   )
 }

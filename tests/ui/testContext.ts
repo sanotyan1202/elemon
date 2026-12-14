@@ -14,6 +14,7 @@ export function makeTestContext(store: Store, overrides: Partial<AppContextValue
     loadGrade: async () => grade1Fixture,
     loadStrokes: async () => strokeFixture,
     gradeMap: {},
+    availableGrades: [1, 2, 3, 4, 5, 6],
     rng: seededRng(1),
     ...overrides,
   }

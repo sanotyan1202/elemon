@@ -42,3 +42,6 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
 .install-guide { background: #e0f2fe; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
 .install-guide p { margin: 0 0 8px; }
+.credits-link { text-align: center; font-size: 0.875rem; margin-top: 24px; }
+.credits h2 { font-size: 1.125rem; }
+.credits { line-height: 1.7; overflow-wrap: anywhere; }

@@ -71,6 +71,16 @@ export async function loadGradeData(grade: Grade): Promise<GradeData> {
   return parseGradeData(await fetchJson(`./data/grade${grade}.json`))
 }
 
+/** データのある学年。取れなければ [] （全学年「じゅんびちゅう」）。 */
+export async function loadAvailableGrades(): Promise<Grade[]> {
+  try {
+    const json = (await fetchJson('./data/grades.json')) as { available?: unknown }
+    return Array.isArray(json.available) ? json.available.filter(isGrade) : []
+  } catch {
+    return []
+  }
+}
+
 export async function loadGradeMap(): Promise<GradeMap> {
   const json = (await fetchJson('./data/kanji-grades.json')) as Record<string, unknown>
   for (const [c, g] of Object.entries(json)) if (!isGrade(g)) fail(`grade map: bad grade for ${c}`)

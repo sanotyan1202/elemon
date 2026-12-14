@@ -1,0 +1,58 @@
+import { Link } from 'react-router-dom'
+
+export default function Credits() {
+  return (
+    <main className="screen credits">
+      <Link className="back" to="/">ホームへ</Link>
+      <h1>しゅってん</h1>
+
+      <section>
+        <h2>筆順データ</h2>
+        <p>
+          KanjiVG（作者: Ulrich Apel ほか）を利用しています。ライセンスは
+          クリエイティブ・コモンズ 表示-継承 3.0（CC BY-SA 3.0）です。
+        </p>
+        <p>
+          <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">https://kanjivg.tagaini.net/</a>
+        </p>
+        <p>改変: 筆画のパスを、手書きの判定のために点列に変換して利用しています（点列に変換して利用）。表示には元のパスも使っています。</p>
+      </section>
+
+      <section>
+        <h2>漢字の学年・読み</h2>
+        <p>次の公開資料をもとに、学年と小学校で習う音訓を作っています（取得日 2026-12-14）。</p>
+        <ul>
+          <li>
+            文部科学省「小学校学習指導要領（平成29年告示）」別表「学年別漢字配当表」
+            <br />
+            <a href="https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf" target="_blank" rel="noreferrer">
+              https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf
+            </a>
+          </li>
+          <li>
+            文部科学省「音訓の小・中・高等学校段階別割り振り表」（平成29年3月）
+            <br />
+            <a
+              href="https://www.mext.go.jp/a_menu/shotou/new-cs/__icsFiles/afieldfile/2017/05/15/1385768.pdf"
+              target="_blank"
+              rel="noreferrer"
+            >
+              https://www.mext.go.jp/a_menu/shotou/new-cs/__icsFiles/afieldfile/2017/05/15/1385768.pdf
+            </a>
+          </li>
+          <li>
+            文化庁「常用漢字表」（平成22年内閣告示第2号）（訓読みの送り仮名の位置の確認のみに使用）
+            <br />
+            <a
+              href="https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/pdf/joyokanjihyo_20101130.pdf"
+              target="_blank"
+              rel="noreferrer"
+            >
+              https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/pdf/joyokanjihyo_20101130.pdf
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+  )
+}
