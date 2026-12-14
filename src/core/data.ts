@@ -1,0 +1,65 @@
+import type { Example, Grade, GradeData, GradeMap, KanjiEntry, Segment } from './types'
+
+const fail = (msg: string): never => {
+  throw new Error(`Invalid grade data: ${msg}`)
+}
+
+const isGrade = (v: unknown): v is Grade => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 6
+
+function parseSegment(v: any, where: string): Segment {
+  if (!v || typeof v.t !== 'string') fail(`${where}: segment.t must be a string`)
+  if (v.r !== undefined && typeof v.r !== 'string') fail(`${where}: segment.r must be a string`)
+  if (v.target !== undefined && v.target !== true) fail(`${where}: segment.target must be true`)
+  return v as Segment
+}
+
+function parseExample(v: any): Example {
+  if (!v || typeof v.id !== 'string') return fail('example.id must be a string')
+  const where = `example ${v.id}`
+  if (typeof v.char !== 'string' || [...v.char].length !== 1) fail(`${where}: char must be one character`)
+  if (typeof v.targetReading !== 'string' || !v.targetReading) fail(`${where}: targetReading required`)
+  if (!Array.isArray(v.segments)) fail(`${where}: segments must be an array`)
+  const segments = v.segments.map((s: unknown) => parseSegment(s, where))
+  const targets = segments.filter((s: Segment) => s.target)
+  if (targets.length !== 1) fail(`${where}: exactly one target segment required`)
+  const target = targets[0]
+  if (target.t !== v.char) fail(`${where}: target t must equal char`)
+  if (target.r !== v.targetReading) fail(`${where}: target r must equal targetReading`)
+  return v as Example
+}
+
+function parseKanji(v: any): KanjiEntry {
+  if (!v || typeof v.char !== 'string' || [...v.char].length !== 1) return fail('kanji.char must be one character')
+  if (!isGrade(v.grade)) fail(`kanji ${v.char}: bad grade`)
+  if (!Array.isArray(v.readings) || v.readings.some((r: unknown) => typeof r !== 'string')) {
+    fail(`kanji ${v.char}: readings must be strings`)
+  }
+  if (typeof v.strokeCount !== 'number' || v.strokeCount < 1) fail(`kanji ${v.char}: bad strokeCount`)
+  return v as KanjiEntry
+}
+
+export function parseGradeData(json: unknown): GradeData {
+  const v = json as any
+  if (!v || typeof v !== 'object') return fail('not an object')
+  if (!isGrade(v.grade)) fail('bad grade')
+  if (!Array.isArray(v.kanji) || !Array.isArray(v.examples)) fail('kanji and examples must be arrays')
+  const kanji = v.kanji.map(parseKanji)
+  const examples = v.examples.map(parseExample)
+  return { grade: v.grade, kanji, examples }
+}
+
+async function fetchJson(path: string): Promise<unknown> {
+  const res = await fetch(path)
+  if (!res.ok) throw new Error(`Failed to load ${path}: ${res.status}`)
+  return res.json()
+}
+
+export async function loadGradeData(grade: Grade): Promise<GradeData> {
+  return parseGradeData(await fetchJson(`./data/grade${grade}.json`))
+}
+
+export async function loadGradeMap(): Promise<GradeMap> {
+  const json = (await fetchJson('./data/kanji-grades.json')) as Record<string, unknown>
+  for (const [c, g] of Object.entries(json)) if (!isGrade(g)) fail(`grade map: bad grade for ${c}`)
+  return json as GradeMap
+}

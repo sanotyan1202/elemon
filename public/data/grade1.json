@@ -1,0 +1,898 @@
+{
+ "grade": 1,
+ "kanji": [
+  {
+   "char": "一",
+   "grade": 1,
+   "readings": [
+    "いち",
+    "ひと"
+   ],
+   "strokeCount": 1
+  },
+  {
+   "char": "二",
+   "grade": 1,
+   "readings": [
+    "に",
+    "ふた"
+   ],
+   "strokeCount": 2
+  },
+  {
+   "char": "三",
+   "grade": 1,
+   "readings": [
+    "さん",
+    "み"
+   ],
+   "strokeCount": 3
+  },
+  {
+   "char": "山",
+   "grade": 1,
+   "readings": [
+    "さん",
+    "やま"
+   ],
+   "strokeCount": 3
+  },
+  {
+   "char": "川",
+   "grade": 1,
+   "readings": [
+    "せん",
+    "かわ"
+   ],
+   "strokeCount": 3
+  },
+  {
+   "char": "木",
+   "grade": 1,
+   "readings": [
+    "もく",
+    "ぼく",
+    "き"
+   ],
+   "strokeCount": 4
+  },
+  {
+   "char": "日",
+   "grade": 1,
+   "readings": [
+    "にち",
+    "じつ",
+    "ひ",
+    "か"
+   ],
+   "strokeCount": 4
+  },
+  {
+   "char": "月",
+   "grade": 1,
+   "readings": [
+    "げつ",
+    "がつ",
+    "つき"
+   ],
+   "strokeCount": 4
+  },
+  {
+   "char": "火",
+   "grade": 1,
+   "readings": [
+    "か",
+    "ひ"
+   ],
+   "strokeCount": 4
+  },
+  {
+   "char": "水",
+   "grade": 1,
+   "readings": [
+    "すい",
+    "みず"
+   ],
+   "strokeCount": 4
+  },
+  {
+   "char": "上",
+   "grade": 1,
+   "readings": [
+    "じょう",
+    "うえ",
+    "あ",
+    "のぼ"
+   ],
+   "strokeCount": 3
+  },
+  {
+   "char": "下",
+   "grade": 1,
+   "readings": [
+    "か",
+    "げ",
+    "した",
+    "さ",
+    "くだ"
+   ],
+   "strokeCount": 3
+  },
+  {
+   "char": "本",
+   "grade": 1,
+   "readings": [
+    "ほん",
+    "もと"
+   ],
+   "strokeCount": 5
+  },
+  {
+   "char": "人",
+   "grade": 1,
+   "readings": [
+    "じん",
+    "にん",
+    "ひと"
+   ],
+   "strokeCount": 2
+  },
+  {
+   "char": "大",
+   "grade": 1,
+   "readings": [
+    "だい",
+    "たい",
+    "おお"
+   ],
+   "strokeCount": 3
+  },
+  {
+   "char": "小",
+   "grade": 1,
+   "readings": [
+    "しょう",
+    "ちい",
+    "こ",
+    "お"
+   ],
+   "strokeCount": 3
+  },
+  {
+   "char": "中",
+   "grade": 1,
+   "readings": [
+    "ちゅう",
+    "なか"
+   ],
+   "strokeCount": 4
+  },
+  {
+   "char": "口",
+   "grade": 1,
+   "readings": [
+    "こう",
+    "く",
+    "くち"
+   ],
+   "strokeCount": 3
+  },
+  {
+   "char": "目",
+   "grade": 1,
+   "readings": [
+    "もく",
+    "め"
+   ],
+   "strokeCount": 5
+  },
+  {
+   "char": "手",
+   "grade": 1,
+   "readings": [
+    "しゅ",
+    "て"
+   ],
+   "strokeCount": 4
+  },
+  {
+   "char": "犬",
+   "grade": 1,
+   "readings": [
+    "けん",
+    "いぬ"
+   ],
+   "strokeCount": 4
+  }
+ ],
+ "examples": [
+  {
+   "id": "1-一-1",
+   "char": "一",
+   "targetReading": "ひと",
+   "segments": [
+    {
+     "t": "りんごを"
+    },
+    {
+     "t": "一",
+     "r": "ひと",
+     "target": true
+    },
+    {
+     "t": "つたべる"
+    }
+   ]
+  },
+  {
+   "id": "1-一-2",
+   "char": "一",
+   "targetReading": "いち",
+   "segments": [
+    {
+     "t": "一",
+     "r": "いち",
+     "target": true
+    },
+    {
+     "t": "日",
+     "r": "にち"
+    },
+    {
+     "t": "、がんばった"
+    }
+   ]
+  },
+  {
+   "id": "1-二-1",
+   "char": "二",
+   "targetReading": "ふた",
+   "segments": [
+    {
+     "t": "二",
+     "r": "ふた",
+     "target": true
+    },
+    {
+     "t": "つのりんご"
+    }
+   ]
+  },
+  {
+   "id": "1-二-2",
+   "char": "二",
+   "targetReading": "に",
+   "segments": [
+    {
+     "t": "二",
+     "r": "に",
+     "target": true
+    },
+    {
+     "t": "月",
+     "r": "がつ"
+    },
+    {
+     "t": "にゆきがふる"
+    }
+   ]
+  },
+  {
+   "id": "1-三-1",
+   "char": "三",
+   "targetReading": "み",
+   "segments": [
+    {
+     "t": "三",
+     "r": "み",
+     "target": true
+    },
+    {
+     "t": "日",
+     "r": "か"
+    },
+    {
+     "t": "月",
+     "r": "づき"
+    },
+    {
+     "t": "がでた"
+    }
+   ]
+  },
+  {
+   "id": "1-三-2",
+   "char": "三",
+   "targetReading": "さん",
+   "segments": [
+    {
+     "t": "三",
+     "r": "さん",
+     "target": true
+    },
+    {
+     "t": "月",
+     "r": "がつ"
+    },
+    {
+     "t": "にはるがくる"
+    }
+   ]
+  },
+  {
+   "id": "1-山-1",
+   "char": "山",
+   "targetReading": "やま",
+   "segments": [
+    {
+     "t": "山",
+     "r": "やま",
+     "target": true
+    },
+    {
+     "t": "にのぼる"
+    }
+   ]
+  },
+  {
+   "id": "1-山-2",
+   "char": "山",
+   "targetReading": "さん",
+   "segments": [
+    {
+     "t": "ふじ"
+    },
+    {
+     "t": "山",
+     "r": "さん",
+     "target": true
+    },
+    {
+     "t": "は"
+    },
+    {
+     "t": "大",
+     "r": "おお"
+    },
+    {
+     "t": "きい"
+    }
+   ]
+  },
+  {
+   "id": "1-川-1",
+   "char": "川",
+   "targetReading": "かわ",
+   "segments": [
+    {
+     "t": "川",
+     "r": "かわ",
+     "target": true
+    },
+    {
+     "t": "であそぶ"
+    }
+   ]
+  },
+  {
+   "id": "1-川-2",
+   "char": "川",
+   "targetReading": "かわ",
+   "segments": [
+    {
+     "t": "小",
+     "r": "ちい"
+    },
+    {
+     "t": "さな"
+    },
+    {
+     "t": "川",
+     "r": "かわ",
+     "target": true
+    },
+    {
+     "t": "がある"
+    }
+   ]
+  },
+  {
+   "id": "1-木-1",
+   "char": "木",
+   "targetReading": "き",
+   "segments": [
+    {
+     "t": "木",
+     "r": "き",
+     "target": true
+    },
+    {
+     "t": "にのぼる"
+    }
+   ]
+  },
+  {
+   "id": "1-木-2",
+   "char": "木",
+   "targetReading": "き",
+   "segments": [
+    {
+     "t": "大",
+     "r": "おお"
+    },
+    {
+     "t": "きな"
+    },
+    {
+     "t": "木",
+     "r": "き",
+     "target": true
+    },
+    {
+     "t": "がある"
+    }
+   ]
+  },
+  {
+   "id": "1-日-1",
+   "char": "日",
+   "targetReading": "ひ",
+   "segments": [
+    {
+     "t": "日",
+     "r": "ひ",
+     "target": true
+    },
+    {
+     "t": "がでる"
+    }
+   ]
+  },
+  {
+   "id": "1-日-2",
+   "char": "日",
+   "targetReading": "にち",
+   "segments": [
+    {
+     "t": "日",
+     "r": "にち",
+     "target": true
+    },
+    {
+     "t": "ようびにあそぶ"
+    }
+   ]
+  },
+  {
+   "id": "1-月-1",
+   "char": "月",
+   "targetReading": "つき",
+   "segments": [
+    {
+     "t": "月",
+     "r": "つき",
+     "target": true
+    },
+    {
+     "t": "がでる"
+    }
+   ]
+  },
+  {
+   "id": "1-月-2",
+   "char": "月",
+   "targetReading": "げつ",
+   "segments": [
+    {
+     "t": "月",
+     "r": "げつ",
+     "target": true
+    },
+    {
+     "t": "ようびにがっこうへいく"
+    }
+   ]
+  },
+  {
+   "id": "1-火-1",
+   "char": "火",
+   "targetReading": "ひ",
+   "segments": [
+    {
+     "t": "火",
+     "r": "ひ",
+     "target": true
+    },
+    {
+     "t": "をけす"
+    }
+   ]
+  },
+  {
+   "id": "1-火-2",
+   "char": "火",
+   "targetReading": "か",
+   "segments": [
+    {
+     "t": "火",
+     "r": "か",
+     "target": true
+    },
+    {
+     "t": "ようびにあそぶ"
+    }
+   ]
+  },
+  {
+   "id": "1-水-1",
+   "char": "水",
+   "targetReading": "みず",
+   "segments": [
+    {
+     "t": "水",
+     "r": "みず",
+     "target": true
+    },
+    {
+     "t": "をのむ"
+    }
+   ]
+  },
+  {
+   "id": "1-水-2",
+   "char": "水",
+   "targetReading": "すい",
+   "segments": [
+    {
+     "t": "水",
+     "r": "すい",
+     "target": true
+    },
+    {
+     "t": "ようびにいく"
+    }
+   ]
+  },
+  {
+   "id": "1-上-1",
+   "char": "上",
+   "targetReading": "うえ",
+   "segments": [
+    {
+     "t": "つくえの"
+    },
+    {
+     "t": "上",
+     "r": "うえ",
+     "target": true
+    },
+    {
+     "t": "にほんがある"
+    }
+   ]
+  },
+  {
+   "id": "1-上-2",
+   "char": "上",
+   "targetReading": "のぼ",
+   "segments": [
+    {
+     "t": "山",
+     "r": "やま"
+    },
+    {
+     "t": "に"
+    },
+    {
+     "t": "上",
+     "r": "のぼ",
+     "target": true
+    },
+    {
+     "t": "る"
+    }
+   ]
+  },
+  {
+   "id": "1-下-1",
+   "char": "下",
+   "targetReading": "した",
+   "segments": [
+    {
+     "t": "いすの"
+    },
+    {
+     "t": "下",
+     "r": "した",
+     "target": true
+    },
+    {
+     "t": "に"
+    },
+    {
+     "t": "犬",
+     "r": "いぬ"
+    },
+    {
+     "t": "がいる"
+    }
+   ]
+  },
+  {
+   "id": "1-下-2",
+   "char": "下",
+   "targetReading": "くだ",
+   "segments": [
+    {
+     "t": "川",
+     "r": "かわ"
+    },
+    {
+     "t": "を"
+    },
+    {
+     "t": "下",
+     "r": "くだ",
+     "target": true
+    },
+    {
+     "t": "る"
+    }
+   ]
+  },
+  {
+   "id": "1-本-1",
+   "char": "本",
+   "targetReading": "ほん",
+   "segments": [
+    {
+     "t": "本",
+     "r": "ほん",
+     "target": true
+    },
+    {
+     "t": "をよむ"
+    }
+   ]
+  },
+  {
+   "id": "1-本-2",
+   "char": "本",
+   "targetReading": "ぽん",
+   "segments": [
+    {
+     "t": "えんぴつが"
+    },
+    {
+     "t": "一",
+     "r": "いっ"
+    },
+    {
+     "t": "本",
+     "r": "ぽん",
+     "target": true
+    },
+    {
+     "t": "ある"
+    }
+   ]
+  },
+  {
+   "id": "1-人-1",
+   "char": "人",
+   "targetReading": "ひと",
+   "segments": [
+    {
+     "t": "人",
+     "r": "ひと",
+     "target": true
+    },
+    {
+     "t": "がいる"
+    }
+   ]
+  },
+  {
+   "id": "1-人-2",
+   "char": "人",
+   "targetReading": "にん",
+   "segments": [
+    {
+     "t": "三",
+     "r": "さん"
+    },
+    {
+     "t": "人",
+     "r": "にん",
+     "target": true
+    },
+    {
+     "t": "であそぶ"
+    }
+   ]
+  },
+  {
+   "id": "1-大-1",
+   "char": "大",
+   "targetReading": "おお",
+   "segments": [
+    {
+     "t": "大",
+     "r": "おお",
+     "target": true
+    },
+    {
+     "t": "きな"
+    },
+    {
+     "t": "犬",
+     "r": "いぬ"
+    }
+   ]
+  },
+  {
+   "id": "1-大-2",
+   "char": "大",
+   "targetReading": "だい",
+   "segments": [
+    {
+     "t": "大",
+     "r": "だい",
+     "target": true
+    },
+    {
+     "t": "すきなほん"
+    }
+   ]
+  },
+  {
+   "id": "1-小-1",
+   "char": "小",
+   "targetReading": "ちい",
+   "segments": [
+    {
+     "t": "小",
+     "r": "ちい",
+     "target": true
+    },
+    {
+     "t": "さなとり"
+    }
+   ]
+  },
+  {
+   "id": "1-小-2",
+   "char": "小",
+   "targetReading": "しょう",
+   "segments": [
+    {
+     "t": "小",
+     "r": "しょう",
+     "target": true
+    },
+    {
+     "t": "がっこうへいく"
+    }
+   ]
+  },
+  {
+   "id": "1-中-1",
+   "char": "中",
+   "targetReading": "なか",
+   "segments": [
+    {
+     "t": "かばんの"
+    },
+    {
+     "t": "中",
+     "r": "なか",
+     "target": true
+    },
+    {
+     "t": "にほんがある"
+    }
+   ]
+  },
+  {
+   "id": "1-中-2",
+   "char": "中",
+   "targetReading": "なか",
+   "segments": [
+    {
+     "t": "山",
+     "r": "やま"
+    },
+    {
+     "t": "の"
+    },
+    {
+     "t": "中",
+     "r": "なか",
+     "target": true
+    },
+    {
+     "t": "をあるく"
+    }
+   ]
+  },
+  {
+   "id": "1-口-1",
+   "char": "口",
+   "targetReading": "くち",
+   "segments": [
+    {
+     "t": "口",
+     "r": "くち",
+     "target": true
+    },
+    {
+     "t": "をあける"
+    }
+   ]
+  },
+  {
+   "id": "1-口-2",
+   "char": "口",
+   "targetReading": "こう",
+   "segments": [
+    {
+     "t": "人",
+     "r": "じん"
+    },
+    {
+     "t": "口",
+     "r": "こう",
+     "target": true
+    },
+    {
+     "t": "がふえる"
+    }
+   ]
+  },
+  {
+   "id": "1-目-1",
+   "char": "目",
+   "targetReading": "め",
+   "segments": [
+    {
+     "t": "目",
+     "r": "め",
+     "target": true
+    },
+    {
+     "t": "をとじる"
+    }
+   ]
+  },
+  {
+   "id": "1-手-1",
+   "char": "手",
+   "targetReading": "て",
+   "segments": [
+    {
+     "t": "手",
+     "r": "て",
+     "target": true
+    },
+    {
+     "t": "をあらう"
+    }
+   ]
+  },
+  {
+   "id": "1-犬-1",
+   "char": "犬",
+   "targetReading": "いぬ",
+   "segments": [
+    {
+     "t": "犬",
+     "r": "いぬ",
+     "target": true
+    },
+    {
+     "t": "があるく"
+    }
+   ]
+  }
+ ]
+}
