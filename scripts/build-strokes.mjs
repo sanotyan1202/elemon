@@ -35,7 +35,13 @@ export function samplePath(d) {
 
 function loadChar(dir, ch) {
   const hex = ch.codePointAt(0).toString(16).padStart(5, '0')
-  const svg = readFileSync(join(dir, `${hex}.svg`), 'utf8')
+  const file = join(dir, `${hex}.svg`)
+  let svg
+  try {
+    svg = readFileSync(file, 'utf8')
+  } catch {
+    throw new Error(`${ch}: KanjiVG SVG not found (${file})`)
+  }
   const d = extractPaths(svg)
   if (d.length === 0) throw new Error(`${ch}: no stroke paths in ${hex}.svg`)
   return { d, pts: d.map(samplePath) }
