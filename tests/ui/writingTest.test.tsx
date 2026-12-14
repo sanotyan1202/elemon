@@ -81,6 +81,7 @@ test('画数が違うと ✕ と かくすうが ちがうよ、stat は write �
   drawStroke([[0.2, 0.2], [0.8, 0.8]]) // 1画多い
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
   expect(screen.getByText('✕ ざんねん')).toBeInTheDocument()
+  expect(screen.queryByRole('img', { name: 'かく ところ' })).toBeNull()
   expect(screen.getByText(`かくすうが ちがうよ（てほんは ${strokeFixture[ex.char].pts.length}かく）`)).toBeInTheDocument()
   expect(screen.getByText('せいかいは')).toBeInTheDocument()
   const id = questionId(ex.id, 'write')
@@ -93,6 +94,8 @@ test('正解すると 〇 せいかい！ が出る', async () => {
   drawModel(currentExample().char)
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
   expect(screen.getByText('〇 せいかい！')).toBeInTheDocument()
+  expect(screen.queryByRole('img', { name: 'かく ところ' })).toBeNull()
+  expect(screen.getByRole('img', { name: 'てほんと かさねた ず' })).toBeInTheDocument()
 })
 
 test('線データに無い字は出題されない', async () => {

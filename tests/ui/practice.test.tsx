@@ -84,7 +84,7 @@ describe('なぞり書き', () => {
     window.location.hash = hash
     const store = await openStore('test-practice-' + Math.random())
     render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7), ...over })} />)
-    await screen.findByText('かいて みよう', { selector: 'h2' }).catch(() => undefined)
+    await screen.findByText('かいて みよう', { selector: 'h2' })
     return { store, user: userEvent.setup() }
   }
 
@@ -95,6 +95,7 @@ describe('なぞり書き', () => {
     drawModel('三')
     await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
     expect(screen.getByText('〇 できた！')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'かく ところ' })).toBeNull()
     expect(await store.allStats()).toHaveLength(0)
   })
 
@@ -104,11 +105,27 @@ describe('なぞり書き', () => {
     drawStroke(strokeFixture['三'].pts[0] as never)
     await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
     expect(screen.getByText('✕ もういちど')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'かく ところ' })).toBeNull()
     expect(screen.getByText('かくすうが ちがうよ（てほんは 3かく）')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'もういちど' }))
     expect(screen.queryByText('✕ もういちど')).toBeNull()
+    expect(await screen.findByRole('img', { name: 'かく ところ' })).toBeInTheDocument()
     expect(screen.getByText('0かく')).toBeInTheDocument()
     expect(await store.allStats()).toHaveLength(0)
+  })
+
+  test('ずれた画があると あかい せんが ずれているよ、小さすぎると おおきく', async () => {
+    const { user } = await setupTracing()
+    await screen.findByRole('img', { name: 'かく ところ' })
+    drawStroke([[0.5, 0.1], [0.5, 0.9]])
+    drawStroke(strokeFixture['三'].pts[1] as never)
+    drawStroke(strokeFixture['三'].pts[2] as never)
+    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+    expect(screen.getByText('あかい せんが ずれているよ')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'もういちど' }))
+    ;[0, 1, 2].forEach((i) => drawStroke([[0.5, 0.5 + i * 0.01], [0.52, 0.5 + i * 0.01]]))
+    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+    expect(screen.getByText('もっと おおきく かこう')).toBeInTheDocument()
   })
 
   test('てほん なし で手本が消え、てほん あり で戻る', async () => {

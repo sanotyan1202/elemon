@@ -7,7 +7,7 @@ import type { Grade } from '../../core/types'
 import { useApp } from '../AppContext'
 import { parseGrade } from '../grade'
 import { HandwritingPad } from '../HandwritingPad'
-import { KanjiOverlay } from '../KanjiOverlay'
+import { HandwritingFeedback } from '../HandwritingFeedback'
 import { SentenceView } from '../SentenceView'
 import { useGradeData } from '../useGradeData'
 import { useStrokes } from '../useStrokes'
@@ -39,17 +39,14 @@ function Tracing({ grade, char }: { grade: Grade; char: string }) {
           てほん なし
         </button>
       </div>
-      <HandwritingPad
-        key={round}
-        guide={withGuide ? model.d : undefined}
-        disabled={attempt !== null}
-        onSubmit={(drawn) => setAttempt({ drawn, result: judge(drawn, model.pts) })}
-      />
-      {attempt && (
-        <div className="feedback" role="status">
-          {attempt.result.ok ? <p className="ok">〇 できた！</p> : <p className="ng">✕ もういちど</p>}
-          {attempt.result.reason === 'stroke-count' && <p>かくすうが ちがうよ（てほんは {model.pts.length}かく）</p>}
-          <KanjiOverlay strokes={model} drawn={attempt.drawn} badStrokes={attempt.result.badStrokes} />
+      {attempt ? (
+        <HandwritingFeedback
+          result={attempt.result}
+          okText="〇 できた！"
+          ngText="✕ もういちど"
+          model={model}
+          drawn={attempt.drawn}
+        >
           <button
             type="button"
             className="btn primary"
@@ -60,7 +57,13 @@ function Tracing({ grade, char }: { grade: Grade; char: string }) {
           >
             もういちど
           </button>
-        </div>
+        </HandwritingFeedback>
+      ) : (
+        <HandwritingPad
+          key={round}
+          guide={withGuide ? model.d : undefined}
+          onSubmit={(drawn) => setAttempt({ drawn, result: judge(drawn, model.pts) })}
+        />
       )}
     </div>
   )

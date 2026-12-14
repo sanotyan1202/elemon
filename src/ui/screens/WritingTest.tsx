@@ -6,7 +6,7 @@ import type { Point, StrokeSet } from '../../core/strokes'
 import type { SessionQuestion } from '../../core/testSession'
 import { questionId, type Grade } from '../../core/types'
 import { HandwritingPad } from '../HandwritingPad'
-import { KanjiOverlay } from '../KanjiOverlay'
+import { HandwritingFeedback } from '../HandwritingFeedback'
 import { SentenceView } from '../SentenceView'
 import { useApp } from '../AppContext'
 import { parseGrade } from '../grade'
@@ -75,20 +75,21 @@ function Session({ grade, questions, strokes }: { grade: Grade; questions: Sessi
       <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
       <SentenceView parts={toDisplayParts(q.example, 'write', grade, gradeMap)} />
       <p>（ ）の かんじを かこう</p>
-      <HandwritingPad key={state.index} disabled={state.phase !== 'asking'} onSubmit={submit} />
-      {feedback && (
-        <div className="feedback" role="status">
-          {feedback.result.ok ? <p className="ok">〇 せいかい！</p> : <p className="ng">✕ ざんねん</p>}
-          {feedback.result.reason === 'stroke-count' && (
-            <p>かくすうが ちがうよ（てほんは {model.pts.length}かく）</p>
-          )}
-          <p>せいかいは</p>
-          <p className="big-kanji" style={{ fontSize: '4rem', margin: 0 }}>{q.example.char}</p>
-          <KanjiOverlay strokes={model} drawn={feedback.drawn} badStrokes={feedback.result.badStrokes} />
+      {feedback ? (
+        <HandwritingFeedback
+          result={feedback.result}
+          okText="〇 せいかい！"
+          ngText="✕ ざんねん"
+          model={model}
+          drawn={feedback.drawn}
+          answer={q.example.char}
+        >
           <button type="button" className="btn primary" onClick={next}>
             つぎへ
           </button>
-        </div>
+        </HandwritingFeedback>
+      ) : (
+        <HandwritingPad key={state.index} disabled={state.phase !== 'asking'} onSubmit={submit} />
       )}
     </main>
   )

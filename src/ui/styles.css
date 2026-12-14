@@ -35,6 +35,7 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .records li { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .kanji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
 .kanji-cell { font-size: 1.75rem; min-width: 48px; min-height: 56px; padding: 4px; }
+.kanji-answer { font-size: 2.5rem; line-height: 1.2; text-align: center; margin: 0; }
 .kanji-big { font-size: 6rem; line-height: 1.2; text-align: center; margin: 8px 0; }
 .readings { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
 .readings li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 16px; font-size: 1.25rem; }
