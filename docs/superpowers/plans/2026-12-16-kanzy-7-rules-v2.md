@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development. Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** がくねんテスト・じゆうれんしゅうをなくし、練習クリアでテスト解禁・捕獲率アップ、練習の経験値、2回目以降の経験値10%、確率の引き下げ、ボスの色ちがいを入れる。
+**Goal:** がくねんテスト・じゆうれんしゅうをなくし、練習クリアでテスト解禁・捕獲率アップ、練習の経験値、2回目以降の経験値10%、ボスの色ちがいを入れる。
 
 **Architecture:** 計算は `src/core/growth.ts`、記録は `src/storage/db.ts`（stageProgress の bestPractice をクリア判定に使う。新しい表は不要）。色ちがいは art-manifest の新しいモンスター（kind `boss`、`variantOf`）として追加し、絵はスクリプトで色相を変えて作る。
 
@@ -12,7 +12,7 @@
 - 練習クリア = せいこう数 ≥ ceil(字数 × 0.8)（10字なら8）
 - 練習の経験値 = せいこう数 × ceil(EXP_PER_CORRECT[学年] / 2)
 - 2回目以降は経験値 × 0.1（切り上げ、最低1。ボーナスは初回だけ）: 練習=そのステージの練習がクリア済み、テスト=その種類で一度100点、ボス=クリア済み
-- 捕獲確率: ステージ 40%（そのステージの練習クリア済みなら 65%）、ボス 15%。倒したとき（全問正解）だけ
+- 捕獲確率: ステージ 50%（そのステージの練習クリア済みなら 75%）、ボス 25%。倒したとき（全問正解）だけ
 - ボスの捕獲が成功したとき、さらに 10% で色ちがい（s1 / s2 を半々）。色ちがいは id `<ボスid>-s1` / `-s2`、図鑑で元のボスの横、総数に入る
 - がくねんテスト・じゆうれんしゅうの画面とルートは消す（`/test…`、`/practice…`）。ホームのメニューからも消す。きろくの表示は残す
 - 最初にえらぶ画面: 1段階目の絵、名前を絵の上
@@ -29,7 +29,7 @@
 
 ### Task 1: ルールの計算と記録
 **Files:** `src/core/growth.ts`, `src/storage/db.ts`（必要なら）, tests
-- `catchChance('stage', correct, total, { practiceCleared })` → 0.4 / 0.65、`'boss'` → 0.15。`'grade'` は消す
+- `catchChance('stage', correct, total, { practiceCleared })` → 0.5 / 0.75、`'boss'` → 0.25。`'grade'` は消す
 - `practiceCleared(bestPractice, charCount): boolean`、`practiceExp(grade, successes)`、`repeatExp(amount)`（×0.1 切り上げ、最低1）、`SHINY_CHANCE = 0.1`、`rollShiny(rng): 's1' | 's2' | null`
 - テスト: 値・境界（8/10 で true、7/10 で false、12字なら 10）、10% の切り上げと最低1、確率
 - コミット: `feat: rules v2 math (practice clear, repeat exp, lower catch, shiny)`
