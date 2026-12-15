@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- いかずちりゅう（2年生の ボス）いなずまを まとう 青い 竜。金の 角、ひかる ひげ。左向き -->
+  <defs>
+    <linearGradient id="b2s" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#93c5fd"/><stop offset=".45" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="b2h" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bfdbfe"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="b2g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef9c3"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/>
+    </linearGradient>
+    <radialGradient id="b2a" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#67e8f9" stop-opacity=".4"/><stop offset=".7" stop-color="#22d3ee" stop-opacity=".12"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- aura -->
+  <ellipse cx="160" cy="100" rx="142" ry="98" fill="url(#b2a)"/>
+  <ellipse cx="196" cy="188" rx="70" ry="6" fill="#000" opacity=".4"/>
+  <!-- lightning around -->
+  <g stroke-linejoin="round">
+    <path d="M206 4 L194 26 L204 28 L190 54 L214 22 L204 20 L216 4Z" fill="#fde047" stroke="#fef9c3" stroke-width="2"/>
+    <path d="M286 104 L272 126 L282 128 L266 156 L292 122 L282 120 L296 104Z" fill="#fde047" stroke="#fef9c3" stroke-width="2"/>
+    <path d="M30 132 L16 154 L26 156 L10 184 L36 150 L26 148 L40 132Z" fill="#fde047" stroke="#fef9c3" stroke-width="2"/>
+  </g>
+  <!-- back leg -->
+  <path d="M228 150 C238 160 240 172 234 184 L250 186 C254 172 250 156 240 144Z" fill="#1e3a8a" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <!-- front leg with claws (the body covers the shoulder) -->
+  <path d="M150 142 C136 152 126 166 124 182 L148 184 C148 172 156 164 172 160Z" fill="url(#b2h)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#fef9c3" stroke="#0b1022" stroke-width="2" stroke-linejoin="round">
+    <path d="M124 182 L116 190 L128 188Z"/><path d="M134 184 L128 192 L140 189Z"/><path d="M144 184 L140 192 L150 189Z"/>
+  </g>
+  <!-- body: a long coil from the tail (upper right) to the neck -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M262 36 C248 32 236 48 244 72 C252 98 262 130 236 156 C210 180 168 176 150 150 C138 132 130 114 118 100" stroke="#0b1022" stroke-width="44"/>
+    <path d="M262 36 C248 32 236 48 244 72 C252 98 262 130 236 156 C210 180 168 176 150 150 C138 132 130 114 118 100" stroke="url(#b2s)" stroke-width="37"/>
+    <!-- belly plates -->
+    <path d="M262 52 C250 50 246 60 250 74 C258 100 264 132 238 160 C212 186 166 180 146 154" stroke="#fde68a" stroke-width="11" stroke-dasharray="9 4" stroke-linecap="butt" opacity=".95"/>
+    <!-- shine on the back -->
+    <path d="M240 60 C236 76 246 100 244 120 M134 106 C142 118 150 132 160 142" stroke="#dbeafe" stroke-width="4" opacity=".7"/>
+  </g>
+  <!-- spikes along the back -->
+  <g fill="url(#b2g)" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M236 44 L230 26 L248 38Z"/>
+    <path d="M262 82 L282 76 L268 96Z"/>
+    <path d="M268 118 L288 122 L266 132Z"/>
+  </g>
+  <!-- lightning tail fin -->
+  <path d="M266 34 L290 2 L285 22 L299 19 L276 48Z" fill="#fde047" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <!-- mane: spiky flames behind the head -->
+  <path d="M112 54 L124 34 L128 52 L142 36 L142 58 L158 50 L148 70 L164 72 L148 84 L160 96 L138 94 L142 110 L120 98Z" fill="#67e8f9" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M122 56 L128 46 M134 60 L140 48 M142 74 L152 72 M138 86 L148 92" stroke="#ecfeff" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- horns sweeping back -->
+  <path d="M96 62 C94 42 106 24 130 12 C120 28 114 44 112 62Z" fill="#ca8a04" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M110 64 C110 42 126 24 156 12 C142 28 134 44 128 66Z" fill="url(#b2g)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M118 50 C122 38 132 28 144 20" stroke="#fef9c3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- mouth inside -->
+  <path d="M36 88 L76 92 L120 102 L78 110 L40 102Z" fill="#7f1d1d" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- lower jaw -->
+  <path d="M120 102 C108 112 92 116 78 112 L42 108 C34 106 34 100 40 100 L76 104Z" fill="url(#b2h)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M46 101 L50 94 L54 102Z M64 103 L68 96 L72 104Z" fill="#fff" stroke="#0b1022" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- upper head and snout -->
+  <path d="M132 96 C136 72 118 56 94 58 C82 59 72 64 64 68 L40 70 C28 72 26 84 34 88 L70 92 C92 100 118 106 132 96Z" fill="url(#b2h)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M48 89 L52 98 L56 90Z M62 91 L66 100 L70 92Z" fill="#fff" stroke="#0b1022" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M48 72 C58 70 66 68 76 64" stroke="#dbeafe" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="40" cy="77" rx="3.5" ry="2.5" fill="#0b1022"/>
+  <!-- cheek fins -->
+  <path d="M112 90 L130 82 L124 98Z" fill="#67e8f9" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- eye looking left -->
+  <path d="M74 66 L100 72" stroke="#0b1022" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="88" cy="78" rx="10" ry="8" fill="#fef08a" stroke="#0b1022" stroke-width="2.5"/>
+  <circle cx="84" cy="78" r="4.5" fill="#0b1022"/><circle cx="82.5" cy="76" r="1.7" fill="#fff"/>
+  <!-- glowing whiskers -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M46 108 C38 122 46 134 64 134 C84 134 94 144 90 160 M36 84 C22 86 14 96 16 110" stroke="#fde047" stroke-width="6" opacity=".35"/>
+    <path d="M46 108 C38 122 46 134 64 134 C84 134 94 144 90 160 M36 84 C22 86 14 96 16 110" stroke="#fef9c3" stroke-width="2.5"/>
+  </g>
+  <!-- sparks -->
+  <g fill="#fef9c3">
+    <path d="M60 20 L63 28 L71 31 L63 34 L60 42 L57 34 L49 31 L57 28Z"/>
+    <path d="M180 112 L182 117 L187 119 L182 121 L180 126 L178 121 L173 119 L178 117Z"/>
+    <path d="M100 150 L102 155 L107 157 L102 159 L100 164 L98 159 L93 157 L98 155Z"/>
+  </g>
+</svg>

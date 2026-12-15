@@ -36,6 +36,7 @@ async function show(correct: number, hits: number, stage: StageReport | null = n
 }
 
 const cleared = (expBefore: number, expAfter: number): StageReport => ({
+  kind: 'stage',
   id: 'g1-01',
   clearedNow: true,
   expBefore,
@@ -73,7 +74,7 @@ test('shows the evolution when the exp crosses the next stage', async () => {
 })
 
 test('does not show level up when not cleared now', async () => {
-  await show(10, 10, { id: 'g1-01', clearedNow: false, expBefore: 0, expAfter: 0, missing: 'write' })
+  await show(10, 10, { kind: 'stage', id: 'g1-01', clearedNow: false, expBefore: 0, expAfter: 0, missing: 'write' })
   expect(screen.queryByText(/レベルアップ/)).not.toBeInTheDocument()
   expect(screen.queryByText(/しんかした/)).not.toBeInTheDocument()
   expect(screen.getByText('つぎは かきテストで 100てんを とろう')).toBeInTheDocument()

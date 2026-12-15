@@ -48,5 +48,9 @@
       { "file": "enemies/g2-10.svg", "name": "からかさこぞう" }
     ]
   },
+  "bosses": {
+    "1": { "file": "bosses/g1.svg", "name": "おにのおやぶん" },
+    "2": { "file": "bosses/g2.svg", "name": "いかずちりゅう" }
+  },
   "fallbackEnemy": { "file": "fallback-enemy.svg", "name": "まもの" }
 }

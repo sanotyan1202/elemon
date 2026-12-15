@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { QUESTIONS_PER_TEST } from '../core/config'
-import { STAGE_EXP } from '../core/exp'
+import { bossExp, STAGE_EXP } from '../core/exp'
 import type { Rng } from '../core/random'
 import { percentScoreOf, scoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
 import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
@@ -8,13 +8,14 @@ import { pickQuestions, type Candidate, type QuestionStat } from '../core/weakne
 import { useApp } from './AppContext'
 import { useGradeData } from './useGradeData'
 
-/** がくねんテスト（経験値なし）か、ステージのテスト */
-export type TestMode = { kind: 'grade' } | { kind: 'stage'; stageId: string }
+/** がくねんテスト（経験値なし）か、ステージのテストか、ボス */
+export type TestMode = { kind: 'grade' } | { kind: 'stage'; stageId: string } | { kind: 'boss'; bossId: string }
 
 export type Growth = { expBefore: number; expAfter: number }
 
-/** ステージのテストを終えたあとの結果 */
+/** ステージのテスト・ボスを終えたあとの結果 */
 export interface StageReport extends Growth {
+  kind: 'stage' | 'boss'
   id: string
   /** このテストで初めてクリアした */
   clearedNow: boolean
@@ -29,9 +30,9 @@ export interface TestRunner {
   next(): void
   /** テスト記録の保存に失敗したら true */
   saveFailed: boolean
-  /** 点数（ステージのテストは100点満点） */
+  /** 点数（ステージのテスト・ボスは100点満点） */
   score: { score: number; max: number }
-  /** ステージのテストの結果。まだ（または失敗・がくねんテスト）なら null */
+  /** ステージのテスト・ボスの結果。まだ（または失敗・がくねんテスト）なら null */
   stage: StageReport | null
 }
 
@@ -47,13 +48,13 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
   const pending = useRef<Promise<unknown>[]>([])
   const modeRef = useRef(mode)
   modeRef.current = mode
-  const score = mode.kind === 'stage' ? percentScoreOf(state) : scoreOf(state)
+  const score = mode.kind === 'grade' ? scoreOf(state) : percentScoreOf(state)
 
   useEffect(() => {
     if (state.phase !== 'finished' || saved.current) return
     saved.current = true
     const m = modeRef.current
-    const { score, max } = m.kind === 'stage' ? percentScoreOf(state) : scoreOf(state)
+    const { score, max } = m.kind === 'grade' ? scoreOf(state) : percentScoreOf(state)
     store
       .saveTestRecord({
         at: Date.now(),
@@ -63,22 +64,28 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
         max,
         items: state.answers.map((a) => ({ questionId: a.questionId, char: a.char, correct: a.correct })),
         kind: m.kind,
-        ...(m.kind === 'stage' ? { stageId: m.stageId } : {}),
+        ...(m.kind === 'stage' ? { stageId: m.stageId } : m.kind === 'boss' ? { stageId: m.bossId } : {}),
       })
       .catch((e) => {
         console.warn('failed to save test record', e)
         setSaveFailed(true)
       })
-    if (m.kind !== 'stage') return
-    // すべての答えの書き込みを待ってから、ステージの記録と経験値を更新する
+    if (m.kind === 'grade') return
+    // すべての答えの書き込みを待ってから、ステージ・ボスの記録と経験値を更新する
     ;(async () => {
       await Promise.allSettled(pending.current)
+      if (m.kind === 'boss') {
+        const correct = state.answers.filter((a) => a.correct).length
+        const outcome = await store.recordBoss(m.bossId, correct, state.questions.length, bossExp(grade), Date.now())
+        setStage({ kind: 'boss', id: m.bossId, ...outcome, missing: null })
+        return
+      }
       const outcome = await store.recordStageTest(m.stageId, type, score, STAGE_EXP[grade], Date.now())
       const p = (await store.getStageProgress([m.stageId])).get(m.stageId)
       const other: QuestionType = type === 'read' ? 'write' : 'read'
       const otherBest = (other === 'read' ? p?.bestRead : p?.bestWrite) ?? 0
       const missing = p?.clearedAt != null ? null : score < 100 ? type : otherBest < 100 ? other : null
-      setStage({ id: m.stageId, ...outcome, missing })
+      setStage({ kind: 'stage', id: m.stageId, ...outcome, missing })
     })().catch((e) => console.warn('failed to record the stage test', e))
   }, [state, store, grade, type])
 

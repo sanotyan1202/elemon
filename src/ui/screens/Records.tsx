@@ -56,7 +56,13 @@ export default function Records() {
       ) : (
         <ul className="records">
           {records.map((r) =>
-            r.kind === 'stage' && r.stageId ? (
+            r.kind === 'boss' ? (
+              <li key={r.id}>
+                <span>{formatAt(r.at)}</span>
+                <span>{`${r.grade}ねん ボス`}</span>
+                <strong>{r.score}てん</strong>
+              </li>
+            ) : r.kind === 'stage' && r.stageId ? (
               <li key={r.id}>
                 <span>{formatAt(r.at)}</span>
                 <span>{`${r.grade}ねん ステージ${stageNumber(stages, r.stageId)} ${typeName(r.type)}`}</span>

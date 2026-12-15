@@ -11,6 +11,8 @@ export interface ArtEntry {
 export interface ArtManifest {
   monsters: Record<Species, ArtEntry[]>
   enemies: Partial<Record<Grade, ArtEntry[]>>
+  /** 学年ごとのボス（ない学年は fallbackEnemy） */
+  bosses: Partial<Record<Grade, ArtEntry>>
   fallbackEnemy: ArtEntry
 }
 
@@ -46,12 +48,24 @@ export function parseArtManifest(json: unknown): ArtManifest {
   if (!v.enemies || typeof v.enemies !== 'object') fail('enemies required')
   const enemies: Partial<Record<Grade, ArtEntry[]>> = {}
   for (const [key, list] of Object.entries(v.enemies)) {
-    const g = Number(key)
-    if (!Number.isInteger(g) || g < 1 || g > 6) fail(`enemies: bad grade "${key}"`)
-    enemies[g as Grade] = parseList(list, `enemies.${key}`)
+    enemies[parseGradeKey(key, 'enemies')] = parseList(list, `enemies.${key}`)
+  }
+  const bosses: Partial<Record<Grade, ArtEntry>> = {}
+  if (v.bosses !== undefined) {
+    if (!v.bosses || typeof v.bosses !== 'object' || Array.isArray(v.bosses)) fail('bosses must be an object')
+    for (const [key, entry] of Object.entries(v.bosses)) {
+      if (Array.isArray(entry)) fail(`bosses.${key}: must be one entry`)
+      bosses[parseGradeKey(key, 'bosses')] = parseEntry(entry, `bosses.${key}`)
+    }
   }
   const fallbackEnemy = parseEntry(v.fallbackEnemy, 'fallbackEnemy')
-  return { monsters, enemies, fallbackEnemy }
+  return { monsters, enemies, bosses, fallbackEnemy }
+}
+
+function parseGradeKey(key: string, where: string): Grade {
+  const g = Number(key)
+  if (!Number.isInteger(g) || g < 1 || g > 6) fail(`${where}: bad grade "${key}"`)
+  return g as Grade
 }
 
 export async function loadArtManifest(): Promise<ArtManifest> {
@@ -69,4 +83,9 @@ export function pickEnemy(m: ArtManifest, grade: Grade, rng: Rng): ArtEntry {
   const list = m.enemies[grade]
   if (!list || list.length === 0) return m.fallbackEnemy
   return list[Math.min(list.length - 1, Math.floor(rng() * list.length))]
+}
+
+/** その学年のボス。いなければ fallbackEnemy */
+export function bossArt(m: ArtManifest, grade: Grade): ArtEntry {
+  return m.bosses[grade] ?? m.fallbackEnemy
 }

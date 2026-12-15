@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { monsterArtByStage, pickEnemy, type ArtEntry } from '../core/art'
+import { bossArt, monsterArtByStage, pickEnemy, type ArtEntry } from '../core/art'
 import { evolutionOf, levelOfExp } from '../core/exp'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
 import { BattleArena } from './BattleArena'
 import { useMonster } from './useMonster'
 
-/** テスト1回ぶんの敵。最初に1度だけ選び、テスト中は変えない。 */
-export function useTestEnemy(grade: Grade): ArtEntry {
+/** テスト1回ぶんの敵（boss ならその学年のボス）。最初に1度だけ選び、テスト中は変えない。 */
+export function useTestEnemy(grade: Grade, boss = false): ArtEntry {
   const { art, rng } = useApp()
-  const [enemy] = useState(() => pickEnemy(art, grade, rng))
+  const [enemy] = useState(() => (boss ? bossArt(art, grade) : pickEnemy(art, grade, rng)))
   return enemy
 }
 
@@ -22,10 +22,12 @@ interface Props {
   phase: 'asking' | 'feedback' | 'finished'
   /** 敵をたおすのに要る正解数 */
   hits: number
+  /** ボス戦（敵を大きく出す） */
+  boss?: boolean
 }
 
 /** テスト画面の上に出す戦いの場面。答えた直後（feedback）だけ動く。 */
-export function TestBattle({ enemy, answers, phase, hits }: Props) {
+export function TestBattle({ enemy, answers, phase, hits, boss = false }: Props) {
   const { art, sound } = useApp()
   const { profile } = useMonster()
   const last = answers[answers.length - 1]
@@ -50,6 +52,7 @@ export function TestBattle({ enemy, answers, phase, hits }: Props) {
       correct={correct}
       hits={hits}
       event={event}
+      boss={boss}
     />
   )
 }

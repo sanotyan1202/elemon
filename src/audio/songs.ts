@@ -107,6 +107,21 @@ const battle: Song = {
   ],
 }
 
+/** ハ長調の E・A を半音下げて、ハ短調（和声的短音階）の響きにする */
+const toMinor = (p: number) => (p > 0 && (p % 12 === 4 || p % 12 === 9) ? p - 1 : p)
+
+/** ボス: 戦いの曲を短調にして、低く・速く。♩=184 */
+const boss: Song = {
+  bpm: 184,
+  loop: true,
+  tracks: [
+    // メロディ: 短調にして4度下げる（ト短調）
+    { ...battle.tracks[0], gain: 0.5, notes: battle.tracks[0].notes.map(([p, b]) => [p > 0 ? toMinor(p) - 5 : 0, b] as const) },
+    // ベース: 短調にして4度下げ、8分のきざみはそのまま
+    { ...battle.tracks[1], gain: 1, notes: battle.tracks[1].notes.map(([p, b]) => [p > 0 ? toMinor(p) - 5 : 0, b] as const) },
+  ],
+}
+
 /** 勝ち: 短いファンファーレ（ループしない） */
 const win: Song = {
   bpm: 150,
@@ -125,7 +140,7 @@ const win: Song = {
   ],
 }
 
-export const SONGS = { home, battle, win } as const
+export const SONGS = { home, battle, boss, win } as const
 
 /** 効果音の1つの音: 開始秒、長さ秒、周波数 (from -> to) */
 export interface Tone {

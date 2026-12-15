@@ -14,9 +14,11 @@ interface Props {
   /** 敵をたおすのに要る正解数（がくねんテストは6、ステージのテストは問題数） */
   hits: number
   event: BattleEvent
+  /** ボス戦（敵を大きく出す） */
+  boss?: boolean
 }
 
-export function BattleArena({ player, level, enemy, correct, hits, event }: Props) {
+export function BattleArena({ player, level, enemy, correct, hits, event, boss = false }: Props) {
   const hp = enemyHp(correct, hits)
   const attack = event?.kind === 'attack'
   const hurt = event?.kind === 'hurt'
@@ -33,7 +35,7 @@ export function BattleArena({ player, level, enemy, correct, hits, event }: Prop
   const seqKey = event ? `${event.kind}-${event.seq}` : 'idle'
 
   return (
-    <div className="battle">
+    <div className={boss ? 'battle battle--boss' : 'battle'}>
       <div className="battle__side battle__side--player">
         <p className="battle__label">
           <span className="battle__name">{player.name}</span>

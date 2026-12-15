@@ -86,6 +86,34 @@
   object-fit: contain;
 }
 
+/* ボス: 敵を大きく。名前と HP は絵の上に重ねる */
+.battle--boss .battle__side--enemy {
+  position: relative;
+  justify-content: flex-end;
+  width: 54%;
+}
+
+.battle--boss .battle__label--enemy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  text-shadow: 0 1px 3px #000;
+}
+
+.battle--boss .battle__enemy {
+  height: 128px;
+}
+
+.battle--boss .battle__hp {
+  width: 110px;
+  border: 1px solid #fca5a5;
+}
+
+.battle--boss .battle__hp i {
+  background: #f87171;
+}
+
 .battle__slash {
   position: absolute;
   right: 14%;
@@ -227,6 +255,10 @@
   width: auto;
   max-width: 100%;
   object-fit: contain;
+}
+
+.ending--boss .ending__enemy {
+  height: 112px;
 }
 
 .ending__text {

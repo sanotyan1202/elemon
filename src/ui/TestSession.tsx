@@ -25,7 +25,7 @@ export interface BackLink {
 
 const HOME: BackLink = { to: '/', label: 'ホームへ' }
 
-function Notice({ back, children }: { back: BackLink; children: string }) {
+export function Notice({ back, children }: { back: BackLink; children: string }) {
   return (
     <main className="screen">
       <Link className="back" to={back.to}>{back.label}</Link>
@@ -34,7 +34,7 @@ function Notice({ back, children }: { back: BackLink; children: string }) {
   )
 }
 
-const Loading = () => <main className="screen"><p>よみこみちゅう…</p></main>
+export const Loading = () => <main className="screen"><p>よみこみちゅう…</p></main>
 
 interface LoaderProps {
   grade: Grade
@@ -97,8 +97,9 @@ interface SessionProps {
 /** テスト1回ぶん: 戦いの場面・問題・結果画面 */
 export function TestSession({ grade, type, questions, strokes, mode, hits, back, onRetry }: SessionProps) {
   const { state, answer, next, saveFailed, score, stage } = useTestRunner(grade, type, questions, mode)
-  const enemy = useTestEnemy(grade)
-  useBgm(state.phase === 'finished' ? undefined : 'battle')
+  const boss = mode?.kind === 'boss'
+  const enemy = useTestEnemy(grade, boss)
+  useBgm(state.phase === 'finished' ? undefined : boss ? 'boss' : 'battle')
 
   if (state.phase === 'finished') {
     return (
@@ -108,9 +109,10 @@ export function TestSession({ grade, type, questions, strokes, mode, hits, back,
         saveFailed={saveFailed}
         enemy={enemy}
         hits={hits}
-        stage={mode?.kind === 'stage' ? stage : undefined}
+        stage={mode && mode.kind !== 'grade' ? stage : undefined}
         onRetry={onRetry}
         back={back}
+        boss={boss}
       />
     )
   }
@@ -124,7 +126,7 @@ export function TestSession({ grade, type, questions, strokes, mode, hits, back,
         <Link className="back" to={back.to}>{back.label}</Link>
         <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
       </div>
-      <TestBattle enemy={enemy} answers={state.answers} phase={state.phase} hits={hits} />
+      <TestBattle enemy={enemy} answers={state.answers} phase={state.phase} hits={hits} boss={boss} />
       {qType === 'read' ? (
         <ReadQuestion grade={grade} q={q} state={state} answer={answer} next={next} />
       ) : strokes?.[q.example.char] ? (

@@ -10,6 +10,7 @@ import { openStore } from './storage/db'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
 import { parseGrade } from './ui/grade'
 import { useMonster } from './ui/useMonster'
+import BossTest from './ui/screens/BossTest'
 import ChooseMonster from './ui/screens/ChooseMonster'
 import Credits from './ui/screens/Credits'
 import GradeSelect from './ui/screens/GradeSelect'
@@ -143,6 +144,7 @@ export default function App({ context }: { context?: AppContextValue }) {
             <Route path="/stages/:id/practice" element={<StagePractice />} />
             <Route path="/stages/:id/read" element={<StageTest type="read" />} />
             <Route path="/stages/:id/write" element={<StageTest type="write" />} />
+            <Route path="/stages/:id/boss" element={<BossTest />} />
             <Route path="/monster" element={<MonsterScreen />} />
             <Route path="/test" element={<GradeSelect />} />
             <Route path="/test/:grade" element={<RequireGrade to="/test"><TestTypeSelect /></RequireGrade>} />

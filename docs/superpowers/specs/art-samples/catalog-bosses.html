@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ボス一覧</title>
+<style>
+  :root { --bg: #0d1022; --card: #161b3a; --line: #2b3561; --text: #e5e7eb; --sub: #9ca3af; --accent: #fde047 }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', sans-serif }
+  h1 { font-size: 20px; margin: 4px 0 4px }
+  p.lead { color: var(--sub); font-size: 13px; margin: 0 0 16px }
+  h2 { font-size: 17px; margin: 18px 0 8px }
+  .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center }
+  .stage { background: radial-gradient(ellipse at 50% 85%, #2b3561 0%, #0d1022 72%); border-radius: 8px; aspect-ratio: 3 / 2; display: flex; align-items: center; justify-content: center }
+  .stage img { width: 100%; height: auto; display: block }
+  .name { font-weight: 700; font-size: 16px; margin-top: 6px }
+  .file { color: var(--sub); font-size: 12px; margin-top: 2px }
+  /* 戦いの場面（アプリの .battle / .battle--boss と同じ大きさ） */
+  .arenas { display: flex; flex-wrap: wrap; gap: 12px }
+  .battle { position: relative; width: 340px; height: 150px; display: flex; justify-content: space-between; align-items: flex-end; padding: 6px 10px 8px; border-radius: 12px; overflow: hidden; background: linear-gradient(#1b2a5e, #2c3f86 68%, #2f5a45 68%); color: #fff }
+  .side { display: flex; flex-direction: column; justify-content: space-between; height: 100%; width: 44% }
+  .side--enemy { align-items: flex-end }
+  .label { font-size: 13px; display: flex; flex-direction: column; gap: 2px }
+  .label--enemy { align-items: flex-end }
+  .hp { width: 90px; height: 8px; background: #11182f; border-radius: 4px; overflow: hidden }
+  .hp i { display: block; height: 100%; width: 100%; background: #4ade80 }
+  .pic { height: 84px; display: flex; align-items: flex-end }
+  .side--enemy .pic { justify-content: flex-end }
+  .pic img { height: 100%; width: auto; max-width: 100% }
+  .boss .side--enemy { position: relative; justify-content: flex-end; width: 54% }
+  .boss .label--enemy { position: absolute; top: 0; right: 0; z-index: 1; text-shadow: 0 1px 3px #000 }
+  .boss .side--enemy .pic { height: 128px }
+  .boss .hp { width: 110px; border: 1px solid #fca5a5 }
+  .boss .hp i { background: #f87171 }
+  .caption { color: var(--sub); font-size: 12px; margin: 4px 0 0 }
+</style>
+</head>
+<body>
+<h1>ボスの すがた（1・2年生）</h1>
+<p class="lead">その学年の ステージを ぜんぶ クリアすると でてくる ボスです。絵は public/art/bosses/ の SVG で、art-manifest.json の bosses から さしかえられます。左むき・背景はとうめい。</p>
+<div class="row" id="cards"></div>
+<h2>たたかいの 場面（ふつうの てき と ボス）</h2>
+<div class="arenas" id="arenas"></div>
+<script>
+  const ART = '../../../../public/art/'
+  const bosses = [
+    [1, 'おにのおやぶん', '1年生の ボス: 大きな 赤おに。金の角・はちまき・かなぼう'],
+    [2, 'いかずちりゅう', '2年生の ボス: いなずまを まとう 青い 竜'],
+  ]
+  const cards = document.getElementById('cards')
+  for (const [g, name, note] of bosses) {
+    const card = document.createElement('div')
+    card.className = 'card'
+    card.innerHTML = `<div class="stage"><img src="${ART}bosses/g${g}.svg" alt="${name}"></div>` +
+      `<div class="name">${name}</div><div class="file">bosses/g${g}.svg — ${note}</div>`
+    cards.appendChild(card)
+  }
+  const arena = (player, enemy, name, boss) => {
+    const wrap = document.createElement('div')
+    wrap.innerHTML = `<div class="battle${boss ? ' boss' : ''}">` +
+      `<div class="side"><div class="label"><span>あおりゅう</span><b style="color:#fde047">Lv.8</b></div><div class="pic"><img src="${ART}${player}" alt=""></div></div>` +
+      `<div class="side side--enemy"><div class="label label--enemy"><span>${name}</span><div class="hp"><i></i></div></div><div class="pic"><img src="${ART}${enemy}" alt=""></div></div>` +
+      `</div><p class="caption">${boss ? 'ボス（大きく、HP は 赤）' : 'ふつうの てき'}</p>`
+    return wrap
+  }
+  const arenas = document.getElementById('arenas')
+  arenas.appendChild(arena('monsters/seiryu-2.svg', 'enemies/g1-02.svg', 'こおに', false))
+  arenas.appendChild(arena('monsters/seiryu-2.svg', 'bosses/g1.svg', 'おにのおやぶん', true))
+  arenas.appendChild(arena('monsters/byakko-3.svg', 'enemies/g2-07.svg', 'つのかぶと', false))
+  arenas.appendChild(arena('monsters/byakko-3.svg', 'bosses/g2.svg', 'いかずちりゅう', true))
+</script>
+</body>
+</html>

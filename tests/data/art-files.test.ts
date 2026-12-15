@@ -11,6 +11,7 @@ const allEntries = () => {
   return [
     ...SPECIES.flatMap((s) => m.monsters[s]),
     ...Object.values(m.enemies).flatMap((list) => list ?? []),
+    ...Object.values(m.bosses).flatMap((b) => (b ? [b] : [])),
     m.fallbackEnemy,
   ]
 }
@@ -45,6 +46,21 @@ describe('art files', () => {
       })
     }
     expect(new Set(names).size).toBe(20)
+  })
+
+  it('has a boss for grades 1 and 2', () => {
+    const m = manifest()
+    const enemyNames = Object.values(m.enemies).flatMap((list) => (list ?? []).map((e) => e.name))
+    for (const g of [1, 2] as const) {
+      const boss = m.bosses[g]
+      expect(boss, `grade ${g}`).toBeDefined()
+      expect(boss!.src).toBe(`art/bosses/g${g}.svg`)
+      expect(boss!.name).toMatch(/^[ぁ-ゖァ-ヺー]{2,10}$/)
+      expect(enemyNames).not.toContain(boss!.name)
+      const text = readFileSync(ROOT + boss!.src, 'utf8')
+      expect(text).toContain('viewBox="0 0 300 200"')
+    }
+    expect(m.bosses[1]!.name).not.toBe(m.bosses[2]!.name)
   })
 
   it('SVGs have a viewBox, no scripts, no event handlers, no external refs, under 40 KB', () => {

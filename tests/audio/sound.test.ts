@@ -159,6 +159,16 @@ test('snap and strokeMiss play short tones', () => {
   }
 })
 
+test('the boss song is faster and lower than the battle song', () => {
+  const avg = (notes: readonly (readonly [number, number])[]) => {
+    const ps = notes.map(([p]) => p).filter((p) => p > 0)
+    return ps.reduce((a, b) => a + b, 0) / ps.length
+  }
+  expect(SONGS.boss.bpm).toBeGreaterThan(SONGS.battle.bpm)
+  expect(SONGS.boss.loop).toBe(true)
+  expect(avg(SONGS.boss.tracks[0].notes)).toBeLessThan(avg(SONGS.battle.tracks[0].notes))
+})
+
 test('every part of a song has the same length', () => {
   for (const song of Object.values(SONGS)) {
     const lengths = song.tracks.map((t) => t.notes.reduce((sum, [, b]) => sum + b, 0))

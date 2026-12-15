@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monsterArtByStage, parseArtManifest, pickEnemy } from '../../src/core/art'
+import { bossArt, monsterArtByStage, parseArtManifest, pickEnemy } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 
 const stages = (sp: string) => [1, 2, 3, 4, 5].map((n) => ({ file: `monsters/${sp}-${n}.svg`, name: `${sp}${n}` }))
@@ -62,5 +62,23 @@ describe('art manifest', () => {
 
   it('accepts empty enemy lists', () => {
     expect(() => parseArtManifest({ ...raw(), enemies: { '1': [], '2': [] } })).not.toThrow()
+  })
+
+  it('picks the boss of the grade', () => {
+    const m = parseArtManifest({ ...raw(), bosses: { '1': { file: 'bosses/g1.svg', name: 'おにおやぶん' } } })
+    expect(bossArt(m, 1)).toEqual({ src: 'art/bosses/g1.svg', name: 'おにおやぶん' })
+  })
+
+  it('bossArt falls back for a grade without a boss', () => {
+    const m = parseArtManifest({ ...raw(), bosses: { '1': { file: 'bosses/g1.svg', name: 'おにおやぶん' } } })
+    expect(bossArt(m, 3)).toEqual({ src: 'art/fallback-enemy.svg', name: 'まもの' })
+    // bosses がない対応表でも読める
+    expect(bossArt(parseArtManifest(raw()), 1).src).toBe('art/fallback-enemy.svg')
+  })
+
+  it('rejects malformed bosses', () => {
+    expect(() => parseArtManifest({ ...raw(), bosses: { '7': { file: 'a.svg', name: 'x' } } })).toThrow()
+    expect(() => parseArtManifest({ ...raw(), bosses: { '1': [{ file: 'a.svg', name: 'x' }] } })).toThrow()
+    expect(() => parseArtManifest({ ...raw(), bosses: { '1': { file: '/a.svg', name: 'x' } } })).toThrow()
   })
 })

@@ -34,11 +34,13 @@ interface Props {
   onRetry?: () => void
   /** 戻り先。なければ ホーム */
   back?: { to: string; label: string }
+  /** ボス戦（敵を大きく出す） */
+  boss?: boolean
 }
 
 const testName = (t: 'read' | 'write') => (t === 'read' ? 'よみテスト' : 'かきテスト')
 
-export default function TestResult({ state, score: given, saveFailed = false, enemy, hits, stage, onRetry, back }: Props) {
+export default function TestResult({ state, score: given, saveFailed = false, enemy, hits, stage, onRetry, back, boss = false }: Props) {
   const { art, sound } = useApp()
   const { profile } = useMonster()
   const { score, max } = given ?? scoreOf(state)
@@ -72,7 +74,7 @@ export default function TestResult({ state, score: given, saveFailed = false, en
   return (
     <main className="screen">
       <h1>けっか</h1>
-      <div className={`ending ending--${outcome}`}>
+      <div className={`ending ending--${outcome}${boss ? ' ending--boss' : ''}`}>
         <div className="ending__player">{playerArt && <MonsterImage art={playerArt} facing="right" />}</div>
         <div className="ending__enemy">
           <MonsterImage art={enemy} facing="right" />
@@ -83,7 +85,7 @@ export default function TestResult({ state, score: given, saveFailed = false, en
       {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
       {growth && (
         <div className="stage-clear" role="status">
-          <p className="stage-clear__title">ステージクリア！</p>
+          <p className="stage-clear__title">{growth.kind === 'boss' ? 'ボス クリア！' : 'ステージクリア！'}</p>
           <p className="stage-clear__exp">{`＋${growth.expAfter - growth.expBefore} けいけんち`}</p>
         </div>
       )}
