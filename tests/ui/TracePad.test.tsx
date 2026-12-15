@@ -99,6 +99,54 @@ test('retry button starts over', async () => {
   expect(next()).toBe(model.d[0])
 })
 
+test('pointercancel and lost capture discard the stroke without a miss', async () => {
+  const { log, onDone } = await setup()
+  const at = (x: number, y: number) => ({ pointerId: 1, clientX: x * 300, clientY: y * 300 })
+  fireEvent.pointerDown(area(), at(0.5, 0.1))
+  ;[0.3, 0.5, 0.7].forEach((y) => fireEvent.pointerMove(area(), at(0.5, y)))
+  fireEvent.pointerCancel(area(), at(0.5, 0.7))
+  fireEvent.pointerDown(area(), at(0.5, 0.1))
+  ;[0.3, 0.5].forEach((y) => fireEvent.pointerMove(area(), at(0.5, y)))
+  fireEvent.lostPointerCapture(area(), { pointerId: 1 })
+  expect(log).toEqual([])
+  expect(next()).toBe(model.d[0])
+  stroke(0)
+  stroke(1)
+  stroke(2)
+  expect(onDone).toHaveBeenCalledWith({ mistakes: 0, assisted: false })
+})
+
+test('unmounting mid-snap cancels the animation cleanly', async () => {
+  const cbs = new Map<number, FrameRequestCallback>()
+  let n = 0
+  const cancelled: number[] = []
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    cbs.set(++n, cb)
+    return n
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    cancelled.push(id)
+    cbs.delete(id)
+  })
+  const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    const store = await openStore('test-trace-' + Math.random())
+    const { unmount } = render(
+      <AppContext.Provider value={makeTestContext(store)}>
+        <TracePad model={model} onDone={() => {}} snapMs={200} />
+      </AppContext.Provider>,
+    )
+    stroke(0)
+    expect(cbs.size).toBe(1)
+    unmount()
+    expect(cancelled.length).toBeGreaterThan(0)
+    expect(cbs.size).toBe(0)
+    expect(err).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 test('a missed stroke flashes red and disappears', async () => {
   await setup()
   vi.useFakeTimers()

@@ -182,14 +182,14 @@ export function TracePad({ model, onDone, onRetry, snapMs = 200 }: TracePadProps
     const cur = curRef.current
     curRef.current = null
     if (!cur) return
-    if (isUp) {
-      const p = toPoint(e)
-      const last = cur[cur.length - 1]
-      if (p && Math.hypot(p[0] - last[0], p[1] - last[1]) > 0) cur.push(p)
-    } else if (cur.length < 2) {
+    if (!isUp) {
+      // 画面の取り上げ・手のひら・通知などで途切れた線は、書いたことにしない
       bump()
       return
     }
+    const p = toPoint(e)
+    const last = cur[cur.length - 1]
+    if (p && Math.hypot(p[0] - last[0], p[1] - last[1]) > 0) cur.push(p)
     bump()
     judge(cur)
   }
