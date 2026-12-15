@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
-  <rect x="14" y="30" width="272" height="160" rx="64" fill="hsl(267, 75%, 90%)" stroke="hsl(267, 55%, 40%)" stroke-width="6"/>
-  <polygon points="50,10 20,10 20,3 4,16 20,29 20,22 50,22" fill="hsl(267, 55%, 40%)"/>
-  <text x="150" y="110" text-anchor="middle" font-family="'Hiragino Maru Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif" font-size="44" font-weight="700" fill="hsl(267, 60%, 22%)">とぐろへび</text>
-  <text x="150" y="152" text-anchor="middle" font-family="'Hiragino Maru Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif" font-size="24" fill="hsl(267, 60%, 22%)">だんかい 2</text>
-</svg>
