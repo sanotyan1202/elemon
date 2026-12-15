@@ -22,7 +22,7 @@ describe('data/source/stroke-order-overrides.json', () => {
     for (const [ch, o] of Object.entries(overrides)) {
       const k = byChar.get(ch)
       expect(k, ch).toBeDefined()
-      expect([1, 2], ch).toContain(k!.grade)
+      expect([1, 2, 3, 4, 5, 6], ch).toContain(k!.grade)
       expect(typeof o.note === 'string' && o.note.length > 0, ch).toBe(true)
       expect(o.order !== undefined || o.alt !== undefined || o.anyDirection !== undefined, ch).toBe(true)
       if (o.anyDirection !== undefined) {
@@ -38,6 +38,26 @@ describe('data/source/stroke-order-overrides.json', () => {
         for (const a of o.alt) expect(isPermutation(a, k!.strokeCount), `${ch} alt`).toBe(true)
       }
     }
+  })
+})
+
+// 学校の書き順に並べ替えた字（3〜6年）: 作り直したデータが学校の順になっていること
+describe('school order in the built stroke data', () => {
+  const load = (g: number) =>
+    JSON.parse(readFileSync(`public/data/strokes-g${g}.json`, 'utf8')) as Record<string, { pts: number[][][] }>
+  const isVertical = (s: number[][]) => Math.abs(s[15][1] - s[0][1]) > 2 * Math.abs(s[15][0] - s[0][0])
+  const isHorizontal = (s: number[][]) => Math.abs(s[15][0] - s[0][0]) > 2 * Math.abs(s[15][1] - s[0][1])
+  it('済: 斉の下は 左のたてはらい → 右のたて → 横 → 横', () => {
+    const p = load(6)['済'].pts
+    expect(isVertical(p[8]) && p[8][0][0] > 0.65).toBe(true)
+    expect(isHorizontal(p[9]) && isHorizontal(p[10])).toBe(true)
+    expect(p[9][0][1]).toBeLessThan(p[10][0][1])
+  })
+  it('編: 冊のつらぬく横画が最後', () => {
+    const p = load(5)['編'].pts
+    expect(isHorizontal(p[14])).toBe(true)
+    expect(isVertical(p[12]) && isVertical(p[13])).toBe(true)
+    expect(p[12][0][0]).toBeLessThan(p[13][0][0])
   })
 })
 

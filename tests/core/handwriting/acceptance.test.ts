@@ -25,14 +25,16 @@ interface Check {
   msg: string
 }
 
-function correctCharCheck(o: DistortOptions, seed: number, needOverall: number, needMin: number): Check {
-  // 1 字あたり 50 通り（1〜4年で約640字。100通りだと約100秒かかり120秒の上限に近いので半分に）
+function correctCharCheck(o: DistortOptions, seed: number, part: 0 | 1, needOverall: number, needMin: number): Check {
+  // 1 字あたり 50 通り。1〜6年で約1,000字あり、全部の字を 2 つの seed で調べると約70秒かかるので、
+  // 同じゆがみ方の 2 つの seed で字を半分ずつ（並びの偶数番目・奇数番目）分け合う。
+  // どの字も、ゆがみ方ごとに 1 回は 50 通りで調べられる（1 字の下限が粗くならないよう、通り数は減らさない）
   const TRIALS = 50
   const rng = seededRng(seed)
   let ok = 0
   let total = 0
   const perChar: { c: string; rate: number }[] = []
-  for (const c of chars) {
+  for (const c of chars.filter((_, i) => i % 2 === part)) {
     const t = set[c].pts
     let n = 0
     for (let i = 0; i < TRIALS; i++) if (judge(distort(t, o, rng), t).ok) n++
@@ -88,17 +90,17 @@ function otherCharCheck(): Check {
 }
 
 const CASES: { name: string; run: () => Check }[] = [
-  ...[20261214, 1103].map((seed) => ({
-    name: `accepts the correct character when written with normal wobble (MILD, seed ${seed})`,
-    run: () => correctCharCheck(MILD, seed, 0.98, 0.88),
+  ...([20261214, 1103] as const).map((seed, part) => ({
+    name: `accepts the correct character when written with normal wobble (MILD, seed ${seed}, half ${part + 1}/2)`,
+    run: () => correctCharCheck(MILD, seed, part as 0 | 1, 0.98, 0.88),
   })),
-  ...[31415, 2718].map((seed) => ({
-    name: `accepts the correct character with per-stroke size/slant changes (REALISTIC, seed ${seed})`,
-    run: () => correctCharCheck(REALISTIC, seed, 0.97, 0.88),
+  ...([31415, 2718] as const).map((seed, part) => ({
+    name: `accepts the correct character with per-stroke size/slant changes (REALISTIC, seed ${seed}, half ${part + 1}/2)`,
+    run: () => correctCharCheck(REALISTIC, seed, part as 0 | 1, 0.97, 0.88),
   })),
-  ...[8128, 496].map((seed) => ({
-    name: `accepts the correct character with child-like stroke-end lengths (CHILD, seed ${seed})`,
-    run: () => correctCharCheck(CHILD, seed, 0.96, 0.88),
+  ...([8128, 496] as const).map((seed, part) => ({
+    name: `accepts the correct character with child-like stroke-end lengths (CHILD, seed ${seed}, half ${part + 1}/2)`,
+    run: () => correctCharCheck(CHILD, seed, part as 0 | 1, 0.96, 0.88),
   })),
   {
     name: 'rejects a different character with the same stroke count (up to 2,000 sampled pairs)',

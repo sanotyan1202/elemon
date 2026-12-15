@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { strokeDistance, strokeLength, resample } from '../../../src/core/handwriting/geometry'
 import { judgeTraceStroke, nextStrokes } from '../../../src/core/handwriting/trace'
@@ -6,11 +6,13 @@ import { seededRng } from '../../../src/core/random'
 import { parseStrokeSet } from '../../../src/core/strokes'
 import { cutEnd, distortStroke, TRACE_MILD } from '../../handwriting/distortStroke'
 
-// なぞる判定は 1・2年（手本の線データがある学年）
-const set = {
-  ...parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g1.json', 'utf8'))),
-  ...parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g2.json', 'utf8'))),
-}
+// なぞる（書き順つき）判定は、手本の線データ（strokes-g<n>.json）がある学年すべてが対象
+const set = Object.assign(
+  {},
+  ...[1, 2, 3, 4, 5, 6]
+    .filter((g) => existsSync(`public/data/strokes-g${g}.json`))
+    .map((g) => parseStrokeSet(JSON.parse(readFileSync(`public/data/strokes-g${g}.json`, 'utf8')))),
+) as ReturnType<typeof parseStrokeSet>
 const chars = Object.keys(set)
 const pct = (x: number): string => `${(x * 100).toFixed(1)}%`
 
@@ -146,7 +148,7 @@ function orderCheck(): Check {
   }
 }
 
-describe('trace acceptance (grades 1-2, seeded per-stroke distortions)', () => {
+describe('trace acceptance (all available stroke data, seeded per-stroke distortions)', () => {
   const results = new Map<string, Check>()
   let elapsedMs = 0
   beforeAll(() => {
@@ -156,7 +158,11 @@ describe('trace acceptance (grades 1-2, seeded per-stroke distortions)', () => {
     results.set('cut', cutCheck())
     results.set('order', orderCheck())
     elapsedMs = performance.now() - t0
-    for (const r of results.values()) console.log(r.msg)
+    for (const r of results.values()) {
+      console.log(r.msg)
+      if (process.env.ACCEPT_LOG) appendFileSync(process.env.ACCEPT_LOG, `${r.pass ? 'PASS' : 'FAIL'} trace ${r.msg}\n`)
+    }
+    if (process.env.ACCEPT_LOG) appendFileSync(process.env.ACCEPT_LOG, `trace took ${Math.round(elapsedMs)} ms\n`)
   }, 120_000)
 
   it('accepts at least 98% of slightly distorted correct strokes (each char >= 90%)', () => {
