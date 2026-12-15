@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { QUESTIONS_PER_TEST } from '../core/config'
-import { bossBonus, CLEAR_BONUS } from '../core/growth'
+import { bossBonus, catchChance, CLEAR_BONUS, duplicateBonus, EXP_PER_CORRECT, rollCatch } from '../core/growth'
+import { battleOutcome } from '../core/monster'
 import type { Rng } from '../core/random'
 import { percentScoreOf, scoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
 import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
@@ -8,19 +9,43 @@ import { pickQuestions, type Candidate, type QuestionStat } from '../core/weakne
 import { useApp } from './AppContext'
 import { useGradeData } from './useGradeData'
 
-/** がくねんテスト（経験値なし）か、ステージのテストか、ボス */
+/** がくねんテストか、ステージのテストか、ボス */
 export type TestMode = { kind: 'grade' } | { kind: 'stage'; stageId: string } | { kind: 'boss'; bossId: string }
 
 export type Growth = { expBefore: number; expAfter: number }
 
-/** ステージのテスト・ボスを終えたあとの結果 */
-export interface StageReport extends Growth {
-  kind: 'stage' | 'boss'
-  id: string
-  /** このテストで初めてクリアした */
+/** 戦いの相手と味方 */
+export interface BattleSetup {
+  /** 連れていった子の id（経験値が入る） */
+  companionId: string
+  /** 敵の id。対応表にいない（代わりの絵）なら null で、捕まえられない */
+  enemyId: string | null
+  /** 敵をたおすのに要る正解数 */
+  hits: number
+}
+
+/** 倒したあとの抽選の結果 */
+export interface CatchReport {
+  success: boolean
+  /** はじめて捕まえた（図鑑に とうろく） */
+  first: boolean
+  /** 捕まえた数（この回を入れて） */
+  count: number
+  /** 2回目以降のボーナスの経験値（捕まえた子に入る） */
+  bonus: number
+}
+
+/** テストを終えたあとの結果（答えの書き込みがすべて終わってから1回だけ作る） */
+export interface TestReport {
+  kind: TestMode['kind']
+  /** ステージ・ボスをこのテストで初めてクリアした */
   clearedNow: boolean
-  /** まだ100点になっていないテスト（クリア済みなら null） */
+  /** ステージで、まだ100点になっていないテスト（クリア済み・ほかの種類なら null） */
   missing: QuestionType | null
+  /** 連れていった子の経験値（入れられなかったら null） */
+  growth: Growth | null
+  /** 倒して抽選したときだけ（逃げられた・捕まえられない敵・記録の失敗なら null） */
+  catch: CatchReport | null
 }
 
 export interface TestRunner {
@@ -32,28 +57,38 @@ export interface TestRunner {
   saveFailed: boolean
   /** 点数（ステージのテスト・ボスは100点満点） */
   score: { score: number; max: number }
-  /** ステージのテスト・ボスの結果。まだ（または失敗・がくねんテスト）なら null */
-  stage: StageReport | null
+  /** 経験値・クリア・捕まえた結果。まだなら null */
+  report: TestReport | null
 }
 
 export const questionType = (q: SessionQuestion, testType: QuestionType): QuestionType => q.type ?? testType
 
-export function useTestRunner(grade: Grade, type: QuestionType, questions: SessionQuestion[], mode: TestMode = { kind: 'grade' }): TestRunner {
-  const { store } = useApp()
+export function useTestRunner(
+  grade: Grade,
+  type: QuestionType,
+  questions: SessionQuestion[],
+  mode: TestMode,
+  battle: BattleSetup,
+): TestRunner {
+  const { store, rng } = useApp()
   const [state, dispatch] = useReducer(sessionReducer, questions, startSession)
   const [saveFailed, setSaveFailed] = useState(false)
-  const [stage, setStage] = useState<StageReport | null>(null)
+  const [report, setReport] = useState<TestReport | null>(null)
   const answeredIndex = useRef(-1)
+  // StrictMode で effect が2回走っても、記録・経験値・捕獲は1回だけ
   const saved = useRef(false)
   const pending = useRef<Promise<unknown>[]>([])
   const modeRef = useRef(mode)
   modeRef.current = mode
+  const battleRef = useRef(battle)
+  battleRef.current = battle
   const score = mode.kind === 'grade' ? scoreOf(state) : percentScoreOf(state)
 
   useEffect(() => {
     if (state.phase !== 'finished' || saved.current) return
     saved.current = true
     const m = modeRef.current
+    const b = battleRef.current
     const { score, max } = m.kind === 'grade' ? scoreOf(state) : percentScoreOf(state)
     store
       .saveTestRecord({
@@ -70,42 +105,62 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
         console.warn('failed to save test record', e)
         setSaveFailed(true)
       })
-    if (m.kind === 'grade') return
-    // 暫定: クリアした回だけ相棒に経験値を足す（Task 4 で正解ごとの経験値に置き換える）
-    const addClearExp = async (clearedNow: boolean, amount: number): Promise<Growth> => {
-      const companionId = (await store.getCompanion()) ?? (await store.getMonster())?.species
-      if (!companionId) return { expBefore: 0, expAfter: 0 }
-      if (!clearedNow) {
-        const cur = await store.getCreature(companionId)
-        return { expBefore: cur?.exp ?? 0, expAfter: cur?.exp ?? 0 }
-      }
-      return store.addExp(companionId, amount)
-    }
-    // すべての答えの書き込みを待ってから、ステージ・ボスの記録と経験値を更新する
+    const correct = state.answers.filter((a) => a.correct).length
+    const total = state.questions.length
+    // すべての答えの書き込みを待ってから、ステージ・ボスの記録 → 経験値 → 捕まえる抽選
     ;(async () => {
       await Promise.allSettled(pending.current)
-      if (m.kind === 'boss') {
-        const correct = state.answers.filter((a) => a.correct).length
-        const outcome = await store.recordBoss(m.bossId, correct, state.questions.length, Date.now())
-        const growth = await addClearExp(outcome.clearedNow, bossBonus(grade))
-        setStage({ kind: 'boss', id: m.bossId, clearedNow: outcome.clearedNow, ...growth, missing: null })
-        return
+      let clearedNow = false
+      if (m.kind !== 'grade') {
+        try {
+          const outcome =
+            m.kind === 'boss'
+              ? await store.recordBoss(m.bossId, correct, total, Date.now())
+              : await store.recordStageTest(m.stageId, type, score, Date.now())
+          clearedNow = outcome.clearedNow
+        } catch (e) {
+          console.warn('failed to record the stage test', e)
+        }
       }
-      const outcome = await store.recordStageTest(m.stageId, type, score, Date.now())
-      const growth = await addClearExp(outcome.clearedNow, CLEAR_BONUS[grade])
+
+      // 正解の分は逃げられても入る。初クリアならボーナスも
+      const bonus = !clearedNow ? 0 : m.kind === 'boss' ? bossBonus(grade) : CLEAR_BONUS[grade]
+      let growth: Growth | null = null
+      try {
+        growth = await store.addExp(b.companionId, correct * EXP_PER_CORRECT[grade] + bonus)
+      } catch (e) {
+        console.warn('failed to add exp', e)
+      }
+
+      // 倒したときだけ抽選する
+      let caught: CatchReport | null = null
+      if (b.enemyId && battleOutcome(correct, b.hits) === 'win') {
+        if (!rollCatch(catchChance(m.kind, correct, total), rng)) {
+          caught = { success: false, first: false, count: 0, bonus: 0 }
+        } else {
+          try {
+            const r = await store.catchCreature(b.enemyId, duplicateBonus(grade), Date.now())
+            caught = { success: true, first: r.first, count: r.count, bonus: r.expAfter - r.expBefore }
+          } catch (e) {
+            console.warn('failed to record the catch', e)
+          }
+        }
+      }
+
       // 先に結果を出す（あとの読み出しが失敗してもクリアは見せる）。missing はあとで足す
-      setStage({ kind: 'stage', id: m.stageId, clearedNow: outcome.clearedNow, ...growth, missing: null })
+      setReport({ kind: m.kind, clearedNow, missing: null, growth, catch: caught })
+      if (m.kind !== 'stage') return
       try {
         const p = (await store.getStageProgress([m.stageId])).get(m.stageId)
         const other: QuestionType = type === 'read' ? 'write' : 'read'
         const otherBest = (other === 'read' ? p?.bestRead : p?.bestWrite) ?? 0
         const missing = p?.clearedAt != null ? null : score < 100 ? type : otherBest < 100 ? other : null
-        setStage((cur) => (cur ? { ...cur, missing } : cur))
+        setReport((cur) => (cur ? { ...cur, missing } : cur))
       } catch (e) {
         console.warn('failed to read the stage progress', e)
       }
-    })().catch((e) => console.warn('failed to record the stage test', e))
-  }, [state, store, grade, type])
+    })().catch((e) => console.warn('failed to finish the test', e))
+  }, [state, store, grade, type, rng])
 
   const answer = (given: string, correct: boolean) => {
     if (state.phase !== 'asking' || answeredIndex.current === state.index) return
@@ -121,7 +176,7 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
 
   const next = () => dispatch({ type: 'next' })
 
-  return { state, answer, next, saveFailed, score, stage }
+  return { state, answer, next, saveFailed, score, report }
 }
 
 /** 候補から出題を選ぶ関数。既定は苦手度の重みつきで QUESTIONS_PER_TEST 問 */

@@ -7,7 +7,7 @@ import { seededRng } from '../../src/core/random'
 import { questionId, type GradeData } from '../../src/core/types'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture, tinyFixture } from '../fixtures'
-import { makeTestContext, settled, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
 
 let n = 0
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
@@ -29,6 +29,7 @@ async function startTest(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
+  await goWithCompanion(user)
   await screen.findByText(/もんめ/)
 }
 
@@ -179,7 +180,7 @@ test('記録の保存に失敗したら 結果画面に のこせなかったよ
   expect(await screen.findByText('きろくを のこせなかったよ')).toBeInTheDocument()
 })
 
-test('grade tests do not touch stage progress or exp', async () => {
+test('grade tests do not touch stage progress and give exp only for correct answers', async () => {
   window.location.hash = '#/'
   const real = await withMonster(await openStore('test-noexp-' + Math.random()))
   const stageCalls: string[] = []
@@ -198,7 +199,8 @@ test('grade tests do not touch stage progress or exp', async () => {
   expect(await screen.findByText('30てん / 30てん')).toBeInTheDocument()
   await new Promise((r) => setTimeout(r, 50))
   expect(stageCalls).toEqual([])
-  expect((await real.getMonster())?.exp).toBe(0)
+  // 1年: 3問 × 5
+  await waitFor(async () => expect((await real.getMonster())?.exp).toBe(15))
 })
 
 test('記録画面に保存済みの記録が出る / 無ければメッセージ', async () => {

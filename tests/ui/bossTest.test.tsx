@@ -8,7 +8,7 @@ import { seededRng } from '../../src/core/random'
 import { questionId } from '../../src/core/types'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext, settled, strokeFixture, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
@@ -120,6 +120,7 @@ test('boss test mixes reading and writing questions and clears only with all cor
   const store = await readyStore()
   expect((await store.getMonster())?.exp).toBe(200)
   const { user, played, bgm } = await open(store)
+  await goWithCompanion(user)
   expect(await screen.findByText('1 / 10 もんめ')).toBeInTheDocument()
   expect(bgm).toContain('boss')
   // 敵はボス（大きめ）
@@ -138,11 +139,11 @@ test('boss test mixes reading and writing questions and clears only with all cor
 
   expect(await screen.findByText('たおした！')).toBeInTheDocument()
   expect(await screen.findByText('ボス クリア！')).toBeInTheDocument()
-  expect(screen.getByText('＋250 けいけんち')).toBeInTheDocument()
-  expect(screen.getByText('レベルアップ！ Lv.3 → Lv.5')).toBeInTheDocument()
+  expect(screen.getByText('＋300 けいけんち')).toBeInTheDocument()
+  expect(screen.getByText('レベルアップ！ Lv.3 → Lv.6')).toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
   await waitFor(() => expect(played).toContain('stageClear'))
-  expect((await store.getMonster())?.exp).toBe(450)
+  expect((await store.getMonster())?.exp).toBe(500)
   const p = (await store.getStageProgress(['g1-boss'])).get('g1-boss')
   expect(p).toMatchObject({ bossBest: 10 })
   expect(p?.clearedAt).not.toBeNull()
@@ -156,19 +157,22 @@ test('boss test mixes reading and writing questions and clears only with all cor
   expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages/g1-boss')
 })
 
-test('the boss runs away with one wrong answer and no exp is given', async () => {
+test('the boss runs away with one wrong answer and only the exp for correct answers is given', async () => {
   const store = await readyStore()
   const { user } = await open(store)
+  await goWithCompanion(user)
   await screen.findByText('1 / 10 もんめ')
   for (let i = 0; i < 10; i++) await answer(user, i !== 4)
   expect(await screen.findByText('にげられた…')).toBeInTheDocument()
   expect(screen.getByText('90てん / 100てん')).toBeInTheDocument()
   await new Promise((r) => setTimeout(r, 50))
   expect(screen.queryByText('ボス クリア！')).not.toBeInTheDocument()
-  expect((await store.getMonster())?.exp).toBe(200)
+  // 9問 × 5
+  expect((await store.getMonster())?.exp).toBe(245)
   expect((await store.getStageProgress(['g1-boss'])).get('g1-boss')).toMatchObject({ bossBest: 9, clearedAt: null })
 
   await user.click(screen.getByRole('button', { name: 'もういちど' }))
+  await goWithCompanion(user)
   expect(await screen.findByText('1 / 10 もんめ')).toBeInTheDocument()
 })
 

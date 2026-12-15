@@ -68,5 +68,10 @@ export async function withMonster(store: Store, species: Species = 'seiryu'): Pr
 export const settled = () =>
   waitFor(() => expect(screen.queryByText('よみこみちゅう…')).not.toBeInTheDocument())
 
-export const makeStoreWithMonster = async (species: Species = 'seiryu'): Promise<Store> =>
+/** テストの前の「だれを つれていく？」で、選ばれている子のまま始める */
+export async function goWithCompanion(user: { click(el: Element): Promise<void> }) {
+  await user.click(await screen.findByRole('button', { name: 'これで いく！' }))
+}
+
+export const makeStoreWithMonster =async (species: Species = 'seiryu'): Promise<Store> =>
   withMonster(await openStore('test-monster-' + Math.random()), species)

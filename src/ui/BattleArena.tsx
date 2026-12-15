@@ -7,6 +7,8 @@ export type BattleEvent = { kind: 'attack' | 'hurt'; seq: number } | null
 
 interface Props {
   player: ArtEntry
+  /** 連れていった子が敵・ボスなら 'left'（絵を反転して右を向かせる） */
+  playerFacing?: 'right' | 'left'
   level: number
   enemy: ArtEntry
   /** これまでの正解数 */
@@ -18,7 +20,7 @@ interface Props {
   boss?: boolean
 }
 
-export function BattleArena({ player, level, enemy, correct, hits, event, boss = false }: Props) {
+export function BattleArena({ player, playerFacing = 'right', level, enemy, correct, hits, event, boss = false }: Props) {
   const hp = enemyHp(correct, hits)
   const attack = event?.kind === 'attack'
   const hurt = event?.kind === 'hurt'
@@ -42,7 +44,7 @@ export function BattleArena({ player, level, enemy, correct, hits, event, boss =
           <span className="battle__level">Lv.{level}</span>
         </p>
         <div key={`p-${seqKey}`} className={playerClass}>
-          <MonsterImage art={player} facing="right" />
+          <MonsterImage art={player} facing={playerFacing} />
         </div>
       </div>
       <div className="battle__side battle__side--enemy">

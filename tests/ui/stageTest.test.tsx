@@ -7,7 +7,7 @@ import { seededRng } from '../../src/core/random'
 import type { GradeData } from '../../src/core/types'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext, settled, strokeFixture, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
@@ -52,8 +52,10 @@ async function open(store: Store, hash: string, data: GradeData = grade1Fixture)
     />,
   )
   await settled()
+  const user = userEvent.setup()
+  await goWithCompanion(user)
   await screen.findByText(/もんめ/)
-  return { played, user: userEvent.setup() }
+  return { played, user }
 }
 
 const targetChar = (): string => {
@@ -120,6 +122,7 @@ test('enemy HP has as many hits as questions and is defeated only with all corre
   expect(screen.getByText('80てん / 100てん')).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'もういちど' }))
+  await goWithCompanion(user)
   await screen.findByText('1 / 5 もんめ')
   for (let i = 0; i < 5; i++) await answerRead(user, true)
   expect(await screen.findByText('たおした！')).toBeInTheDocument()
@@ -131,15 +134,16 @@ test('shows stage clear and the exp when the second test reaches 100', async () 
   const { user, played } = await open(store, '#/stages/g1-01/write')
   for (let i = 0; i < 5; i++) await answerWrite(user)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
-  expect(screen.getByText('＋50 けいけんち')).toBeInTheDocument()
+  // 1年: 5問 × 5 ＋ 初クリア 50
+  expect(screen.getByText('＋75 けいけんち')).toBeInTheDocument()
   await waitFor(() => expect(played).toContain('stageClear'))
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
-  expect((await store.getMonster())?.exp).toBe(50)
+  expect((await store.getMonster())?.exp).toBe(75)
   expect((await store.getStageProgress(['g1-01'])).get('g1-01')?.clearedAt).not.toBeNull()
   expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages/g1-01')
 })
 
-test('does not give exp again on a second clear', async () => {
+test('gives only the exp for correct answers on a second clear', async () => {
   const store = await newStore()
   await store.recordStageTest('g1-01', 'read', 100, 1)
   await store.recordStageTest('g1-01', 'write', 100, 2)
@@ -148,10 +152,10 @@ test('does not give exp again on a second clear', async () => {
   const { user, played } = await open(store, '#/stages/g1-01/read')
   for (let i = 0; i < 5; i++) await answerRead(user, true)
   expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
-  await new Promise((r) => setTimeout(r, 50))
+  expect(await screen.findByText('＋25 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
   expect(played).not.toContain('stageClear')
-  expect((await store.getMonster())?.exp).toBe(100)
+  expect((await store.getMonster())?.exp).toBe(125)
 })
 
 test('shows level up and evolution from exp before and after', async () => {
@@ -162,11 +166,11 @@ test('shows level up and evolution from exp before and after', async () => {
   for (let i = 0; i < 5; i++) await answerRead(user, true)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
   expect(screen.getByText('レベルアップ！ Lv.9 → Lv.10')).toBeInTheDocument()
-  expect(screen.getByText('seiryuに しんかした！')).toBeInTheDocument()
+  expect(screen.getByText('seiryuが しんかした！')).toBeInTheDocument()
   await waitFor(() => expect(played).toEqual(expect.arrayContaining(['stageClear', 'levelUp', 'evolve'])), { timeout: 4000 })
   // ステージクリア → レベルアップ → 進化 の順
   expect(played.filter((s) => ['stageClear', 'levelUp', 'evolve'].includes(s))).toEqual(['stageClear', 'levelUp', 'evolve'])
-  expect((await store.getMonster())?.exp).toBe(900)
+  expect((await store.getMonster())?.exp).toBe(925)
 })
 
 test('records the stage test only after every answer is written', async () => {
@@ -203,8 +207,8 @@ test('still shows the stage clear when reading the progress afterwards fails', a
   const { user } = await open(flaky, '#/stages/g1-01/write')
   for (let i = 0; i < 5; i++) await answerWrite(user)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
-  expect(screen.getByText('＋50 けいけんち')).toBeInTheDocument()
-  expect((await real.getMonster())?.exp).toBe(50)
+  expect(screen.getByText('＋75 けいけんち')).toBeInTheDocument()
+  expect((await real.getMonster())?.exp).toBe(75)
 })
 
 test('tells which test is left when the stage is not cleared yet', async () => {
@@ -215,16 +219,16 @@ test('tells which test is left when the stage is not cleared yet', async () => {
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
 })
 
-test('grade tests no longer change the level', async () => {
+test('grade tests give exp for correct answers but no stage clear', async () => {
   const store = await newStore()
   const { user } = await open(store, '#/test/1/read')
   for (let i = 0; i < 10; i++) await answerRead(user, true)
   expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
   expect(screen.getByText('たおした！')).toBeInTheDocument()
-  await new Promise((r) => setTimeout(r, 50))
+  expect(await screen.findByText('＋50 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText(/レベルアップ/)).not.toBeInTheDocument()
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
-  expect(await store.getMonster()).toMatchObject({ exp: 0, maxLearned: 0 })
+  expect(await store.getMonster()).toMatchObject({ exp: 50, maxLearned: 0 })
   expect((await store.listTestRecords())[0]).toMatchObject({ kind: 'grade' })
 })
 

@@ -6,7 +6,7 @@ import type { SoundEngine } from '../../src/audio/sound'
 import { seededRng } from '../../src/core/random'
 import { openStore } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext, settled, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
 
 function recorder() {
   const log: string[] = []
@@ -36,6 +36,7 @@ test('plays correct and attack after a right answer in the reading test', async 
   await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
+  await goWithCompanion(user)
   await screen.findByText(/もんめ/)
   expect(log).toContain('bgm:battle')
   const char = document.querySelector('.sentence-target')!.textContent!
@@ -52,6 +53,7 @@ test('plays wrong and enemyAttack after a wrong answer', async () => {
   await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
+  await goWithCompanion(user)
   await screen.findByText(/もんめ/)
   const char = document.querySelector('.sentence-target')!.textContent!
   const ex = grade1Fixture.examples.find((e) => e.char === char)!

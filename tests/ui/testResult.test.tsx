@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, test } from 'vitest'
+import { creature } from '../../src/core/art'
 import type { SessionState } from '../../src/core/testSession'
 import { AppContext } from '../../src/ui/AppContext'
-import TestResult, { type StageReport } from '../../src/ui/screens/TestResult'
-import { makeStoreWithMonster } from './testContext'
+import TestResult, { type TestReport } from '../../src/ui/screens/TestResult'
+import { artFixture, makeStoreWithMonster } from './testContext'
 import { makeTestContext, settled } from './testContext'
 
 const enemy = { src: 'art/enemies/g1-01.svg', name: 'てきA' }
@@ -23,25 +24,30 @@ function stateWith(correct: number, total = 10): SessionState {
   }
 }
 
-async function show(correct: number, hits: number, stage: StageReport | null = null) {
+async function show(correct: number, hits: number, report: TestReport | null = null, companionId = 'seiryu', exp = 0) {
   const store = await makeStoreWithMonster()
   render(
     <AppContext.Provider value={makeTestContext(store)}>
       <MemoryRouter>
-        <TestResult state={stateWith(correct)} enemy={enemy} hits={hits} stage={stage} />
+        <TestResult
+          state={stateWith(correct)}
+          companion={{ creature: creature(artFixture, companionId)!, exp }}
+          enemy={enemy}
+          hits={hits}
+          report={report}
+        />
       </MemoryRouter>
     </AppContext.Provider>,
   )
   await settled()
 }
 
-const cleared = (expBefore: number, expAfter: number): StageReport => ({
+const cleared = (expBefore: number, expAfter: number): TestReport => ({
   kind: 'stage',
-  id: 'g1-01',
   clearedNow: true,
-  expBefore,
-  expAfter,
   missing: null,
+  growth: { expBefore, expAfter },
+  catch: null,
 })
 
 test('shows たおした！ with 6 correct and にげられた… with 5', async () => {
@@ -70,12 +76,31 @@ test('shows the level up from exp before to after', async () => {
 
 test('shows the evolution when the exp crosses the next stage', async () => {
   await show(10, 10, cleared(850, 950))
-  expect(await screen.findByText('seiryuに しんかした！')).toBeInTheDocument()
+  expect(await screen.findByText('seiryuが しんかした！')).toBeInTheDocument()
 })
 
-test('does not show level up when not cleared now', async () => {
-  await show(10, 10, { kind: 'stage', id: 'g1-01', clearedNow: false, expBefore: 0, expAfter: 0, missing: 'write' })
-  expect(screen.queryByText(/レベルアップ/)).not.toBeInTheDocument()
+test('a caught monster evolves at its own levels and faces right', async () => {
+  await show(10, 10, cleared(2350, 2450), 'g1-01', 2350)
+  // 捕まえた子は Lv.25 で3段階目
+  expect(await screen.findByText('enemy1が しんかした！')).toBeInTheDocument()
+  expect(document.querySelector('.evolve__new img')).toHaveAttribute('src', 'art/enemies/g1-01-3.svg')
+  expect(document.querySelector('.evolve__new img')).toHaveClass('flip')
+  expect(document.querySelector('.ending__player img')).toHaveAttribute('src', 'art/enemies/g1-01-2.svg')
+})
+
+test('does not show the stage clear when not cleared now', async () => {
+  await show(10, 10, { kind: 'stage', clearedNow: false, missing: 'write', growth: { expBefore: 0, expAfter: 50 }, catch: null })
+  expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
   expect(screen.queryByText(/しんかした/)).not.toBeInTheDocument()
+  expect(screen.getByText('＋50 けいけんち')).toBeInTheDocument()
   expect(screen.getByText('つぎは かきテストで 100てんを とろう')).toBeInTheDocument()
+})
+
+test('the buttons come before the stage clear, the exp and the catch scene', async () => {
+  await show(10, 10, { ...cleared(850, 950), catch: { success: true, first: true, count: 1, bonus: 0 } })
+  const order = ['.menu', '.stage-clear', '.exp-gain', '.evolve', '.catch'].map((s) => document.querySelector(s))
+  order.forEach((el) => expect(el).not.toBeNull())
+  for (let i = 1; i < order.length; i++) {
+    expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  }
 })

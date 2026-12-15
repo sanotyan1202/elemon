@@ -1,0 +1,193 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
+import { expect, test } from 'vitest'
+import App from '../../src/App'
+import type { Se, SoundEngine } from '../../src/audio/sound'
+import { seededRng } from '../../src/core/random'
+import { openStore, type Store } from '../../src/storage/db'
+import { grade1Fixture } from '../fixtures'
+import { makeTestContext, settled, withMonster } from './testContext'
+
+const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
+
+/** 捕まえる演出が終わるまで（ゆれる → 結果）待つ */
+const SCENE_WAIT = { timeout: 6000 }
+
+const newStore = async (): Promise<Store> => withMonster(await openStore('test-catch-' + Math.random()))
+
+/** 問題を作るまでは seededRng、force を入れたらその値を返す（捕まえる抽選を決める） */
+function controlledRng() {
+  const base = seededRng(5)
+  const c = { force: null as number | null, calls: 0 }
+  const rng = () => {
+    if (c.force === null) return base()
+    c.calls++
+    return c.force
+  }
+  return { rng, c }
+}
+
+async function open(store: Store, hash: string, opts: { strict?: boolean } = {}) {
+  window.location.hash = hash
+  const played: Se[] = []
+  const sound: SoundEngine = { unlock() {}, playBgm() {}, playSe: (s) => played.push(s), apply() {}, setPaused() {} }
+  const { rng, c } = controlledRng()
+  const app = <App context={makeTestContext(store, { gradeMap, rng, sound })} />
+  render(opts.strict ? <StrictMode>{app}</StrictMode> : app)
+  await settled()
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'これで いく！' }))
+  await screen.findByText(/もんめ/)
+  return { user, played, roll: c }
+}
+
+const targetChar = () => document.querySelector('.sentence-target')!.textContent!
+
+async function answerRead(user: ReturnType<typeof userEvent.setup>, correct: boolean) {
+  const reading = grade1Fixture.examples.find((e) => e.char === targetChar())!.targetReading
+  const btn = correct
+    ? screen.getByRole('button', { name: reading })
+    : screen.getAllByRole('button').find((b) => b.className.includes('choice') && b.textContent !== reading)!
+  await user.click(btn)
+  await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+}
+
+const summary = () => document.querySelector('.catch-summary')?.textContent
+
+test('the chosen companion fights and gets the exp: correct answers × grade rate plus the clear bonus', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, 1)
+  await store.setCompanion('g1-01')
+  await store.recordStageTest('g1-01', 'write', 100, 1)
+  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0.99
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
+  // 1年: 5問 × 5 ＋ 初クリア 50
+  expect(screen.getByText('＋75 けいけんち')).toBeInTheDocument()
+  expect((await store.getCreature('g1-01'))?.exp).toBe(75)
+  // 最初の1匹には入らない
+  expect((await store.getCreature('seiryu'))?.exp).toBe(0)
+  // 結果画面の子も連れていった子
+  expect(document.querySelector('.ending__player img')).toHaveAttribute('alt', 'enemy1')
+})
+
+test('exp is given even when the enemy flees', async () => {
+  const store = await newStore()
+  const { user } = await open(store, '#/stages/g1-01/read')
+  for (let i = 0; i < 4; i++) await answerRead(user, true)
+  await answerRead(user, false)
+  expect(await screen.findByText('にげられた…')).toBeInTheDocument()
+  expect(await screen.findByText('＋20 けいけんち')).toBeInTheDocument()
+  expect((await store.getCreature('seiryu'))?.exp).toBe(20)
+  expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
+})
+
+test('grade tests give exp for each correct answer too', async () => {
+  const store = await newStore()
+  const { user, roll } = await open(store, '#/test/1/read')
+  roll.force = 0.99
+  for (let i = 0; i < 10; i++) await answerRead(user, i !== 0)
+  expect(await screen.findByText('＋45 けいけんち')).toBeInTheDocument()
+  expect((await store.getCreature('seiryu'))?.exp).toBe(45)
+})
+
+test('catches the defeated enemy when the roll succeeds and registers it in the picture book', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  const { user, played, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  expect(await screen.findByText('たおした！')).toBeInTheDocument()
+  expect(await screen.findByText('enemy1が なかまに なりたそうに こちらを みている…')).toBeInTheDocument()
+  await waitFor(() => expect(summary()).toBe('enemy1を つかまえた！'), SCENE_WAIT)
+  expect(screen.getByText('ずかんに とうろく！')).toBeInTheDocument()
+  expect(played).toContain('catchShake')
+  expect(played).toContain('catchSuccess')
+  expect(played).not.toContain('catchFail')
+  expect(await store.getCreature('g1-01')).toMatchObject({ count: 1, exp: 0 })
+  expect(roll.calls).toBe(1)
+  // ボタンは演出のあとも出ている
+  expect(screen.getByRole('button', { name: 'もういちど' })).toBeInTheDocument()
+})
+
+test('the enemy runs away when the roll fails', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  const { user, played, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0.99
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  await waitFor(() => expect(summary()).toBe('enemy1は にげていった…'), SCENE_WAIT)
+  expect(played).toContain('catchFail')
+  expect(await store.getCreature('g1-01')).toBeNull()
+})
+
+test('a second catch increases the count and gives the duplicate bonus', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, 1)
+  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  await waitFor(() => expect(summary()).toBe('enemy1が また なかまに なった！（2ひきめ）'), SCENE_WAIT)
+  expect(screen.getByText('ボーナス ＋50 けいけんち')).toBeInTheDocument()
+  expect(screen.queryByText('ずかんに とうろく！')).not.toBeInTheDocument()
+  expect(await store.getCreature('g1-01')).toMatchObject({ count: 2, exp: 50 })
+  // 連れていった子の分は別
+  expect((await store.getCreature('seiryu'))?.exp).toBe(25)
+})
+
+test('no catch roll when the enemy flees', async () => {
+  const store = await newStore()
+  const { user, played, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0
+  for (let i = 0; i < 5; i++) await answerRead(user, i !== 2)
+  expect(await screen.findByText('にげられた…')).toBeInTheDocument()
+  await screen.findByText('＋20 けいけんち')
+  await new Promise((r) => setTimeout(r, 100))
+  expect(roll.calls).toBe(0)
+  expect(await store.getCreature('g1-01')).toBeNull()
+  expect(screen.queryByText(/なかまに なりたそうに/)).not.toBeInTheDocument()
+  expect(summary()).toBeUndefined()
+  expect(played).not.toContain('catchShake')
+})
+
+test('exp and catch happen once per result', { timeout: 15000 }, async () => {
+  const real = await newStore()
+  const calls = { addExp: 0, catchCreature: 0 }
+  const store: Store = {
+    ...real,
+    addExp: (...args) => {
+      calls.addExp++
+      return real.addExp(...args)
+    },
+    catchCreature: (...args) => {
+      calls.catchCreature++
+      return real.catchCreature(...args)
+    },
+  }
+  const { user, roll } = await open(store, '#/stages/g1-01/read', { strict: true })
+  roll.force = 0
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  await waitFor(() => expect(summary()).toBe('enemy1を つかまえた！'), SCENE_WAIT)
+  await new Promise((r) => setTimeout(r, 100))
+  expect(calls).toEqual({ addExp: 1, catchCreature: 1 })
+  expect(roll.calls).toBe(1)
+  expect((await real.getCreature('seiryu'))?.exp).toBe(25)
+  expect(await real.getCreature('g1-01')).toMatchObject({ count: 1 })
+})
+
+test('the result still works when giving exp fails', async () => {
+  const real = await newStore()
+  const store: Store = { ...real, addExp: () => Promise.reject(new Error('boom')) }
+  const origWarn = console.warn
+  console.warn = () => {}
+  try {
+    const { user } = await open(store, '#/stages/g1-01/read')
+    for (let i = 0; i < 5; i++) await answerRead(user, i !== 0)
+    expect(await screen.findByText('にげられた…')).toBeInTheDocument()
+    expect(screen.getByText('80てん / 100てん')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'もういちど' })).toBeInTheDocument()
+    await waitFor(() => expect(document.querySelector('.ending__player img')).not.toBeNull())
+  } finally {
+    console.warn = origWarn
+  }
+})

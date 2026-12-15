@@ -6,7 +6,7 @@ import { seededRng } from '../../src/core/random'
 import { openStore } from '../../src/storage/db'
 import { BattleArena } from '../../src/ui/BattleArena'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext, settled, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
 
 const player = { src: 'art/monsters/seiryu-1.svg', name: 'こりゅう' }
 const enemy = { src: 'art/enemies/g1-01.svg', name: 'おにび' }
@@ -54,6 +54,7 @@ async function startRead(hash = '#/') {
   await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
+  await goWithCompanion(user)
   await screen.findByText(/もんめ/)
   await screen.findByRole('meter')
   return user

@@ -1,35 +1,41 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Se } from '../../audio/sound'
-import { creature, formArt, type ArtEntry } from '../../core/art'
+import type { ArtEntry } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
 import { battleOutcome } from '../../core/monster'
 import { scoreOf, type SessionState } from '../../core/testSession'
 import { useApp } from '../AppContext'
+import { CatchScene, catchSummary } from '../CatchScene'
 import { ExpBar } from '../ExpBar'
 import { MonsterImage } from '../MonsterImage'
-import { useMonster } from '../useMonster'
 import { useBgm } from '../useSound'
-import type { StageReport } from '../useTestRunner'
+import type { TestReport } from '../useTestRunner'
+import { companionArt, companionFacing, type Companion } from './CompanionSelect'
 import '../battle.css'
 
-export type { StageReport }
+export type { TestReport }
 
-/** たおした音のあと、ステージクリア → レベルアップ → 進化 の順に鳴らす（ms） */
+/** たおした音のあと、ステージクリア → レベルアップ → 進化 → 捕まえる演出 の順（ms） */
 const CLEAR_SE_AT = 800
 const LEVEL_UP_SE_AT = 2000
 const EVOLVE_SE_AT = 2800
+/** 捕まえる演出を始める時間。前の演出（進化は 5.5秒ほど）が終わってから */
+const catchDelay = (clearedNow: boolean, leveledUp: boolean, evolved: boolean) =>
+  evolved ? 6000 : leveledUp ? 3000 : clearedNow ? 2000 : 1200
 
 interface Props {
   state: SessionState
   /** なければ scoreOf(state) */
   score?: { score: number; max: number }
   saveFailed?: boolean
+  /** 連れていった子（テストを始めたときの経験値） */
+  companion: Companion
   enemy: ArtEntry
   /** 敵をたおすのに要る正解数 */
   hits: number
-  /** ステージのテストの結果（ステージのテストでまだ記録中なら null、がくねんテストなら undefined） */
-  stage?: StageReport | null
+  /** 経験値・クリア・捕まえた結果（記録中は null） */
+  report: TestReport | null
   /** 「もういちど」。なければ がくねんテストの えらびへ */
   onRetry?: () => void
   /** 戻り先。なければ ホーム */
@@ -40,14 +46,18 @@ interface Props {
 
 const testName = (t: 'read' | 'write') => (t === 'read' ? 'よみテスト' : 'かきテスト')
 
-export default function TestResult({ state, score: given, saveFailed = false, enemy, hits, stage, onRetry, back, boss = false }: Props) {
-  const { art, sound } = useApp()
-  const { profile } = useMonster()
+export default function TestResult({ state, score: given, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false }: Props) {
+  const { sound } = useApp()
   const { score, max } = given ?? scoreOf(state)
   const outcome = battleOutcome(state.answers.filter((a) => a.correct).length, hits)
-  const growth = stage?.clearedNow ? stage : null
+  const kind = companion.creature.kind
+  const growth = report?.growth ?? null
+  const gained = growth ? growth.expAfter - growth.expBefore : 0
+  const clearedNow = report?.clearedNow ?? false
   const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
-  const evolved = growth !== null && formOf('starter', growth.expAfter) > formOf('starter', growth.expBefore)
+  const evolved = growth !== null && formOf(kind, growth.expAfter) > formOf(kind, growth.expBefore)
+  const caught = report?.catch ?? null
+  const [catchDone, setCatchDone] = useState(false)
   useBgm(outcome === 'win' ? 'win' : null)
 
   const defeatPlayed = useRef(false)
@@ -58,47 +68,43 @@ export default function TestResult({ state, score: given, saveFailed = false, en
     }
   }, [outcome, sound])
 
+  const hasReport = report !== null
   useEffect(() => {
-    if (!growth) return
-    const seq: [Se, number][] = [['stageClear', CLEAR_SE_AT]]
+    if (!hasReport) return
+    const seq: [Se, number][] = []
+    if (clearedNow) seq.push(['stageClear', CLEAR_SE_AT])
     if (leveledUp) seq.push(['levelUp', LEVEL_UP_SE_AT])
     if (evolved) seq.push(['evolve', EVOLVE_SE_AT])
     const timers = seq.map(([se, at]) => setTimeout(() => sound.playSe(se), at))
     return () => timers.forEach(clearTimeout)
-    // growth は1回だけ変わる（null → 結果）
-  }, [growth, leveledUp, evolved, sound])
+    // report は null → 結果 と1回だけ届く。missing があとで足されても、音は鳴らし直さない
+  }, [hasReport, clearedNow, leveledUp, evolved, sound])
 
-  const artOf = (exp: number) => (profile ? formArt(creature(art, profile.species)!, formOf('starter', exp)) : null)
-  // ステージ・ボスでは記録が終わる（stage が届く）まで出さない。exp が先に進んで進化後の姿が一瞬出るのを防ぐ
-  const playerArt = profile && stage !== null ? artOf(stage ? stage.expBefore : profile.exp) : null
+  const artOf = (exp: number) => companionArt(companion, exp)
+  const facing = companionFacing(companion.creature)
+  const startExp = growth ? growth.expBefore : companion.exp
 
   return (
     <main className="screen">
       <h1>けっか</h1>
       <div className={`ending ending--${outcome}${boss ? ' ending--boss' : ''}`}>
-        <div className="ending__player">{playerArt && <MonsterImage art={playerArt} facing="right" />}</div>
+        <div className="ending__player">
+          <MonsterImage art={artOf(startExp)} facing={facing} />
+        </div>
         <div className="ending__enemy">
           <MonsterImage art={enemy} facing="right" />
         </div>
         <p className="ending__text">{outcome === 'win' ? 'たおした！' : 'にげられた…'}</p>
       </div>
-      <p className="score">{score}てん / {max}てん</p>
-      {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
-      {growth && (
-        <div className="stage-clear" role="status">
-          <p className="stage-clear__title">{growth.kind === 'boss' ? 'ボス クリア！' : 'ステージクリア！'}</p>
-          <p className="stage-clear__exp">{`＋${growth.expAfter - growth.expBefore} けいけんち`}</p>
-        </div>
-      )}
-      {stage && !stage.clearedNow && stage.missing && (
-        <p className="stage-hint">{`つぎは ${testName(stage.missing)}で 100てんを とろう`}</p>
-      )}
-      {growth && leveledUp && (
-        <p className="levelup" role="status">
-          {`レベルアップ！ Lv.${levelOfExp(growth.expBefore)} → Lv.${levelOfExp(growth.expAfter)}`}
+      {/* 捕まえる演出は下のほうなので、結果を上にも1行で出す */}
+      {caught && catchDone && (
+        <p className="catch-summary" role="status">
+          {catchSummary(enemy.name, caught)}
         </p>
       )}
-      {/* 進化の絵が高いので、ボタンは その前に置く（360x640 でスクロールなしに見える） */}
+      <p className="score">{score}てん / {max}てん</p>
+      {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
+      {/* 進化や捕まえる演出が高いので、ボタンは その前に置く（360x640 でスクロールなしに見える） */}
       <nav className="menu">
         {onRetry ? (
           <button type="button" className="btn" onClick={onRetry}>もういちど</button>
@@ -107,20 +113,35 @@ export default function TestResult({ state, score: given, saveFailed = false, en
         )}
         <Link className="btn" to={back?.to ?? '/'}>{back?.label ?? 'ホームへ'}</Link>
       </nav>
-      {growth && evolved && profile && (
+      {clearedNow && (
+        <div className="stage-clear" role="status">
+          <p className="stage-clear__title">{report?.kind === 'boss' ? 'ボス クリア！' : 'ステージクリア！'}</p>
+        </div>
+      )}
+      {report?.missing && <p className="stage-hint">{`つぎは ${testName(report.missing)}で 100てんを とろう`}</p>}
+      {growth && gained > 0 && <p className="exp-gain">{`＋${gained} けいけんち`}</p>}
+      {growth && leveledUp && (
+        <p className="levelup" role="status">
+          {`レベルアップ！ Lv.${levelOfExp(growth.expBefore)} → Lv.${levelOfExp(growth.expAfter)}`}
+        </p>
+      )}
+      {growth && evolved && (
         <div className="evolve" role="status">
           <div className="evolve__art">
             <span className="evolve__old">
-              <MonsterImage art={artOf(growth.expBefore)!} facing="right" />
+              <MonsterImage art={artOf(growth.expBefore)} facing={facing} />
             </span>
             <span className="evolve__new">
-              <MonsterImage art={artOf(growth.expAfter)!} facing="right" />
+              <MonsterImage art={artOf(growth.expAfter)} facing={facing} />
             </span>
           </div>
-          <p className="evolve__text">{`${artOf(growth.expAfter)!.name}に しんかした！`}</p>
+          <p className="evolve__text">{`${companion.creature.name}が しんかした！`}</p>
         </div>
       )}
-      {growth && <ExpBar exp={growth.expAfter} />}
+      {growth && <ExpBar exp={growth.expAfter} kind={kind} />}
+      {caught && (
+        <CatchScene enemy={enemy} result={caught} delay={catchDelay(clearedNow, leveledUp, evolved)} onDone={() => setCatchDone(true)} />
+      )}
       <ol className="result-list">
         {state.answers.map((a) => (
           <li key={a.questionId} className={a.correct ? 'ok' : 'ng'}>

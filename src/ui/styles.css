@@ -79,4 +79,17 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .boss-btn { margin-top: 8px; font-weight: bold; }
 .boss-locked { background: #f1f5f9; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; }
 .stage-chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; list-style: none; padding: 0; margin: 8px 0 16px; }
+.companion-select h1 { margin-bottom: 8px; }
+.companion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding-bottom: 8px; }
+.companion-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0;
+  padding: 6px 4px; border: 3px solid var(--line); border-radius: 12px; background: #fff;
+  color: inherit; font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.companion-tile .monster-image { width: 100%; height: 64px; object-fit: contain; background: #0d1022; border-radius: 8px; }
+.companion-tile__name { font-size: 0.85rem; font-weight: bold; overflow-wrap: anywhere; line-height: 1.2; }
+.companion-tile__level { font-size: 0.8rem; color: var(--accent); font-weight: bold; }
+.companion-tile--on { border-color: #f59e0b; background: #fef3c7; box-shadow: 0 0 0 2px #f59e0b; }
+.companion-go { position: sticky; bottom: 0; padding: 8px 0 12px; background: #f8fafc; }
+.companion-go .btn { width: 100%; }
 .stage-chars li { background: #fff; border: 2px solid var(--line); border-radius: 12px; text-align: center; font-size: 2rem; line-height: 1.5; }

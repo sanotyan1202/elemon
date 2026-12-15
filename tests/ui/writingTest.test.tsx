@@ -7,7 +7,7 @@ import type { StrokeSet } from '../../src/core/strokes'
 import { questionId, type GradeData } from '../../src/core/types'
 import { openStore } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext, settled, strokeFixture, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
 
 let n = 0
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
@@ -40,6 +40,7 @@ async function startTest(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'かき' }))
+  await goWithCompanion(user)
   await screen.findByText(/もんめ/)
 }
 

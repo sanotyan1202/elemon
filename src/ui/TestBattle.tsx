@@ -1,17 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { bossOf, creature, formArt, pickEnemy, type ArtEntry } from '../core/art'
-import { formOf, levelOfExp } from '../core/growth'
+import { bossOf, formArt, pickEnemy, type ArtEntry, type Creature } from '../core/art'
+import { levelOfExp } from '../core/growth'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
 import { BattleArena } from './BattleArena'
-import { useMonster } from './useMonster'
+import { companionArt, companionFacing, type Companion } from './screens/CompanionSelect'
+
+export interface TestEnemy {
+  /** 対応表にいない（代わりの絵）ときは null。捕まえられない */
+  creature: Creature | null
+  art: ArtEntry
+}
 
 /** テスト1回ぶんの敵（boss ならその学年のボス）。最初に1度だけ選び、テスト中は変えない。 */
-export function useTestEnemy(grade: Grade, boss = false): ArtEntry {
+export function useTestEnemy(grade: Grade, boss = false): TestEnemy {
   const { art, rng } = useApp()
-  const [enemy] = useState(() => {
+  const [enemy] = useState<TestEnemy>(() => {
     const c = boss ? bossOf(art, grade) : pickEnemy(art, grade, rng)
-    return c ? formArt(c, 1) : art.fallbackEnemy
+    return c ? { creature: c, art: formArt(c, 1) } : { creature: null, art: art.fallbackEnemy }
   })
   return enemy
 }
@@ -20,6 +26,7 @@ export function useTestEnemy(grade: Grade, boss = false): ArtEntry {
 const ATTACK_DELAY_MS = 200
 
 interface Props {
+  companion: Companion
   enemy: ArtEntry
   answers: readonly { correct: boolean }[]
   phase: 'asking' | 'feedback' | 'finished'
@@ -30,9 +37,8 @@ interface Props {
 }
 
 /** テスト画面の上に出す戦いの場面。答えた直後（feedback）だけ動く。 */
-export function TestBattle({ enemy, answers, phase, hits, boss = false }: Props) {
-  const { art, sound } = useApp()
-  const { profile } = useMonster()
+export function TestBattle({ companion, enemy, answers, phase, hits, boss = false }: Props) {
+  const { sound } = useApp()
   const last = answers[answers.length - 1]
   const answerSeq = phase === 'feedback' && last ? answers.length : 0
   const lastCorrect = last?.correct ?? false
@@ -44,13 +50,13 @@ export function TestBattle({ enemy, answers, phase, hits, boss = false }: Props)
     sound.playSe(lastCorrect ? 'correct' : 'wrong')
     setTimeout(() => sound.playSe(lastCorrect ? 'attack' : 'enemyAttack'), ATTACK_DELAY_MS)
   }, [answerSeq, lastCorrect, sound])
-  if (!profile) return null
   const correct = answers.filter((a) => a.correct).length
   const event = phase === 'feedback' && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
   return (
     <BattleArena
-      player={formArt(creature(art, profile.species)!, formOf('starter', profile.exp))}
-      level={levelOfExp(profile.exp)}
+      player={companionArt(companion)}
+      playerFacing={companionFacing(companion.creature)}
+      level={levelOfExp(companion.exp)}
       enemy={enemy}
       correct={correct}
       hits={hits}

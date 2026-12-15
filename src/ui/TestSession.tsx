@@ -13,6 +13,7 @@ import { HandwritingFeedback } from './HandwritingFeedback'
 import { HandwritingPad } from './HandwritingPad'
 import { SentenceView } from './SentenceView'
 import { TestBattle, useTestEnemy } from './TestBattle'
+import { CompanionSelect, type Companion } from './screens/CompanionSelect'
 import { useBgm } from './useSound'
 import { useStrokes } from './useStrokes'
 import { questionType, useTestQuestions, useTestRunner, type PickFn, type TestMode } from './useTestRunner'
@@ -94,11 +95,23 @@ interface SessionProps {
   onRetry?: () => void
 }
 
-/** テスト1回ぶん: 戦いの場面・問題・結果画面 */
-export function TestSession({ grade, type, questions, strokes, mode, hits, back, onRetry }: SessionProps) {
-  const { state, answer, next, saveFailed, score, stage } = useTestRunner(grade, type, questions, mode)
-  const boss = mode?.kind === 'boss'
+const GRADE_MODE: TestMode = { kind: 'grade' }
+
+/** テスト1回ぶん: 連れていく子を選ぶ → 戦いの場面・問題 → 結果画面 */
+export function TestSession(props: SessionProps) {
+  const [companion, setCompanion] = useState<Companion | null>(null)
+  if (!companion) return <CompanionSelect back={props.back} onStart={setCompanion} />
+  return <TestRun {...props} companion={companion} />
+}
+
+function TestRun({ grade, type, questions, strokes, mode = GRADE_MODE, hits, back, onRetry, companion }: SessionProps & { companion: Companion }) {
+  const boss = mode.kind === 'boss'
   const enemy = useTestEnemy(grade, boss)
+  const { state, answer, next, saveFailed, score, report } = useTestRunner(grade, type, questions, mode, {
+    companionId: companion.creature.id,
+    enemyId: enemy.creature?.id ?? null,
+    hits,
+  })
   useBgm(state.phase === 'finished' ? undefined : boss ? 'boss' : 'battle')
 
   if (state.phase === 'finished') {
@@ -107,9 +120,10 @@ export function TestSession({ grade, type, questions, strokes, mode, hits, back,
         state={state}
         score={score}
         saveFailed={saveFailed}
-        enemy={enemy}
+        companion={companion}
+        enemy={enemy.art}
         hits={hits}
-        stage={mode && mode.kind !== 'grade' ? stage : undefined}
+        report={report}
         onRetry={onRetry}
         back={back}
         boss={boss}
@@ -126,7 +140,7 @@ export function TestSession({ grade, type, questions, strokes, mode, hits, back,
         <Link className="back" to={back.to}>{back.label}</Link>
         <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
       </div>
-      <TestBattle enemy={enemy} answers={state.answers} phase={state.phase} hits={hits} boss={boss} />
+      <TestBattle companion={companion} enemy={enemy.art} answers={state.answers} phase={state.phase} hits={hits} boss={boss} />
       {qType === 'read' ? (
         <ReadQuestion grade={grade} q={q} state={state} answer={answer} next={next} />
       ) : strokes?.[q.example.char] ? (
@@ -228,7 +242,7 @@ function WriteQuestion({ grade, q, state, strokes, answer, next }: QuestionProps
   )
 }
 
-/** がくねんテスト（/test/:grade/read・write）。経験値は入らない。 */
+/** がくねんテスト（/test/:grade/read・write）。正解の分の経験値が入る。 */
 export function GradeTest({ grade, type }: { grade: Grade; type: QuestionType }) {
   return (
     <TestLoader grade={grade} type={type} back={HOME}>

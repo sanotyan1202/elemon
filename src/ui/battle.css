@@ -350,10 +350,13 @@
   color: #b45309;
 }
 
-.stage-clear__exp {
-  margin: 2px 0 0;
-  font-size: 1.1rem;
+.exp-gain {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 1.2rem;
   font-weight: bold;
+  color: #047857;
+  animation: result-pop 0.6s ease-out 1.2s both;
 }
 
 .stage-hint {
@@ -397,6 +400,7 @@
   .ending--win .ending__enemy,
   .ending--flee .ending__enemy,
   .levelup,
+  .exp-gain,
   .stage-clear,
   .evolve__text {
     animation: none;

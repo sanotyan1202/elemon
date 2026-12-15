@@ -1,8 +1,8 @@
+import type { CreatureKind } from '../core/art'
 import { growthProgress } from '../core/growth'
 
-export function ExpBar({ exp }: { exp: number }) {
-  // 今は最初の3匹の区切りで表示する（Task 4/5 で相棒の種類に切りかえる）
-  const p = growthProgress('starter', exp)
+export function ExpBar({ exp, kind = 'starter' }: { exp: number; kind?: CreatureKind }) {
+  const p = growthProgress(kind, exp)
   const percent = Math.round(p.ratio * 100)
   return (
     <div className="exp-bar">

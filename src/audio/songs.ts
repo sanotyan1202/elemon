@@ -230,4 +230,23 @@ export const SE_TONES = {
     { at: 0.98, dur: 0.6, from: 1047, wave: 'triangle' },
     { at: 0.98, dur: 0.6, from: 784, wave: 'triangle' },
   ],
+  // ボールが ことっと ゆれる、低めの2音
+  catchShake: [
+    { at: 0, dur: 0.07, from: 392, wave: 'square' },
+    { at: 0.1, dur: 0.09, from: 330, wave: 'triangle' },
+  ],
+  // つかまえた: かちっ → 明るく上がる
+  catchSuccess: [
+    { at: 0, dur: 0.06, from: 1568, wave: 'square' },
+    { at: 0.12, dur: 0.1, from: 659, wave: 'square' },
+    { at: 0.22, dur: 0.1, from: 784, wave: 'square' },
+    { at: 0.32, dur: 0.1, from: 988, wave: 'square' },
+    { at: 0.42, dur: 0.45, from: 1319, wave: 'square' },
+    { at: 0.42, dur: 0.45, from: 988, wave: 'triangle' },
+  ],
+  // にげられた: ぽんっ と下がる
+  catchFail: [
+    { at: 0, dur: 0.08, from: 880, wave: 'square' },
+    { at: 0.1, dur: 0.35, from: 660, to: 220, wave: 'triangle' },
+  ],
 } as const satisfies Record<string, readonly Tone[]>
