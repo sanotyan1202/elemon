@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { JudgeResult } from '../core/handwriting/judge'
 import type { KanjiStrokes, Point } from '../core/strokes'
-import { KanjiOverlay } from './KanjiOverlay'
+import { KanjiSideBySide } from './KanjiSideBySide'
 
 export interface HandwritingFeedbackProps {
   result: JudgeResult
@@ -33,7 +33,7 @@ export function HandwritingFeedback({ result, okText, ngText, model, drawn, answ
           <p className="kanji-answer">{answer}</p>
         </>
       )}
-      <KanjiOverlay strokes={model} drawn={drawn} badStrokes={result.badStrokes} />
+      <KanjiSideBySide model={model} drawn={drawn} badStrokes={result.badStrokes} matches={result.matches} />
       {children}
     </div>
   )

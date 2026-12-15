@@ -96,7 +96,8 @@ test('正解すると 〇 せいかい！ が出る', async () => {
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
   expect(screen.getByText('〇 せいかい！')).toBeInTheDocument()
   expect(screen.queryByRole('img', { name: 'かく ところ' })).toBeNull()
-  expect(screen.getByRole('img', { name: 'てほんと かさねた ず' })).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'かいた じ' })).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'おてほん' })).toBeInTheDocument()
 })
 
 test('線データに無い字は出題されない', async () => {
