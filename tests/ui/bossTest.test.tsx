@@ -130,8 +130,19 @@ async function answer(user: ReturnType<typeof userEvent.setup>, correct: boolean
   const pts = correct ? strokeFixture[char].pts : [[[0.1, 0.9], [0.9, 0.1]] as const]
   pts.forEach((s) => drawStroke(s))
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
-  if (next) await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+  if (next) {
+    await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+    // 書く問題で まちがえたら なぞり練習（ここでは 1本 まちがえて 回復しない）
+    if (!correct && document.querySelector('.heal-practice')) await traceHeal(char, false)
+  }
   return 'write'
+}
+
+/** なぞり練習を おえて、つぎの 問題まで まつ。clean なら まちがえずに なぞる（回復） */
+async function traceHeal(char: string, clean: boolean) {
+  if (!clean) drawStroke([[0.05, 0.95], [0.1, 0.9]])
+  strokeFixture[char].pts.forEach((s) => drawStroke(s))
+  await waitFor(() => expect(document.querySelector('.heal-practice')).toBeNull(), { timeout: 3000 })
 }
 
 /** 結果画面まで 正解しつづける。答えた数を かえす */
@@ -199,7 +210,7 @@ test('the boss mixes reading and writing questions and is defeated with the need
   expect(stats.find((s) => s.char === '六' && s.type === 'write')?.right).toBeGreaterThanOrEqual(1)
   expect(stats.find((s) => s.char === '一' && s.type === 'read')?.right).toBeGreaterThanOrEqual(1)
   expect(stats.find((s) => s.char === '六' && s.type === 'read')).toBeUndefined()
-  expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages/g1-boss')
+  expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages')
 })
 
 test('a miss does not end the boss battle; being knocked out does, with only the exp for correct answers', async () => {
@@ -225,6 +236,27 @@ test('a miss does not end the boss battle; being knocked out does, with only the
   await user.click(screen.getByRole('button', { name: 'もういちど' }))
   await goWithCompanion(user)
   expect(await screen.findByText('1 もんめ')).toBeInTheDocument()
+})
+
+test('a wrong writing question in the boss battle is followed by the tracing heal (reading misses are not)', async () => {
+  const store = await readyStore()
+  const { user } = await open(store)
+  await goWithCompanion(user)
+  await screen.findByText('1 もんめ')
+  // よみを まちがえても なぞり練習は 出ない
+  while (!document.querySelector('.choices')) await answer(user, true)
+  await answer(user, false)
+  expect(document.querySelector('.heal-practice')).toBeNull()
+  expect(document.querySelector('.battle__side--player .battle__hpnum')?.textContent).toBe('72/108')
+  // かきを まちがえると なぞり練習。まちがえずに なぞると 敵の こうげき 半分 回復
+  while (document.querySelector('.choices')) await answer(user, true)
+  const char = targetChar()
+  await answer(user, false, false)
+  await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+  expect(document.querySelector('.heal-practice__char')?.textContent).toBe(char)
+  expect(document.querySelector('.battle__side--player .battle__hpnum')?.textContent).toBe('36/108')
+  await traceHeal(char, true)
+  expect(document.querySelector('.battle__side--player .battle__hpnum')?.textContent).toBe('54/108')
 })
 
 test('a boss defeated with misses is still cleared and joins at 25% (no miss penalty)', { timeout: 20000 }, async () => {
@@ -285,7 +317,7 @@ test('a shiny boss (s1) is revealed only on the result after a successful catch'
   const store = await clearedBossStore()
   const { played, roll } = await winBoss(store, 0)
   // 結果が出るまでは ふつうの色。色ちがいの名前も絵も出ない
-  expect(await screen.findByText('おにおやぶんが なかまに なりたそうに こちらを みている…', undefined, SCENE_WAIT)).toBeInTheDocument()
+  await waitFor(() => expect(document.querySelector('.ending .friend--intro')).not.toBeNull(), SCENE_WAIT)
   expect(screen.queryByText(/いろが ちがう/)).not.toBeInTheDocument()
   expect(screen.queryByRole('img', { name: 'おにおやぶん・ひかり' })).not.toBeInTheDocument()
   expect(document.querySelector('.ending__enemy img')).toHaveAttribute('src', 'art/bosses/g1.svg')

@@ -1,25 +1,21 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { creature, formArt, type ArtEntry } from '../core/art'
-import { QUESTIONS_PER_TEST } from '../core/config'
 import {
   bossBonus,
   catchChance,
   CLEAR_BONUS,
+  correctExp,
   duplicateBonus,
   EXP_PER_CORRECT,
-  expPerCorrect,
   repeatExp,
   rollCatch,
   rollShiny,
 } from '../core/growth'
 import { battleOutcome } from '../core/monster'
-import type { Rng } from '../core/random'
 import { sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
-import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
-import { pickQuestions, type Candidate, type QuestionStat } from '../core/weakness'
-import { DEFEATED_SCORE, stageDefeated, type StageProgress } from '../storage/db'
+import type { Grade, QuestionType } from '../core/types'
+import { DEFEATED_SCORE, type StageProgress } from '../storage/db'
 import { useApp } from './AppContext'
-import { useGradeData } from './useGradeData'
 
 /** ステージのテストか、ボス */
 export type TestMode = { kind: 'stage'; stageId: string } | { kind: 'boss'; bossId: string }
@@ -56,8 +52,6 @@ export interface TestReport {
   kind: TestMode['kind']
   /** ステージ・ボスをこのテストで初めてクリアした */
   clearedNow: boolean
-  /** ステージで、まだ 敵を たおしていない バトル（クリア済み・ほかの種類なら null） */
-  missing: QuestionType | null
   /** 連れていった子の経験値（入れられなかったら null） */
   growth: Growth | null
   /** 倒して抽選したときだけ（逃げられた・捕まえられない敵・記録の失敗なら null） */
@@ -93,11 +87,11 @@ export function useTestRunner(
   const { store, rng, art } = useApp()
   const artRef = useRef(art)
   artRef.current = art
-  // 敵を たおすか やられるまで つづく（ボスも）。ステージの 書きバトルは まちがえたら なぞり練習
+  // 敵を たおすか やられるまで つづく（ボスも）。書く問題で まちがえたら なぞり練習（ステージも ボスも）
   const [state, dispatch] = useReducer(sessionReducer, questions, (qs) =>
     startSession(qs, battle.toFaint, {
       hitsToWin: battle.hits,
-      practiceOnMiss: mode.kind === 'stage' && type === 'write',
+      practiceOnMiss: true,
     }),
   )
   const [saveFailed, setSaveFailed] = useState(false)
@@ -149,23 +143,26 @@ export function useTestRunner(
       } catch (e) {
         console.warn('failed to read the stage progress', e)
       }
-      const repeat = m.kind === 'boss' ? before?.clearedAt != null : stageDefeated(before, type)
+      // クリアずみの ステージ・ボスを もう一度 やると 10%
+      const repeat = before?.clearedAt != null
 
       let clearedNow = false
       try {
         const outcome =
           m.kind === 'boss'
             ? await store.recordBoss(m.bossId, correct, b.hits, Date.now())
-            : await store.recordStageTest(m.stageId, type, defeated ? DEFEATED_SCORE : 0, Date.now())
+            : await store.recordStageBattle(m.stageId, defeated ? DEFEATED_SCORE : 0, Date.now())
         clearedNow = outcome.clearedNow
       } catch (e) {
         console.warn('failed to record the stage test', e)
       }
 
-      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 10%。書きバトルは 1.2 倍
+      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 10%。
+      // ステージは 問題ごと（書く問題は 1.2 倍）。ボスは 今までどおり 1問 同じ
       const bonus = !clearedNow ? 0 : m.kind === 'boss' ? bossBonus(grade) : CLEAR_BONUS[grade]
-      const perCorrect = m.kind === 'boss' ? EXP_PER_CORRECT[grade] : expPerCorrect(grade, type)
-      const base = correct * perCorrect + bonus
+      const correctTypes = state.answers.flatMap((a, i) => (a.correct ? [questionType(state.questions[i], type)] : []))
+      const earned = m.kind === 'boss' ? correct * EXP_PER_CORRECT[grade] : correctExp(grade, correctTypes)
+      const base = earned + bonus
       const amount = repeat && base > 0 ? repeatExp(base) : base
       let growth: Growth | null = null
       try {
@@ -198,17 +195,7 @@ export function useTestRunner(
         }
       }
 
-      // 先に結果を出す（あとの読み出しが失敗してもクリアは見せる）。missing はあとで足す
-      setReport({ kind: m.kind, clearedNow, missing: null, growth, catch: caught })
-      if (m.kind !== 'stage') return
-      try {
-        const p = (await store.getStageProgress([m.stageId])).get(m.stageId)
-        const other: QuestionType = type === 'read' ? 'write' : 'read'
-        const missing = p?.clearedAt != null ? null : !defeated ? type : !stageDefeated(p, other) ? other : null
-        setReport((cur) => (cur ? { ...cur, missing } : cur))
-      } catch (e) {
-        console.warn('failed to read the stage progress', e)
-      }
+      setReport({ kind: m.kind, clearedNow, growth, catch: caught })
     })().catch((e) => console.warn('failed to finish the test', e))
   }, [state, store, grade, type, rng])
 
@@ -235,69 +222,4 @@ export function useTestRunner(
 /** 結果の「せいかい ○もん / ○もん」: 正解の数 / 答えた数（敵を たおすまで つづくので） */
 export function tallyOf(s: SessionState): { correct: number; total: number } {
   return { correct: s.answers.filter((a) => a.correct).length, total: s.answers.length }
-}
-
-/** 候補から出題を選ぶ関数。既定は苦手度の重みつきで QUESTIONS_PER_TEST 問 */
-export type PickFn = (cands: Candidate[], stats: Map<string, QuestionStat>, rng: Rng) => Candidate[]
-
-const defaultPick: PickFn = (cands, stats, rng) => pickQuestions(cands, stats, QUESTIONS_PER_TEST, rng)
-
-/**
- * 出題を作る。include が false の例文は pick の前に候補から外す。
- * build は選ばれた例文にだけ走り、null を返したらその問題は落とす（フォールバック）。
- * include / build / pick はインラインで渡されてよい（最新のものを ref で持ち、再出題はしない）。
- */
-export function useTestQuestions(
-  grade: Grade,
-  type: QuestionType,
-  build: (ex: Example, data: GradeData) => SessionQuestion | null,
-  include?: (ex: Example, data: GradeData) => boolean,
-  pick: PickFn = defaultPick,
-): { questions: SessionQuestion[] | null; failed: boolean } {
-  const { store, rng } = useApp()
-  const { data, failed: loadFailed } = useGradeData(grade)
-  const [result, setResult] = useState<{
-    data: GradeData | null
-    type: QuestionType
-    questions: SessionQuestion[] | null
-    failed: boolean
-  }>({ data: null, type, questions: null, failed: false })
-  const buildRef = useRef(build)
-  buildRef.current = build
-  const includeRef = useRef(include)
-  includeRef.current = include
-  const pickRef = useRef(pick)
-  pickRef.current = pick
-
-  useEffect(() => {
-    if (!data) return
-    let cancelled = false
-    setResult({ data, type, questions: null, failed: false })
-    ;(async () => {
-      const examples = new Map<string, Example>()
-      const cands = data.examples
-        .filter((ex) => includeRef.current?.(ex, data) ?? true)
-        .map((ex) => {
-          const id = questionId(ex.id, type)
-          examples.set(id, ex)
-          return { id, char: ex.char }
-        })
-      const stats = await store.getStats(cands.map((c) => c.id))
-      const picked = pickRef.current(cands, stats, rng)
-      const qs = picked.flatMap((c) => {
-        const q = buildRef.current(examples.get(c.id)!, data)
-        return q ? [q] : []
-      })
-      if (!cancelled) setResult({ data, type, questions: qs, failed: false })
-    })().catch(() => {
-      if (!cancelled) setResult({ data, type, questions: null, failed: true })
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [grade, type, data, store, rng])
-
-  // 学年・種類が変わった直後に古い結果を返さない
-  const fresh = result.data === data && result.type === type
-  return { questions: fresh ? result.questions : null, failed: loadFailed || (fresh && result.failed) }
 }

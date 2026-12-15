@@ -7,20 +7,20 @@ import { seededRng } from '../../src/core/random'
 import { questionId, type GradeData } from '../../src/core/types'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { clearPractice, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, withMonster, NO_STROKES } from './testContext'
 
 // ステージ1（一〜五）の よみテスト。共通のテストの流れ（答え・記録・保存の失敗）を見る
-const READ = '#/stages/g1-01/read'
+const READ = '#/stages/g1-01/battle'
 let n = 0
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
 const newStore = async (name: string): Promise<Store> =>
-  clearPractice(await withMonster(await openStore(`test-reading-${name}-${n++}-${Math.random()}`)))
+  withMonster(await openStore(`test-reading-${name}-${n++}-${Math.random()}`))
 
 async function setup(data: GradeData = grade1Fixture, hash = READ) {
   window.location.hash = hash
   const store = await newStore('setup')
-  render(<App context={makeTestContext(store, { loadGrade: async () => data, gradeMap, rng: seededRng(7) })} />)
+  render(<App context={makeTestContext(store, { ...NO_STROKES, loadGrade: async () => data, gradeMap, rng: seededRng(7) })} />)
   await settled()
   return { store, user: userEvent.setup(), data }
 }
@@ -87,7 +87,8 @@ describe('auto-advance after a correct answer', () => {
   })
 
   const fake = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const progress = () => document.querySelector('.progress')?.textContent
+  // 「○ もんめ」（うしろの 問題の 種類「よみ」は のぞく）
+  const progress = () => document.querySelector('.progress')?.firstChild?.textContent
   const pickRight = (data: GradeData) =>
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: currentExample(data).targetReading }))
@@ -204,7 +205,7 @@ test('StrictMode でも記録は1件だけ保存される', async () => {
   const user = userEvent.setup()
   render(
     <StrictMode>
-      <App context={makeTestContext(store, { gradeMap, rng: seededRng(3) })} />
+      <App context={makeTestContext(store, { ...NO_STROKES, gradeMap, rng: seededRng(3) })} />
     </StrictMode>,
   )
   await settled()
@@ -219,7 +220,7 @@ test('記録の保存に失敗したら 結果画面に のこせなかったよ
   const real = await newStore('savefail')
   const failing: Store = { ...real, saveTestRecord: async () => { throw new Error('quota') } }
   const user = userEvent.setup()
-  render(<App context={makeTestContext(failing, { gradeMap, rng: seededRng(3) })} />)
+  render(<App context={makeTestContext(failing, { ...NO_STROKES, gradeMap, rng: seededRng(3) })} />)
   await settled()
   await startTest(user)
   for (let i = 0; i < HITS; i++) await answerCorrectly(user, grade1Fixture)
@@ -243,7 +244,7 @@ test('記録画面に保存済みの記録が出る / 無ければメッセー�
 test('きろくが のこせない環境ではホームに注意が出る', async () => {
   window.location.hash = '#/'
   const real = await withMonster(await openStore('test-unavail-' + Math.random()))
-  render(<App context={makeTestContext({ ...real, available: false }, { gradeMap })} />)
+  render(<App context={makeTestContext({ ...real, available: false }, { ...NO_STROKES, gradeMap })} />)
   await settled()
   expect(screen.getByText('この ブラウザでは きろくが のこせません')).toBeInTheDocument()
 })

@@ -4,7 +4,7 @@ import { findStage, type GradeStages } from '../../core/stages'
 import type { QuestionType } from '../../core/types'
 import type { TestRecord } from '../../storage/db'
 import { useApp } from '../AppContext'
-import { battleName, worldName } from '../labels'
+import { battleName, LABELS, worldName } from '../labels'
 import { tallyText } from './TestResult'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -24,6 +24,15 @@ const typeName = (t: QuestionType) => (t === 'read' ? 'よみ' : 'かき')
 function recordTally(r: TestRecord): string {
   const correct = r.items.filter((x) => x.correct).length
   return tallyText(correct, r.items.length)
+}
+
+/**
+ * ステージの きろくの バトルの よびかた。よみと かきが まざった バトルは 記録の type が 'read' のままなので、
+ * 答えの ならび（items の questionId の うしろの :read・:write）で 見分ける。ぜんぶ 同じ 種類なら 前の よみ・かきバトル
+ */
+export function stageBattleLabel(r: TestRecord): string {
+  const kinds = new Set(r.items.map((x) => (x.questionId.endsWith(':write') ? 'write' : 'read')))
+  return kinds.size > 1 ? LABELS.battle : battleName(r.type)
 }
 
 /** ステージの番号（1から）。データにないステージは id の末尾の数字 */
@@ -76,7 +85,7 @@ export default function Records() {
             ) : r.kind === 'stage' && r.stageId ? (
               <li key={r.id}>
                 <span>{formatAt(r.at)}</span>
-                <span>{`${worldName(r.grade)} ステージ${stageNumber(stages, r.stageId)} ${battleName(r.type)}`}</span>
+                <span>{`${worldName(r.grade)} ステージ${stageNumber(stages, r.stageId)} ${stageBattleLabel(r)}`}</span>
                 <strong>{recordTally(r)}</strong>
               </li>
             ) : (

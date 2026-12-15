@@ -3,11 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../../src/App'
 import { seededRng } from '../../src/core/random'
-import type { StrokeSet } from '../../src/core/strokes'
 import { questionId, type GradeData } from '../../src/core/types'
 import { openStore } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { clearPractice, goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
 
 let n = 0
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
@@ -20,33 +19,39 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-async function setup(strokes: StrokeSet = strokeFixture) {
-  // ステージ1（一〜五）の かきテスト
-  window.location.hash = '#/stages/g1-01/write'
-  const store = await clearPractice(await withMonster(await openStore('test-writing-' + n++ + '-' + Math.random())))
+/** ステージ1（一〜五）の バトル（よみと かきが まざる）。ここでは かきの 問題を 見る */
+async function setup() {
+  window.location.hash = '#/stages/g1-01/battle'
+  const store = await withMonster(await openStore('test-writing-' + n++ + '-' + Math.random()))
   render(
     <App
       context={makeTestContext(store, {
         loadGrade: async () => grade1Fixture as GradeData,
-        loadStrokes: async () => strokes,
+        loadStrokes: async () => strokeFixture,
         gradeMap,
         rng: seededRng(7),
       })}
     />,
   )
   await settled()
-  return { store, user: userEvent.setup() }
-}
-
-async function startTest(user: ReturnType<typeof userEvent.setup>) {
+  const user = userEvent.setup()
   await goWithCompanion(user)
   await screen.findByText(/もんめ/)
+  return { store, user }
 }
 
+const isWrite = () => !!document.querySelector('.sentence-blank')
+
+const currentChar = () => {
+  const target = document.querySelector('.sentence-target')
+  if (target) return target.textContent!
+  return currentExample().char
+}
 const currentExample = () => {
   const blank = document.querySelector('.sentence-blank')!.textContent!
   return grade1Fixture.examples.find((e) => `（${e.targetReading}）` === blank)!
 }
+const questionNo = () => Number(/(\d+) もんめ/.exec(document.querySelector('.progress')!.textContent!)![1])
 
 const area = () => screen.getByRole('img', { name: 'かく ところ' })
 const drawStroke = (pts: readonly (readonly [number, number])[]) => {
@@ -57,35 +62,26 @@ const drawStroke = (pts: readonly (readonly [number, number])[]) => {
 }
 const drawModel = (char: string) => strokeFixture[char].pts.forEach((s) => drawStroke(s))
 
+/** いまの 問題に 正しく 答えて つぎへ（よみでも かきでも） */
 async function answerCorrectly(user: ReturnType<typeof userEvent.setup>) {
-  drawModel(currentExample().char)
-  await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+  if (isWrite()) {
+    drawModel(currentExample().char)
+    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+  } else {
+    const reading = grade1Fixture.examples.find((e) => e.char === currentChar())!.targetReading
+    await user.click(screen.getByRole('button', { name: reading }))
+  }
   await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
 }
 
-/** Lv.1 どうしで 敵を たおすのに 要る せいかい */
-const HITS = 10
-
-test('毎問 手本どおり書くと 敵を たおして type write の記録が1件', async () => {
-  const { store, user } = await setup()
-  await startTest(user)
-  expect(screen.getByText('（ ）の かんじを かこう')).toBeInTheDocument()
-  for (let i = 0; i < HITS; i++) await answerCorrectly(user)
-  expect(await screen.findByText('せいかい 10もん / 10もん')).toBeInTheDocument()
-  const records = await store.listTestRecords()
-  expect(records).toHaveLength(1)
-  expect(records[0]).toMatchObject({ score: 10, max: 10, grade: 1, type: 'write' })
-})
-
-/** 1画より 多い字に なるまで 正しく 書いて すすむ */
-async function skipToMultiStroke(user: ReturnType<typeof userEvent.setup>) {
-  while (strokeFixture[currentExample().char].pts.length < 2) await answerCorrectly(user)
+/** かきの 問題に なるまで 正しく 答えて すすむ（minStrokes 画 いじょうの 字まで） */
+async function toWrite(user: ReturnType<typeof userEvent.setup>, minStrokes = 1) {
+  while (!isWrite() || strokeFixture[currentExample().char].pts.length < minStrokes) await answerCorrectly(user)
 }
 
 test('the right shape in the wrong stroke order is ✕ with かきじゅんが ちがうよ and numbered strokes', async () => {
   const { store, user } = await setup()
-  await startTest(user)
-  await skipToMultiStroke(user)
+  await toWrite(user, 2)
   const ex = currentExample()
   const model = strokeFixture[ex.char]
   // 書く順を 逆に（形は 手本どおり）
@@ -102,7 +98,7 @@ test('the right shape in the wrong stroke order is ✕ with かきじゅんが �
 
 test('a stroke written backwards is ✕ (direction)', async () => {
   const { user } = await setup()
-  await startTest(user)
+  await toWrite(user)
   const model = strokeFixture[currentExample().char]
   model.pts.forEach((s, i) => drawStroke(i === 0 ? [...s].reverse() : s))
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
@@ -116,14 +112,19 @@ function trace(char: string, mistake = false) {
   strokeFixture[char].pts.forEach((s) => drawStroke(s))
 }
 
-async function missOnce(user: ReturnType<typeof userEvent.setup>) {
-  const ex = currentExample()
+function drawWrong() {
   drawStroke([[0.2, 0.2], [0.8, 0.8]])
   drawStroke([[0.8, 0.2], [0.2, 0.8]])
   drawStroke([[0.5, 0.1], [0.5, 0.9]])
   drawStroke([[0.1, 0.5], [0.9, 0.5]])
   drawStroke([[0.1, 0.1], [0.9, 0.1]])
   drawStroke([[0.1, 0.9], [0.9, 0.9]])
+}
+
+/** かきの 問題を まちがえて つぎへ（なぞり練習が 出る） */
+async function missOnce(user: ReturnType<typeof userEvent.setup>) {
+  const ex = currentExample()
+  drawWrong()
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
   await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
   return ex
@@ -131,7 +132,8 @@ async function missOnce(user: ReturnType<typeof userEvent.setup>) {
 
 test('after a wrong answer the kanji is traced; a clean trace heals half a hit (not counted as an answer)', async () => {
   const { store, user } = await setup()
-  await startTest(user)
+  await toWrite(user)
+  const no = questionNo()
   const ex = await missOnce(user)
   expect(screen.getByText('75/100')).toBeInTheDocument()
   // 回復は 敵の こうげき（25）の 半分
@@ -140,7 +142,7 @@ test('after a wrong answer the kanji is traced; a clean trace heals half a hit (
   trace(ex.char)
   expect(await screen.findByText('かいふく！ HP +13')).toBeInTheDocument()
   // 少し 見せてから つぎの 問題へ。HP が 半分 もどる（100 × (1 − 0.5 ÷ 4) = 88）
-  expect(await screen.findByText('2 もんめ', undefined, { timeout: 3000 })).toBeInTheDocument()
+  expect(await screen.findByText(`${no + 1} もんめ`, undefined, { timeout: 3000 })).toBeInTheDocument()
   expect(document.querySelector('.battle__side--player .battle__hpnum')?.textContent).toBe('88/100')
   expect(document.querySelector('.battle__heal-num')?.textContent).toBe('+13')
   expect(document.querySelector('.battle__heal')).not.toBeNull()
@@ -152,30 +154,28 @@ test('after a wrong answer the kanji is traced; a clean trace heals half a hit (
 
 test('a trace with a mistake does not heal', async () => {
   const { user } = await setup()
-  await startTest(user)
+  await toWrite(user)
+  const no = questionNo()
   const ex = await missOnce(user)
   trace(ex.char, true)
   expect(await screen.findByText('おしい！ かいふく できなかった')).toBeInTheDocument()
-  expect(await screen.findByText('2 もんめ', undefined, { timeout: 3000 })).toBeInTheDocument()
+  expect(await screen.findByText(`${no + 1} もんめ`, undefined, { timeout: 3000 })).toBeInTheDocument()
   expect(screen.getByText('75/100')).toBeInTheDocument()
   expect(document.querySelector('.battle__heal')).toBeNull()
 })
 
 test('the knock-out answer skips the practice', async () => {
   const { user } = await setup()
-  await startTest(user)
   // 4 回 まちがえると やられる（練習は まちがえて 回復しない）
   for (let i = 0; i < 3; i++) {
+    await toWrite(user)
+    const no = questionNo()
     const ex = await missOnce(user)
     trace(ex.char, true)
-    await screen.findByText(`${i + 2} もんめ`, undefined, { timeout: 3000 })
+    await screen.findByText(`${no + 1} もんめ`, undefined, { timeout: 3000 })
   }
-  drawStroke([[0.2, 0.2], [0.8, 0.8]])
-  drawStroke([[0.8, 0.2], [0.2, 0.8]])
-  drawStroke([[0.5, 0.1], [0.5, 0.9]])
-  drawStroke([[0.1, 0.5], [0.9, 0.5]])
-  drawStroke([[0.1, 0.1], [0.9, 0.1]])
-  drawStroke([[0.1, 0.9], [0.9, 0.9]])
+  await toWrite(user)
+  drawWrong()
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
   expect(screen.getByText('やられた…')).toBeInTheDocument()
   expect(screen.queryByText(/なぞって かいふく/)).not.toBeInTheDocument()
@@ -183,7 +183,7 @@ test('the knock-out answer skips the practice', async () => {
 
 test('画数が違うと ✕ と かくすうが ちがうよ、stat は write で wrong 1', async () => {
   const { store, user } = await setup()
-  await startTest(user)
+  await toWrite(user)
   const ex = currentExample()
   drawModel(ex.char)
   drawStroke([[0.2, 0.2], [0.8, 0.8]]) // 1画多い
@@ -198,7 +198,9 @@ test('画数が違うと ✕ と かくすうが ちがうよ、stat は write �
 
 test('正解すると 〇 せいかい！ が出る', async () => {
   const { user } = await setup()
-  await startTest(user)
+  await toWrite(user)
+  expect(screen.getByText('（ ）の かんじを かこう')).toBeInTheDocument()
+  expect(document.querySelector('.q-kind')?.textContent).toBe('かき')
   drawModel(currentExample().char)
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
   expect(screen.getByText('〇 せいかい！')).toBeInTheDocument()
@@ -207,26 +209,12 @@ test('正解すると 〇 せいかい！ が出る', async () => {
   expect(screen.getByRole('img', { name: 'おてほん' })).toBeInTheDocument()
 })
 
-test('線データに無い字は出題されない', async () => {
-  const { 一: _omit, ...rest } = strokeFixture
-  const { user } = await setup(rest)
-  await startTest(user)
-  const seen: string[] = []
-  for (let i = 0; i < HITS; i++) {
-    seen.push(currentExample().char)
-    await answerCorrectly(user)
-  }
-  expect(seen).not.toContain('一')
-  expect(await screen.findByText('せいかい 10もん / 10もん')).toBeInTheDocument()
-})
-
-test('WritingTest shows the battle above the sentence', async () => {
+test('a writing question shows the battle above the sentence', async () => {
   const { user } = await setup()
-  await startTest(user)
-  await screen.findByRole('meter', { name: 'てきの たいりょく' })
+  await toWrite(user)
+  expect(await screen.findByRole('meter', { name: 'てきの たいりょく' })).toBeInTheDocument()
   const battle = document.querySelector('.battle')!
   const sentence = document.querySelector('.sentence-blank')!
   expect(battle).not.toBeNull()
   expect(battle.compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '100')
 })

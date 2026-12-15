@@ -43,6 +43,8 @@ test('each playable grade is an area with one node per stage plus the boss', asy
   const g1 = await area(1)
   expect(within(g1).getAllByRole('link')).toHaveLength(3)
   expect(within(await area(2)).getAllByRole('link')).toHaveLength(4)
+  // 開いている 点は すぐ バトル、とじている 点は ステージの ページ（いけないよ の 案内）
+  expect(within(g1).getByRole('link', { name: /^ステージ 1/ })).toHaveAttribute('href', '#/stages/g1-01/battle')
   expect(within(g1).getByRole('link', { name: /^ステージ 2/ })).toHaveAttribute('href', '#/stages/g1-02')
   expect(within(g1).getByRole('link', { name: /^ボス/ })).toHaveAttribute('href', '#/stages/g1-boss')
 })
@@ -79,7 +81,7 @@ test('the boss opens once every stage is cleared', async () => {
   open(store)
   const boss = within(await area(1)).getByRole('link', { name: /^ボス/ })
   await waitFor(() => expect(boss.getAttribute('aria-label')).not.toMatch(/ロック/))
-  expect(boss).toHaveAttribute('href', '#/stages/g1-boss')
+  expect(boss).toHaveAttribute('href', '#/stages/g1-boss/boss')
 })
 
 test('the companion stands on the first stage not cleared yet (across grades)', async () => {
@@ -87,7 +89,7 @@ test('the companion stands on the first stage not cleared yet (across grades)', 
   await clear(store, 'g1-01', 'g1-02', 'g1-boss', 'g2-01')
   open(store)
   const here = await screen.findByRole('link', { name: /いま ここ/ })
-  expect(here).toHaveAttribute('href', '#/stages/g2-02')
+  expect(here).toHaveAttribute('href', '#/stages/g2-02/battle')
   const spot = here.closest('.map-spot')!
   await waitFor(() => expect(spot.querySelector('.map-companion img')).toHaveAttribute('src', 'art/monsters/seiryu-1.svg'))
   expect(document.querySelectorAll('.map-companion')).toHaveLength(1)
@@ -97,7 +99,7 @@ test('the companion waits at the boss when only the boss is left', async () => {
   const store = await newStore()
   await clear(store, 'g1-01', 'g1-02')
   open(store)
-  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-boss')
+  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-boss/boss')
 })
 
 test('grades without data are fogged with no nodes', async () => {
@@ -120,12 +122,29 @@ test('grade 1 is at the bottom and grade 6 at the top', async () => {
   expect(order).toEqual([6, 5, 4, 3, 2, 1].map((g) => `map-area-${g}`))
 })
 
-test('tapping a node opens the stage detail', async () => {
+test('tapping an open node goes straight into the battle (who to take along comes first)', async () => {
   const user = userEvent.setup()
   const store = await newStore()
   open(store)
-  await user.click(within(await area(1)).getByRole('link', { name: /^ステージ 2/ }))
-  expect(await screen.findByRole('heading', { name: 'ワールド1（1ねんせい） ステージ 2' })).toBeInTheDocument()
+  await user.click(within(await area(1)).getByRole('link', { name: /^ステージ 1/ }))
+  expect(await screen.findByRole('heading', { name: 'だれを つれていく？' })).toBeInTheDocument()
+  expect(window.location.hash).toBe('#/stages/g1-01/battle')
+})
+
+test('tapping an open boss goes straight into the boss battle; a locked boss shows how many are left', async () => {
+  const user = userEvent.setup()
+  const store = await newStore()
+  await clear(store, 'g1-01')
+  const first = open(store)
+  await user.click(within(await area(1)).getByRole('link', { name: /^ボス/ }))
+  expect(await screen.findByText('ステージを ぜんぶ クリアすると ちょうせん できるよ（あと 1こ）')).toBeInTheDocument()
+  first.unmount()
+  await clear(store, 'g1-02')
+  window.location.hash = '#/stages'
+  open(store)
+  await user.click(within(await area(1)).getByRole('link', { name: /^ボス/ }))
+  expect(await screen.findByRole('heading', { name: 'だれを つれていく？' })).toBeInTheDocument()
+  expect(window.location.hash).toBe('#/stages/g1-boss/boss')
 })
 
 const roadOfCount = (n: number) => buildRoadGraph(Array.from({ length: n }, (_, i) => `g1-${String(i + 1).padStart(2, '0')}`))
@@ -179,7 +198,7 @@ const forkGrade: GradeStages[] = [
 const openFork = (store: Store) => render(<App context={makeTestContext(store, { availableGrades: [1], stages: forkGrade })} />)
 const node = (a: HTMLElement, n: number) => within(a).getByRole('link', { name: new RegExp(`^ステージ ${n}( |$)`) })
 
-test('locked stages are greyed with a lock but still open the detail', async () => {
+test('locked stages are greyed with a lock and tapping one shows the locked message', async () => {
   const user = userEvent.setup()
   const store = await newStore()
   open(store)
@@ -202,14 +221,14 @@ test('a fork: clearing the stage before it opens both sides; the companion goes 
   const a = await area(1)
   const locked = (n: number) => /ロック/.test(node(a, n).getAttribute('aria-label')!)
   expect([1, 2, 3, 4, 5, 6, 7, 8].map(locked)).toEqual([false, false, false, false, false, true, true, true])
-  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-04')
+  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-04/battle')
 })
 
 test('a fork with neither side started: the companion takes the lower number', async () => {
   const store = await newStore()
   await clear(store, 'g1-01', 'g1-02')
   openFork(store)
-  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-03')
+  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-03/battle')
 })
 
 test('the merge opens from either side; the boss still needs every stage', async () => {
@@ -219,6 +238,6 @@ test('the merge opens from either side; the boss still needs every stage', async
   const a = await area(1)
   const locked = (n: number) => /ロック/.test(node(a, n).getAttribute('aria-label')!)
   expect([1, 2, 3, 4, 5, 6, 7, 8].map(locked)).toEqual([false, false, false, true, false, false, false, true])
-  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-07')
+  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-07/battle')
   expect(within(a).getByText('ボス（あと 4こ）')).toBeInTheDocument()
 })

@@ -6,7 +6,7 @@ import { parseArtManifest } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { clearPractice, makeTestContext, settled, withMonster } from './testContext'
+import { makeTestContext, settled, withMonster } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
@@ -28,7 +28,7 @@ const art = parseArtManifest({
   fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
 })
 
-const newStore = async (): Promise<Store> => clearPractice(await withMonster(await openStore('test-companion-' + Math.random())))
+const newStore = async (): Promise<Store> => withMonster(await openStore('test-companion-' + Math.random()))
 
 async function open(store: Store, hash: string) {
   window.location.hash = hash
@@ -48,7 +48,7 @@ test('shows the companion picker with the last companion selected and starts wit
   await store.catchCreature('g1-boss', 0, 2)
   await store.catchCreature('g1-02', 0, 3)
   await store.setCompanion('g1-01')
-  const user = await open(store, '#/stages/g1-01/read')
+  const user = await open(store, '#/stages/g1-01/battle')
 
   // 最初の1匹が先頭、あとは学年・id の順（ボスは敵のあと）
   expect(tiles().map((t) => t.getAttribute('aria-label'))).toEqual(['seiryu Lv.1', 'enemy1 Lv.10', 'enemy2 Lv.1', 'おにおやぶん Lv.1'])
@@ -71,7 +71,7 @@ test('shows the companion picker with the last companion selected and starts wit
 test('choosing another companion remembers it for next time', async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, 1)
-  const user = await open(store, '#/stages/g1-01/read')
+  const user = await open(store, '#/stages/g1-01/battle')
   expect(screen.getByRole('button', { name: 'seiryu Lv.1' })).toHaveAttribute('aria-pressed', 'true')
   await user.click(screen.getByRole('button', { name: 'enemy1 Lv.1' }))
   expect(screen.getByRole('button', { name: 'enemy1 Lv.1' })).toHaveAttribute('aria-pressed', 'true')
@@ -83,7 +83,7 @@ test('choosing another companion remembers it for next time', async () => {
 
 test('only the starter is offered before catching anything', async () => {
   const store = await newStore()
-  const user = await open(store, '#/stages/g1-01/write')
+  const user = await open(store, '#/stages/g1-01/battle')
   expect(tiles()).toHaveLength(1)
   expect(screen.getByRole('button', { name: 'seiryu Lv.1' })).toHaveAttribute('aria-pressed', 'true')
   const playerImg = within(tiles()[0]).getByRole('img')
@@ -97,7 +97,7 @@ test('creatures missing from the art manifest are not offered', async () => {
   const store = await newStore()
   await store.catchCreature('g9-99', 0, 1)
   await store.setCompanion('g9-99')
-  const user = await open(store, '#/stages/g1-01/read')
+  const user = await open(store, '#/stages/g1-01/battle')
   expect(tiles()).toHaveLength(1)
   // 前回の子が対応表にいなければ、最初の1匹
   expect(screen.getByRole('button', { name: 'seiryu Lv.1' })).toHaveAttribute('aria-pressed', 'true')

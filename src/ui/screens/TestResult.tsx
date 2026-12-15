@@ -7,7 +7,6 @@ import type { SessionState } from '../../core/testSession'
 import { useApp } from '../AppContext'
 import { FriendScene } from '../FriendScene'
 import { ExpBar } from '../ExpBar'
-import { battleName } from '../labels'
 import { MonsterImage } from '../MonsterImage'
 import { useBgm } from '../useSound'
 import type { TestReport } from '../useTestRunner'
@@ -83,7 +82,7 @@ export default function TestResult({ state, tally, saveFailed = false, companion
     if (!hasReport || !clearedNow) return
     const timer = setTimeout(() => sound.playSe('stageClear'), CLEAR_SE_AT)
     return () => clearTimeout(timer)
-    // report は null → 結果 と1回だけ届く。missing があとで足されても、音は鳴らし直さない
+    // report は null → 結果 と1回だけ届く。音は鳴らし直さない
   }, [hasReport, clearedNow, sound])
 
   // バーが のびきったら 進化（レベルアップの音は バーが レベルごとに鳴らす）
@@ -156,7 +155,6 @@ export default function TestResult({ state, tally, saveFailed = false, companion
           <p className="stage-clear__title">{report?.kind === 'boss' ? 'ボス クリア！' : 'ステージクリア！'}</p>
         </div>
       )}
-      {report?.missing && <p className="stage-hint">{`つぎは ${battleName(report.missing)}で てきを たおそう`}</p>}
       {growth && evolved && barDone && (
         <div className="evolve" role="status">
           <div className="evolve__art">

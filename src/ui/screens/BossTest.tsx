@@ -30,7 +30,8 @@ function BossRun({ gradeStages }: { gradeStages: GradeStages }) {
   // 「もういちど」で増やし、問題を作りなおす
   const [attempt, setAttempt] = useState(0)
   const { grade, bossId } = gradeStages
-  const back: BackLink = { to: `/stages/${bossId}`, label: 'ステージへ' }
+  // 開いている ボスの ページは すぐ バトルに なるので、もどる先は マップ（/stages）
+  const back: BackLink = { to: '/stages', label: 'ステージへ' }
   return (
     <BossLoader key={attempt} gradeStages={gradeStages} back={back}>
       {(questions, strokes) => (

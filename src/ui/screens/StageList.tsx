@@ -123,9 +123,10 @@ function Area({ grade, name, bg, data, progress, currentId, companion, currentRe
             return (
               <li key={s.id} className="map-spot" style={pos(layout.nodes[i], height)} ref={here ? currentRef : undefined}>
                 {companionOn(s.id)}
+                {/* 開いていれば すぐ バトル。とじていれば ステージの ページ（いけないよ の 案内） */}
                 <Link
                   className={`map-node${done ? ' map-node--cleared' : ''}${locked ? ' map-node--locked' : ''}${here ? ' map-node--here' : ''}`}
-                  to={`/stages/${s.id}`}
+                  to={locked ? `/stages/${s.id}` : `/stages/${s.id}/battle`}
                   aria-label={`ステージ ${s.index + 1}${locked ? ' ロック' : ''}${done ? ' クリア' : ''}${here ? ' いま ここ' : ''}`}
                 >
                   <span className="map-node__num">{s.index + 1}</span>
@@ -146,7 +147,7 @@ function Area({ grade, name, bg, data, progress, currentId, companion, currentRe
                 {companionOn(id)}
                 <Link
                   className={`map-boss${locked ? ' map-boss--locked' : ''}${cleared ? ' map-boss--cleared' : ''}${here ? ' map-node--here' : ''}`}
-                  to={`/stages/${id}`}
+                  to={locked ? `/stages/${id}` : `/stages/${id}/boss`}
                   aria-label={`ボス${locked ? ' ロック' : ''}${cleared ? ' クリア' : ''}${here ? ' いま ここ' : ''}`}
                 >
                   <Castle />

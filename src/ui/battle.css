@@ -27,6 +27,19 @@
   white-space: nowrap;
 }
 
+/* いまの 問題の 種類（よみ・かき）。もんめ の となりの 小さな ふだ */
+.q-kind {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  color: #1e293b;
+  background: #fff;
+}
+.q-kind--read { background: #d3f9d8; }
+.q-kind--write { background: #ffe8cc; }
+
 /* もんだいの カード（場面の 下） */
 .quiz-card {
   margin-top: 10px;
@@ -541,12 +554,6 @@
   font-weight: bold;
   color: #047857;
   animation: result-pop 0.6s ease-out 1.2s both;
-}
-
-.stage-hint {
-  margin: 8px 0;
-  text-align: center;
-  font-weight: bold;
 }
 
 @keyframes ending-defeat {

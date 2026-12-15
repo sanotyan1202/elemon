@@ -64,11 +64,11 @@ export async function withMonster(store: Store, species: Species = 'seiryu'): Pr
   return store
 }
 
-/** ステージの練習をクリアしておく（テストは練習クリアのあとでないと始まらない） */
-export async function clearPractice(store: Store, ids: string[] = ['g1-01', 'g1-02']): Promise<Store> {
-  for (const id of ids) await store.recordPractice(id, 5)
-  return store
-}
+/**
+ * 線データなし。ステージの バトルは よみの 問題だけに なる（線データの ない字は よみだけ）。
+ * よみの 答え方・経験値の 数を そのまま 使いたい テスト（なかま・レア・音 など）で 使う
+ */
+export const NO_STROKES: Partial<AppContextValue> = { loadStrokes: async () => ({}) }
 
 /** ステージを クリアずみにする（よみ・かき 100てん）。つぎの ステージが ひらく */
 export async function clearStages(store: Store, ...ids: string[]): Promise<Store> {

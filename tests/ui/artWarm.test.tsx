@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../../src/App'
 import { gradeArtUrls } from '../../src/core/artCache'
 import { openStore } from '../../src/storage/db'
-import { artFixture, clearPractice, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
+import { artFixture, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
 
 beforeEach(() => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
@@ -13,15 +13,8 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-const newStore = async () => clearPractice(await withMonster(await openStore('test-artwarm-' + Math.random())))
+const newStore = async () => withMonster(await openStore('test-artwarm-' + Math.random()))
 
-test('the stage detail warms the art of its world', async () => {
-  const warmArt = vi.fn(async () => {})
-  window.location.hash = '#/stages/g1-01'
-  render(<App context={makeTestContext(await newStore(), { warmArt })} />)
-  await settled()
-  await vi.waitFor(() => expect(warmArt).toHaveBeenCalledWith(gradeArtUrls(artFixture, 1, 'seiryu')))
-})
 
 test('the world map warms a world once its area is on screen', async () => {
   const seen: Element[] = []
@@ -49,7 +42,7 @@ test('the world map warms a world once its area is on screen', async () => {
 test('a battle warms its enemy art while choosing, and starts even if the art never loads (up to the limit)', async () => {
   // 読み終わらない（オフラインで まだ 来ていない ワールド）
   const warmArt = vi.fn(() => new Promise<void>(() => {}))
-  window.location.hash = '#/stages/g1-01/read'
+  window.location.hash = '#/stages/g1-01/battle'
   render(<App context={makeTestContext(await newStore(), { warmArt })} />)
   await settled()
   // なかまの 絵（最初の子）も うしろで 読む

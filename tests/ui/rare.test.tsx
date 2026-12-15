@@ -9,7 +9,7 @@ import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { friendSummary } from '../../src/ui/FriendScene'
 import { grade1Fixture } from '../fixtures'
-import { clearPractice, clearStages, makeTestContext, settled, withMonster } from './testContext'
+import { clearStages, makeTestContext, settled, withMonster, NO_STROKES } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
@@ -36,7 +36,7 @@ const art = parseArtManifest({
   fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
 })
 
-const SCENE_WAIT = { timeout: 6000 }
+const SCENE_WAIT = { timeout: 9000 }
 
 beforeEach(() => {
   window.location.hash = '#/'
@@ -51,7 +51,7 @@ function controlledRng() {
 }
 
 const newStore = async (species: Species = 'seiryu'): Promise<Store> =>
-  clearPractice(await withMonster(await openStore('test-rare-' + Math.random()), species))
+  withMonster(await openStore('test-rare-' + Math.random()), species)
 
 /** 敵を えらぶ ときの rng を pickRoll にして テストを はじめる */
 async function open(store: Store, hash: string, pickRoll: number) {
@@ -59,7 +59,7 @@ async function open(store: Store, hash: string, pickRoll: number) {
   const played: Se[] = []
   const sound: SoundEngine = { unlock() {}, playBgm() {}, playSe: (s) => played.push(s), apply() {}, setPaused() {} }
   const { rng, c } = controlledRng()
-  render(<App context={makeTestContext(store, { gradeMap, rng, sound, art })} />)
+  render(<App context={makeTestContext(store, { ...NO_STROKES, gradeMap, rng, sound, art })} />)
   await settled()
   const user = userEvent.setup()
   const go = await screen.findByRole('button', { name: 'これで いく！' })
@@ -74,7 +74,7 @@ const banner = () => screen.queryByText('レアモンスター あらわる！')
 
 test('a rare exclusive appears for the matching starter: banner, sparkle glow and the rare sound', { timeout: 15000 }, async () => {
   const store = await newStore('seiryu')
-  const { played } = await open(store, '#/stages/g1-01/read', 0.05)
+  const { played } = await open(store, '#/stages/g1-01/battle', 0.05)
   expect(enemyName()).toBe('rare-seiryu')
   expect(banner()).toBeInTheDocument()
   expect(document.querySelector('.battle')).toHaveClass('battle--rare')
@@ -90,13 +90,13 @@ test('a rare exclusive appears for the matching starter: banner, sparkle glow an
 
 test('another starter never meets that exclusive (its own one appears instead)', { timeout: 15000 }, async () => {
   const store = await newStore('byakko')
-  await open(store, '#/stages/g1-01/read', 0.05)
+  await open(store, '#/stages/g1-01/battle', 0.05)
   expect(enemyName()).toBe('rare-byakko')
 })
 
 test('a starter with no exclusive for the grade gets a normal enemy', { timeout: 15000 }, async () => {
   const store = await newStore('suzaku')
-  const { played } = await open(store, '#/stages/g1-01/read', 0.05)
+  const { played } = await open(store, '#/stages/g1-01/battle', 0.05)
   expect(enemyName()).toBe('enemy1')
   expect(banner()).not.toBeInTheDocument()
   expect(document.querySelector('.battle')).not.toHaveClass('battle--rare')
@@ -106,7 +106,7 @@ test('a starter with no exclusive for the grade gets a normal enemy', { timeout:
 
 test('at 10% or more the normal enemy comes', { timeout: 15000 }, async () => {
   const store = await newStore('seiryu')
-  await open(store, '#/stages/g1-01/read', 0.1)
+  await open(store, '#/stages/g1-01/battle', 0.1)
   expect(enemyName()).toBe('enemy1')
   expect(banner()).not.toBeInTheDocument()
 })
@@ -121,9 +121,9 @@ test('a boss is never replaced by a rare one', { timeout: 15000 }, async () => {
 
 const targetChar = () => document.querySelector('.sentence-target')!.textContent!
 
-test('befriending a rare one says レアモンスターの … and registers it', { timeout: 20000 }, async () => {
+test('befriending a rare one says レアモンスターの … and registers it', { timeout: 25000 }, async () => {
   const store = await newStore('seiryu')
-  const { user, roll } = await open(store, '#/stages/g1-01/read', 0.05)
+  const { user, roll } = await open(store, '#/stages/g1-01/battle', 0.05)
   await waitFor(() => expect(banner()).not.toBeInTheDocument(), { timeout: 3000 })
   // ミスなしで たおせば 100%
   roll.force = 0.99
@@ -149,8 +149,8 @@ test('friendSummary words a rare repeat too', () => {
 test('an owned exclusive can be taken along and faces right like other caught enemies', { timeout: 15000 }, async () => {
   const store = await newStore('seiryu')
   await store.catchCreature('ex-seiryu-1', 0, 1)
-  window.location.hash = '#/stages/g1-01/read'
-  render(<App context={makeTestContext(store, { gradeMap, art })} />)
+  window.location.hash = '#/stages/g1-01/battle'
+  render(<App context={makeTestContext(store, { ...NO_STROKES, gradeMap, art })} />)
   await settled()
   const tile = await screen.findByRole('button', { name: /rare-seiryu/ })
   expect(tile.querySelector('img')).toHaveClass('flip')

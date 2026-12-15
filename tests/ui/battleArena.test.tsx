@@ -8,7 +8,7 @@ import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { BattleArena } from '../../src/ui/BattleArena'
 import { grade1Fixture } from '../fixtures'
-import { clearPractice, clearStages, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
+import { clearStages, goWithCompanion, makeTestContext, settled, withMonster, NO_STROKES } from './testContext'
 
 const player = { src: 'art/monsters/seiryu-1.svg', name: 'こりゅう' }
 const enemy = { src: 'art/enemies/g1-01.svg', name: 'おにび' }
@@ -94,12 +94,12 @@ test('the player HP bar turns red when low', () => {
   expect(playerMeter()).toHaveAttribute('aria-valuenow', '20')
 })
 
-async function startRead(hash = '#/stages/g1-01/read', prepare?: (s: Store) => Promise<unknown>) {
+async function startRead(hash = '#/stages/g1-01/battle', prepare?: (s: Store) => Promise<unknown>) {
   window.location.hash = hash
-  const store = await clearPractice(await withMonster(await openStore('test-battle-' + Math.random())))
+  const store = await withMonster(await openStore('test-battle-' + Math.random()))
   await prepare?.(store)
   const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
-  render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7) })} />)
+  render(<App context={makeTestContext(store, { ...NO_STROKES, gradeMap, rng: seededRng(7) })} />)
   await settled()
   const user = userEvent.setup()
   await goWithCompanion(user)
@@ -145,7 +145,7 @@ test('a wrong answer: the enemy attacks and the player HP goes down by one share
 
 test('the second stage enemy (Lv.8) is tougher: more HP, more correct answers needed', async () => {
   // Lv.8 の 敵: たいりょく 100 × 1.04^7 ≈ 132。Lv.1 の こうげき 10 で 14 回 → 上限 13 回
-  const { user } = await startRead('#/stages/g1-02/read', (s) => clearStages(s, 'g1-01'))
+  const { user } = await startRead('#/stages/g1-02/battle', (s) => clearStages(s, 'g1-01'))
   expect(document.querySelector('.battle__side--enemy .battle__level')?.textContent).toBe('Lv.8')
   expect(hpText('enemy')).toBe('132/132')
   await user.click(screen.getByRole('button', { name: targetReading() }))
@@ -154,7 +154,7 @@ test('the second stage enemy (Lv.8) is tougher: more HP, more correct answers ne
 })
 
 test('a strong companion has more HP and takes more hits', async () => {
-  const { user } = await startRead('#/stages/g1-01/read', (s) => s.addExp('seiryu', 2000))
+  const { user } = await startRead('#/stages/g1-01/battle', (s) => s.addExp('seiryu', 2000))
   // Lv.21: たいりょく 100 × 1.04^20 ≈ 219。敵 Lv.1 の こうげき 25 → 9回 → 上限 7回
   expect(hpText('player')).toBe('219/219')
   await user.click(wrongButton())
@@ -182,8 +182,8 @@ test('draws the given battle background behind the arena', () => {
 })
 
 test('a stage battle uses the battle background of its grade', async () => {
-  window.location.hash = '#/stages/g1-01/read'
-  const store = await clearPractice(await withMonster(await openStore('test-battle-bg-' + Math.random())))
+  window.location.hash = '#/stages/g1-01/battle'
+  const store = await withMonster(await openStore('test-battle-bg-' + Math.random()))
   const art = parseArtManifest({
     creatures: [
       ...['seiryu', 'byakko', 'suzaku'].map((sp) => ({ id: sp, name: sp, kind: 'starter', forms: [1, 2, 3].map((n) => `monsters/${sp}-${n}.svg`) })),
@@ -192,7 +192,7 @@ test('a stage battle uses the battle background of its grade', async () => {
     fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
     areas: { '1': { name: 'そうげん', mapBg: 'bg/map-1.webp', battleBg: 'bg/battle-1.webp' } },
   })
-  render(<App context={makeTestContext(store, { art, rng: seededRng(7) })} />)
+  render(<App context={makeTestContext(store, { ...NO_STROKES, art, rng: seededRng(7) })} />)
   await settled()
   await goWithCompanion(userEvent.setup())
   await screen.findByText(/もんめ/)

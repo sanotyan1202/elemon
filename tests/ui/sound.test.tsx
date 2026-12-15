@@ -6,7 +6,7 @@ import type { SoundEngine } from '../../src/audio/sound'
 import { seededRng } from '../../src/core/random'
 import { openStore } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { clearPractice, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
+import { goWithCompanion, makeTestContext, settled, withMonster, NO_STROKES } from './testContext'
 
 function recorder() {
   const log: string[] = []
@@ -24,15 +24,15 @@ const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as
 
 async function setup(hash = '#/') {
   window.location.hash = hash
-  const store = await clearPractice(await withMonster(await openStore('test-sound-' + Math.random())))
+  const store = await withMonster(await openStore('test-sound-' + Math.random()))
   const { log, sound } = recorder()
-  render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7), sound })} />)
+  render(<App context={makeTestContext(store, { ...NO_STROKES, gradeMap, rng: seededRng(7), sound })} />)
   await settled()
   return { log, user: userEvent.setup() }
 }
 
 test('plays correct and attack after a right answer in the reading test', async () => {
-  const { log, user } = await setup('#/stages/g1-01/read')
+  const { log, user } = await setup('#/stages/g1-01/battle')
   await goWithCompanion(user)
   await screen.findByText(/もんめ/)
   expect(log).toContain('bgm:battle')
@@ -46,7 +46,7 @@ test('plays correct and attack after a right answer in the reading test', async 
 })
 
 test('plays wrong and enemyAttack after a wrong answer', async () => {
-  const { log, user } = await setup('#/stages/g1-01/read')
+  const { log, user } = await setup('#/stages/g1-01/battle')
   await goWithCompanion(user)
   await screen.findByText(/もんめ/)
   const char = document.querySelector('.sentence-target')!.textContent!

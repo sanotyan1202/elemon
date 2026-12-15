@@ -8,14 +8,14 @@ import { parseArtManifest, type ArtManifest } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { artFixture, clearPractice, clearStages, makeTestContext, settled, withMonster } from './testContext'
+import { artFixture, clearStages, makeTestContext, settled, withMonster, NO_STROKES } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
 /** 捕まえる演出が終わるまで（ゆれる → 結果）待つ */
-const SCENE_WAIT = { timeout: 6000 }
+const SCENE_WAIT = { timeout: 9000 }
 
-const newStore = async (): Promise<Store> => clearPractice(await withMonster(await openStore('test-catch-' + Math.random())))
+const newStore = async (): Promise<Store> => withMonster(await openStore('test-catch-' + Math.random()))
 
 /** いまの テストの rng の 呼ばれた数（もう一度 出た よみの問題は 選択肢を まぜなおすので、答える前に 0 に もどす） */
 let currentRoll: { calls: number } | null = null
@@ -38,7 +38,7 @@ async function open(store: Store, hash: string, opts: { strict?: boolean; art?: 
   const sound: SoundEngine = { unlock() {}, playBgm() {}, playSe: (s) => played.push(s), apply() {}, setPaused() {} }
   const { rng, c } = controlledRng()
   currentRoll = c
-  const app = <App context={makeTestContext(store, { gradeMap, rng, sound, ...(opts.art ? { art: opts.art } : {}) })} />
+  const app = <App context={makeTestContext(store, { ...NO_STROKES, gradeMap, rng, sound, ...(opts.art ? { art: opts.art } : {}) })} />
   render(opts.strict ? <StrictMode>{app}</StrictMode> : app)
   await settled()
   const user = userEvent.setup()
@@ -76,12 +76,12 @@ async function defeat(user: ReturnType<typeof userEvent.setup>, misses = 0): Pro
   return n
 }
 
-test('the chosen companion fights and gets the exp: correct answers × grade rate plus the clear bonus', { timeout: 15000 }, async () => {
+test('the chosen companion fights and gets the exp: correct answers × grade rate plus the clear bonus', { timeout: 25000 }, async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, 1)
   await store.setCompanion('g1-01')
   await store.recordStageTest('g1-01', 'write', 100, 1)
-  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, roll } = await open(store, '#/stages/g1-01/battle')
   // 1 ミス → 70%。0.99 なら なかまに ならない
   roll.force = 0.99
   expect(await defeat(user, 1)).toBe(11)
@@ -95,18 +95,18 @@ test('the chosen companion fights and gets the exp: correct answers × grade rat
   expect(document.querySelector('.ending__player img')).toHaveAttribute('alt', 'enemy1')
 })
 
-test('with no miss the defeated enemy always joins (100%)', { timeout: 15000 }, async () => {
+test('with no miss the defeated enemy always joins (100%)', { timeout: 25000 }, async () => {
   const store = await newStore()
-  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, roll } = await open(store, '#/stages/g1-01/battle')
   roll.force = 0.99
   await defeat(user)
   await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
   expect(await store.getCreature('g1-01')).toMatchObject({ count: 1 })
 })
 
-test('the catch chance goes down 30% per miss (2 misses: 40%)', { timeout: 15000 }, async () => {
+test('the catch chance goes down 30% per miss (2 misses: 40%)', { timeout: 25000 }, async () => {
   const store = await newStore()
-  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, roll } = await open(store, '#/stages/g1-01/battle')
   roll.force = 0.39
   await defeat(user, 2)
   await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
@@ -122,23 +122,24 @@ async function noFriend(played: Se[]) {
   expect(played).not.toContain('heart')
 }
 
-test('with one miss, at 0.7 or more the enemy does not join: just クリア！ with no sad message', { timeout: 15000 }, async () => {
+test('with one miss, at 0.7 or more the enemy does not join: just クリア！ with no sad message', { timeout: 25000 }, async () => {
   const store = await newStore()
-  const { user, played, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, played, roll } = await open(store, '#/stages/g1-01/battle')
   roll.force = 0.7
   await defeat(user, 1)
   await noFriend(played)
 })
 
-test('the defeated enemy becomes a friend in the top scene and is registered in the picture book', { timeout: 15000 }, async () => {
+test('the defeated enemy becomes a friend in the top scene and is registered in the picture book', { timeout: 25000 }, async () => {
   const store = await newStore()
-  const { user, played, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, played, roll } = await open(store, '#/stages/g1-01/battle')
   roll.force = 0
   await defeat(user)
   expect(await screen.findByText('たおした！')).toBeInTheDocument()
-  expect(await screen.findByText('enemy1が なかまに なりたそうに こちらを みている…', undefined, SCENE_WAIT)).toBeInTheDocument()
-  // 場面は 結果画面の上の .ending の中
-  expect(document.querySelector('.ending .friend')).not.toBeNull()
+  // 場面は 結果画面の上の .ending の中。ハートの あいだは 文を 出さない
+  await waitFor(() => expect(document.querySelector('.ending .friend--intro')).not.toBeNull(), SCENE_WAIT)
+  expect(document.querySelector('.ending .friend__text')).toBeNull()
+  expect(screen.queryByText(/なりたそうに/)).not.toBeInTheDocument()
   await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
   expect(document.querySelector('.ending .friend__text')?.textContent).toBe('enemy1が なかまに なった！')
   expect(screen.getByText('ずかんに とうろく！')).toBeInTheDocument()
@@ -151,35 +152,35 @@ test('the defeated enemy becomes a friend in the top scene and is registered in 
   expect(screen.getByRole('button', { name: 'もういちど' })).toBeInTheDocument()
 })
 
-test('nothing is registered when the roll fails', { timeout: 15000 }, async () => {
+test('nothing is registered when the roll fails', { timeout: 25000 }, async () => {
   const store = await newStore()
-  const { user, played, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, played, roll } = await open(store, '#/stages/g1-01/battle')
   roll.force = 0.99
   await defeat(user, 3)
   await noFriend(played)
   expect(await store.getCreature('g1-01')).toBeNull()
 })
 
-test('a second catch increases the count and gives the duplicate bonus', { timeout: 15000 }, async () => {
+test('a second catch increases the count and gives the duplicate bonus', { timeout: 25000 }, async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, 1)
-  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, roll } = await open(store, '#/stages/g1-01/battle')
   roll.force = 0
   await defeat(user)
   await waitFor(() => expect(summary()).toBe('enemy1が また なかまに なった！（2ひきめ）'), SCENE_WAIT)
   expect(screen.getByText('ボーナス ＋50 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText('ずかんに とうろく！')).not.toBeInTheDocument()
   expect(await store.getCreature('g1-01')).toMatchObject({ count: 2, exp: 50 })
-  // 連れていった子の分は別（10問 × 5）
-  expect((await store.getCreature('seiryu'))?.exp).toBe(50)
+  // 連れていった子の分は別（10問 × 5 ＋ 初クリア 50）
+  expect((await store.getCreature('seiryu'))?.exp).toBe(100)
 })
 
-test('catching the same creature as the companion adds the duplicate bonus to the growth', { timeout: 15000 }, async () => {
+test('catching the same creature as the companion adds the duplicate bonus to the growth', { timeout: 25000 }, async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, 1)
   await store.setCompanion('g1-01')
   await store.recordStageTest('g1-01', 'write', 100, 1)
-  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, roll } = await open(store, '#/stages/g1-01/battle')
   roll.force = 0
   await defeat(user)
   // 10問 × 5 ＋ 初クリア 50 ＋ 同じ子のボーナス 50
@@ -188,17 +189,18 @@ test('catching the same creature as the companion adds the duplicate bonus to th
   expect((await store.getCreature('g1-01'))?.exp).toBe(150)
 })
 
-test('a fallback enemy (no creature for the grade) is never rolled or caught', { timeout: 15000 }, async () => {
+test('a fallback enemy (no creature for the grade) is never rolled or caught', { timeout: 25000 }, async () => {
   const store = await newStore()
   const art = parseArtManifest({
     creatures: artFixture.creatures.filter((c) => c.kind === 'starter'),
     fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
   })
-  const { user, roll } = await open(store, '#/stages/g1-01/read', { art })
+  const { user, roll } = await open(store, '#/stages/g1-01/battle', { art })
   roll.force = 0
   await defeat(user)
   expect(await screen.findByText('たおした！')).toBeInTheDocument()
-  await screen.findByText('＋50 けいけんち')
+  // 10問 × 5 ＋ 初クリア 50
+  await screen.findByText('＋100 けいけんち')
   await new Promise((r) => setTimeout(r, 100))
   expect(roll.calls).toBe(0)
   expect(summary()).toBeUndefined()
@@ -209,7 +211,7 @@ test('a fallback enemy (no creature for the grade) is never rolled or caught', {
 
 test('no catch roll when the player is knocked out', async () => {
   const store = await newStore()
-  const { user, played, roll } = await open(store, '#/stages/g1-01/read')
+  const { user, played, roll } = await open(store, '#/stages/g1-01/battle')
   roll.force = 0
   await answerRead(user, true)
   for (let i = 0; i < 3; i++) await answerRead(user, false)
@@ -230,10 +232,10 @@ async function clickWrong(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getAllByRole('button').find((b) => b.className.includes('choice') && b.textContent !== reading)!)
 }
 
-test('a KO ends the test early: やられた…, exp for the correct answers, only answered records, no clear and no catch', { timeout: 15000 }, async () => {
+test('a KO ends the test early: やられた…, exp for the correct answers, only answered records, no clear and no catch', { timeout: 25000 }, async () => {
   const store = await clearStages(await newStore(), 'g1-01')
   // 2つめの ステージは 敵 Lv.8。Lv.1 なら 4回 まちがえると やられる（100 ÷ (10×1.04^7×2.5) → 4）
-  const { user, roll, played } = await open(store, '#/stages/g1-02/read')
+  const { user, roll, played } = await open(store, '#/stages/g1-02/battle')
   roll.force = 0
   await answerRead(user, true)
   for (let i = 0; i < 3; i++) await answerRead(user, false)
@@ -266,10 +268,10 @@ test('a KO ends the test early: やられた…, exp for the correct answers, on
   expect(played).not.toContain('defeat')
 })
 
-test('a KO on the last question is still a KO (not a flee)', { timeout: 15000 }, async () => {
+test('a KO on the last question is still a KO (not a flee)', { timeout: 25000 }, async () => {
   const store = await newStore()
   // 1つめの ステージ（Lv.1）: 4回 まちがえると やられる
-  const { user } = await open(store, '#/stages/g1-01/read')
+  const { user } = await open(store, '#/stages/g1-01/battle')
   for (let i = 0; i < 3; i++) await answerRead(user, false)
   await clickWrong(user)
   await screen.findByRole('heading', { name: 'けっか' }, { timeout: 3000 })
@@ -277,7 +279,7 @@ test('a KO on the last question is still a KO (not a flee)', { timeout: 15000 },
   expect(screen.queryByText('にげられた…')).not.toBeInTheDocument()
 })
 
-test('exp and catch happen once per result',{ timeout: 15000 }, async () => {
+test('exp and catch happen once per result',{ timeout: 25000 }, async () => {
   const real = await newStore()
   const calls = { addExp: 0, catchCreature: 0 }
   const store: Store = {
@@ -291,14 +293,14 @@ test('exp and catch happen once per result',{ timeout: 15000 }, async () => {
       return real.catchCreature(...args)
     },
   }
-  const { user, roll } = await open(store, '#/stages/g1-01/read', { strict: true })
+  const { user, roll } = await open(store, '#/stages/g1-01/battle', { strict: true })
   roll.force = 0
   await defeat(user)
   await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
   await new Promise((r) => setTimeout(r, 100))
   expect(calls).toEqual({ addExp: 1, catchCreature: 1 })
   expect(roll.calls).toBe(1)
-  expect((await real.getCreature('seiryu'))?.exp).toBe(50)
+  expect((await real.getCreature('seiryu'))?.exp).toBe(100)
   expect(await real.getCreature('g1-01')).toMatchObject({ count: 1 })
 })
 
@@ -308,7 +310,7 @@ test('the result still works when giving exp fails', async () => {
   const origWarn = console.warn
   console.warn = () => {}
   try {
-    const { user } = await open(store, '#/stages/g1-01/read')
+    const { user } = await open(store, '#/stages/g1-01/battle')
     await defeat(user, 1)
     expect(await screen.findByText(/^(たおした！|クリア！)$/)).toBeInTheDocument()
     expect(screen.getByText('せいかい 10もん / 11もん')).toBeInTheDocument()

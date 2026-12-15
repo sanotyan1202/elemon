@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { areaOf, baseStatsOf, bossOf, rareEnemyFor, stageEnemyPool, type ArtManifest, type Creature } from '../core/art'
+import { areaOf, baseStatsOf, bossOf, rareEnemyFor, stageMixedEnemyPool, type ArtManifest, type Creature } from '../core/art'
 import { BATTLE_ART_WAIT_MS, battleArtUrls, waitAtMost } from '../core/artCache'
 import type { GradeStages } from '../core/stages'
 import { useWarmArt } from './useArtWarm'
-import { makeReadingChoices } from '../core/choices'
 import type { JudgeResult } from '../core/handwriting/judge'
 import { judgeWriting } from '../core/handwriting/order'
 import { shuffle } from '../core/random'
@@ -15,10 +14,11 @@ import { toDisplayParts } from '../core/sentence'
 import { enemyLevelOf } from '../core/stages'
 import type { KanjiStrokes, Point, StrokeSet } from '../core/strokes'
 import type { SessionAnswer, SessionQuestion, SessionState } from '../core/testSession'
-import { questionId, type Grade, type QuestionType } from '../core/types'
+import type { Grade, QuestionType } from '../core/types'
 import { useApp } from './AppContext'
 import { HandwritingFeedback } from './HandwritingFeedback'
 import { HandwritingPad } from './HandwritingPad'
+import { questionKindName } from './labels'
 import { prefersReducedMotion } from './motion'
 import { SentenceView } from './SentenceView'
 import { TracePad, type TraceReport } from './TracePad'
@@ -26,8 +26,7 @@ import { RARE_INTRO_MS, RARE_INTRO_REDUCED_MS, TestBattle, useTestEnemy } from '
 import { CompanionSelect, type Companion } from './screens/CompanionSelect'
 import { useMonster } from './useMonster'
 import { useBgm } from './useSound'
-import { useStrokes } from './useStrokes'
-import { questionType, useTestQuestions, useTestRunner, type PickFn, type TestMode } from './useTestRunner'
+import { questionType, useTestRunner, type TestMode } from './useTestRunner'
 import TestResult from './screens/TestResult'
 
 export interface BackLink {
@@ -53,52 +52,12 @@ export const KO_SHOW_REDUCED_MS = 700
 
 export const Loading =() => <main className="screen"><p>よみこみちゅう…</p></main>
 
-interface LoaderProps {
-  grade: Grade
-  type: QuestionType
-  back: BackLink
-  /** 出題の選び方（なければ 苦手度の重みつき） */
-  pick?: PickFn
-  /** 問題がそろったら表示する。書きテストなら strokes もある */
-  children: (questions: SessionQuestion[], strokes: StrokeSet | null) => ReactNode
-}
-
-/** 問題を作るまでの読み込み（書きテストは線データも）。失敗・0問なら知らせる。 */
-export function TestLoader(props: LoaderProps) {
-  return props.type === 'write' ? <StrokeGate {...props} /> : <QuestionLoader {...props} strokes={null} />
-}
-
-function StrokeGate(props: LoaderProps) {
-  const { strokes, failed, loading } = useStrokes(props.grade)
-  if (loading) return <Loading />
-  if (failed || !strokes) return <Notice back={props.back}>もんだいを よみこめなかったよ</Notice>
-  return <QuestionLoader {...props} strokes={strokes} />
-}
-
-function QuestionLoader({ grade, type, back, pick, strokes, children }: LoaderProps & { strokes: StrokeSet | null }) {
-  const { rng } = useApp()
-  const { questions, failed } = useTestQuestions(
-    grade,
-    type,
-    (example, data) => ({
-      questionId: questionId(example.id, type),
-      example,
-      choices: type === 'read' ? makeReadingChoices(example, data.kanji, rng) : [],
-    }),
-    // 書きは線データのある字だけ
-    type === 'write' ? (example) => !!strokes && example.char in strokes : undefined,
-    pick,
-  )
-
-  if (failed) return <Notice back={back}>もんだいを よみこめなかったよ</Notice>
-  if (!questions) return <Loading />
-  if (questions.length === 0) return <Notice back={back}>もんだいが まだ ないよ</Notice>
-  return <>{children(questions, strokes)}</>
-}
-
 interface SessionProps {
   grade: Grade
-  /** テストの種類（記録とステージの点数に使う）。問題ごとの type がなければこれ */
+  /**
+   * テスト記録の type（サーバーの 表は 'read' か 'write' だけ）。よみと かきが まざる バトル（ステージ・ボス）は
+   * 'read' を 入れ、問題ごとの 種類は q.type（記録の items の questionId の うしろにも ある）
+   */
   type: QuestionType
   questions: SessionQuestion[]
   /** 書きの問題があるときに要る */
@@ -117,15 +76,15 @@ export function TestSession(props: SessionProps) {
   const { profile } = useMonster()
   const starter = profile?.species ?? null
   // 出うる 敵と 背景の 絵を 子を えらんでいる あいだに 読んでおく。はじめる ときは すこしだけ まつ
-  const { grade, mode, type } = props
+  const { grade, mode } = props
   const urls = useMemo(() => {
     if (profile === undefined) return []
     const candidates =
       mode.kind === 'boss'
         ? [bossOf(art, grade)]
-        : [...enemyPoolOf(art, stages, grade, mode, type), starter ? rareEnemyFor(art, starter, grade) : null]
+        : [...enemyPoolOf(art, stages, grade, mode), starter ? rareEnemyFor(art, starter, grade) : null]
     return battleArtUrls(art, grade, candidates)
-  }, [art, stages, grade, mode, type, profile, starter])
+  }, [art, stages, grade, mode, profile, starter])
   useWarmArt(urls)
   const urlsKey = urls.join('\n')
   const [artReady, setArtReady] = useState(!warmArt)
@@ -144,12 +103,12 @@ export function TestSession(props: SessionProps) {
   return <TestRun {...props} companion={companion} starter={starter} />
 }
 
-/** ステージの バトルで 出る敵（2〜3 種類）。ボスなら 空 */
-function enemyPoolOf(art: ArtManifest, stages: GradeStages[], grade: Grade, mode: TestMode, type: QuestionType): Creature[] {
+/** ステージの バトルで 出る敵（よみ用・かき用を あわせた 4〜6 種類）。ボスなら 空 */
+function enemyPoolOf(art: ArtManifest, stages: GradeStages[], grade: Grade, mode: TestMode): Creature[] {
   if (mode.kind !== 'stage') return []
   const g = stages.find((x) => x.stages.some((s) => s.id === mode.stageId))
   const s = g?.stages.find((x) => x.id === mode.stageId)
-  return g && s ? stageEnemyPool(art, grade, s.index, g.stages.length, type) : []
+  return g && s ? stageMixedEnemyPool(art, grade, s.index, g.stages.length) : []
 }
 
 function TestRun({
@@ -166,8 +125,8 @@ function TestRun({
   const { stages, art, sound } = useApp()
   const boss = mode.kind === 'boss'
   const background = areaOf(art, grade)?.battleBg ?? null
-  // ステージの バトルで 出る敵（2〜3 種類）の 中から
-  const [pool] = useState(() => enemyPoolOf(art, stages, grade, mode, type))
+  // ステージの バトルで 出る敵（よみ用・かき用を あわせた）の 中から
+  const [pool] = useState(() => enemyPoolOf(art, stages, grade, mode))
   const enemy = useTestEnemy(grade, boss, starter, pool)
   // レアモンスター あらわる！ を 少し 見せてから もんだいへ（音は 1回だけ）
   const [rareIntro, setRareIntro] = useState(enemy.rare)
@@ -247,6 +206,10 @@ function TestRun({
         <p className="progress">
           {/* 敵を たおすまで つづくので、ぜんぶの 数は 出さない */}
           {`${state.index + 1} もんめ`}
+          {/* いまの 問題が よみか かきか（なぞり練習・やられた ときは 出さない） */}
+          {!knockedOut && state.phase !== 'practice' && (
+            <span className={`q-kind q-kind--${qType}`}>{questionKindName(qType)}</span>
+          )}
         </p>
       </div>
       <TestBattle
@@ -397,7 +360,7 @@ export const HEAL_SHOW_MS = 1200
 export const HEAL_SHOW_REDUCED_MS = 600
 
 /**
- * 書きバトルで まちがえた字の なぞり練習（じゅんびと 同じ）。1回も まちがえずに（てつだいなしで）なぞれたら HP が 回復。
+ * 書く問題で まちがえた字の なぞり練習（書き順つきの なぞり）。1回も まちがえずに（てつだいなしで）なぞれたら HP が 回復。
  * 正解の数・経験値・なかまに なる確率には 数えない
  */
 function HealPractice({

@@ -25,9 +25,8 @@ import MonsterScreen from './ui/screens/MonsterScreen'
 import Records from './ui/screens/Records'
 import Settings from './ui/screens/Settings'
 import StageDetail from './ui/screens/StageDetail'
-import StagePractice from './ui/screens/StagePractice'
 import StageList from './ui/screens/StageList'
-import StageTest from './ui/screens/StageTest'
+import StageTest, { ToStageBattle } from './ui/screens/StageTest'
 import Zukan from './ui/screens/Zukan'
 import ZukanDetail from './ui/screens/ZukanDetail'
 
@@ -131,9 +130,11 @@ function AppRoutes() {
             <Route path="/" element={<Home />} />
             <Route path="/stages" element={<StageList />} />
             <Route path="/stages/:id" element={<StageDetail />} />
-            <Route path="/stages/:id/practice" element={<StagePractice />} />
-            <Route path="/stages/:id/read" element={<StageTest type="read" />} />
-            <Route path="/stages/:id/write" element={<StageTest type="write" />} />
+            <Route path="/stages/:id/battle" element={<StageTest />} />
+            {/* 前の じゅんび・よみバトル・かきバトルの URL は まざった バトルへ */}
+            <Route path="/stages/:id/practice" element={<ToStageBattle />} />
+            <Route path="/stages/:id/read" element={<ToStageBattle />} />
+            <Route path="/stages/:id/write" element={<ToStageBattle />} />
             <Route path="/stages/:id/boss" element={<BossTest />} />
             <Route path="/monster" element={<MonsterScreen />} />
             <Route path="/zukan" element={<Zukan />} />
