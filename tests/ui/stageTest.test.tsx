@@ -216,7 +216,7 @@ test('shows level up and evolution from exp before and after', async () => {
   for (let i = 0; i < 5; i++) await answerRead(user, true)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
   expect(screen.getByText('レベルアップ！ Lv.9 → Lv.10')).toBeInTheDocument()
-  expect(screen.getByText('seiryuが しんかした！')).toBeInTheDocument()
+  expect(await screen.findByText('seiryuが しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
   await waitFor(() => expect(played).toEqual(expect.arrayContaining(['stageClear', 'levelUp', 'evolve'])), { timeout: 4000 })
   // ステージクリア → レベルアップ → 進化 の順
   expect(played.filter((s) => ['stageClear', 'levelUp', 'evolve'].includes(s))).toEqual(['stageClear', 'levelUp', 'evolve'])

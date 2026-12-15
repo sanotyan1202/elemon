@@ -66,6 +66,31 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .exp-track { height: 14px; background: #e2e8f0; border-radius: 7px; overflow: hidden; }
 .exp-fill { height: 100%; background: var(--accent); }
 .exp-note { margin: 4px 0 0; font-size: 0.875rem; color: #64748b; }
+/* けっか画面: 場面の すぐ下で のびる バー */
+.exp-bar--gain { position: relative; margin: 8px 0 4px; padding: 6px 10px 8px; background: #f0fdf4; border: 2px solid #86efac; border-radius: 12px; }
+.exp-bar__head { display: flex; align-items: baseline; gap: 8px; }
+.exp-bar__name { margin: 0; font-weight: bold; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exp-bar__head .monster-level { margin: 0; font-weight: bold; }
+.exp-bar__head .exp-gain { margin: 0 0 0 auto; font-size: 1.25rem; animation: none; white-space: nowrap; }
+.exp-bar--gain .exp-track { height: 18px; margin-top: 4px; border-radius: 9px; }
+.exp-bar--gain .exp-note { margin-top: 2px; font-size: 0.8rem; }
+.exp-bar--flash { animation: exp-flash 0.3s ease-in-out infinite alternate; }
+.exp-bar--flash .exp-fill { background: #facc15; box-shadow: 0 0 10px #fde047; }
+.exp-pop { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); margin: 0; padding: 4px 14px; white-space: nowrap; font-size: 1.15rem; font-weight: bold; color: #7c2d12; background: #fde047; border: 2px solid #f59e0b; border-radius: 999px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); pointer-events: none; animation: exp-pop 0.5s ease-out both; }
+@keyframes exp-pop {
+  0% { transform: translateX(-50%) scale(0.6); opacity: 0; }
+  70% { transform: translateX(-50%) scale(1.15); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+.exp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.score--compact { font-size: 1.3rem; margin: 4px 0; }
+@keyframes exp-flash {
+  from { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); background: #f0fdf4; }
+  to { box-shadow: 0 0 14px 3px rgba(250, 204, 21, 0.9); background: #fef9c3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-bar--flash, .exp-pop { animation: none; }
+}
 .stage-main { min-height: 72px; font-size: 1.75rem; font-weight: bold; }
 .stage-grade h2 { font-size: 1.125rem; margin: 16px 0 8px; }
 .stage-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }

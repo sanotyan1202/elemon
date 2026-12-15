@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Se } from '../../audio/sound'
 import type { ArtEntry } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
 import { battleOutcome } from '../../core/monster'
@@ -19,11 +18,13 @@ export type { TestReport }
 
 /** たおした音のあと、ステージクリア → レベルアップ → 進化 → なかまに なる場面 の順（ms） */
 const CLEAR_SE_AT = 800
-const LEVEL_UP_SE_AT = 2000
-const EVOLVE_SE_AT = 2800
-/** なかまに なる場面を始める時間。たおした演出（1.5秒）と、ほかの音（進化は 5.5秒ほど）が終わってから */
+/** バーが のびはじめるまで（ステージクリアの音が 先に鳴る） */
+const BAR_DELAY = 700
+/** バーが のびきってから 進化の音まで */
+const EVOLVE_SE_GAP = 200
+/** なかまに なる場面を始める時間。たおした演出（1.5秒）と、バー（最長3秒）・進化（のびきってから 3秒ほど）が終わってから */
 const friendDelay = (clearedNow: boolean, leveledUp: boolean, evolved: boolean) =>
-  evolved ? 6000 : leveledUp ? 3000 : clearedNow ? 2000 : 1600
+  evolved ? 7500 : leveledUp ? 3600 : clearedNow ? 2000 : 1600
 
 interface Props {
   state: SessionState
@@ -51,7 +52,6 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
   const outcome = state.knockedOut ? 'ko' : battleOutcome(state.answers.filter((a) => a.correct).length, hits)
   const formCount = companion.creature.forms.length
   const growth = report?.growth ?? null
-  const gained = growth ? growth.expAfter - growth.expBefore : 0
   const clearedNow = report?.clearedNow ?? false
   const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
   const evolved = growth !== null && formOf(formCount, growth.expAfter) > formOf(formCount, growth.expBefore)
@@ -60,6 +60,7 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
   const friend = caught?.success && outcome !== 'ko' ? caught : null
   const [friendStarted, setFriendStarted] = useState(false)
   const [friendDone, setFriendDone] = useState(false)
+  const [barDone, setBarDone] = useState(false)
   useBgm(outcome === 'win' ? 'win' : null)
 
   const defeatPlayed = useRef(false)
@@ -72,15 +73,18 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
 
   const hasReport = report !== null
   useEffect(() => {
-    if (!hasReport) return
-    const seq: [Se, number][] = []
-    if (clearedNow) seq.push(['stageClear', CLEAR_SE_AT])
-    if (leveledUp) seq.push(['levelUp', LEVEL_UP_SE_AT])
-    if (evolved) seq.push(['evolve', EVOLVE_SE_AT])
-    const timers = seq.map(([se, at]) => setTimeout(() => sound.playSe(se), at))
-    return () => timers.forEach(clearTimeout)
+    if (!hasReport || !clearedNow) return
+    const timer = setTimeout(() => sound.playSe('stageClear'), CLEAR_SE_AT)
+    return () => clearTimeout(timer)
     // report は null → 結果 と1回だけ届く。missing があとで足されても、音は鳴らし直さない
-  }, [hasReport, clearedNow, leveledUp, evolved, sound])
+  }, [hasReport, clearedNow, sound])
+
+  // バーが のびきったら 進化（レベルアップの音は バーが レベルごとに鳴らす）
+  useEffect(() => {
+    if (!barDone || !evolved) return
+    const timer = setTimeout(() => sound.playSe('evolve'), EVOLVE_SE_GAP)
+    return () => clearTimeout(timer)
+  }, [barDone, evolved, sound])
 
   const artOf = (exp: number) => companionArt(companion, exp)
   const facingOf = (exp: number) => companionFacing(companion.creature, artOf(exp))
@@ -117,7 +121,19 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
           {!friend.first && friend.bonus > 0 && <p className="friend-note">{`ボーナス ＋${friend.bonus} けいけんち`}</p>}
         </>
       )}
-      <p className="score">{score}てん / {max}てん</p>
+      {/* けいけんちは 目が行く 場面の すぐ下に（バーが のびる） */}
+      {growth && (
+        <ExpBar
+          name={companion.creature.name}
+          fromExp={growth.expBefore}
+          exp={growth.expAfter}
+          showGain
+          delayMs={BAR_DELAY}
+          onLevelUp={() => sound.playSe('levelUp')}
+          onDone={() => setBarDone(true)}
+        />
+      )}
+      <p className="score score--compact">{score}てん / {max}てん</p>
       {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
       {/* 進化や捕まえる演出が高いので、ボタンは その前に置く（360x640 でスクロールなしに見える） */}
       <nav className="menu">
@@ -130,13 +146,7 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
         </div>
       )}
       {report?.missing && <p className="stage-hint">{`つぎは ${battleName(report.missing)}で 100てんを とろう`}</p>}
-      {growth && gained > 0 && <p className="exp-gain">{`＋${gained} けいけんち`}</p>}
-      {growth && leveledUp && (
-        <p className="levelup" role="status">
-          {`レベルアップ！ Lv.${levelOfExp(growth.expBefore)} → Lv.${levelOfExp(growth.expAfter)}`}
-        </p>
-      )}
-      {growth && evolved && (
+      {growth && evolved && barDone && (
         <div className="evolve" role="status">
           <div className="evolve__art">
             <span className="evolve__old">
@@ -149,7 +159,6 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
           <p className="evolve__text">{`${companion.creature.name}が しんかした！`}</p>
         </div>
       )}
-      {growth && <ExpBar exp={growth.expAfter} />}
       <ol className="result-list">
         {state.answers.map((a) => (
           <li key={a.questionId} className={a.correct ? 'ok' : 'ng'}>
