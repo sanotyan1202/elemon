@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { SoundEngine } from '../audio/sound'
 import type { ArtManifest } from '../core/art'
+import type { ArtWarmer } from '../core/artCache'
 import type { Rng } from '../core/random'
 import type { GradeStages } from '../core/stages'
 import type { StrokeSet } from '../core/strokes'
@@ -22,6 +23,8 @@ export interface AppContextValue {
   art: ArtManifest
   /** BGM と効果音 */
   sound: SoundEngine
+  /** 絵を 先に 読んで キャッシュに ためる（core/artCache）。なければ 読まない（テスト） */
+  warmArt?: ArtWarmer['warm']
   /** ログインとサーバー。あればログイン必須で動く（本物は Supabase。テストではにせものか、なし） */
   account?: AccountServices
 }

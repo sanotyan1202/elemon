@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { HashRouter, Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { createSoundEngine } from './audio/sound'
 import { loadArtManifest } from './core/art'
+import { browserArtFetcher, createArtWarmer } from './core/artCache'
 import { loadAvailableGrades, loadGradeData, loadGradeMap } from './core/data'
 import { memoByGrade } from './core/memoByGrade'
 import { loadStages } from './core/stages'
@@ -13,6 +14,7 @@ import { AccountProvider, RequireAccount } from './ui/AccountContext'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
 import { preloadFonts } from './ui/fonts'
 import { useMonster } from './ui/useMonster'
+import { WarmOwnedArt } from './ui/useArtWarm'
 import BossTest from './ui/screens/BossTest'
 import ChooseMonster from './ui/screens/ChooseMonster'
 import ConfigMissing from './ui/screens/ConfigMissing'
@@ -56,6 +58,7 @@ async function buildContext(account: AccountServices): Promise<AppContextValue> 
     availableGrades,
     rng: Math.random,
     sound: createSoundEngine(),
+    warmArt: createArtWarmer(browserArtFetcher).warm,
     account,
   }
 }
@@ -106,7 +109,13 @@ function RequireMonster() {
   const { profile } = useMonster()
   if (profile === undefined) return <p className="screen">よみこみちゅう…</p>
   if (profile === null) return <Navigate to="/choose" replace />
-  return <Outlet />
+  return (
+    <>
+      {/* なかまの 絵は はじめの ダウンロードに 入れないので、うしろで 読んでおく */}
+      <WarmOwnedArt />
+      <Outlet />
+    </>
+  )
 }
 
 function AppRoutes() {

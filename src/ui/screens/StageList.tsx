@@ -1,6 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { areaOf } from '../../core/art'
+import { gradeArtUrls } from '../../core/artCache'
+import type { Species } from '../../core/monster'
 import { isUnlocked, nextStageOf, roadOf } from '../../core/roads'
 import type { GradeStages } from '../../core/stages'
 import type { Grade } from '../../core/types'
@@ -9,7 +11,9 @@ import { useApp } from '../AppContext'
 import { worldName } from '../labels'
 import { FOG_H, layoutArea, MAP_W, type MapPoint } from '../mapLayout'
 import { MonsterImage } from '../MonsterImage'
+import { useWarmArtOnVisible } from '../useArtWarm'
 import { useCompanion } from '../useCompanion'
+import { useMonster } from '../useMonster'
 import { clearedSet, isCleared, useStageProgress } from '../useStages'
 import { companionFacing } from './CompanionSelect'
 import './WorldMap.css'
@@ -71,9 +75,16 @@ interface AreaProps {
   currentId: string | null
   companion: ReturnType<typeof useCompanion>
   currentRef: RefObject<HTMLLIElement | null>
+  /** 最初に えらんだ子（レアモンスターの 絵を 先に 読むため） */
+  starter: Species | null
 }
 
-function Area({ grade, name, bg, data, progress, currentId, companion, currentRef }: AreaProps) {
+function Area({ grade, name, bg, data, progress, currentId, companion, currentRef, starter }: AreaProps) {
+  const { art } = useApp()
+  // この ワールドが 見えたら 敵・ボス・背景の 絵を 先に 読んでおく
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const warmUrls = useMemo(() => (data ? gradeArtUrls(art, grade, starter) : []), [art, grade, starter, data])
+  useWarmArtOnVisible(sectionRef, warmUrls)
   const road = useMemo(() => (data ? roadOf(data) : null), [data])
   const layout = useMemo(() => (road ? layoutArea(road) : null), [road])
   const cleared = useMemo(() => clearedSet(progress), [progress])
@@ -91,6 +102,7 @@ function Area({ grade, name, bg, data, progress, currentId, companion, currentRe
 
   return (
     <section
+      ref={sectionRef}
       className={`map-area map-area--g${grade}${data ? '' : ' map-area--fog'}`}
       aria-labelledby={titleId}
       style={{ aspectRatio: `${MAP_W} / ${height}` }}
@@ -169,6 +181,7 @@ export default function StageList() {
   const { stages, availableGrades, art } = useApp()
   const progress = useStageProgress()
   const companion = useCompanion()
+  const { profile } = useMonster()
   const currentRef = useRef<HTMLLIElement | null>(null)
 
   const playable = useMemo(
@@ -208,6 +221,7 @@ export default function StageList() {
               currentId={currentId}
               companion={companion}
               currentRef={currentRef}
+              starter={profile?.species ?? null}
             />
           )
         })}

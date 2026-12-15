@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { areaOf, baseStatsOf, stageEnemyPool } from '../core/art'
+import { areaOf, baseStatsOf, bossOf, rareEnemyFor, stageEnemyPool, type ArtManifest, type Creature } from '../core/art'
+import { BATTLE_ART_WAIT_MS, battleArtUrls, waitAtMost } from '../core/artCache'
+import type { GradeStages } from '../core/stages'
+import { useWarmArt } from './useArtWarm'
 import { makeReadingChoices } from '../core/choices'
 import type { JudgeResult } from '../core/handwriting/judge'
 import { judgeWriting } from '../core/handwriting/order'
@@ -108,12 +111,45 @@ interface SessionProps {
 
 /** テスト1回ぶん: 連れていく子を選ぶ → 戦いの場面・問題 → 結果画面 */
 export function TestSession(props: SessionProps) {
+  const { art, stages, warmArt } = useApp()
   const [companion, setCompanion] = useState<Companion | null>(null)
   // 最初に えらんだ子で 会える レアモンスターが きまる
   const { profile } = useMonster()
+  const starter = profile?.species ?? null
+  // 出うる 敵と 背景の 絵を 子を えらんでいる あいだに 読んでおく。はじめる ときは すこしだけ まつ
+  const { grade, mode, type } = props
+  const urls = useMemo(() => {
+    if (profile === undefined) return []
+    const candidates =
+      mode.kind === 'boss'
+        ? [bossOf(art, grade)]
+        : [...enemyPoolOf(art, stages, grade, mode, type), starter ? rareEnemyFor(art, starter, grade) : null]
+    return battleArtUrls(art, grade, candidates)
+  }, [art, stages, grade, mode, type, profile, starter])
+  useWarmArt(urls)
+  const urlsKey = urls.join('\n')
+  const [artReady, setArtReady] = useState(!warmArt)
+  useEffect(() => {
+    if (!companion || artReady || !warmArt || profile === undefined) return
+    let cancelled = false
+    void waitAtMost(warmArt(urlsKey ? urlsKey.split('\n') : [], { first: true }), BATTLE_ART_WAIT_MS).then(() => {
+      if (!cancelled) setArtReady(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [companion, artReady, warmArt, urlsKey, profile])
   if (!companion) return <CompanionSelect back={props.back} onStart={setCompanion} />
-  if (profile === undefined) return <Loading />
-  return <TestRun {...props} companion={companion} starter={profile?.species ?? null} />
+  if (profile === undefined || !artReady) return <Loading />
+  return <TestRun {...props} companion={companion} starter={starter} />
+}
+
+/** ステージの バトルで 出る敵（2〜3 種類）。ボスなら 空 */
+function enemyPoolOf(art: ArtManifest, stages: GradeStages[], grade: Grade, mode: TestMode, type: QuestionType): Creature[] {
+  if (mode.kind !== 'stage') return []
+  const g = stages.find((x) => x.stages.some((s) => s.id === mode.stageId))
+  const s = g?.stages.find((x) => x.id === mode.stageId)
+  return g && s ? stageEnemyPool(art, grade, s.index, g.stages.length, type) : []
 }
 
 function TestRun({
@@ -131,12 +167,7 @@ function TestRun({
   const boss = mode.kind === 'boss'
   const background = areaOf(art, grade)?.battleBg ?? null
   // ステージの バトルで 出る敵（2〜3 種類）の 中から
-  const [pool] = useState(() => {
-    if (mode.kind !== 'stage') return []
-    const g = stages.find((x) => x.stages.some((s) => s.id === mode.stageId))
-    const s = g?.stages.find((x) => x.id === mode.stageId)
-    return g && s ? stageEnemyPool(art, grade, s.index, g.stages.length, type) : []
-  })
+  const [pool] = useState(() => enemyPoolOf(art, stages, grade, mode, type))
   const enemy = useTestEnemy(grade, boss, starter, pool)
   // レアモンスター あらわる！ を 少し 見せてから もんだいへ（音は 1回だけ）
   const [rareIntro, setRareIntro] = useState(enemy.rare)

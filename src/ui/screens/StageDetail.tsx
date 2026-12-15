@@ -1,5 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { areaOf, formArt, stageEnemyPool } from '../../core/art'
+import { gradeArtUrls } from '../../core/artCache'
 import { practiceCleared, practiceNeed } from '../../core/growth'
 import type { QuestionType } from '../../core/types'
 import { stageDefeated } from '../../storage/db'
@@ -7,7 +8,9 @@ import { useApp } from '../AppContext'
 import { battleName, LABELS, worldName } from '../labels'
 import { MonsterImage } from '../MonsterImage'
 import { isStageLocked } from '../../core/roads'
+import { useWarmArt } from '../useArtWarm'
 import { useCreatures } from '../useCreatures'
+import { useMonster } from '../useMonster'
 import { clearedSet, useStageProgress } from '../useStages'
 import { UNKNOWN_NAME } from './Zukan'
 
@@ -23,6 +26,10 @@ export default function StageDetail() {
   const creatures = useCreatures()
   const bossGrade = stages.find((g) => g.bossId === id)
   const stage = stages.flatMap((g) => g.stages).find((s) => s.id === id)
+  // この ワールドの 敵・ボス・背景の 絵を 先に 読んでおく（バトルの まえに）
+  const { profile } = useMonster()
+  const warmGrade = bossGrade?.grade ?? stage?.grade
+  useWarmArt(warmGrade ? gradeArtUrls(art, warmGrade, profile?.species ?? null) : [])
   if (!bossGrade && !stage) return <Navigate to="/stages" replace />
   if (!progress) return <main className="screen"><p>よみこみちゅう…</p></main>
   const p = progress.get(id)
