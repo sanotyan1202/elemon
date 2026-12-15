@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answerReading, displayReading, plainReading } from '../../src/core/reading'
+import { answerReading, displayReading, plainReading, stemReading } from '../../src/core/reading'
 import type { Example } from '../../src/core/types'
 
 const base: Example = {
@@ -10,9 +10,14 @@ const base: Example = {
 }
 
 describe('reading helpers', () => {
-  it('answerReading appends okurigana', () => {
-    expect(answerReading({ ...base, okurigana: 'がる' })).toBe('あがる')
+  it('answerReading is the kanji part only (no okurigana)', () => {
+    expect(answerReading({ ...base, okurigana: 'がる' })).toBe('あ')
     expect(answerReading(base)).toBe('あ')
+  })
+  it('stemReading drops everything from the dot', () => {
+    expect(stemReading('やす.める')).toBe('やす')
+    expect(stemReading('ジョウ')).toBe('ジョウ')
+    expect(stemReading('やま')).toBe('やま')
   })
   it('plainReading removes the dot', () => {
     expect(plainReading('あ.がる')).toBe('あがる')

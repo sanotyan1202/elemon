@@ -1,30 +1,37 @@
 import type { Example, KanjiEntry } from './types'
 import { shuffle, type Rng } from './random'
-import { answerReading, plainReading } from './reading'
+import { answerReading, stemReading } from './reading'
 
 const FILLERS = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ']
 
-/** 読みの4択。長さ4・重複なし・正解をちょうど1つ含み、順番はシャッフル。 */
+/** 濁点・半濁点を無視した比較用の形（がみ と かみ を同一視する） */
+const base = (s: string) => s.normalize('NFD').replace(/[゙゚]/g, '').normalize('NFC')
+
+/**
+ * 読みの4択（漢字部分の読みのみ・送り仮名なし）。
+ * 長さ4・重複なし・正解をちょうど1つ含み、順番はシャッフル。
+ * 正解と濁点違いだけの読み（がみ に対する かみ）は、この文脈でも正しく見えるので出さない。
+ */
 export function makeReadingChoices(ex: Example, sameGrade: KanjiEntry[], rng: Rng): string[] {
   const correct = answerReading(ex)
+  const correctBase = base(correct)
   const picked: string[] = []
   const seen = new Set<string>([correct])
 
   const take = (candidates: string[]) => {
     for (const r of shuffle(candidates, rng)) {
       if (picked.length >= 3) return
-      if (seen.has(r)) continue
-      // 正解の語幹・活用形（いき/いきる など）は、読めた子ほど迷う紛らわしい選択肢なので出さない
-      if (r.startsWith(correct) || correct.startsWith(r)) continue
+      if (r === '' || seen.has(r)) continue
+      if (base(r) === correctBase) continue
       seen.add(r)
       picked.push(r)
     }
   }
 
   const own = sameGrade.find((e) => e.char === ex.char)
-  const others = sameGrade.filter((e) => e.char !== ex.char).flatMap((e) => e.readings.map(plainReading))
+  const others = sameGrade.filter((e) => e.char !== ex.char).flatMap((e) => e.readings.map(stemReading))
 
-  take(own ? own.readings.map(plainReading) : [])
+  take(own ? own.readings.map(stemReading) : [])
   take(others.filter((r) => r.length === correct.length))
   take(others)
   take(FILLERS)

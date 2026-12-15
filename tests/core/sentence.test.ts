@@ -36,23 +36,23 @@ describe('toDisplayParts', () => {
       { text: 'にのぼる', kind: 'plain' },
     ])
   })
-  it('read: target includes okurigana and the next segment is shortened', () => {
+  it('read: only the kanji is emphasized; okurigana stays plain text', () => {
     const ex: Example = {
       id: 'a1',
-      char: '上',
-      segments: [{ t: '階段を' }, { t: '上', r: 'あ', target: true }, { t: 'がる' }],
-      targetReading: 'あ',
-      okurigana: 'がる',
+      char: '休',
+      segments: [{ t: '少し' }, { t: '休', r: 'やす', target: true }, { t: 'める' }],
+      targetReading: 'やす',
+      okurigana: 'める',
     }
     expect(toDisplayParts(ex, 'read', 1, gradeOf)).toEqual([
-      { text: '階段を', kind: 'plain' },
-      { text: '上がる', kind: 'target' },
-      { text: '', kind: 'plain' },
+      { text: '少し', kind: 'plain' },
+      { text: '休', kind: 'target' },
+      { text: 'める', kind: 'plain' },
     ])
-    const ex2: Example = { ...ex, segments: [{ t: '上', r: 'あ', target: true }, { t: 'がるよ' }] }
+    const ex2: Example = { ...ex, segments: [{ t: '休', r: 'やす', target: true }, { t: 'めるよ' }] }
     expect(toDisplayParts(ex2, 'read', 1, gradeOf)).toEqual([
-      { text: '上がる', kind: 'target' },
-      { text: 'よ', kind: 'plain' },
+      { text: '休', kind: 'target' },
+      { text: 'めるよ', kind: 'plain' },
     ])
   })
   it('write: okurigana example stays （あ）がる', () => {

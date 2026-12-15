@@ -1,8 +1,14 @@
 import type { Example } from './types'
 
-/** 読み問題の正解（読み全体）。例: 上がる → 「あがる」 */
+/** 読み問題の正解（漢字部分のみ・送り仮名は含めない）。例: 休める → 「やす」 */
 export function answerReading(ex: Example): string {
-  return ex.targetReading + (ex.okurigana ?? '')
+  return ex.targetReading
+}
+
+/** マスターの読み「あ.がる」から '.' 以降（送り仮名）を除いた漢字部分「あ」。音読みはそのまま */
+export function stemReading(r: string): string {
+  const i = r.indexOf('.')
+  return i < 0 ? r : r.slice(0, i)
 }
 
 /** マスターの読み「あ.がる」から '.' を除いた形「あがる」 */

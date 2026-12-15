@@ -77,7 +77,7 @@ test('正解すると 〇 せいかい！ が出る', async () => {
   expect(screen.getByText('〇 せいかい！')).toBeInTheDocument()
 })
 
-test('送り仮名つき: 「上がる」を強調し 正解は「あがる」', async () => {
+test('送り仮名つき: 「上」だけを強調し 正解は「あ」', async () => {
   const data: GradeData = {
     grade: 1,
     kanji: [{ char: '上', grade: 1, readings: ['うえ', 'あ.がる', 'のぼ.る'], strokeCount: 3 }],
@@ -93,11 +93,11 @@ test('送り仮名つき: 「上がる」を強調し 正解は「あがる」',
   }
   const { user } = await setup(data)
   await startTest(user)
-  expect(document.querySelector('.sentence-target')!.textContent).toBe('上がる')
-  expect(screen.queryByRole('button', { name: 'あ' })).toBeNull()
-  await user.click(screen.getByRole('button', { name: 'あがる' }))
+  expect(document.querySelector('.sentence-target')!.textContent).toBe('上')
+  expect(screen.queryByRole('button', { name: 'あがる' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'あ' }))
   expect(screen.getByText('〇 せいかい！')).toBeInTheDocument()
-  expect(screen.getByText('せいかいは「あがる」')).toBeInTheDocument()
+  expect(screen.getByText('せいかいは「あ」')).toBeInTheDocument()
 })
 
 test('選択肢を続けてクリックしても1回しか数えない', async () => {

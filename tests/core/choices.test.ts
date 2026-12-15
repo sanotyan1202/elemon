@@ -53,33 +53,34 @@ describe('makeReadingChoices', () => {
     }
   })
 
-  it('送り仮名あり: 正解は「あがる」ちょうど1つで「あ」単独は出ない', () => {
-    const ue: Example = {
-      id: 'u1',
-      char: '上',
-      segments: [{ t: '上', r: 'あ', target: true }, { t: 'がる' }],
-      targetReading: 'あ',
-      okurigana: 'がる',
+  it('休める: 正解は「やす」ちょうど1つ・送り仮名つきの形は出ない', () => {
+    const yasumeru: Example = {
+      id: 'y1',
+      char: '休',
+      segments: [{ t: '休', r: 'やす', target: true }, { t: 'める' }],
+      targetReading: 'やす',
+      okurigana: 'める',
     }
-    const grade = [k('上', ['うえ', 'あ.がる', 'のぼ.る', 'ジョウ']), k('下', ['した', 'さ.がる', 'くだ.る'])]
+    const grade = [k('休', ['やす.む', 'やす.まる', 'やす.める', 'キュウ']), k('下', ['した', 'さ.がる', 'くだ.る', 'カ'])]
     for (let s = 1; s <= 30; s++) {
-      const c = makeReadingChoices(ue, grade, seededRng(s))
-      check(c, 'あがる')
-      expect(c).not.toContain('あ')
+      const c = makeReadingChoices(yasumeru, grade, seededRng(s))
+      check(c, 'やす')
+      expect(c).toContain('キュウ')
       expect(c.every((x) => !x.includes('.'))).toBe(true)
+      for (const bad of ['やすむ', 'やすまる', 'やすめる', 'さがる', 'くだる']) expect(c).not.toContain(bad)
     }
   })
 
-  it('読みに「.」があっても同じ字の別読みは「.」なしで出る', () => {
+  it('同じ漢字の別読みは「.」より前だけで出る', () => {
     const grade = [k('登', ['のぼ.る', 'と']), k('川', ['かわ', 'せん'])]
-    const ex2: Example = { ...ex('登', 'と'), targetReading: 'と' }
     const seen = new Set<string>()
-    for (let s = 1; s <= 20; s++) makeReadingChoices(ex2, grade, seededRng(s)).forEach((x) => seen.add(x))
-    expect(seen.has('のぼる')).toBe(true)
+    for (let s = 1; s <= 20; s++) makeReadingChoices(ex('登', 'と'), grade, seededRng(s)).forEach((x) => seen.add(x))
+    expect(seen.has('のぼ')).toBe(true)
+    expect(seen.has('のぼる')).toBe(false)
     expect(seen.has('のぼ.る')).toBe(false)
   })
 
-  it('同じ漢字の別読みが正解の語尾違い（いき / いきる）なら選択肢に出さない', () => {
+  it('生きる: 正解「い」。別の語幹（い.かす の い）は重複せず、うまれる/はえる等の語幹は出てよい', () => {
     const ikiru: Example = {
       id: 'i1',
       char: '生',
@@ -87,34 +88,47 @@ describe('makeReadingChoices', () => {
       targetReading: 'い',
       okurigana: 'き',
     }
-    const grade = [k('生', ['い.きる', 'い.かす', 'う.まれる', 'セイ']), k('川', ['かわ', 'せん'])]
-    // 「いき」を作る例: 正解 いき、いきる は出ない
-    for (let s = 1; s <= 30; s++) {
+    const grade = [k('生', ['い.きる', 'い.かす', 'う.まれる', 'は.える', 'セイ', 'ショウ']), k('川', ['かわ', 'せん'])]
+    const seen = new Set<string>()
+    for (let s = 1; s <= 40; s++) {
       const c = makeReadingChoices(ikiru, grade, seededRng(s))
-      check(c, 'いき')
-      expect(c).not.toContain('いきる')
+      check(c, 'い')
+      c.forEach((x) => seen.add(x))
     }
+    expect(seen.has('う')).toBe(true)
+    expect(seen.has('は')).toBe(true)
   })
 
-  it('他の漢字の読みでも正解と前方一致するものは出さない', () => {
+  it('前方一致する読み（や / やま）も正解と別物なら出してよい', () => {
     const grade = [k('山', ['やま']), k('矢', ['や']), k('谷', ['やまと']), k('川', ['かわ']), k('日', ['ひ']), k('月', ['つき'])]
-    for (let s = 1; s <= 30; s++) {
+    const seen = new Set<string>()
+    for (let s = 1; s <= 40; s++) {
       const c = makeReadingChoices(ex('山', 'やま'), grade, seededRng(s))
       check(c, 'やま')
-      expect(c).not.toContain('や')
-      expect(c).not.toContain('やまと')
+      c.forEach((x) => seen.add(x))
+    }
+    expect(seen.has('や')).toBe(true)
+  })
+
+  it('音変化（がみ）: 正解はそのまま、濁点違いの「かみ」は出さない', () => {
+    const tegami: Example = {
+      id: 't1',
+      char: '紙',
+      segments: [{ t: '手' }, { t: '紙', r: 'がみ', target: true }],
+      targetReading: 'がみ',
+    }
+    const grade = [k('紙', ['かみ', 'シ']), k('糸', ['いと', 'シ']), k('川', ['かわ', 'せん']), k('日', ['ひ', 'にち'])]
+    for (let s = 1; s <= 40; s++) {
+      const c = makeReadingChoices(tegami, grade, seededRng(s))
+      check(c, 'がみ')
+      expect(c).not.toContain('かみ')
     }
   })
 
-  it('前方一致を除いてもフィラーで4つそろう', () => {
+  it('候補が足りなくてもフィラーで4つそろう', () => {
     const grade = [k('生', ['い.きる', 'い.かす'])]
-    const ikiru: Example = { ...ex('生', 'い'), segments: [{ t: '生', r: 'いき', target: true }], targetReading: 'いき' }
-    for (let s = 1; s <= 30; s++) {
-      const c = makeReadingChoices(ikiru, grade, seededRng(s))
-      check(c, 'いき')
-      expect(c).not.toContain('いきる')
-      expect(c).not.toContain('い')
-    }
+    const ikiru: Example = { ...ex('生', 'い'), okurigana: 'きる' }
+    for (let s = 1; s <= 30; s++) check(makeReadingChoices(ikiru, grade, seededRng(s)), 'い')
   })
 
   it('同じシードなら同じ結果', () => {
