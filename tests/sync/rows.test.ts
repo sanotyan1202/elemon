@@ -155,6 +155,16 @@ describe('mergeRow', () => {
     expect(mergeRow('profiles', local, empty)).toEqual(local)
   })
 
+  it('profiles: companion and sound with no update time on both sides (old rows) prefer the server', () => {
+    const local: ProfileRow = { starter: 's', starter_at: 1, companion: 'a', companion_at: 0, sound: { bgmOn: true, seOn: true, bgmVolume: 1, seVolume: 1 }, sound_at: null }
+    const remote: ProfileRow = { starter: 's', starter_at: 1, companion: 'b', companion_at: 0, sound: { bgmOn: false, seOn: false, bgmVolume: 0, seVolume: 0 }, sound_at: 0 }
+    const merged = mergeRow('profiles', local, remote)
+    expect(merged.companion).toBe('b')
+    expect(merged.sound).toEqual(remote.sound)
+    // 同じ（0 でない）日時なら今までどおり端末
+    expect(mergeRow('profiles', { ...local, companion_at: 5 }, { ...remote, companion_at: 5 }).companion).toBe('a')
+  })
+
   it('a missing side yields the other (normalized)', () => {
     const c: CreatureRow = { id: 'x', exp: 1, count: 1, first_caught_at: 1 }
     expect(mergeRow('creatures', undefined, { ...c, user_id: 'u' } as CreatureRow)).toEqual(c)

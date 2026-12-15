@@ -7,10 +7,15 @@ import { memoByGrade } from './core/memoByGrade'
 import { loadStages } from './core/stages'
 import { loadStrokes } from './core/strokes'
 import { openStore } from './storage/db'
+import type { AccountServices } from './sync/auth'
+import { createSupabaseServices } from './sync/supabase'
+import { AccountProvider, RequireAccount } from './ui/AccountContext'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
 import { useMonster } from './ui/useMonster'
 import BossTest from './ui/screens/BossTest'
 import ChooseMonster from './ui/screens/ChooseMonster'
+import ConfigMissing from './ui/screens/ConfigMissing'
+import { PrivacyPolicy, Terms } from './ui/screens/Policy'
 import Credits from './ui/screens/Credits'
 import Home from './ui/screens/Home'
 import MonsterScreen from './ui/screens/MonsterScreen'
@@ -23,7 +28,14 @@ import StageTest from './ui/screens/StageTest'
 import Zukan from './ui/screens/Zukan'
 import ZukanDetail from './ui/screens/ZukanDetail'
 
-async function buildContext(): Promise<AppContextValue> {
+/** 本物のログインとサーバー。1つだけ作る（StrictMode で2回作ると ?code= の交換が2回走るため） */
+let realServices: AccountServices | null | undefined
+function getRealServices(): AccountServices | null {
+  if (realServices === undefined) realServices = createSupabaseServices()
+  return realServices
+}
+
+async function buildContext(account: AccountServices): Promise<AppContextValue> {
   const [store, gradeMap, availableGrades, art, stages] = await Promise.all([
     openStore(),
     loadGradeMap(),
@@ -41,6 +53,7 @@ async function buildContext(): Promise<AppContextValue> {
     availableGrades,
     rng: Math.random,
     sound: createSoundEngine(),
+    account,
   }
 }
 
@@ -93,35 +106,13 @@ function RequireMonster() {
   return <Outlet />
 }
 
-export default function App({ context }: { context?: AppContextValue }) {
-  const [built, setBuilt] = useState<AppContextValue | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    if (context) return
-    let cancelled = false
-    buildContext().then(
-      (c) => {
-        if (!cancelled) setBuilt(c)
-      },
-      () => {
-        if (!cancelled) setFailed(true)
-      },
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [context])
-
-  const value = context ?? built
-  if (failed) return <p className="screen">よみこめなかったよ。もういちど ひらいてね</p>
-  if (!value) return <p className="screen">よみこみちゅう…</p>
-
+function AppRoutes() {
   return (
-    <AppContext.Provider value={value}>
-      <SoundBridge />
-      <HashRouter>
-        <Routes>
+    <HashRouter>
+      <Routes>
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route element={<RequireAccount />}>
           <Route path="/choose" element={<ChooseMonster />} />
           <Route path="/credits" element={<Credits />} />
           <Route element={<RequireMonster />}>
@@ -139,8 +130,52 @@ export default function App({ context }: { context?: AppContextValue }) {
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<main className="screen"><p>ページが ないよ</p><Link to="/">ホームへ</Link></main>} />
           </Route>
-        </Routes>
-      </HashRouter>
+        </Route>
+      </Routes>
+    </HashRouter>
+  )
+}
+
+/**
+ * context を渡さなければ本物（IndexedDB・Supabase のログイン必須）で動く。
+ * テストは context を渡す。context.account があればログイン必須、なければログインなしで動く。
+ */
+export default function App({ context }: { context?: AppContextValue }) {
+  const [services] = useState(() => (context ? undefined : getRealServices()))
+  const [built, setBuilt] = useState<AppContextValue | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    if (context || !services) return
+    let cancelled = false
+    buildContext(services).then(
+      (c) => {
+        if (!cancelled) setBuilt(c)
+      },
+      () => {
+        if (!cancelled) setFailed(true)
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [context, services])
+
+  if (!context && !services) return <ConfigMissing />
+  const value = context ?? built
+  if (failed) return <p className="screen">よみこめなかったよ。もういちど ひらいてね</p>
+  if (!value) return <p className="screen">よみこみちゅう…</p>
+
+  return (
+    <AppContext.Provider value={value}>
+      <SoundBridge />
+      {value.account ? (
+        <AccountProvider services={value.account}>
+          <AppRoutes />
+        </AccountProvider>
+      ) : (
+        <AppRoutes />
+      )}
     </AppContext.Provider>
   )
 }

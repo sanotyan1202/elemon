@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStore } from '../../src/storage/db'
-import { backoffDelay, createSync, type Remote } from '../../src/sync/sync'
+import { backoffDelay, createSync, RemoteError, type Remote } from '../../src/sync/sync'
 import { createMemoryRemote } from '../../src/sync/memoryRemote'
 
 function setup(opts: { online?: boolean } = {}) {
@@ -120,6 +120,47 @@ describe('flush', () => {
     const [a, b] = await Promise.all([sync.flush(), sync.flush()])
     expect(a).toEqual(b)
     expect(remote.upserts).toHaveLength(1)
+  })
+
+  it('a permanent error retries the batch row by row and sets the bad row aside so later rows still go', async () => {
+    const { store, remote, sync } = setup()
+    for (const q of ['q1', 'q2', 'q3']) await store.recordAnswer(q, '日', 'read', true, 1)
+    await store.catchCreature('x', 0, 2)
+    remote.reject('question_stats', 'q2')
+    const r = await sync.flush()
+    expect(r).toMatchObject({ ok: true, pending: 0, rejected: 1 })
+    expect(remote.rows('question_stats').map((s) => s.id).sort()).toEqual(['q1', 'q3'])
+    expect(remote.rows('creatures')).toHaveLength(1)
+    expect(await store.deadLetters()).toMatchObject([{ table: 'question_stats', key: 'q2' }])
+    expect(sync.retryDelay()).toBe(0)
+  })
+
+  it('a temporary error while retrying row by row keeps the rest for later', async () => {
+    const { store, remote, sync } = setup()
+    for (const q of ['q1', 'q2', 'q3']) await store.recordAnswer(q, '日', 'read', true, 1)
+    remote.reject('question_stats', 'q1')
+    // まとめて送る1回目は q1 で permanent。1行ずつの2回目（q1）も permanent、3回目（q2）で一時的な失敗
+    let calls = 0
+    remote.onBeforeUpsert = () => {
+      if (++calls === 3) throw new RemoteError('temporary', 'network')
+    }
+    const r = await sync.flush()
+    expect(r).toMatchObject({ ok: false, rejected: 1 })
+    expect((await store.outboxEntries()).map((e) => e.key)).toEqual(['q2', 'q3'])
+    expect(sync.retryDelay()).toBeGreaterThan(0)
+  })
+
+  it('a forced flush asked during a normal flush runs after it instead of being dropped', async () => {
+    const { store, remote, sync } = setup()
+    await store.recordAnswer('q1', '日', 'read', true, 1)
+    remote.failNext('question_stats')
+    await sync.flush() // 失敗して待ち時間に入る
+    // 待ち時間中のふつうの flush（何も送らずに終わる）の最中に、force を頼む
+    const normal = sync.flush()
+    const forced = sync.flush({ force: true })
+    expect(await normal).toMatchObject({ ok: false, sent: 0 })
+    expect(await forced).toMatchObject({ ok: true, sent: 1, pending: 0 })
+    expect(remote.rows('question_stats')).toHaveLength(1)
   })
 
   it('coalesced repeated updates are sent as one row', async () => {

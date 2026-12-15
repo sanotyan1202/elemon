@@ -203,13 +203,17 @@ const earliest = (a: number | null, b: number | null) => (a === null ? b : b ===
 /** b が a より新しければ true（null は一番古い） */
 const newer = (b: number | null, a: number | null) => (b ?? -Infinity) > (a ?? -Infinity)
 
+/** どちらも更新日時がない（0 か null） */
+const bothUnknown = (a: number | null, b: number | null) => !a && !b
+
 function mergeProfile(l: ProfileRow, r: ProfileRow): ProfileRow {
   // starter: 先に決まっていたほう（決まっていない側は負け。同時なら端末）
   const takeRemoteStarter =
     r.starter !== null && (l.starter === null || (r.starter_at ?? Infinity) < (l.starter_at ?? Infinity))
-  // companion・sound: 更新日時が新しいほう（同じなら端末）
-  const takeRemoteCompanion = r.companion !== null && (l.companion === null || newer(r.companion_at, l.companion_at))
-  const takeRemoteSound = r.sound !== null && (l.sound === null || newer(r.sound_at, l.sound_at))
+  // companion・sound: 更新日時が新しいほう（同じなら端末。ただし両方とも日時なし＝古い行ならサーバー）
+  const takeRemoteCompanion =
+    r.companion !== null && (l.companion === null || newer(r.companion_at, l.companion_at) || bothUnknown(r.companion_at, l.companion_at))
+  const takeRemoteSound = r.sound !== null && (l.sound === null || newer(r.sound_at, l.sound_at) || bothUnknown(r.sound_at, l.sound_at))
   return {
     starter: takeRemoteStarter ? r.starter : l.starter,
     starter_at: takeRemoteStarter ? r.starter_at : l.starter_at,

@@ -122,6 +122,48 @@ describe.each([
     expect(await store.outboxCount()).toBe(0)
     expect(await store.getSound()).toMatchObject({ bgmOn: true })
   })
+
+  it('wipeLocal({onlyIfOutboxEmpty}) keeps everything while rows wait to be sent', async () => {
+    const store = await make()
+    await store.chooseMonster('suzaku', 1)
+    const r = await store.wipeLocal({ onlyIfOutboxEmpty: true })
+    expect(r).toEqual({ wiped: false, outbox: 2, deadLetters: 0 })
+    expect(await store.getMonster()).not.toBeNull()
+    expect(await store.outboxCount()).toBe(2)
+
+    await store.removeOutbox((await store.outboxEntries()).map((e) => e.seq))
+    expect(await store.wipeLocal({ onlyIfOutboxEmpty: true })).toEqual({ wiped: true, outbox: 0, deadLetters: 0 })
+    expect(await store.getMonster()).toBeNull()
+  })
+
+  it('moves rejected rows to the dead letters; wipe needs discardDeadLetters for them', async () => {
+    const store = await make()
+    await store.recordAnswer('q1', '日', 'read', true, 1)
+    await store.recordAnswer('q2', '日', 'read', true, 1)
+    const [first] = await store.outboxEntries()
+    await store.moveToDeadLetter([first.seq], 'check violation')
+    expect((await store.outboxEntries()).map((e) => e.key)).toEqual(['q2'])
+    expect(await store.deadLetterCount()).toBe(1)
+    expect(await store.deadLetters()).toMatchObject([{ table: 'question_stats', key: 'q1', error: 'check violation' }])
+
+    await store.removeOutbox((await store.outboxEntries()).map((e) => e.seq))
+    expect(await store.wipeLocal({ onlyIfOutboxEmpty: true })).toEqual({ wiped: false, outbox: 0, deadLetters: 1 })
+    expect(await store.allStats()).toHaveLength(2)
+    expect(await store.wipeLocal({ onlyIfOutboxEmpty: true, discardDeadLetters: true })).toMatchObject({ wiped: true })
+    expect(await store.allStats()).toHaveLength(0)
+    expect(await store.deadLetterCount()).toBe(0)
+  })
+
+  it('remembers the owner of the local records until wiped', async () => {
+    const store = await make()
+    expect(await store.getOwner()).toBeNull()
+    await store.setOwner('user-1')
+    expect(await store.getOwner()).toBe('user-1')
+    expect(await store.outboxCount()).toBe(0)
+    expect((await store.localPresence()).hasAny).toBe(false)
+    await store.wipeLocal()
+    expect(await store.getOwner()).toBeNull()
+  })
 })
 
 describe.each([

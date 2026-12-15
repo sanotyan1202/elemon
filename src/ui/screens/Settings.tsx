@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DEFAULT_SOUND, type SoundSettings } from '../../storage/db'
+import { useAccount } from '../AccountContext'
 import { useApp } from '../AppContext'
 import { useMonster } from '../useMonster'
 
@@ -10,6 +11,7 @@ const CONFIRM_GUARD_MS = 400
 
 export default function Settings() {
   const { store, sound } = useApp()
+  const account = useAccount()
   const { reload } = useMonster()
   const navigate = useNavigate()
   const [settings, setSettings] = useState<SoundSettings>(DEFAULT_SOUND)
@@ -117,45 +119,162 @@ export default function Settings() {
         </div>
       </section>
 
-      <section>
-        <h2>きろく</h2>
-        {failed && <p role="alert">けせなかったよ。もういちど ためしてね</p>}
-        {step === 'idle' && (
-          <button type="button" className="btn danger" onClick={() => goStep('first')}>
-            きろくを ぜんぶ けす
-          </button>
-        )}
-        {step === 'first' && (
-          <div role="alertdialog" aria-label="かくにん">
-            <p>ほんとうに けす？ モンスターも きえるよ</p>
-            <button type="button" className="btn" onClick={() => setStep('idle')}>やめる</button>
-            <button
-              type="button"
-              className="btn danger"
-              onClick={() => {
-                if (confirmed()) goStep('last')
-              }}
-            >
-              けす
+      {account ? (
+        <AccountSection />
+      ) : (
+        // ログインなしで動いているとき（テストなど）だけ。ログイン中はサーバーから戻ってくるので出さない
+        <section>
+          <h2>きろく</h2>
+          {failed && <p role="alert">けせなかったよ。もういちど ためしてね</p>}
+          {step === 'idle' && (
+            <button type="button" className="btn danger" onClick={() => goStep('first')}>
+              きろくを ぜんぶ けす
             </button>
-          </div>
-        )}
-        {step === 'last' && (
-          <div role="alertdialog" aria-label="さいごの かくにん">
-            <p>さいごの かくにん</p>
-            <button
-              type="button"
-              className="btn danger"
-              onClick={() => {
-                if (confirmed()) erase()
-              }}
-            >
-              ぜんぶ けす
-            </button>
-            <button type="button" className="btn" onClick={() => setStep('idle')}>やめる</button>
-          </div>
-        )}
-      </section>
+          )}
+          {step === 'first' && (
+            <div role="alertdialog" aria-label="かくにん">
+              <p>ほんとうに けす？ モンスターも きえるよ</p>
+              <button type="button" className="btn" onClick={() => setStep('idle')}>やめる</button>
+              <button
+                type="button"
+                className="btn danger"
+                onClick={() => {
+                  if (confirmed()) goStep('last')
+                }}
+              >
+                けす
+              </button>
+            </div>
+          )}
+          {step === 'last' && (
+            <div role="alertdialog" aria-label="さいごの かくにん">
+              <p>さいごの かくにん</p>
+              <button
+                type="button"
+                className="btn danger"
+                onClick={() => {
+                  if (confirmed()) erase()
+                }}
+              >
+                ぜんぶ けす
+              </button>
+              <button type="button" className="btn" onClick={() => setStep('idle')}>やめる</button>
+            </div>
+          )}
+        </section>
+      )}
     </main>
+  )
+}
+
+type LogoutState = 'idle' | 'busy' | 'offline' | 'dead-letter' | 'error'
+
+/** ログイン中: アカウント（メール・ログアウト・アカウントを けす） */
+function AccountSection() {
+  const account = useAccount()!
+  const { sound } = useApp()
+  const navigate = useNavigate()
+  const [logout, setLogout] = useState<LogoutState>('idle')
+  const [deadLetters, setDeadLetters] = useState(0)
+  const [step, setStep] = useState<ResetStep>('idle')
+  const [deleting, setDeleting] = useState(false)
+  const [deleteFailed, setDeleteFailed] = useState(false)
+  const shownAt = useRef(0)
+  const goStep = (next: ResetStep) => {
+    shownAt.current = Date.now()
+    setStep(next)
+  }
+  const confirmed = () => Date.now() - shownAt.current >= CONFIRM_GUARD_MS
+  const email = account.phase.name === 'ready' ? account.phase.user.email : null
+
+  const doLogout = async (discardDeadLetters = false) => {
+    setLogout('busy')
+    try {
+      const r = await account.logout({ discardDeadLetters })
+      if (r === 'done') {
+        sound.apply(DEFAULT_SOUND)
+        navigate('/', { replace: true })
+        return
+      }
+      if (r === 'dead-letter') setDeadLetters(await account.deadLetterCount())
+      setLogout(r)
+    } catch (e) {
+      console.warn('logout failed', e)
+      setLogout('error')
+    }
+  }
+
+  const doDelete = async () => {
+    setDeleting(true)
+    setDeleteFailed(false)
+    try {
+      await account.deleteAccount()
+      sound.apply(DEFAULT_SOUND)
+      navigate('/', { replace: true })
+    } catch (e) {
+      console.warn('delete account failed', e)
+      setDeleteFailed(true)
+      setDeleting(false)
+      setStep('idle')
+    }
+  }
+
+  return (
+    <section className="account">
+      <h2>アカウント</h2>
+      {email && <p className="account-email">{email}</p>}
+
+      {logout === 'offline' && <p role="alert">ネットに つながってから ログアウトしてね</p>}
+      {logout === 'error' && <p role="alert">ログアウト できなかったよ。もういちど ためしてね</p>}
+      {logout === 'dead-letter' && (
+        <div role="alert">
+          <p>サーバーに おくれない きろくが {deadLetters}こ あるよ。ログアウト すると その きろくは きえるよ</p>
+          <button type="button" className="btn danger" onClick={() => doLogout(true)}>
+            おくれない きろくを すてて ログアウト
+          </button>
+        </div>
+      )}
+      <button type="button" className="btn" disabled={logout === 'busy' || deleting} onClick={() => doLogout()}>
+        {logout === 'busy' ? 'おくって いるよ…' : 'ログアウト'}
+      </button>
+
+      {deleteFailed && <p role="alert">けせなかったよ。ネットに つながって いるか たしかめてね</p>}
+      {step === 'idle' && (
+        <button type="button" className="btn danger" disabled={deleting || logout === 'busy'} onClick={() => goStep('first')}>
+          アカウントを けす
+        </button>
+      )}
+      {step === 'first' && (
+        <div role="alertdialog" aria-label="かくにん">
+          <p>ほんとうに けす？ サーバーの きろくも モンスターも ぜんぶ きえて、もとに もどせないよ</p>
+          <button type="button" className="btn" onClick={() => setStep('idle')}>やめる</button>
+          <button
+            type="button"
+            className="btn danger"
+            onClick={() => {
+              if (confirmed()) goStep('last')
+            }}
+          >
+            けす
+          </button>
+        </div>
+      )}
+      {step === 'last' && (
+        <div role="alertdialog" aria-label="さいごの かくにん">
+          <p>さいごの かくにん</p>
+          <button
+            type="button"
+            className="btn danger"
+            disabled={deleting}
+            onClick={() => {
+              if (confirmed()) doDelete()
+            }}
+          >
+            アカウントを ぜんぶ けす
+          </button>
+          <button type="button" className="btn" disabled={deleting} onClick={() => setStep('idle')}>やめる</button>
+        </div>
+      )}
+    </section>
   )
 }

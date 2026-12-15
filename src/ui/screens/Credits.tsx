@@ -68,6 +68,20 @@ export default function Credits() {
         <h2>例文</h2>
         <p>例文は AI が書き、AI が確認しました。人の目による確認はしていません。</p>
       </section>
+
+      <section>
+        <h2>きろくと プライバシー</h2>
+        <p>
+          あそびの きろくは、この たんまつと サーバー（Supabase）に ほぞんします。ほぞんするのは、ログインに つかう
+          Google の メールアドレスと ID、あそびの きろく（モンスター・ステージ・こたえ・テスト・おとの せってい）だけです。
+        </p>
+        <p>けしたい ときは「せってい」の「アカウントを けす」から、サーバーの きろくごと けせます。</p>
+        <p>
+          <Link to="/privacy">プライバシーポリシー</Link>
+          <span aria-hidden="true"> ・ </span>
+          <Link to="/terms">りようきやく</Link>
+        </p>
+      </section>
     </main>
   )
 }

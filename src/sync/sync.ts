@@ -1,9 +1,26 @@
 import type { OutboxEntry, Store } from '../storage/db'
 import { TABLES, type RowOf, type TableName } from './rows'
 
+/**
+ * サーバーのエラー。
+ * - temporary: ネットが切れた・サーバーの 5xx・ログインの期限切れなど。待ってから同じ行を送りなおす
+ * - permanent: 制約違反・型ちがいなど、送りなおしても通らない。1行ずつ送りなおし、通らない行は脇に置く
+ * RemoteError でないエラーは temporary とみなす
+ */
+export class RemoteError extends Error {
+  readonly kind: 'temporary' | 'permanent'
+  constructor(kind: 'temporary' | 'permanent', message: string) {
+    super(message)
+    this.name = 'RemoteError'
+    this.kind = kind
+  }
+}
+
+const isPermanent = (e: unknown) => e instanceof RemoteError && e.kind === 'permanent'
+
 /** サーバーの差し替え口。本物は supabase-js（user_id を付けて upsert する）、テストはメモリのにせもの */
 export interface Remote {
-  /** 主キー（user_id, id）で upsert する */
+  /** 主キー（user_id, id）で upsert する。失敗は RemoteError で投げる */
   upsert<T extends TableName>(table: T, rows: RowOf[T][]): Promise<void>
   /** 自分の行をすべて読む（RLS で自分の行だけ） */
   selectAll<T extends TableName>(table: T): Promise<unknown[]>
@@ -16,6 +33,8 @@ export interface FlushResult {
   sent: number
   /** まだ送る待ちの行の数 */
   pending: number
+  /** サーバーが受けつけず、送れない行の置き場に移した数 */
+  rejected: number
 }
 
 export interface Sync {
@@ -65,37 +84,81 @@ export function createSync(opts: {
   let failures = 0
   let nextAttemptAt = 0
   let running: Promise<FlushResult> | null = null
+  let forcedAfter: Promise<FlushResult> | null = null
 
   const retryDelay = () => backoffDelay(failures, opts.baseDelayMs, opts.maxDelayMs)
 
   async function run(force: boolean): Promise<FlushResult> {
     let sent = 0
-    if (!online() || (!force && now() < nextAttemptAt)) return { ok: false, sent, pending: await store.outboxCount() }
-    for (let round = 0; round < MAX_ROUNDS; round++) {
-      const entries = await store.outboxEntries()
-      if (entries.length === 0) break
-      for (const batch of batches(entries)) {
-        try {
-          await remote.upsert(batch[0].table, batch.map((e) => e.row) as RowOf[TableName][])
-        } catch (e) {
-          // 送れなかった分（とそのあと）は列に残す
-          failures++
-          nextAttemptAt = now() + retryDelay()
-          console.warn('sync: upsert failed; will retry', e)
-          return { ok: false, sent, pending: await store.outboxCount() }
-        }
-        await store.removeOutbox(batch.map((e) => e.seq))
-        sent += batch.length
+    let rejected = 0
+    if (!online() || (!force && now() < nextAttemptAt)) return { ok: false, sent, rejected, pending: await store.outboxCount() }
+
+    const upsert = (entries: OutboxEntry[]) => remote.upsert(entries[0].table, entries.map((e) => e.row) as RowOf[TableName][])
+    const done = async (entries: OutboxEntry[]) => {
+      await store.removeOutbox(entries.map((e) => e.seq))
+      sent += entries.length
+    }
+    const setAside = async (entry: OutboxEntry, e: unknown) => {
+      console.warn('sync: the server rejected a row; setting it aside', entry.table, entry.key, e)
+      await store.moveToDeadLetter([entry.seq], e instanceof Error ? e.message : String(e))
+      rejected++
+    }
+    /** 1まとまりを送る。一時的な失敗は投げる（そこで止めて、残りは列に残す） */
+    const sendBatch = async (batch: OutboxEntry[]): Promise<void> => {
+      try {
+        await upsert(batch)
+        await done(batch)
+        return
+      } catch (e) {
+        if (!isPermanent(e)) throw e
+        if (batch.length === 1) return setAside(batch[0], e)
       }
+      // なおせない失敗: どの行が悪いか分からないので1行ずつ送りなおす
+      for (const entry of batch) {
+        try {
+          await upsert([entry])
+          await done([entry])
+        } catch (e) {
+          if (!isPermanent(e)) throw e
+          await setAside(entry, e)
+        }
+      }
+    }
+
+    try {
+      for (let round = 0; round < MAX_ROUNDS; round++) {
+        const entries = await store.outboxEntries()
+        if (entries.length === 0) break
+        for (const batch of batches(entries)) await sendBatch(batch)
+      }
+    } catch (e) {
+      // 送れなかった分（とそのあと）は列に残す
+      failures++
+      nextAttemptAt = now() + retryDelay()
+      console.warn('sync: upsert failed; will retry', e)
+      return { ok: false, sent, rejected, pending: await store.outboxCount() }
     }
     failures = 0
     nextAttemptAt = 0
     const pending = await store.outboxCount()
-    return { ok: pending === 0, sent, pending }
+    return { ok: pending === 0, sent, rejected, pending }
   }
 
   function flush(o: { force?: boolean } = {}): Promise<FlushResult> {
-    if (!running) running = run(!!o.force).finally(() => (running = null))
+    if (running) {
+      if (!o.force) return running
+      // 走っているのが待ち時間で何もしなかった回かもしれないので、force はそのあとにもう1回走らせる（捨てない）
+      if (!forcedAfter) {
+        forcedAfter = running
+          .catch(() => undefined)
+          .then(() => {
+            forcedAfter = null
+            return flush({ force: true })
+          })
+      }
+      return forcedAfter
+    }
+    running = run(!!o.force).finally(() => (running = null))
     return running
   }
 

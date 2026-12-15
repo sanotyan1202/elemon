@@ -85,6 +85,32 @@ export interface OutboxEntry {
   at: number
 }
 
+/** サーバーが受けつけなかった（なおしても送れない）行。後ろの行が止まらないよう、送る待ちから外して置いておく */
+export interface DeadLetter {
+  id?: number
+  table: TableName
+  key: string
+  row: AnyRow
+  at: number
+  /** 失敗の理由（サーバーのエラー） */
+  error: string
+}
+
+export interface WipeOptions {
+  /** 送る待ち（と送れない行）が残っていれば消さない。確かめと消すのは1つの tx の中 */
+  onlyIfOutboxEmpty?: boolean
+  /** onlyIfOutboxEmpty のとき、送れない行（dead letter）だけなら捨てて消してよい */
+  discardDeadLetters?: boolean
+}
+
+export interface WipeResult {
+  wiped: boolean
+  /** 確かめたときの送る待ちの数 */
+  outbox: number
+  /** 確かめたときの送れない行の数 */
+  deadLetters: number
+}
+
 /** 端末にある記録（最初のログインで「うつす？」を聞くかどうか） */
 export interface LocalPresence {
   hasAny: boolean
@@ -155,18 +181,29 @@ export interface Store {
   outboxCount(): Promise<number>
   /** サーバーの行（ある表の全部）を端末の記録と合わせる。合わせた結果がサーバーとちがう行は送る待ちに積む */
   mergeRemote<T extends TableName>(table: T, rows: readonly unknown[]): Promise<void>
-  /** ログアウト用: 端末の記録と送る待ちをすべて消す */
-  wipeLocal(): Promise<void>
+  /**
+   * ログアウト用: 端末の記録・送る待ち・送れない行・持ち主をすべて消す。
+   * onlyIfOutboxEmpty なら、送る待ちが空か（と送れない行がないか）を同じ tx の中で確かめてから消す
+   */
+  wipeLocal(opts?: WipeOptions): Promise<WipeResult>
   localPresence(): Promise<LocalPresence>
+  /** サーバーが受けつけなかった行を、送る待ちから送れない行の置き場へ移す */
+  moveToDeadLetter(seqs: number[], error: string): Promise<void>
+  deadLetters(): Promise<DeadLetter[]>
+  deadLetterCount(): Promise<number>
+  /** この端末の記録の持ち主（ログインしたユーザーの id）。まだなければ null */
+  getOwner(): Promise<string | null>
+  setOwner(userId: string): Promise<void>
 }
 
-type ProfileKey = 'monster' | 'sound' | 'companion'
+type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner'
 
 /** profile 表の行の中身（companion・sound の updatedAt は同期の「新しいほう」に使う。古い行には無い） */
 interface ProfileValues {
   monster: MonsterProfile
   companion: { id: string; updatedAt?: number }
   sound: SoundSettings & { updatedAt?: number }
+  owner: { id: string }
 }
 
 interface KV<T> {
@@ -194,7 +231,13 @@ interface Backend {
     remove(seqs: number[]): Promise<void>
     count(): Promise<number>
   }
-  clearAll(): Promise<void>
+  deadletter: {
+    add(e: Omit<DeadLetter, 'id'>): Promise<void>
+    all(): Promise<DeadLetter[]>
+    count(): Promise<number>
+  }
+  /** すべての表を空にする（tx の中で呼ぶ） */
+  clear(): Promise<void>
   /** 読み→更新→書き（と送る待ちへの積みこみ）を不可分に行う。入れ子にしない */
   tx<R>(fn: () => Promise<R>): Promise<R>
 }
@@ -409,7 +452,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
         await enqueueProfile()
       })
     },
-    resetAll: () => b.clearAll(),
+    resetAll: () => b.tx(() => b.clear()),
     async getStats(ids) {
       const found = await b.stats.bulkGet(ids)
       const map = new Map<string, QuestionStat>()
@@ -440,7 +483,28 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     removeOutbox: (seqs) => b.outbox.remove(seqs),
     outboxCount: () => b.outbox.count(),
     mergeRemote: (table, rows) => b.tx(() => mergeTable(table, rows)),
-    wipeLocal: () => b.clearAll(),
+    wipeLocal: (opts = {}) =>
+      b.tx(async () => {
+        const [outbox, deadLetters] = await Promise.all([b.outbox.count(), b.deadletter.count()])
+        const blocked = opts.onlyIfOutboxEmpty && (outbox > 0 || (deadLetters > 0 && !opts.discardDeadLetters))
+        if (!blocked) await b.clear()
+        return { wiped: !blocked, outbox, deadLetters }
+      }),
+    moveToDeadLetter: (seqs, error) =>
+      b.tx(async () => {
+        const pick = new Set(seqs)
+        const entries = (await b.outbox.all()).filter((e) => pick.has(e.seq))
+        for (const e of entries) await b.deadletter.add({ table: e.table, key: e.key, row: e.row, at: e.at, error })
+        await b.outbox.remove(entries.map((e) => e.seq))
+      }),
+    deadLetters: () => b.deadletter.all(),
+    deadLetterCount: () => b.deadletter.count(),
+    async getOwner() {
+      return (await b.profile.get('owner'))?.id ?? null
+    },
+    async setOwner(userId) {
+      await b.tx(() => b.profile.put('owner', { id: userId }))
+    },
     async localPresence() {
       const [monster, creatures, stages, stats, tests] = await Promise.all([
         b.profile.get('monster'),
@@ -476,6 +540,8 @@ function memoryBackend(): Backend {
   const tests: TestRecord[] = []
   const profile = new Map<ProfileKey, unknown>()
   let outbox: OutboxEntry[] = []
+  const deadletter: DeadLetter[] = []
+  let nextDeadId = 1
   let nextTestId = 1
   let nextSeq = 1
   // tx を1つずつ順に走らせる（読み→書きの間に別の更新が割りこまないように）
@@ -509,13 +575,21 @@ function memoryBackend(): Backend {
       },
       count: async () => outbox.length,
     },
-    async clearAll() {
+    deadletter: {
+      add: async (e) => {
+        deadletter.push({ ...e, id: nextDeadId++ })
+      },
+      all: async () => deadletter.slice(),
+      count: async () => deadletter.length,
+    },
+    async clear() {
       stats.map.clear()
       stages.map.clear()
       creatures.map.clear()
       tests.length = 0
       profile.clear()
       outbox = []
+      deadletter.length = 0
     },
     tx<R>(fn: () => Promise<R>) {
       const run = chain.then(fn, fn)
@@ -532,6 +606,7 @@ type KanzyDb = Dexie & {
   stageProgress: EntityTable<StageProgress, 'id'>
   creatures: EntityTable<CreatureRecord, 'id'>
   outbox: EntityTable<OutboxEntry, 'seq'>
+  deadletter: EntityTable<DeadLetter, 'id'>
 }
 
 /** テスト用: IndexedDB を使わないメモリだけのストア */
@@ -554,7 +629,7 @@ function dexieKV<T extends { id: string }>(table: EntityTable<T, 'id'>): KV<T> {
 }
 
 function dexieBackend(db: KanzyDb): Backend {
-  const all = [db.stats, db.tests, db.profile, db.stageProgress, db.creatures, db.outbox]
+  const all = [db.stats, db.tests, db.profile, db.stageProgress, db.creatures, db.outbox, db.deadletter]
   return {
     stats: dexieKV<QuestionStat>(db.stats),
     stages: dexieKV<StageProgress>(db.stageProgress),
@@ -588,10 +663,16 @@ function dexieBackend(db: KanzyDb): Backend {
       },
       count: () => db.outbox.count(),
     },
-    clearAll: () =>
-      db.transaction('rw', all, async () => {
-        await Promise.all(all.map((t) => t.clear()))
-      }),
+    deadletter: {
+      async add(e) {
+        await db.deadletter.add(e as DeadLetter)
+      },
+      all: () => db.deadletter.toArray(),
+      count: () => db.deadletter.count(),
+    },
+    async clear() {
+      await Promise.all(all.map((t) => t.clear()))
+    },
     tx: (fn) => db.transaction('rw', all, fn),
   }
 }
@@ -635,6 +716,16 @@ export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Pr
             if (!r.uid) r.uid = newUid()
           })
       })
+    // サーバーが受けつけなかった行の置き場
+    db.version(6).stores({
+      stats: 'id, char',
+      tests: '++id, at, uid',
+      profile: 'key',
+      stageProgress: 'id',
+      creatures: 'id',
+      outbox: '++seq, [table+key]',
+      deadletter: '++id',
+    })
     // open() が応答しない環境でアプリが固まらないよう時間切れでメモリに切り替える
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error(`IndexedDB open timed out after ${timeoutMs}ms`)), timeoutMs)

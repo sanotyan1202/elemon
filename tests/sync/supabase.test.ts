@@ -1,0 +1,217 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { RemoteError } from '../../src/sync/sync'
+import { classifyError, createSupabaseAuth, createSupabaseRemote, readSupabaseEnv, type SupabaseLike } from '../../src/sync/supabase'
+
+type Result = { data: unknown[] | null; error: { code?: string; message: string } | null; status: number }
+
+/** PostgREST のにせもの。1回の応答は maxRows 行まで（本物の max-rows と同じ） */
+function fakeClient(opts: { rows?: Record<string, unknown[]>; maxRows?: number } = {}) {
+  const rows = opts.rows ?? {}
+  const maxRows = opts.maxRows ?? 1000
+  const upsertResults: Result[] = []
+  const calls = { upserts: [] as { table: string; rows: object[]; onConflict: string }[], ranges: [] as [string, number, number][], refresh: 0 }
+  let session: { user: { id: string; email?: string } } | null = { user: { id: 'u1', email: 'a@example.com' } }
+  const client = {
+    from(table: string) {
+      return {
+        upsert(r: object[], o: { onConflict: string }) {
+          calls.upserts.push({ table, rows: r, onConflict: o.onConflict })
+          return Promise.resolve(upsertResults.shift() ?? { data: null, error: null, status: 201 })
+        },
+        select() {
+          return {
+            order() {
+              return {
+                range(from: number, to: number) {
+                  calls.ranges.push([table, from, to])
+                  const all = rows[table] ?? []
+                  const n = Math.min(to - from + 1, maxRows)
+                  return Promise.resolve({ data: all.slice(from, from + n), error: null, status: 200 })
+                },
+              }
+            },
+          }
+        },
+      }
+    },
+    rpc: vi.fn(async () => ({ data: null, error: null, status: 204 })),
+    auth: {
+      getSession: vi.fn(async () => ({ data: { session }, error: null as unknown })),
+      refreshSession: vi.fn(async () => {
+        calls.refresh++
+        return { data: { session }, error: null }
+      }),
+      signInWithOAuth: vi.fn(async () => ({ data: {}, error: null })),
+      signOut: vi.fn(async () => ({ error: null })),
+      onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: () => {} } } })),
+    },
+  }
+  return {
+    client: client as unknown as SupabaseLike,
+    raw: client,
+    calls,
+    upsertResults,
+    setSession: (s: typeof session) => (session = s),
+  }
+}
+
+describe('classifyError', () => {
+  it('network failures, 5xx and unknown errors are temporary', () => {
+    expect(classifyError({ status: 0, code: '', message: 'TypeError: Failed to fetch' })).toBe('temporary')
+    expect(classifyError({ status: 503, code: '', message: 'unavailable' })).toBe('temporary')
+    expect(classifyError({ status: 500, code: '23505', message: 'x' })).toBe('temporary')
+    expect(classifyError({ status: 404, code: 'PGRST205', message: 'table not found' })).toBe('temporary')
+  })
+  it('401 / JWT expiry / RLS denial ask for a session refresh', () => {
+    expect(classifyError({ status: 401, code: 'PGRST301', message: 'JWT expired' })).toBe('auth')
+    expect(classifyError({ status: 400, code: 'PGRST303', message: 'JWT expired' })).toBe('auth')
+    expect(classifyError({ status: 403, code: '42501', message: 'new row violates row-level security policy' })).toBe('auth')
+  })
+  it('4xx with a Postgres data or constraint error are permanent', () => {
+    for (const code of ['23505', '23514', '23503', '23502', '22P02', '22003']) {
+      expect(classifyError({ status: 400, code, message: 'x' })).toBe('permanent')
+    }
+    expect(classifyError({ status: 409, code: '23505', message: 'dup' })).toBe('permanent')
+  })
+})
+
+describe('createSupabaseRemote', () => {
+  it('upserts with the user id and the right conflict target', async () => {
+    const f = fakeClient()
+    const remote = createSupabaseRemote(f.client)
+    await remote.upsert('creatures', [{ id: 'x', exp: 1, count: 1, first_caught_at: 1 }])
+    await remote.upsert('profiles', [{ starter: null, starter_at: null, companion: null, companion_at: null, sound: null, sound_at: null }])
+    expect(f.calls.upserts[0]).toEqual({ table: 'creatures', rows: [{ id: 'x', exp: 1, count: 1, first_caught_at: 1, user_id: 'u1' }], onConflict: 'user_id,id' })
+    expect(f.calls.upserts[1].onConflict).toBe('user_id')
+  })
+
+  it('throws a permanent RemoteError for a constraint violation', async () => {
+    const f = fakeClient()
+    f.upsertResults.push({ data: null, error: { code: '23514', message: 'check violation' }, status: 400 })
+    const err = await createSupabaseRemote(f.client).upsert('creatures', []).catch((e) => e)
+    expect(err).toBeInstanceOf(RemoteError)
+    expect(err.kind).toBe('permanent')
+  })
+
+  it('refreshes the session once on JWT expiry and retries', async () => {
+    const f = fakeClient()
+    f.upsertResults.push({ data: null, error: { code: 'PGRST303', message: 'JWT expired' }, status: 401 })
+    await createSupabaseRemote(f.client).upsert('creatures', [{ id: 'x', exp: 1, count: 1, first_caught_at: 1 }])
+    expect(f.calls.refresh).toBe(1)
+    expect(f.calls.upserts).toHaveLength(2)
+  })
+
+  it('a second auth failure after refresh is temporary', async () => {
+    const f = fakeClient()
+    f.upsertResults.push({ data: null, error: { code: 'PGRST303', message: 'JWT expired' }, status: 401 })
+    f.upsertResults.push({ data: null, error: { code: 'PGRST303', message: 'JWT expired' }, status: 401 })
+    const err = await createSupabaseRemote(f.client).upsert('creatures', []).catch((e) => e)
+    expect(err).toMatchObject({ kind: 'temporary' })
+  })
+
+  it('a thrown network error and a missing session are temporary', async () => {
+    const f = fakeClient()
+    f.raw.from = () => {
+      throw new TypeError('Failed to fetch')
+    }
+    expect(await createSupabaseRemote(f.client).upsert('creatures', []).catch((e) => e)).toMatchObject({ kind: 'temporary' })
+    const g = fakeClient()
+    g.setSession(null)
+    expect(await createSupabaseRemote(g.client).upsert('creatures', []).catch((e) => e)).toMatchObject({ kind: 'temporary' })
+    expect(g.calls.upserts).toHaveLength(0)
+  })
+
+  it('selectAll pages through more than 1000 rows', async () => {
+    const stats = Array.from({ length: 2345 }, (_, i) => ({ id: `q${i}` }))
+    const f = fakeClient({ rows: { question_stats: stats } })
+    const got = await createSupabaseRemote(f.client).selectAll('question_stats')
+    expect(got).toHaveLength(2345)
+    expect(f.calls.ranges.map(([, a, b]) => [a, b])).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [2000, 2999],
+      [2345, 3344],
+    ])
+  })
+
+  it('selectAll keeps paging when the server caps pages below 1000', async () => {
+    const stats = Array.from({ length: 1200 }, (_, i) => ({ id: `q${i}` }))
+    const f = fakeClient({ rows: { question_stats: stats }, maxRows: 500 })
+    expect(await createSupabaseRemote(f.client).selectAll('question_stats')).toHaveLength(1200)
+  })
+})
+
+describe('readSupabaseEnv', () => {
+  it('needs both values', () => {
+    expect(readSupabaseEnv({})).toBeNull()
+    expect(readSupabaseEnv({ VITE_SUPABASE_URL: 'https://x.supabase.co' })).toBeNull()
+    expect(readSupabaseEnv({ VITE_SUPABASE_URL: ' https://x.supabase.co ', VITE_SUPABASE_ANON_KEY: 'sb_publishable_x' })).toEqual({
+      url: 'https://x.supabase.co',
+      key: 'sb_publishable_x',
+    })
+  })
+})
+
+describe('createSupabaseAuth', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+    localStorage.clear()
+  })
+
+  it('removes ?code= from the address but keeps the hash, after the session is read', async () => {
+    window.history.replaceState(null, '', '/elemon/?code=abc&state=x#/stages')
+    const f = fakeClient()
+    let searchWhenRead = ''
+    f.raw.auth.getSession.mockImplementation(async () => {
+      searchWhenRead = window.location.search
+      return { data: { session: { user: { id: 'u1', email: 'a@example.com' } } }, error: null }
+    })
+    const r = await createSupabaseAuth(f.client).init()
+    expect(searchWhenRead).toBe('?code=abc&state=x')
+    expect(window.location.search).toBe('')
+    expect(window.location.pathname).toBe('/elemon/')
+    expect(window.location.hash).toBe('#/stages')
+    expect(r).toEqual({ user: { id: 'u1', email: 'a@example.com' } })
+  })
+
+  it('reports a failed login from ?error=', async () => {
+    window.history.replaceState(null, '', '/?error=access_denied&error_description=denied#/')
+    const f = fakeClient()
+    f.setSession(null)
+    const r = await createSupabaseAuth(f.client).init()
+    expect(r).toEqual({ user: null, error: 'login-failed' })
+    expect(window.location.search).toBe('')
+  })
+
+  it('stays logged in offline when the token refresh fails for network reasons', async () => {
+    const f = fakeClient()
+    const auth = createSupabaseAuth(f.client)
+    await auth.init() // 覚える
+    f.raw.auth.getSession.mockImplementation(async () => {
+      const { AuthRetryableFetchError } = await import('@supabase/supabase-js')
+      return { data: { session: null }, error: new AuthRetryableFetchError('Failed to fetch', 0) }
+    })
+    expect(await createSupabaseAuth(f.client).init()).toEqual({ user: { id: 'u1', email: 'a@example.com' }, offline: true })
+  })
+
+  it('signs in with Google and comes back to this page', async () => {
+    window.history.replaceState(null, '', '/elemon/#/settings')
+    const f = fakeClient()
+    await createSupabaseAuth(f.client).signInWithGoogle()
+    expect(f.raw.auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/elemon/` },
+    })
+  })
+
+  it('deletes the account through the rpc and signs out locally', async () => {
+    const f = fakeClient()
+    const auth = createSupabaseAuth(f.client)
+    await auth.deleteAccount()
+    expect(f.raw.rpc).toHaveBeenCalledWith('delete_my_account')
+    await auth.signOut()
+    expect(f.raw.auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
+    f.raw.rpc.mockImplementation(async () => ({ data: null, error: { message: 'not allowed' }, status: 403 }) as never)
+    await expect(auth.deleteAccount()).rejects.toThrow()
+  })
+})

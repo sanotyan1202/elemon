@@ -1,5 +1,5 @@
 import { TABLES, keyOf, mergeRow, normalizeRow, type AnyRow, type RowOf, type TableName } from './rows'
-import type { Remote } from './sync'
+import { RemoteError, type Remote } from './sync'
 
 /**
  * テスト用のにせのサーバー（1人分）。
@@ -7,9 +7,10 @@ import type { Remote } from './sync'
  */
 export function createMemoryRemote() {
   const tables = new Map<TableName, Map<string, AnyRow>>(TABLES.map((t) => [t, new Map()]))
-  const failing = new Set<TableName>()
+  const failing = new Map<TableName, RemoteError['kind']>()
+  const rejected = new Map<TableName, Set<string>>()
   const remote = {
-    /** upsert の呼び出し記録 */
+    /** upsert の呼び出し記録（成功したものだけ） */
     upserts: [] as { table: TableName; rows: AnyRow[] }[],
     /** selectAll の呼び出し記録 */
     selects: [] as TableName[],
@@ -17,9 +18,16 @@ export function createMemoryRemote() {
     failSelect: false,
     /** upsert の中（保存したあと）で呼ばれる。送っている間の変化を試すため */
     onUpsert: undefined as (() => Promise<void>) | undefined,
-    /** 次の1回だけ、この表への upsert を失敗させる */
-    failNext(table: TableName) {
-      failing.add(table)
+    /** upsert のはじめ（保存する前）に呼ばれる。投げればその upsert は失敗 */
+    onBeforeUpsert: undefined as (() => void | Promise<void>) | undefined,
+    /** 次の1回だけ、この表への upsert を失敗させる（既定は一時的な失敗） */
+    failNext(table: TableName, kind: RemoteError['kind'] = 'temporary') {
+      failing.set(table, kind)
+    },
+    /** この行をふくむ upsert はいつも「なおせない失敗」（制約違反など。まとめて送った分は全部失敗する） */
+    reject(table: TableName, key: string) {
+      if (!rejected.has(table)) rejected.set(table, new Set())
+      rejected.get(table)!.add(key)
     },
     rows<T extends TableName>(table: T): RowOf[T][] {
       return [...(tables.get(table) as Map<string, RowOf[T]>).values()]
@@ -28,7 +36,14 @@ export function createMemoryRemote() {
       for (const r of rows) tables.get(table)!.set(keyOf(table, r), normalizeRow(table, r))
     },
     async upsert<T extends TableName>(table: T, rows: RowOf[T][]) {
-      if (failing.delete(table)) throw new Error(`upsert ${table} failed`)
+      await remote.onBeforeUpsert?.()
+      const kind = failing.get(table)
+      if (kind) {
+        failing.delete(table)
+        throw new RemoteError(kind, `upsert ${table} failed`)
+      }
+      const bad = rejected.get(table)
+      if (bad && rows.some((r) => bad.has(keyOf(table, r)))) throw new RemoteError('permanent', `upsert ${table}: check violation`)
       remote.upserts.push({ table, rows: rows.slice() })
       const t = tables.get(table) as Map<string, RowOf[T]>
       for (const row of rows) {

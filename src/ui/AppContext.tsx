@@ -6,6 +6,7 @@ import type { GradeStages } from '../core/stages'
 import type { StrokeSet } from '../core/strokes'
 import type { Grade, GradeData, GradeMap } from '../core/types'
 import type { Store } from '../storage/db'
+import type { AccountServices } from '../sync/auth'
 
 export interface AppContextValue {
   store: Store
@@ -21,6 +22,8 @@ export interface AppContextValue {
   art: ArtManifest
   /** BGM と効果音 */
   sound: SoundEngine
+  /** ログインとサーバー。あればログイン必須で動く（本物は Supabase。テストではにせものか、なし） */
+  account?: AccountServices
 }
 
 export const AppContext = createContext<AppContextValue | null>(null)

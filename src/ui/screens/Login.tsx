@@ -1,0 +1,61 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { creature, formArt } from '../../core/art'
+import { useAccount } from '../AccountContext'
+import { useApp } from '../AppContext'
+import { MonsterImage } from '../MonsterImage'
+
+const STARTERS = ['seiryu', 'byakko', 'suzaku']
+
+export default function Login({ error }: { error?: 'login-failed' }) {
+  const { art } = useApp()
+  const account = useAccount()
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<string | null>(error ? 'ログイン できなかったよ。もういちど ためしてね' : null)
+
+  const starters = STARTERS.map((id) => creature(art, id)).filter((c) => c !== null)
+
+  const signIn = async () => {
+    if (!account) return
+    if (!account.online()) {
+      setMessage('ネットに つながってから ログインしてね')
+      return
+    }
+    setBusy(true)
+    setMessage(null)
+    try {
+      // うまくいけば Google のページへ移る
+      await account.signIn()
+    } catch (e) {
+      console.warn('sign in failed', e)
+      setMessage('ログイン できなかったよ。もういちど ためしてね')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="screen login">
+      {starters.length > 0 && (
+        <div className="login-hero" aria-hidden="true">
+          {starters.map((c) => (
+            <MonsterImage key={c.id} art={formArt(c, 1)} facing="right" />
+          ))}
+        </div>
+      )}
+      <h1 className="login-title">エレモン</h1>
+      <p className="login-lead">かんじを おぼえて モンスターを そだてよう</p>
+      {message && <p role="alert" className="notice">{message}</p>}
+      <button type="button" className="btn primary login-google" disabled={busy} onClick={signIn}>
+        Googleで ログイン
+      </button>
+      <p className="login-parents">
+        ほごしゃの かたへ：Google アカウントで ログインします。あそびの きろくを サーバーに ほぞんします
+      </p>
+      <p className="login-links">
+        <Link to="/privacy">プライバシーポリシー</Link>
+        <span aria-hidden="true"> ・ </span>
+        <Link to="/terms">りようきやく</Link>
+      </p>
+    </main>
+  )
+}

@@ -204,12 +204,14 @@ begin
     new.starter := old.starter;
     new.starter_at := old.starter_at;
   end if;
-  -- companion・sound: 更新日時が新しいほう
-  if old.companion is not null and (new.companion is null or coalesce(old.companion_at, -1) > coalesce(new.companion_at, -1)) then
+  -- companion・sound: 更新日時が新しいほう（両方とも日時なし＝0 か null なら、サーバーにあったほう）
+  if old.companion is not null and (new.companion is null or coalesce(old.companion_at, -1) > coalesce(new.companion_at, -1)
+      or (coalesce(old.companion_at, 0) = 0 and coalesce(new.companion_at, 0) = 0)) then
     new.companion := old.companion;
     new.companion_at := old.companion_at;
   end if;
-  if old.sound is not null and (new.sound is null or coalesce(old.sound_at, -1) > coalesce(new.sound_at, -1)) then
+  if old.sound is not null and (new.sound is null or coalesce(old.sound_at, -1) > coalesce(new.sound_at, -1)
+      or (coalesce(old.sound_at, 0) = 0 and coalesce(new.sound_at, 0) = 0)) then
     new.sound := old.sound;
     new.sound_at := old.sound_at;
   end if;
