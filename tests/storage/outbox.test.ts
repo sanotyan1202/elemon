@@ -157,8 +157,8 @@ describe.each([
   it('remembers the owner of the local records until wiped', async () => {
     const store = await make()
     expect(await store.getOwner()).toBeNull()
-    await store.setOwner('user-1')
-    expect(await store.getOwner()).toBe('user-1')
+    await store.setOwner({ id: 'user-1', email: 'a@example.com' })
+    expect(await store.getOwner()).toEqual({ id: 'user-1', email: 'a@example.com' })
     expect(await store.outboxCount()).toBe(0)
     expect((await store.localPresence()).hasAny).toBe(false)
     await store.wipeLocal()

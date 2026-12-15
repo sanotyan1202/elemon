@@ -14,6 +14,8 @@ export function startSyncLoop(opts: {
   sync: Sync
   pullFirst: boolean
   intervalMs?: number
+  /** true の間は何もしない（アカウントを消している間など） */
+  isPaused?: () => boolean
   target?: Pick<Window, 'addEventListener' | 'removeEventListener'>
   doc?: Pick<Document, 'addEventListener' | 'removeEventListener' | 'visibilityState'>
 }): () => void {
@@ -23,11 +25,12 @@ export function startSyncLoop(opts: {
   let pulled = !opts.pullFirst
   let pulling = false
   let stopped = false
+  const idle = () => stopped || !!opts.isPaused?.()
 
   const warn = (e: unknown) => console.warn('sync loop', e)
 
   const pull = async () => {
-    if (pulling || stopped) return
+    if (pulling || idle()) return
     pulling = true
     try {
       pulled = await sync.pullAndMerge()
@@ -37,17 +40,18 @@ export function startSyncLoop(opts: {
   }
 
   const tick = async () => {
-    if (stopped) return
+    if (idle()) return
     if (!pulled) return pull()
     if ((await sync.pendingCount()) > 0) await sync.flush()
   }
 
   const onOnline = () => {
+    if (idle()) return
     if (!pulled) pull().catch(warn)
     else sync.flush({ force: true }).catch(warn)
   }
   const onVisibility = () => {
-    if (doc.visibilityState === 'hidden') sync.flush({ force: true }).catch(warn)
+    if (!idle() && doc.visibilityState === 'hidden') sync.flush({ force: true }).catch(warn)
   }
 
   target.addEventListener('online', onOnline)

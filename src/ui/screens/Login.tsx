@@ -7,6 +7,12 @@ import { MonsterImage } from '../MonsterImage'
 
 const STARTERS = ['seiryu', 'byakko', 'suzaku']
 
+/** iPhone のホーム画面に追加したアプリとして開いている（Google から戻れないことがある） */
+export function isIosStandalone(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true
+}
+
 export default function Login({ error }: { error?: 'login-failed' }) {
   const { art } = useApp()
   const account = useAccount()
@@ -48,6 +54,12 @@ export default function Login({ error }: { error?: 'login-failed' }) {
       <button type="button" className="btn primary login-google" disabled={busy} onClick={signIn}>
         Googleで ログイン
       </button>
+      {isIosStandalone() && (
+        <p className="notice login-ios">
+          iPhone の ホームがめんから ログインできない ときは、Safari で ひらいて ログインしてね。
+          （ホームがめんの アプリと Safari では、この たんまつの きろくは べつべつだよ）
+        </p>
+      )}
       <p className="login-parents">
         ほごしゃの かたへ：Google アカウントで ログインします。あそびの きろくを サーバーに ほぞんします
       </p>

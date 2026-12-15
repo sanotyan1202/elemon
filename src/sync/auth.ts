@@ -25,6 +25,8 @@ export interface Auth {
   deleteAccount(): Promise<void>
   /** セッションが切れた（ほかで消された・期限切れで更新できない）ときに呼ばれる。返すのは解除 */
   onSignedOut(cb: () => void): () => void
+  /** ほかのタブなどでログインした（同じ人のセッション更新でも呼ばれることがある）。返すのは解除 */
+  onSignedIn(cb: (user: AuthUser) => void): () => void
 }
 
 /** ログインとサーバー。AppContext に入っていればログイン必須で動く */

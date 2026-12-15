@@ -167,7 +167,7 @@ export default function Settings() {
   )
 }
 
-type LogoutState = 'idle' | 'busy' | 'offline' | 'dead-letter' | 'error'
+type LogoutState = 'idle' | 'busy' | 'offline' | 'auth' | 'dead-letter' | 'error'
 
 /** ログイン中: アカウント（メール・ログアウト・アカウントを けす） */
 function AccountSection() {
@@ -226,6 +226,14 @@ function AccountSection() {
 
       {logout === 'offline' && <p role="alert">ネットに つながってから ログアウトしてね</p>}
       {logout === 'error' && <p role="alert">ログアウト できなかったよ。もういちど ためしてね</p>}
+      {logout === 'auth' && (
+        <div role="alert">
+          <p>ログインが きれて いて、きろくを おくれないよ。もういちど ログインしてね（きろくは この たんまつに のこるよ）</p>
+          <button type="button" className="btn primary" onClick={() => account.signOutOnly()}>
+            ログインしなおす
+          </button>
+        </div>
+      )}
       {logout === 'dead-letter' && (
         <div role="alert">
           <p>サーバーに おくれない きろくが {deadLetters}こ あるよ。ログアウト すると その きろくは きえるよ</p>

@@ -4,6 +4,7 @@ import type { Auth, AuthInitResult, AuthUser } from '../../src/sync/auth'
 export function createFakeAuth(start: AuthInitResult = { user: null }) {
   let state = start
   const listeners = new Set<() => void>()
+  const signInListeners = new Set<(u: AuthUser) => void>()
   const fake = {
     calls: { signIn: 0, signOut: 0, deleteAccount: 0 },
     /** deleteAccount を失敗させる */
@@ -27,6 +28,15 @@ export function createFakeAuth(start: AuthInitResult = { user: null }) {
     onSignedOut(cb: () => void) {
       listeners.add(cb)
       return () => listeners.delete(cb)
+    },
+    onSignedIn(cb: (u: AuthUser) => void) {
+      signInListeners.add(cb)
+      return () => signInListeners.delete(cb)
+    },
+    /** ほかのタブでログインしたことにする */
+    signInElsewhere(u: AuthUser) {
+      state = { user: u }
+      for (const l of signInListeners) l(u)
     },
     /** ほかの所でセッションが切れたことにする */
     expire() {

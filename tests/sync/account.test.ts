@@ -1,32 +1,72 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryStore } from '../../src/storage/db'
-import { createAccount } from '../../src/sync/account'
+import { createAccount, maskEmail } from '../../src/sync/account'
 import { startSyncLoop } from '../../src/sync/loop'
 import { createMemoryRemote } from '../../src/sync/memoryRemote'
-import { createSync } from '../../src/sync/sync'
+import { createSync, RemoteError } from '../../src/sync/sync'
 import { alice, bob, createFakeAuth } from './fakeAuth'
 
 function setup(opts: { online?: boolean } = {}) {
   const store = createMemoryStore()
   const remote = createMemoryRemote()
   const net = { online: opts.online ?? true }
-  const sync = createSync({ store, remote, online: () => net.online })
+  const session = { id: alice.id as string | null }
+  const sync = createSync({ store, remote, online: () => net.online, sessionUserId: () => session.id })
   const auth = createFakeAuth({ user: alice })
   const account = createAccount({ store, auth, sync })
-  return { store, remote, net, sync, auth, account }
+  return { store, remote, net, sync, auth, account, session }
 }
 
 describe('first login', () => {
-  it('asks only when the device has records and is not already this account', async () => {
+  it('asks only for records made before any login', async () => {
     const { store, account } = setup()
-    expect(await account.needsMigrationQuestion(alice)).toBe(false)
+    expect(await account.decide(alice)).toEqual({ kind: 'fresh' })
     await store.chooseMonster('seiryu', 1)
-    expect(await account.needsMigrationQuestion(alice)).toBe(true)
+    expect(await account.decide(alice)).toEqual({ kind: 'ask' })
     await account.adopt(alice, 'move')
-    expect(await account.needsMigrationQuestion(alice)).toBe(false)
-    expect(await account.isOwner(alice)).toBe(true)
-    // 別の人なら（端末に記録があるので）聞く
-    expect(await account.needsMigrationQuestion(bob)).toBe(true)
+    expect(await account.decide(alice)).toEqual({ kind: 'owner' })
+    expect(await store.getOwner()).toEqual({ id: alice.id, email: alice.email })
+  })
+
+  it("never offers another account's records: sent ones are wiped from the device", async () => {
+    const { store, remote, account, session } = setup()
+    // A の記録（送り終わっている）が残ったまま、セッションが切れて B がログインした場面
+    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.catchCreature('alice-only', 0, 1)
+    await store.removeOutbox((await store.outboxEntries()).map((e) => e.seq))
+    session.id = bob.id
+    const d = await account.decide(bob)
+    expect(d).toEqual({ kind: 'other-wiped', previous: { id: alice.id, email: alice.email } })
+    expect(await store.allCreatures()).toEqual([])
+    expect(await store.getOwner()).toBeNull()
+    const before = remote.upserts.length
+    expect(await account.adopt(bob, 'move')).toBe(true)
+    expect(remote.upserts.slice(before).flatMap((u) => u.rows)).not.toContainEqual(expect.objectContaining({ id: 'alice-only' }))
+  })
+
+  it("another account's unsent rows block: nothing is sent, moved or wiped", async () => {
+    const { store, remote, account, session, sync } = setup()
+    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.catchCreature('alice-only', 0, 1)
+    session.id = bob.id
+    expect(await account.decide(bob)).toEqual({ kind: 'other-owner', previous: { id: alice.id, email: alice.email }, pending: 1 })
+    // 同期係も送らない・読まない（持ち主とちがう）
+    expect(await sync.flush({ force: true })).toMatchObject({ ok: false, reason: 'blocked', pending: 1 })
+    expect(await sync.pullAndMerge()).toBe(false)
+    expect(await account.adopt(bob, 'move')).toBe(false)
+    expect(remote.upserts).toEqual([])
+    expect(remote.selects).toEqual([])
+    expect(await store.outboxCount()).toBe(1)
+    // 確認のあとで捨てれば B で始められる
+    expect(await account.discardOtherAndAdopt(bob)).toBe(true)
+    expect(await store.getOwner()).toEqual({ id: bob.id, email: bob.email })
+    expect(remote.rows('creatures')).toEqual([])
+  })
+
+  it('masks the email of the previous user', () => {
+    expect(maskEmail('abcdef@gmail.com')).toBe('ab***@gmail.com')
+    expect(maskEmail('a@x.jp')).toBe('a***@x.jp')
+    expect(maskEmail(null)).toBe('まえの ひと')
   })
 
   it('move: merges the device records into the account and sends them', async () => {
@@ -53,7 +93,7 @@ describe('first login', () => {
     const { store, account } = setup({ online: false })
     await store.chooseMonster('seiryu', 1)
     expect(await account.adopt(alice, 'move')).toBe(false)
-    expect(await account.isOwner(alice)).toBe(false)
+    expect(await store.getOwner()).toBeNull()
     expect(await store.getMonster()).not.toBeNull()
   })
 })
@@ -79,6 +119,17 @@ describe('logout', () => {
     expect(await store.getMonster()).not.toBeNull()
     expect(await store.outboxCount()).toBeGreaterThan(0)
     expect(auth.calls.signOut).toBe(0)
+  })
+
+  it('an expired login says so instead of "offline"', async () => {
+    const { store, remote, account } = setup()
+    await account.adopt(alice, 'move')
+    await store.recordAnswer('q1', '日', 'read', true, 1)
+    remote.onBeforeUpsert = () => {
+      throw new RemoteError('temporary', 'JWT expired', { auth: true })
+    }
+    expect(await account.logout()).toBe('auth')
+    expect(await store.outboxCount()).toBe(1)
   })
 
   it('a record saved during the logout send is sent too (not lost)', async () => {
@@ -117,6 +168,17 @@ describe('deleteAccount', () => {
     expect(auth.calls.signOut).toBe(1)
   })
 
+  it('once deleted on the server, a failing local wipe is retried and the user is still signed out', async () => {
+    const { store, auth, account } = setup()
+    await store.chooseMonster('seiryu', 1)
+    const real = store.wipeLocal.bind(store)
+    const spy = vi.spyOn(store, 'wipeLocal').mockRejectedValueOnce(new Error('idb')).mockImplementation(real)
+    await account.deleteAccount()
+    expect(spy).toHaveBeenCalledTimes(2)
+    expect(await store.getMonster()).toBeNull()
+    expect(auth.calls.signOut).toBe(1)
+  })
+
   it('keeps the device records when the server could not delete', async () => {
     const { store, auth, account } = setup()
     await store.chooseMonster('seiryu', 1)
@@ -133,6 +195,7 @@ describe('startSyncLoop', () => {
   it('pulls first, sends every 5 s when something waits, on online and when hidden', async () => {
     vi.useFakeTimers()
     const { store, remote, net, sync } = setup({ online: false })
+    await store.setOwner({ id: alice.id, email: alice.email })
     const target = new EventTarget()
     const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' as DocumentVisibilityState })
     const stop = startSyncLoop({ sync, pullFirst: true, target: target as never, doc: doc as never })

@@ -9,7 +9,11 @@ export interface SupabaseConfig {
   key: string
 }
 
-/** .env.local の VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY。どちらか無ければ null */
+/**
+ * .env.local の VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY。どちらか無ければ null。
+ * 注意: VITE_ で始まる値はすべてビルドに埋めこまれ、だれでも読める。
+ * service_role キー・sb_secret_… キー・Google のクライアント シークレットなどの秘密を VITE_ の変数に入れてはいけない
+ */
 export function readSupabaseEnv(env: Record<string, unknown> = import.meta.env): SupabaseConfig | null {
   const url = typeof env.VITE_SUPABASE_URL === 'string' ? env.VITE_SUPABASE_URL.trim() : ''
   const key = typeof env.VITE_SUPABASE_ANON_KEY === 'string' ? env.VITE_SUPABASE_ANON_KEY.trim() : ''
@@ -44,7 +48,7 @@ export interface SupabaseLike {
     refreshSession(): Promise<{ error: unknown }>
     signInWithOAuth(o: { provider: 'google'; options: { redirectTo: string } }): Promise<{ error: unknown }>
     signOut(o: { scope: 'local' }): Promise<{ error: unknown }>
-    onAuthStateChange(cb: (event: string) => void): { data: { subscription: { unsubscribe(): void } } }
+    onAuthStateChange(cb: (event: string, session: SessionLike | null) => void): { data: { subscription: { unsubscribe(): void } } }
   }
 }
 
@@ -91,7 +95,7 @@ export function createSupabaseRemote(client: SupabaseLike): Remote {
   const userId = async (): Promise<string> => {
     const { data } = await client.auth.getSession()
     const id = data.session?.user.id
-    if (!id) throw new RemoteError('temporary', 'not signed in')
+    if (!id) throw new RemoteError('temporary', 'not signed in', { auth: true })
     return id
   }
 
@@ -115,12 +119,13 @@ export function createSupabaseRemote(client: SupabaseLike): Remote {
         }
         continue
       }
-      throw new RemoteError(kind === 'permanent' ? 'permanent' : 'temporary', message)
+      throw new RemoteError(kind === 'permanent' ? 'permanent' : 'temporary', message, { auth: kind === 'auth' })
     }
   }
 
   return {
     async upsert(table, rows) {
+      // いまのセッションの人の行として送る。端末の記録の持ち主と同じ人かは、送る前に sync が確かめる（sessionUserId）
       const uid = await userId()
       const payload = rows.map((r) => ({ ...r, user_id: uid }))
       await call(`upsert ${table}`, () => client.from(table).upsert(payload, { onConflict: CONFLICT[table] }))
@@ -197,7 +202,8 @@ export function createSupabaseAuth(client: SupabaseLike): Auth {
   return {
     async init() {
       const params = new URLSearchParams(window.location.search)
-      const loginError = params.has('error') || params.has('error_description')
+      // Google から戻った（?code=）のにセッションが無い、も失敗あつかい
+      const loginError = params.has('error') || params.has('error_description') || params.has('code')
       // getSession は supabase の初期化（?code= の交換）を待ってから返る
       let session: SessionLike | null = null
       let error: unknown = null
@@ -240,6 +246,16 @@ export function createSupabaseAuth(client: SupabaseLike): Auth {
         if (event === 'SIGNED_OUT') {
           forget()
           cb()
+        }
+      })
+      return () => data.subscription.unsubscribe()
+    },
+    onSignedIn(cb) {
+      const { data } = client.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session) {
+          const user = { id: session.user.id, email: session.user.email ?? null }
+          remember(user)
+          cb(user)
         }
       })
       return () => data.subscription.unsubscribe()

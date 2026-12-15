@@ -96,6 +96,12 @@ export interface DeadLetter {
   error: string
 }
 
+/** この端末の記録の持ち主（ログインした人） */
+export interface LocalOwner {
+  id: string
+  email: string | null
+}
+
 export interface WipeOptions {
   /** 送る待ち（と送れない行）が残っていれば消さない。確かめと消すのは1つの tx の中 */
   onlyIfOutboxEmpty?: boolean
@@ -192,8 +198,8 @@ export interface Store {
   deadLetters(): Promise<DeadLetter[]>
   deadLetterCount(): Promise<number>
   /** この端末の記録の持ち主（ログインしたユーザーの id）。まだなければ null */
-  getOwner(): Promise<string | null>
-  setOwner(userId: string): Promise<void>
+  getOwner(): Promise<LocalOwner | null>
+  setOwner(owner: LocalOwner): Promise<void>
 }
 
 type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner'
@@ -203,7 +209,7 @@ interface ProfileValues {
   monster: MonsterProfile
   companion: { id: string; updatedAt?: number }
   sound: SoundSettings & { updatedAt?: number }
-  owner: { id: string }
+  owner: LocalOwner
 }
 
 interface KV<T> {
@@ -500,10 +506,11 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     deadLetters: () => b.deadletter.all(),
     deadLetterCount: () => b.deadletter.count(),
     async getOwner() {
-      return (await b.profile.get('owner'))?.id ?? null
+      const o = await b.profile.get('owner')
+      return o && typeof o.id === 'string' ? { id: o.id, email: o.email ?? null } : null
     },
-    async setOwner(userId) {
-      await b.tx(() => b.profile.put('owner', { id: userId }))
+    async setOwner(owner) {
+      await b.tx(() => b.profile.put('owner', { id: owner.id, email: owner.email }))
     },
     async localPresence() {
       const [monster, creatures, stages, stats, tests] = await Promise.all([

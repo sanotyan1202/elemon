@@ -9,10 +9,13 @@ import { TABLES, type RowOf, type TableName } from './rows'
  */
 export class RemoteError extends Error {
   readonly kind: 'temporary' | 'permanent'
-  constructor(kind: 'temporary' | 'permanent', message: string) {
+  /** ログインが切れている（更新もできなかった）。temporary のときだけ意味がある */
+  readonly auth: boolean
+  constructor(kind: 'temporary' | 'permanent', message: string, opts: { auth?: boolean } = {}) {
     super(message)
     this.name = 'RemoteError'
     this.kind = kind
+    this.auth = !!opts.auth
   }
 }
 
@@ -35,6 +38,12 @@ export interface FlushResult {
   pending: number
   /** サーバーが受けつけず、送れない行の置き場に移した数 */
   rejected: number
+  /**
+   * 送りきれなかった理由（ok のときは無い）。
+   * offline: ネットがない／待ち時間中、auth: ログインが切れている、error: そのほかの一時的な失敗、
+   * blocked: 端末の記録の持ち主と、いまログインしている人がちがう（送らない）
+   */
+  reason?: 'offline' | 'auth' | 'error' | 'blocked'
 }
 
 export interface Sync {
@@ -78,20 +87,49 @@ export function createSync(opts: {
   now?: () => number
   baseDelayMs?: number
   maxDelayMs?: number
+  /**
+   * いまログインしている人の id。渡すと、ほかの人の記録をまちがって送らないよう
+   * flush は「端末の記録の持ち主 = この人」のときだけ、pullAndMerge は「持ち主なし か この人」のときだけ動く
+   */
+  sessionUserId?: () => string | null
 }): Sync {
   const { store, remote, online } = opts
   const now = opts.now ?? Date.now
   let failures = 0
   let nextAttemptAt = 0
+  let lastReason: FlushResult['reason'] = 'error'
   let running: Promise<FlushResult> | null = null
   let forcedAfter: Promise<FlushResult> | null = null
 
   const retryDelay = () => backoffDelay(failures, opts.baseDelayMs, opts.maxDelayMs)
 
+  /** 持ち主の確かめ。sessionUserId がなければ（テスト・ログインなし）いつも通す */
+  const ownerCheck = async (allowNoOwner: boolean): Promise<boolean> => {
+    if (!opts.sessionUserId) return true
+    const me = opts.sessionUserId()
+    if (!me) return false
+    const owner = await store.getOwner()
+    return owner ? owner.id === me : allowNoOwner
+  }
+
   async function run(force: boolean): Promise<FlushResult> {
     let sent = 0
     let rejected = 0
-    if (!online() || (!force && now() < nextAttemptAt)) return { ok: false, sent, rejected, pending: await store.outboxCount() }
+    const stopped = async (reason: FlushResult['reason']): Promise<FlushResult> => ({
+      ok: false,
+      sent,
+      rejected,
+      pending: await store.outboxCount(),
+      reason,
+    })
+    if (!online()) return stopped('offline')
+    if (!force && now() < nextAttemptAt) return stopped(lastReason)
+    if (!(await ownerCheck(false))) {
+      const pending = await store.outboxCount()
+      if (pending === 0) return { ok: true, sent, rejected, pending }
+      console.warn('sync: the local records belong to another user; not sending')
+      return { ok: false, sent, rejected, pending, reason: 'blocked' }
+    }
 
     const upsert = (entries: OutboxEntry[]) => remote.upsert(entries[0].table, entries.map((e) => e.row) as RowOf[TableName][])
     const done = async (entries: OutboxEntry[]) => {
@@ -136,12 +174,13 @@ export function createSync(opts: {
       failures++
       nextAttemptAt = now() + retryDelay()
       console.warn('sync: upsert failed; will retry', e)
-      return { ok: false, sent, rejected, pending: await store.outboxCount() }
+      lastReason = e instanceof RemoteError && e.auth ? 'auth' : 'error'
+      return stopped(lastReason)
     }
     failures = 0
     nextAttemptAt = 0
     const pending = await store.outboxCount()
-    return { ok: pending === 0, sent, rejected, pending }
+    return pending === 0 ? { ok: true, sent, rejected, pending } : { ok: false, sent, rejected, pending, reason: 'error' }
   }
 
   function flush(o: { force?: boolean } = {}): Promise<FlushResult> {
@@ -164,6 +203,11 @@ export function createSync(opts: {
 
   async function pullAndMerge(): Promise<boolean> {
     if (!online()) return false
+    // ほかの人の記録が入った端末に、この人のサーバーの記録を混ぜない
+    if (!(await ownerCheck(true))) {
+      console.warn('sync: the local records belong to another user; not pulling')
+      return false
+    }
     // 先に全部読む（途中で失敗したら端末は何も変えない）
     let all: [TableName, unknown[]][]
     try {

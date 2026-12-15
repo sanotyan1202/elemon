@@ -183,6 +183,35 @@ describe('createSupabaseAuth', () => {
     expect(window.location.search).toBe('')
   })
 
+  it('a ?code= that does not give a session is a failed login', async () => {
+    window.history.replaceState(null, '', '/elemon/?code=stale#/')
+    const f = fakeClient()
+    f.setSession(null)
+    expect(await createSupabaseAuth(f.client).init()).toEqual({ user: null, error: 'login-failed' })
+    expect(window.location.search).toBe('')
+  })
+
+  it('reports SIGNED_IN with the user', () => {
+    const f = fakeClient()
+    let handler: (e: string, s: unknown) => void = () => {}
+    f.raw.auth.onAuthStateChange.mockImplementation(((cb: typeof handler) => {
+      handler = cb
+      return { data: { subscription: { unsubscribe: () => {} } } }
+    }) as never)
+    const seen: unknown[] = []
+    createSupabaseAuth(f.client).onSignedIn((u) => seen.push(u))
+    handler('TOKEN_REFRESHED', { user: { id: 'u1' } })
+    handler('SIGNED_IN', { user: { id: 'u2', email: 'b@example.com' } })
+    expect(seen).toEqual([{ id: 'u2', email: 'b@example.com' }])
+  })
+
+  it('auth errors that survive the refresh are marked as auth', async () => {
+    const f = fakeClient()
+    f.upsertResults.push({ data: null, error: { code: 'PGRST303', message: 'JWT expired' }, status: 401 })
+    f.upsertResults.push({ data: null, error: { code: 'PGRST303', message: 'JWT expired' }, status: 401 })
+    expect(await createSupabaseRemote(f.client).upsert('creatures', []).catch((e) => e)).toMatchObject({ kind: 'temporary', auth: true })
+  })
+
   it('stays logged in offline when the token refresh fails for network reasons', async () => {
     const f = fakeClient()
     const auth = createSupabaseAuth(f.client)
