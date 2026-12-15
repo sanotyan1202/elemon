@@ -166,7 +166,7 @@
   {"id":"2-語-2","char":"語","targetReading":"ご","segments":[{"t":"単","r":"たん"},{"t":"語","r":"ご","target":true},{"t":"を おぼえる"}]},
   {"id":"2-語-3","char":"語","targetReading":"かた","okurigana":"る","segments":[{"t":"みんなで ゆめを "},{"t":"語","r":"かた","target":true},{"t":"る"}]},
   {"id":"2-工-1","char":"工","targetReading":"こう","segments":[{"t":"工","r":"こう","target":true},{"t":"作","r":"さく"},{"t":"の "},{"t":"時","r":"じ"},{"t":"間","r":"かん"}]},
-  {"id":"2-工-2","char":"工","targetReading":"こう","segments":[{"t":"工","r":"こう","target":true},{"t":"場","r":"じょう"},{"t":"を "},{"t":"見","r":"み"},{"t":"学","r":"がく"},{"t":"する"}]},
+  {"id":"2-工-2","char":"工","targetReading":"こう","segments":[{"t":"工","r":"こう","target":true},{"t":"場","r":"じょう"},{"t":"を "},{"t":"見","r":"けん"},{"t":"学","r":"がく"},{"t":"する"}]},
   {"id":"2-工-3","char":"工","targetReading":"く","segments":[{"t":"工","r":"く","target":true},{"t":"夫","r":"ふう"},{"t":"して "},{"t":"作","r":"つく"},{"t":"る"}]},
   {"id":"2-公-1","char":"公","targetReading":"こう","segments":[{"t":"公","r":"こう","target":true},{"t":"園","r":"えん"},{"t":"で あそぶ"}]},
   {"id":"2-公-2","char":"公","targetReading":"こう","segments":[{"t":"公","r":"こう","target":true},{"t":"平","r":"へい"},{"t":"に "},{"t":"分","r":"わ"},{"t":"ける"}]},
