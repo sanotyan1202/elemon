@@ -10,7 +10,7 @@ import { makeTestContext, settled } from './testContext'
 
 const enemy = { src: 'art/enemies/g1-01.svg', name: 'てきA' }
 
-function stateWith(correct: number, total = 10): SessionState {
+function stateWith(correct: number, total = 10, answered = total): SessionState {
   const questions = Array.from({ length: total }, (_, i) => ({
     questionId: `q${i}`,
     example: { id: `e${i}`, char: '一', segments: [], targetReading: 'いち' },
@@ -18,20 +18,30 @@ function stateWith(correct: number, total = 10): SessionState {
   })) as unknown as SessionState['questions']
   return {
     questions,
-    index: total - 1,
+    index: answered - 1,
     phase: 'finished',
-    answers: questions.map((q, i) => ({ questionId: q.questionId, char: '一', given: 'x', correct: i < correct })),
+    answers: questions.slice(0, answered).map((q, i) => ({ questionId: q.questionId, char: '一', given: 'x', correct: i < correct })),
+    maxMisses: null,
+    knockedOut: answered < total,
   }
 }
 
-async function show(correct: number, hits: number, report: TestReport | null = null, companionId = 'seiryu', exp = 0) {
+async function show(
+  correct: number,
+  hits: number,
+  report: TestReport | null = null,
+  companionId = 'seiryu',
+  exp = 0,
+  answered = 10,
+) {
   const store = await makeStoreWithMonster()
+  const state = stateWith(correct, 10, answered)
   render(
     <AppContext.Provider value={makeTestContext(store)}>
       <MemoryRouter>
         <TestResult
-          state={stateWith(correct)}
-          score={scoreOf(stateWith(correct))}
+          state={state}
+          score={scoreOf(state)}
           companion={{ creature: creature(artFixture, companionId)!, exp }}
           enemy={enemy}
           hits={hits}
@@ -125,6 +135,27 @@ test('the befriending happens inside the top scene, above the buttons', async ()
   expect(screen.getByText('てきAが なかまに なりたそうに こちらを みている…')).toBeInTheDocument()
   expect(await screen.findByText('ずかんに とうろく！', undefined, { timeout: 5000 })).toBeInTheDocument()
   expect(document.querySelector('.catch-summary')?.textContent).toBe('てきAが なかまに なった！')
+}, 10000)
+
+test('a KO shows やられた… with only the answered questions and no clear or befriending', async () => {
+  // 4問め まで答えて たおれた（2問 正解）
+  const report: TestReport = {
+    kind: 'stage',
+    clearedNow: false,
+    missing: null,
+    growth: { expBefore: 0, expAfter: 10 },
+    catch: { success: true, first: true, count: 1, bonus: 0, variant: null },
+  }
+  await show(2, 10, report, 'seiryu', 0, 4)
+  expect(screen.getByText('やられた…')).toBeInTheDocument()
+  expect(document.querySelector('.ending')).toHaveClass('ending--ko')
+  expect(screen.queryByText(/たおした！|にげられた…|クリア！/)).not.toBeInTheDocument()
+  expect(screen.getByText('＋10 けいけんち')).toBeInTheDocument()
+  expect(document.querySelectorAll('.result-list li')).toHaveLength(4)
+  expect(screen.getByText('20てん / 100てん')).toBeInTheDocument()
+  await new Promise((r) => setTimeout(r, 2200))
+  expect(document.querySelector('.friend')).toBeNull()
+  expect(screen.queryByText(/なかまに/)).not.toBeInTheDocument()
 }, 10000)
 
 test('when the enemy does not join, the top scene just says クリア！', async () => {

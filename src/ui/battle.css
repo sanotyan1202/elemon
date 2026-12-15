@@ -1,3 +1,12 @@
+/* やられた…（結果画面へ うつる前） */
+.ko-text {
+  margin: 16px 0;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #b91c1c;
+}
+
 /* ホームへ と もんめ を1行にして、縦を節約する */
 .test-head {
   display: flex;
@@ -61,6 +70,72 @@
   height: 100%;
   background: #4ade80;
   transition: width 0.5s ease-out;
+}
+
+.battle__nameline {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.battle__hprow {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.battle__hp--player {
+  width: 64px;
+}
+
+.battle__hp--player i {
+  background: #38bdf8;
+}
+
+.battle__hp--low i {
+  background: #f87171;
+}
+
+.battle__hpnum {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* まちがえた: 画面が 赤く 光る */
+.battle__flash {
+  position: absolute;
+  inset: 0;
+  background: #ef4444;
+  opacity: 0;
+  pointer-events: none;
+  animation: battle-red-flash 0.5s ease-out 0.2s both;
+}
+
+/* うけた ダメージの 数字 */
+.battle__damage {
+  position: absolute;
+  left: 18%;
+  top: 40%;
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #fecaca;
+  text-shadow: 0 0 3px #7f1d1d, 0 2px 4px #000;
+  pointer-events: none;
+  animation: battle-damage 1s ease-out 0.25s both;
+}
+
+@keyframes battle-red-flash {
+  0% { opacity: 0; }
+  20% { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+
+@keyframes battle-damage {
+  0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+  20% { transform: translateY(0) scale(1.2); opacity: 1; }
+  70% { transform: translateY(-10px) scale(1); opacity: 1; }
+  100% { transform: translateY(-16px) scale(1); opacity: 0.85; }
 }
 
 .battle__player,
@@ -208,6 +283,12 @@
   .battle__hp i {
     transition: none;
   }
+  .battle__flash {
+    animation: none;
+  }
+  .battle__damage {
+    animation: none;
+  }
   .battle--hit {
     animation: battle-flash 0.5s ease-out both;
   }
@@ -279,6 +360,22 @@
 
 .ending--flee .ending__enemy {
   animation: ending-flee 1s ease-in 0.3s forwards;
+}
+
+/* やられた…: こちらが 赤く光って たおれる */
+.ending--ko .ending__player {
+  animation: ending-faint 1.2s ease-in 0.3s forwards;
+}
+
+.ending--ko .ending__text {
+  color: #fca5a5;
+}
+
+@keyframes ending-faint {
+  0% { transform: translateY(0) rotate(0); filter: none; opacity: 1; }
+  20% { transform: translateX(-6px); filter: sepia(1) saturate(6) hue-rotate(-30deg); opacity: 1; }
+  40% { transform: translateX(6px); filter: sepia(1) saturate(6) hue-rotate(-30deg); opacity: 1; }
+  100% { transform: translateY(18px) rotate(-80deg); filter: grayscale(1) brightness(0.6); opacity: 0.55; }
 }
 
 .levelup {
@@ -399,6 +496,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ending--win .ending__enemy,
   .ending--flee .ending__enemy,
+  .ending--ko .ending__player,
   .levelup,
   .exp-gain,
   .stage-clear,
@@ -408,6 +506,10 @@
   .ending--win .ending__enemy,
   .ending--flee .ending__enemy {
     opacity: 0.3;
+  }
+  .ending--ko .ending__player {
+    filter: grayscale(1);
+    opacity: 0.5;
   }
   .evolve__old {
     animation: none;

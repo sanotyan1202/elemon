@@ -102,5 +102,17 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .zukan-stage { background: #cbd5e1; }
 .zukan-facts { list-style: none; padding: 0; margin: 8px 0; }
 .zukan-facts li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.zukan-desc { margin: 8px 0; padding: 10px 12px; background: #fff; border: 2px solid var(--line); border-radius: 12px; line-height: 1.6; }
+.zukan-evo h2 { font-size: 1.1rem; margin: 12px 0 6px; }
+.evo-row { list-style: none; padding: 0; margin: 0; display: flex; align-items: flex-start; justify-content: center; gap: 4px; }
+.evo-row__item { position: relative; flex: 1 1 0; min-width: 0; max-width: 110px; display: flex; flex-direction: column; align-items: center; }
+/* すがたの あいだに やじるし */
+.evo-row__item + .evo-row__item { padding-left: 16px; }
+.evo-row__item + .evo-row__item::before { content: '▶'; position: absolute; left: 0; top: 30px; font-size: 0.8rem; color: #94a3b8; }
+.evo-row__art { width: 100%; height: 76px; display: flex; align-items: center; justify-content: center; background: #e2e8f0; border-radius: 10px; }
+.evo-row__item--now .evo-row__art { background: #dbeafe; box-shadow: inset 0 0 0 2px var(--accent); }
+.evo-row__art .monster-image { height: 64px; width: auto; max-width: 100%; object-fit: contain; }
+.evo-row__name { margin-top: 2px; font-size: 0.75rem; text-align: center; overflow-wrap: anywhere; }
+.evo-none { margin: 6px 0 0; text-align: center; font-weight: bold; color: #64748b; }
 .companion-go { position: sticky; bottom: 0; padding: 8px 0 12px; background: #f8fafc; }
 .companion-go .btn { width: 100%; }

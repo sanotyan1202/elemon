@@ -257,6 +257,7 @@ const manifestLine = (c) => {
   if (c.grade !== undefined) parts.push(`"grade": ${c.grade}`)
   if (c.variantOf !== undefined) parts.push(`"variantOf": ${JSON.stringify(c.variantOf)}`)
   parts.push(`"forms": [${c.forms.map((f) => JSON.stringify(f)).join(', ')}]`)
+  if (c.description !== undefined) parts.push(`"description": ${JSON.stringify(c.description)}`)
   return `    { ${parts.join(', ')} }`
 }
 

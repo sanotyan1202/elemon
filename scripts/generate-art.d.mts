@@ -1,5 +1,13 @@
 export type Kind = 'starter' | 'enemy' | 'boss'
-export type RawCreature = { id: string; name: string; kind: Kind | string; grade?: number; forms: string[] }
+export type RawCreature = {
+  id: string
+  name: string
+  kind: Kind | string
+  grade?: number
+  variantOf?: string
+  forms: string[]
+  description?: string
+}
 export type RawManifest = { creatures: RawCreature[]; fallbackEnemy: { file: string; name: string } }
 export type Options = {
   only: string[] | null

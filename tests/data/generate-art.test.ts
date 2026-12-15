@@ -176,6 +176,24 @@ describe('generate-art manifest', () => {
     const updated = formatManifest(updateManifestForm(JSON.parse(text), 'g1-01', 1, 'generated/g1-01-1.webp'))
     expect(updated.split('\n').length).toBe(text.split('\n').length)
     expect(updated).toContain('"forms": ["generated/g1-01-1.webp", ')
+    // ずかんの せつめいも そのまま のこる
+    const desc = (JSON.parse(text) as RawManifest).creatures.find((c) => c.id === 'g1-01')!.description!
+    expect(desc).toBeTruthy()
+    expect((JSON.parse(updated) as RawManifest).creatures.find((c) => c.id === 'g1-01')!.description).toBe(desc)
+  })
+
+  it('keeps variantOf and description, after the forms, on the same line', () => {
+    const m: RawManifest = {
+      creatures: [
+        { id: 'b', name: 'B', kind: 'boss', grade: 1, forms: ['b-1.webp'], description: 'つよい "ボス"' },
+        { id: 'b-s1', name: 'B2', kind: 'boss', grade: 1, variantOf: 'b', forms: ['b-s1-1.webp'] },
+      ],
+      fallbackEnemy: { file: 'f.svg', name: 'f' },
+    }
+    const text = formatManifest(m)
+    expect(text).toContain('{ "id": "b", "name": "B", "kind": "boss", "grade": 1, "forms": ["b-1.webp"], "description": "つよい \\"ボス\\"" }')
+    expect(text).toContain('"variantOf": "b", "forms": ["b-s1-1.webp"] }')
+    expect(JSON.parse(text)).toEqual(m)
   })
 })
 

@@ -116,10 +116,10 @@ test('線データに無い字は出題されない', async () => {
 test('WritingTest shows the battle above the sentence', async () => {
   const { user } = await setup()
   await startTest(user)
-  await screen.findByRole('meter')
+  await screen.findByRole('meter', { name: 'てきの たいりょく' })
   const battle = document.querySelector('.battle')!
   const sentence = document.querySelector('.sentence-blank')!
   expect(battle).not.toBeNull()
   expect(battle.compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '100')
+  expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '100')
 })

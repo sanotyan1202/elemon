@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { creature, formArt } from '../../core/art'
+import { creature, formArt, type Creature } from '../../core/art'
 import { formOf } from '../../core/growth'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
@@ -12,6 +12,42 @@ import { UNKNOWN_NAME, ZUKAN_GRADES } from './Zukan'
 const dateText = (t: number) => {
   const d = new Date(t)
   return `${d.getFullYear()}ねん${d.getMonth() + 1}がつ${d.getDate()}にち`
+}
+
+/**
+ * しんかの ならび。今の すがた（form、0 なら まだ なかまでない）より先は 黒い影と ？？？。
+ * しんかの レベルは 書かない。1つだけの子は「しんかしない」
+ */
+function EvolutionRow({ c, form }: { c: Creature; form: number }) {
+  return (
+    <section className="zukan-evo">
+      <h2>しんか</h2>
+      <ol className="evo-row">
+        {c.forms.map((_, i) => {
+          const seen = i + 1 <= form
+          const a = formArt(c, i + 1)
+          const shown = seen ? a : { ...a, name: UNKNOWN_NAME }
+          const cls = ['evo-row__item', seen ? '' : 'evo-row__item--unknown', i + 1 === form ? 'evo-row__item--now' : '']
+            .filter(Boolean)
+            .join(' ')
+          return (
+            <li key={i} className={cls}>
+              <span className="evo-row__art">
+                {/* 向きは 上の 大きな絵に そろえる（まだ なかまでない子は 反転しない） */}
+                <MonsterImage
+                  art={shown}
+                  facing={form > 0 ? companionFacing(c, a) : 'right'}
+                  className={seen ? undefined : 'silhouette'}
+                />
+              </span>
+              <span className="evo-row__name">{shown.name}</span>
+            </li>
+          )
+        })}
+      </ol>
+      {c.forms.length === 1 && <p className="evo-none">しんかしない</p>}
+    </section>
+  )
 }
 
 export default function ZukanDetail() {
@@ -47,11 +83,14 @@ export default function ZukanDetail() {
         </div>
         <h1>{UNKNOWN_NAME}</h1>
         <p>まだ なかまに なって いないよ</p>
+        <p className="zukan-desc">{UNKNOWN_NAME}</p>
+        <EvolutionRow c={c} form={0} />
       </main>
     )
   }
 
-  const now = formArt(c, formOf(c.forms.length, rec.exp))
+  const form = formOf(c.forms.length, rec.exp)
+  const now = formArt(c, form)
   return (
     <main className="screen zukan-detail">
       {back}
@@ -60,12 +99,14 @@ export default function ZukanDetail() {
       </div>
       <h1>{c.name}</h1>
       <ExpBar exp={rec.exp} />
+      {c.description && <p className="zukan-desc">{c.description}</p>}
       {!isStarter && (
         <ul className="zukan-facts">
           <li>{`なかまに なった かず：${rec.count}`}</li>
           <li>{`はじめて なかまに なった ひ：${dateText(rec.firstCaughtAt)}`}</li>
         </ul>
       )}
+      <EvolutionRow c={c} form={form} />
     </main>
   )
 }

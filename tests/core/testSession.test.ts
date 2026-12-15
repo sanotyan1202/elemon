@@ -74,6 +74,53 @@ describe('testSession', () => {
     expect(sessionReducer(s, { type: 'answer', given: 'x', correct: true })).toBe(s)
   })
 
+  it('without a limit, wrong answers never end the session early', () => {
+    let s = startSession(toQuestions(tinyFixture.examples.slice(0, 3)))
+    for (let i = 0; i < 3; i++) {
+      s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
+      s = sessionReducer(s, { type: 'next' })
+    }
+    expect(s.phase).toBe('finished')
+    expect(s.answers).toHaveLength(3)
+    expect(s.knockedOut).toBe(false)
+  })
+
+  it('the wrong answer that empties the player HP finishes the session at once (KO)', () => {
+    let s = startSession(toQuestions(grade1Fixture.examples), 2)
+    s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
+    expect(s.phase).toBe('feedback')
+    s = sessionReducer(s, { type: 'next' })
+    s = sessionReducer(s, { type: 'answer', given: 'x', correct: true })
+    s = sessionReducer(s, { type: 'next' })
+    expect(s.knockedOut).toBe(false)
+    s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
+    expect(s.phase).toBe('finished')
+    expect(s.knockedOut).toBe(true)
+    expect(s.answers).toHaveLength(3)
+    expect(s.index).toBe(2)
+    // そのあとは なにも かわらない
+    expect(sessionReducer(s, { type: 'next' })).toBe(s)
+    expect(sessionReducer(s, { type: 'answer', given: 'x', correct: true })).toBe(s)
+    // 点数は 全問のうちの 正解の数で（のこりは 0てん）
+    expect(scoreOf(s)).toEqual({ score: 10, max: 100 })
+    expect(percentScoreOf(s)).toEqual({ score: 10, max: 100 })
+  })
+
+  it('one hit is enough when the player can take only one', () => {
+    let s = startSession(toQuestions(tinyFixture.examples.slice(0, 3)), 1)
+    s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
+    expect(s).toMatchObject({ phase: 'finished', knockedOut: true })
+    expect(s.answers).toHaveLength(1)
+  })
+
+  it('the last question answered wrong at 0 HP is still a KO', () => {
+    let s = startSession(toQuestions(tinyFixture.examples.slice(0, 2)), 1)
+    s = sessionReducer(s, { type: 'answer', given: 'x', correct: true })
+    s = sessionReducer(s, { type: 'next' })
+    s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
+    expect(s).toMatchObject({ phase: 'finished', knockedOut: true })
+  })
+
   it('percentScoreOf is out of 100 and gives 100 only when all are correct', () => {
     const run = (results: boolean[]) => {
       const examples = Array.from({ length: results.length }, (_, i) => grade1Fixture.examples[i % 10])

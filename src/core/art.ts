@@ -19,6 +19,8 @@ export interface Creature {
   forms: string[]
   /** いろちがい：元のボスの id（戦う相手にはならず、ずかんにだけ のる） */
   variantOf?: string
+  /** ずかんの せつめい（子ども向け、ひらがな中心） */
+  description?: string
 }
 
 export interface ArtManifest {
@@ -70,7 +72,20 @@ function parseCreature(v: any, i: number): Creature {
     if (kind !== 'boss' || typeof v.variantOf !== 'string' || !v.variantOf) fail(`${where}: variantOf is only for a boss`)
     variantOf = v.variantOf as string
   }
-  return { id: v.id, name: v.name, kind, ...(grade ? { grade } : {}), ...(variantOf ? { variantOf } : {}), forms }
+  let description: string | undefined
+  if (v.description !== undefined) {
+    if (typeof v.description !== 'string' || !v.description) fail(`${where}: description must be a non-empty string`)
+    description = v.description as string
+  }
+  return {
+    id: v.id,
+    name: v.name,
+    kind,
+    ...(grade ? { grade } : {}),
+    ...(variantOf ? { variantOf } : {}),
+    forms,
+    ...(description ? { description } : {}),
+  }
 }
 
 export function parseArtManifest(json: unknown): ArtManifest {

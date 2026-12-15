@@ -93,6 +93,37 @@ describe('art manifest', () => {
     expect(() => parseArtManifest(kind)).toThrow()
   })
 
+  it('parses an optional description', () => {
+    const r = raw()
+    r.creatures[3].description = 'ぷるぷるの スライム。'
+    const m = parseArtManifest(r)
+    expect(creature(m, 'g1-01')!.description).toBe('ぷるぷるの スライム。')
+    expect(creature(m, 'g1-02')!.description).toBeUndefined()
+    expect('description' in creature(m, 'g1-02')!).toBe(false)
+    const bad = raw()
+    bad.creatures[3].description = 3
+    expect(() => parseArtManifest(bad)).toThrow(/description/)
+    const empty = raw()
+    empty.creatures[3].description = ''
+    expect(() => parseArtManifest(empty)).toThrow(/description/)
+  })
+
+  it('the real manifest has a kid-friendly description for every creature', async () => {
+    const { readFileSync } = await import('node:fs')
+    const m = parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
+    for (const c of m.creatures) {
+      expect(c.description, c.id).toBeTruthy()
+      // 1〜2文で みじかく
+      expect(c.description!.length, c.id).toBeLessThanOrEqual(60)
+      expect(c.description!.split('。').filter(Boolean).length, c.id).toBeLessThanOrEqual(2)
+    }
+    // いろちがいも 元の子とは べつの 説明
+    for (const c of m.creatures.filter((x) => x.variantOf)) {
+      expect(c.description, c.id).not.toBe(creature(m, c.variantOf!)!.description)
+    }
+    expect(new Set(m.creatures.map((c) => c.description)).size).toBe(m.creatures.length)
+  })
+
   it('formArt clamps the form', () => {
     const m = parseArtManifest(raw())
     const c = creature(m, 'seiryu')!

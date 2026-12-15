@@ -113,9 +113,9 @@ test('asks each kanji of the stage exactly once', async () => {
 test('enemy HP has as many hits as questions and is defeated only with all correct', async () => {
   const store = await newStore()
   const { user } = await open(store, '#/stages/g1-01/read')
-  expect(await screen.findByRole('meter')).toHaveAttribute('aria-valuenow', '100')
+  expect(await screen.findByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '100')
   await answerRead(user, true)
-  expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '80')
+  expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '80')
   for (let i = 0; i < 3; i++) await answerRead(user, true)
   await answerRead(user, false)
   expect(await screen.findByText('にげられた…')).toBeInTheDocument()

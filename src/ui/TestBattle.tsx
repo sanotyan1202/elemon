@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { bossOf, formArt, pickEnemy, type ArtEntry, type Creature } from '../core/art'
 import { levelOfExp } from '../core/growth'
+import { PLAYER_HP_PER_HIT } from '../core/monster'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
 import { BattleArena } from './BattleArena'
@@ -32,15 +33,20 @@ interface Props {
   phase: 'asking' | 'feedback' | 'finished'
   /** 敵をたおすのに要る正解数 */
   hits: number
+  /** 敵のレベル */
+  enemyLevel: number
+  /** こちらが 耐えられる まちがいの数 */
+  toFaint: number
   /** ボス戦（敵を大きく出す） */
   boss?: boolean
 }
 
-/** テスト画面の上に出す戦いの場面。答えた直後（feedback）だけ動く。 */
-export function TestBattle({ companion, enemy, answers, phase, hits, boss = false }: Props) {
+/** テスト画面の上に出す戦いの場面。答えた直後（feedback。やられた ときは finished）だけ動く。 */
+export function TestBattle({ companion, enemy, answers, phase, hits, enemyLevel, toFaint, boss = false }: Props) {
   const { sound } = useApp()
   const last = answers[answers.length - 1]
-  const answerSeq = phase === 'feedback' && last ? answers.length : 0
+  const answered = phase !== 'asking'
+  const answerSeq = answered && last ? answers.length : 0
   const lastCorrect = last?.correct ?? false
   const playedSeq = useRef(0)
   useEffect(() => {
@@ -51,13 +57,19 @@ export function TestBattle({ companion, enemy, answers, phase, hits, boss = fals
     setTimeout(() => sound.playSe(lastCorrect ? 'attack' : 'enemyAttack'), ATTACK_DELAY_MS)
   }, [answerSeq, lastCorrect, sound])
   const correct = answers.filter((a) => a.correct).length
-  const event = phase === 'feedback' && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
+  const wrong = answers.length - correct
+  const event = answered && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
+  const maxHp = PLAYER_HP_PER_HIT * toFaint
   return (
     <BattleArena
       player={companionArt(companion)}
       playerFacing={companionFacing(companion.creature, companionArt(companion))}
       level={levelOfExp(companion.exp)}
+      playerHp={Math.max(0, maxHp - PLAYER_HP_PER_HIT * wrong)}
+      playerMaxHp={maxHp}
+      damage={PLAYER_HP_PER_HIT}
       enemy={enemy}
+      enemyLevel={enemyLevel}
       correct={correct}
       hits={hits}
       event={event}

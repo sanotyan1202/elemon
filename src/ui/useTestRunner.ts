@@ -33,6 +33,8 @@ export interface BattleSetup {
   enemyId: string | null
   /** 敵をたおすのに要る正解数 */
   hits: number
+  /** こちらが 耐えられる まちがいの数（hitsToFaint）。この回数 まちがえると やられて おわる */
+  toFaint: number
 }
 
 /** 倒したあとの抽選の結果 */
@@ -88,7 +90,7 @@ export function useTestRunner(
   const { store, rng, art } = useApp()
   const artRef = useRef(art)
   artRef.current = art
-  const [state, dispatch] = useReducer(sessionReducer, questions, startSession)
+  const [state, dispatch] = useReducer(sessionReducer, questions, (qs) => startSession(qs, battle.toFaint))
   const [saveFailed, setSaveFailed] = useState(false)
   const [report, setReport] = useState<TestReport | null>(null)
   const answeredIndex = useRef(-1)
@@ -160,9 +162,9 @@ export function useTestRunner(
         console.warn('failed to add exp', e)
       }
 
-      // 倒したときだけ抽選する
+      // 倒したときだけ抽選する（やられたときは しない）
       let caught: CatchReport | null = null
-      if (b.enemyId && battleOutcome(correct, b.hits) === 'win') {
+      if (b.enemyId && !state.knockedOut && battleOutcome(correct, b.hits) === 'win') {
         if (!rollCatch(catchChance(m.kind, correct, total), rng)) {
           caught = { success: false, first: false, count: 0, bonus: 0, variant: null }
         } else {

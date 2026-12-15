@@ -10,7 +10,13 @@ interface Props {
   /** 連れていった子が敵・ボスなら 'left'（絵を反転して右を向かせる） */
   playerFacing?: 'right' | 'left'
   level: number
+  /** こちらの のこりHP と さいだいHP（見せる数字） */
+  playerHp: number
+  playerMaxHp: number
+  /** まちがえて うけた ダメージ（hurt のときに 数字で 出す） */
+  damage?: number
   enemy: ArtEntry
+  enemyLevel: number
   /** これまでの正解数 */
   correct: number
   /** 敵をたおすのに要る正解数（ステージのテスト・ボスは問題数） */
@@ -20,11 +26,32 @@ interface Props {
   boss?: boolean
 }
 
-export function BattleArena({ player, playerFacing = 'right', level, enemy, correct, hits, event, boss = false }: Props) {
+export function BattleArena({
+  player,
+  playerFacing = 'right',
+  level,
+  playerHp,
+  playerMaxHp,
+  damage = 0,
+  enemy,
+  enemyLevel,
+  correct,
+  hits,
+  event,
+  boss = false,
+}: Props) {
   const hp = enemyHp(correct, hits)
+  const myHp = playerMaxHp > 0 ? Math.max(0, Math.min(1, playerHp / playerMaxHp)) : 0
   const attack = event?.kind === 'attack'
   const hurt = event?.kind === 'hurt'
-  const playerClass = ['battle__player', attack ? 'battle--attack' : '', hurt ? 'battle--stagger' : ''].filter(Boolean).join(' ')
+  const playerClass = [
+    'battle__player',
+    attack ? 'battle--attack' : '',
+    hurt ? 'battle--stagger' : '',
+    myHp <= 0 && !hurt ? 'battle--weak' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
   const enemyClass = [
     'battle__enemy',
     attack ? 'battle--hit' : '',
@@ -35,21 +62,40 @@ export function BattleArena({ player, playerFacing = 'right', level, enemy, corr
     .join(' ')
   // seq が変わるたびに key が変わり、アニメーションが最初からやり直しになる
   const seqKey = event ? `${event.kind}-${event.seq}` : 'idle'
+  const myHpClass = myHp <= 0.25 ? 'battle__hp battle__hp--player battle__hp--low' : 'battle__hp battle__hp--player'
 
   return (
     <div className={boss ? 'battle battle--boss' : 'battle'}>
       <div className="battle__side battle__side--player">
-        <p className="battle__label">
-          <span className="battle__name">{player.name}</span>
-          <span className="battle__level">Lv.{level}</span>
-        </p>
+        <div className="battle__label">
+          <span className="battle__nameline">
+            <span className="battle__name">{player.name}</span>
+            <span className="battle__level">Lv.{level}</span>
+          </span>
+          <span className="battle__hprow">
+            <span
+              className={myHpClass}
+              role="meter"
+              aria-label="じぶんの たいりょく"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(myHp * 100)}
+            >
+              <i style={{ width: `${myHp * 100}%` }} />
+            </span>
+            <span className="battle__hpnum">{`${Math.max(0, playerHp)}/${playerMaxHp}`}</span>
+          </span>
+        </div>
         <div key={`p-${seqKey}`} className={playerClass}>
           <MonsterImage art={player} facing={playerFacing} />
         </div>
       </div>
       <div className="battle__side battle__side--enemy">
         <div className="battle__label battle__label--enemy">
-          <span className="battle__name">{enemy.name}</span>
+          <span className="battle__nameline">
+            <span className="battle__name">{enemy.name}</span>
+            <span className="battle__level">Lv.{enemyLevel}</span>
+          </span>
           <div
             className="battle__hp"
             role="meter"
@@ -66,6 +112,12 @@ export function BattleArena({ player, playerFacing = 'right', level, enemy, corr
         </div>
       </div>
       {attack && <span key={`s-${seqKey}`} className="battle__slash" aria-hidden="true" />}
+      {hurt && <span key={`f-${seqKey}`} className="battle__flash" aria-hidden="true" />}
+      {hurt && damage > 0 && (
+        <span key={`d-${seqKey}`} className="battle__damage">
+          {`-${damage}`}
+        </span>
+      )}
     </div>
   )
 }

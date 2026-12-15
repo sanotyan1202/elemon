@@ -3,7 +3,10 @@ import { Link } from 'react-router-dom'
 import { makeReadingChoices } from '../core/choices'
 import { judge, type JudgeResult } from '../core/handwriting/judge'
 import { answerReading } from '../core/reading'
+import { levelOfExp } from '../core/growth'
+import { hitsToFaint } from '../core/monster'
 import { toDisplayParts } from '../core/sentence'
+import { enemyLevelOf } from '../core/stages'
 import type { Point, StrokeSet } from '../core/strokes'
 import type { SessionAnswer, SessionQuestion, SessionState } from '../core/testSession'
 import { questionId, type Grade, type QuestionType } from '../core/types'
@@ -36,6 +39,9 @@ export function Notice({ back, children }: { back: BackLink; children: string })
 /** 正解のあと 自動で つぎへ すすむまで（ms）。うごきを へらす設定なら みじかく */
 export const AUTO_NEXT_MS = 1200
 export const AUTO_NEXT_REDUCED_MS = 600
+/** やられたあと、結果画面へ うつるまで（ms） */
+export const KO_SHOW_MS = 1500
+export const KO_SHOW_REDUCED_MS = 700
 
 export const Loading =() => <main className="screen"><p>よみこみちゅう…</p></main>
 
@@ -105,14 +111,28 @@ export function TestSession(props: SessionProps) {
 }
 
 function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, companion }: SessionProps & { companion: Companion }) {
+  const { stages } = useApp()
   const boss = mode.kind === 'boss'
   const enemy = useTestEnemy(grade, boss)
+  // 敵のレベルは ステージ・ボスで きまる。こちらの つよさ（耐えられる まちがいの数）は レベルの差で
+  const enemyLevel = enemyLevelOf(stages, mode.kind === 'boss' ? mode.bossId : mode.stageId) ?? 1
+  const toFaint = hitsToFaint(levelOfExp(companion.exp), enemyLevel)
   const { state, answer, next, nextFrom, saveFailed, score, report } = useTestRunner(grade, type, questions, mode, {
     companionId: companion.creature.id,
     enemyId: enemy.creature?.id ?? null,
     hits,
+    toFaint,
   })
-  useBgm(state.phase === 'finished' ? undefined : boss ? 'boss' : 'battle')
+  // やられたら、たおれる ところを 少し 見せてから 結果へ
+  const knockedOut = state.phase === 'finished' && state.knockedOut
+  const [koShown, setKoShown] = useState(false)
+  useEffect(() => {
+    if (!knockedOut) return
+    const t = setTimeout(() => setKoShown(true), prefersReducedMotion() ? KO_SHOW_REDUCED_MS : KO_SHOW_MS)
+    return () => clearTimeout(t)
+  }, [knockedOut])
+  const showResult = state.phase === 'finished' && (!knockedOut || koShown)
+  useBgm(showResult ? undefined : knockedOut ? null : boss ? 'boss' : 'battle')
 
   // 正解なら、〇 と こうげきを 見せてから 自動で つぎへ（まちがいは せいかいを 読めるよう ボタンを まつ）
   const last = state.answers[state.answers.length - 1]
@@ -124,7 +144,7 @@ function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, c
     // nextFrom は dispatch だけなので 毎回 同じ はたらき。問題が かわったときだけ やりなおす
   }, [autoFrom])
 
-  if (state.phase === 'finished') {
+  if (showResult) {
     return (
       <TestResult
         state={state}
@@ -150,8 +170,19 @@ function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, c
         <Link className="back" to={back.to}>{back.label}</Link>
         <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
       </div>
-      <TestBattle companion={companion} enemy={enemy.art} answers={state.answers} phase={state.phase} hits={hits} boss={boss} />
-      {qType === 'read' ? (
+      <TestBattle
+        companion={companion}
+        enemy={enemy.art}
+        answers={state.answers}
+        phase={state.phase}
+        hits={hits}
+        enemyLevel={enemyLevel}
+        toFaint={toFaint}
+        boss={boss}
+      />
+      {knockedOut ? (
+        <p className="ko-text" role="status">やられた…</p>
+      ) : qType === 'read' ? (
         <ReadQuestion grade={grade} q={q} state={state} answer={answer} next={next} />
       ) : strokes?.[q.example.char] ? (
         <WriteQuestion key={state.index} grade={grade} q={q} state={state} strokes={strokes} answer={answer} next={next} />

@@ -54,5 +54,7 @@ test('starter detail at the last form still shows the way to the next level', as
   expect(await screen.findByText('つぎの レベルまで あと 70 けいけんち')).toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30')
   expect(screen.queryByText(/さいごの すがた|しんかまで/)).not.toBeInTheDocument()
-  expect(screen.getByRole('img', { name: 'suzaku' })).toHaveAttribute('src', expect.stringContaining('suzaku-3.svg'))
+  // いちばん上の 大きな絵（しんかの ならびより 先）
+  expect(screen.getAllByRole('img', { name: 'suzaku' })[0]).toHaveAttribute('src', expect.stringContaining('suzaku-3.svg'))
+  expect(screen.getAllByRole('img', { name: 'suzaku' })).toHaveLength(4)
 })

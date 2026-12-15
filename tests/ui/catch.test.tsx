@@ -204,7 +204,61 @@ test('no catch roll when the enemy flees', async () => {
   expect(played).not.toContain('heart')
 })
 
-test('exp and catch happen once per result', { timeout: 15000 }, async () => {
+/** まちがえる（つぎへ は おさない） */
+async function clickWrong(user: ReturnType<typeof userEvent.setup>) {
+  const reading = grade1Fixture.examples.find((e) => e.char === targetChar())!.targetReading
+  await user.click(screen.getAllByRole('button').find((b) => b.className.includes('choice') && b.textContent !== reading)!)
+}
+
+test('a KO ends the test early: やられた…, exp for the correct answers, only answered records, no clear and no catch', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  // 2つめの ステージは 敵 Lv.8。Lv.1 なら 3回 まちがえると やられる
+  const { user, roll, played } = await open(store, '#/stages/g1-02/read')
+  roll.force = 0
+  await answerRead(user, true)
+  await answerRead(user, false)
+  await answerRead(user, false)
+  expect(screen.getByText('4 / 5 もんめ')).toBeInTheDocument()
+  await clickWrong(user)
+  // まず 戦いの場面で やられる（HP 0）。そのあと 結果画面
+  expect(screen.getByRole('status')).toHaveTextContent('やられた…')
+  expect(screen.getByRole('meter', { name: 'じぶんの たいりょく' })).toHaveAttribute('aria-valuenow', '0')
+  expect(screen.queryByRole('button', { name: 'つぎへ' })).not.toBeInTheDocument()
+  await screen.findByRole('heading', { name: 'けっか' }, { timeout: 3000 })
+  expect(screen.getByText('やられた…')).toBeInTheDocument()
+  expect(document.querySelector('.ending')).toHaveClass('ending--ko')
+  // 1問 正解 × 5
+  expect(await screen.findByText('＋5 けいけんち')).toBeInTheDocument()
+  expect((await store.getCreature('seiryu'))?.exp).toBe(5)
+  expect(screen.getByText('20てん / 100てん')).toBeInTheDocument()
+  expect(document.querySelectorAll('.result-list li')).toHaveLength(4)
+  expect(screen.queryByText(/ステージクリア！|たおした！|にげられた…/)).not.toBeInTheDocument()
+  // 記録は 答えた 4問ぶん
+  await waitFor(async () => expect((await store.listTestRecords()).length).toBe(1))
+  const [rec] = await store.listTestRecords()
+  expect(rec.items).toHaveLength(4)
+  expect(rec).toMatchObject({ score: 20, max: 100, stageId: 'g1-02' })
+  expect((await store.allStats()).length).toBe(4)
+  const progress = (await store.getStageProgress(['g1-02'])).get('g1-02')
+  expect(progress?.clearedAt ?? null).toBeNull()
+  await new Promise((r) => setTimeout(r, 200))
+  expect(roll.calls).toBe(0)
+  expect(await store.getCreature('g1-01')).toBeNull()
+  expect(played).not.toContain('defeat')
+})
+
+test('a KO on the last question is still a KO (not a flee)', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  // 1つめの ステージ（Lv.1）: 5回 耐えられるので、5問 ぜんぶ まちがえると 最後で やられる
+  const { user } = await open(store, '#/stages/g1-01/read')
+  for (let i = 0; i < 4; i++) await answerRead(user, false)
+  await clickWrong(user)
+  await screen.findByRole('heading', { name: 'けっか' }, { timeout: 3000 })
+  expect(screen.getByText('やられた…')).toBeInTheDocument()
+  expect(screen.queryByText('にげられた…')).not.toBeInTheDocument()
+})
+
+test('exp and catch happen once per result',{ timeout: 15000 }, async () => {
   const real = await newStore()
   const calls = { addExp: 0, catchCreature: 0 }
   const store: Store = {

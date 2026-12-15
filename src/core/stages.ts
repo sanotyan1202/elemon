@@ -1,3 +1,4 @@
+import { enemyLevel } from './monster'
 import type { Grade } from './types'
 
 export interface Stage {
@@ -39,6 +40,16 @@ export async function loadStages(): Promise<GradeStages[]> {
   const res = await fetch('./data/stages.json')
   if (!res.ok) throw new Error(`Failed to load ./data/stages.json: ${res.status}`)
   return parseStages(await res.json())
+}
+
+/** ステージ・ボスの id から 敵のレベル。どちらでもなければ null */
+export function enemyLevelOf(all: GradeStages[], id: string): number | null {
+  for (const g of all) {
+    if (g.bossId === id) return enemyLevel(g.grade, 'boss', g.stages.length)
+    const s = g.stages.find((x) => x.id === id)
+    if (s) return enemyLevel(g.grade, s.index, g.stages.length)
+  }
+  return null
 }
 
 export function findStage(all: GradeStages[], id: string): Stage | null {

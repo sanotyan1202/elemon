@@ -139,14 +139,17 @@ test('boss test mixes reading and writing questions and clears only with all cor
   expect(await screen.findByText('1 / 10 もんめ')).toBeInTheDocument()
   expect(bgm).toContain('boss')
   // 敵はボス（大きめ）
-  expect(await screen.findByRole('meter')).toHaveAttribute('aria-valuenow', '100')
+  expect(await screen.findByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '100')
   expect(document.querySelector('.battle--boss .battle__side--enemy .battle__name')?.textContent).toBe('おにおやぶん')
+  // 1年の ボスは Lv.10。こちらは Lv.3 → 5 + round(-7/3) = 3回 耐えられる
+  expect(document.querySelector('.battle--boss .battle__side--enemy .battle__level')?.textContent).toBe('Lv.10')
+  expect(screen.getByText('30/30')).toBeInTheDocument()
 
   const asked: Record<string, 'read' | 'write'> = {}
   for (let i = 0; i < 10; i++) {
     const char = targetChar()
     asked[char] = await answer(user, true)
-    if (i === 0) expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '90')
+    if (i === 0) expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '90')
   }
   // まちがえたほうの種類で出る
   READ_WRONG.forEach((c) => expect(asked[c], c).toBe('read'))

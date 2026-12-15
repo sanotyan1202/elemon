@@ -93,8 +93,89 @@ test('detail of a creature not caught yet is a silhouette', async () => {
   const store = await newStore()
   await open(store, '#/zukan/g1-02')
   expect(await screen.findByRole('heading', { name: '？？？' })).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: '？？？' })).toHaveClass('silhouette')
+  screen.getAllByRole('img', { name: '？？？' }).forEach((img) => expect(img).toHaveClass('silhouette'))
   expect(screen.getByText('まだ なかまに なって いないよ')).toBeInTheDocument()
+})
+
+const descOf = (id: string) => art.byId.get(id)!.description!
+const evoItems = () => [...document.querySelectorAll('.evo-row li')]
+const evoNames = () => evoItems().map((li) => li.querySelector('.evo-row__name')?.textContent)
+
+test('detail shows the description of a friend', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, FIRST)
+  await open(store, '#/zukan/g1-01')
+  expect(await screen.findByText(descOf('g1-01'))).toBeInTheDocument()
+  expect(document.querySelector('.zukan-desc')?.textContent).toBe(descOf('g1-01'))
+})
+
+test('the description is hidden as ？？？ until the creature becomes a friend', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/g1-02')
+  await screen.findByRole('heading', { name: '？？？' })
+  expect(document.querySelector('.zukan-desc')?.textContent).toBe('？？？')
+  expect(screen.queryByText(descOf('g1-02'))).not.toBeInTheDocument()
+})
+
+test('the evolution row shows the forms up to now and silhouettes for the later ones', async () => {
+  const store = await newStore()
+  // いもむっし は 3つの すがた。Lv.1 なら 1つめだけ
+  await store.catchCreature('g1-06', 0, FIRST)
+  await open(store, '#/zukan/g1-06')
+  await screen.findByRole('heading', { name: nameOf('g1-06') })
+  expect(screen.getByRole('heading', { name: 'しんか' })).toBeInTheDocument()
+  const forms = art.byId.get('g1-06')!.forms
+  expect(evoItems()).toHaveLength(3)
+  expect(evoNames()).toEqual([nameOf('g1-06'), '？？？', '？？？'])
+  const imgs = evoItems().map((li) => li.querySelector('img')!)
+  expect(imgs[0]).toHaveAttribute('src', expect.stringContaining(forms[0]))
+  expect(imgs[0]).not.toHaveClass('silhouette')
+  expect(imgs[1]).toHaveClass('silhouette')
+  expect(imgs[1]).toHaveAttribute('alt', '？？？')
+  expect(imgs[2]).toHaveClass('silhouette')
+  // しんかの レベルは 書かない
+  expect(document.querySelector('.evo-row')?.textContent).not.toMatch(/Lv|レベル|\d/)
+  expect(screen.queryByText('しんかしない')).not.toBeInTheDocument()
+})
+
+test('after evolving, the forms so far are shown in order', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-06', 0, FIRST)
+  await store.addExp('g1-06', 1400)
+  await open(store, '#/zukan/g1-06')
+  await screen.findByRole('heading', { name: nameOf('g1-06') })
+  const forms = art.byId.get('g1-06')!.forms
+  expect(evoNames()).toEqual([nameOf('g1-06'), nameOf('g1-06'), '？？？'])
+  const imgs = evoItems().map((li) => li.querySelector('img')!)
+  expect(imgs[0]).toHaveAttribute('src', expect.stringContaining(forms[0]))
+  expect(imgs[1]).toHaveAttribute('src', expect.stringContaining(forms[1]))
+  expect(imgs[2]).toHaveClass('silhouette')
+  // 今の すがたに しるし
+  expect(evoItems()[1]).toHaveClass('evo-row__item--now')
+})
+
+test('a one-form creature says しんかしない', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-03', 0, FIRST)
+  await open(store, '#/zukan/g1-03')
+  await screen.findByRole('heading', { name: nameOf('g1-03') })
+  expect(screen.getByText('しんかしない')).toBeInTheDocument()
+})
+
+test('an unknown creature shows all its forms as silhouettes in the evolution row', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/g1-06')
+  await screen.findByRole('heading', { name: '？？？' })
+  expect(evoNames()).toEqual(['？？？', '？？？', '？？？'])
+  evoItems().forEach((li) => expect(li.querySelector('img')).toHaveClass('silhouette'))
+})
+
+test('the starter shows its description and evolution row too', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/seiryu')
+  await screen.findByRole('heading', { name: nameOf('seiryu') })
+  expect(screen.getByText(descOf('seiryu'))).toBeInTheDocument()
+  expect(evoNames()).toEqual([nameOf('seiryu'), '？？？', '？？？'])
 })
 
 test('detail of the starter works too', async () => {

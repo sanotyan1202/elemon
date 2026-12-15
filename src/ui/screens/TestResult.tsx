@@ -47,7 +47,8 @@ interface Props {
 
 export default function TestResult({ state, score: { score, max }, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false }: Props) {
   const { sound } = useApp()
-  const outcome = battleOutcome(state.answers.filter((a) => a.correct).length, hits)
+  // こちらが たおれたら（やられた…）クリアにも なかまにも ならない
+  const outcome = state.knockedOut ? 'ko' : battleOutcome(state.answers.filter((a) => a.correct).length, hits)
   const formCount = companion.creature.forms.length
   const growth = report?.growth ?? null
   const gained = growth ? growth.expAfter - growth.expBefore : 0
@@ -56,7 +57,7 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
   const evolved = growth !== null && formOf(formCount, growth.expAfter) > formOf(formCount, growth.expBefore)
   const caught = report?.catch ?? null
   // なかまに なったときだけ 場面を出す（ならなかったら ふつうの クリア）
-  const friend = caught?.success ? caught : null
+  const friend = caught?.success && outcome !== 'ko' ? caught : null
   const [friendStarted, setFriendStarted] = useState(false)
   const [friendDone, setFriendDone] = useState(false)
   useBgm(outcome === 'win' ? 'win' : null)
@@ -95,7 +96,9 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
         <div className="ending__enemy">
           <MonsterImage art={enemy} facing="right" />
         </div>
-        <p className="ending__text">{outcome === 'win' ? (caught && !caught.success ? 'クリア！' : 'たおした！') : 'にげられた…'}</p>
+        <p className="ending__text">
+          {outcome === 'ko' ? 'やられた…' : outcome === 'win' ? (caught && !caught.success ? 'クリア！' : 'たおした！') : 'にげられた…'}
+        </p>
         {/* なかまに なる場面は、この上の場面の中で（スクロールしなくても見える） */}
         {friend && (
           <FriendScene
@@ -121,7 +124,7 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
         {onRetry && <button type="button" className="btn" onClick={onRetry}>もういちど</button>}
         <Link className="btn" to={back?.to ?? '/'}>{back?.label ?? 'ホームへ'}</Link>
       </nav>
-      {clearedNow && (
+      {clearedNow && outcome !== 'ko' && (
         <div className="stage-clear" role="status">
           <p className="stage-clear__title">{report?.kind === 'boss' ? 'ボス クリア！' : 'ステージクリア！'}</p>
         </div>
