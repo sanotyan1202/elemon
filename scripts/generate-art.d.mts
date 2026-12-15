@@ -5,6 +5,8 @@ export type RawCreature = {
   kind: Kind | string
   grade?: number
   variantOf?: string
+  exclusiveTo?: string
+  rareGrades?: number[]
   forms: string[]
   description?: string
 }
@@ -31,13 +33,14 @@ export type Job = {
   name: string
   kind: string
   grade?: number
+  exclusiveTo?: string
   form: number
   total: number
   target: string
   mode: 'copy' | 'base' | 'evolve'
 }
 export type Skipped = Omit<Job, 'mode'> & { reason: 'exists' | 'no-base' | 'limit' }
-export type PromptCreature = { name: string; kind: string; grade?: number }
+export type PromptCreature = { name: string; kind: string; grade?: number; exclusiveTo?: string }
 
 export const EDITS_URL: string
 export const DEFAULT_MODEL: string

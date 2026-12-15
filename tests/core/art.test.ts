@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { areaOf, bossOf, creature, enemiesOf, formArt, parseArtManifest, pickEnemy, variantsOf } from '../../src/core/art'
+import {
+  areaOf,
+  bossOf,
+  creature,
+  enemiesOf,
+  formArt,
+  parseArtManifest,
+  pickEnemy,
+  pickStageEnemy,
+  RARE_CHANCE,
+  rareEnemyFor,
+  variantsOf,
+  zukanCreaturesFor,
+} from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 
 const starter = (id: string) => ({
@@ -210,6 +223,112 @@ describe('art manifest', () => {
       r.creatures[3].variantOf = 'g1-boss'
       parseArtManifest(r)
     }).toThrow()
+  })
+
+  describe('starter-exclusive rares', () => {
+    const ex = (id: string, starter: string, rareGrades: number[]) => ({
+      id,
+      name: id,
+      kind: 'enemy',
+      grade: Math.min(...rareGrades),
+      exclusiveTo: starter,
+      rareGrades,
+      forms: [`generated/${id}-1.webp`],
+    })
+    const withRares = () => {
+      const r = raw()
+      r.creatures.push(
+        ex('ex-seiryu-1', 'seiryu', [1, 2]),
+        ex('ex-seiryu-2', 'seiryu', [3]),
+        ex('ex-byakko-1', 'byakko', [1, 2]),
+        { id: 'g1-boss-s1', name: 'v', kind: 'boss', grade: 1, variantOf: 'g1-boss', forms: ['v.svg'] },
+      )
+      return r
+    }
+
+    it('parses exclusiveTo and rareGrades', () => {
+      const m = parseArtManifest(withRares())
+      expect(creature(m, 'ex-seiryu-1')).toMatchObject({ exclusiveTo: 'seiryu', rareGrades: [1, 2], grade: 1, kind: 'enemy' })
+      expect('exclusiveTo' in creature(m, 'g1-01')!).toBe(false)
+      expect('rareGrades' in creature(m, 'g1-01')!).toBe(false)
+    })
+
+    it('rejects malformed exclusives', () => {
+      const bad = (extra: any) => () => {
+        const r = raw()
+        r.creatures.push({ ...ex('x', 'seiryu', [1]), ...extra })
+        return parseArtManifest(r)
+      }
+      expect(bad({})).not.toThrow()
+      expect(bad({ exclusiveTo: 'g1-01' })).toThrow(/exclusiveTo/)
+      expect(bad({ exclusiveTo: 'nope' })).toThrow(/exclusiveTo/)
+      expect(bad({ exclusiveTo: 3 })).toThrow(/exclusiveTo/)
+      expect(bad({ rareGrades: undefined })).toThrow(/rareGrades/)
+      expect(bad({ rareGrades: [] })).toThrow(/rareGrades/)
+      expect(bad({ rareGrades: [0] })).toThrow(/rareGrades/)
+      expect(bad({ rareGrades: [7] })).toThrow(/rareGrades/)
+      expect(bad({ rareGrades: [1.5] })).toThrow(/rareGrades/)
+      expect(bad({ rareGrades: [1, 1] })).toThrow(/rareGrades/)
+      expect(bad({ rareGrades: '1' })).toThrow(/rareGrades/)
+      // grade は rareGrades の いちばん小さい学年
+      expect(bad({ rareGrades: [2, 3], grade: 3 })).toThrow(/grade/)
+      expect(bad({ kind: 'boss' })).toThrow(/exclusiveTo/)
+      // rareGrades だけ（exclusiveTo なし）は だめ
+      expect(bad({ exclusiveTo: undefined })).toThrow(/rareGrades/)
+    })
+
+    it('exclusives never show up in the normal pools', () => {
+      const m = parseArtManifest(withRares())
+      expect(enemiesOf(m, 1).map((c) => c.id)).toEqual(['g1-01', 'g1-02', 'g1-03'])
+      expect(enemiesOf(m, 3)).toEqual([])
+      expect(bossOf(m, 1)!.id).toBe('g1-boss')
+      for (let seed = 0; seed < 50; seed++) expect(pickEnemy(m, 1, seededRng(seed))!.exclusiveTo).toBeUndefined()
+    })
+
+    it('rareEnemyFor picks the exclusive of that starter and grade', () => {
+      const m = parseArtManifest(withRares())
+      expect(rareEnemyFor(m, 'seiryu', 1)!.id).toBe('ex-seiryu-1')
+      expect(rareEnemyFor(m, 'seiryu', 2)!.id).toBe('ex-seiryu-1')
+      expect(rareEnemyFor(m, 'seiryu', 3)!.id).toBe('ex-seiryu-2')
+      expect(rareEnemyFor(m, 'seiryu', 4)).toBeNull()
+      expect(rareEnemyFor(m, 'byakko', 2)!.id).toBe('ex-byakko-1')
+      expect(rareEnemyFor(m, 'byakko', 3)).toBeNull()
+      expect(rareEnemyFor(m, 'suzaku', 1)).toBeNull()
+    })
+
+    it('pickStageEnemy: rare below RARE_CHANCE when an exclusive exists, else a normal enemy', () => {
+      const m = parseArtManifest(withRares())
+      expect(RARE_CHANCE).toBe(0.1)
+      // 1回目の rng が レア判定、2回目が ふつうの敵えらび
+      const seq = (...xs: number[]) => {
+        let i = 0
+        return () => xs[i++ % xs.length]
+      }
+      expect(pickStageEnemy(m, 1, 'seiryu', seq(0))).toEqual({ creature: creature(m, 'ex-seiryu-1'), rare: true })
+      expect(pickStageEnemy(m, 1, 'seiryu', seq(0.0999))).toMatchObject({ rare: true })
+      const normal = pickStageEnemy(m, 1, 'seiryu', seq(0.1, 0))
+      expect(normal).toEqual({ creature: creature(m, 'g1-01'), rare: false })
+      // 他の子の とくべつな子は 出ない
+      expect(pickStageEnemy(m, 1, 'suzaku', seq(0, 0))).toEqual({ creature: creature(m, 'g1-01'), rare: false })
+      expect(pickStageEnemy(m, 3, 'seiryu', seq(0.05))).toEqual({ creature: creature(m, 'ex-seiryu-2'), rare: true })
+      // ふつうの敵が いない学年で レアを はずしたら null
+      expect(pickStageEnemy(m, 3, 'seiryu', seq(0.5, 0))).toEqual({ creature: null, rare: false })
+      // だいたい 10%
+      const rng = seededRng(42)
+      let rares = 0
+      for (let i = 0; i < 5000; i++) if (pickStageEnemy(m, 1, 'seiryu', rng).rare) rares++
+      expect(rares / 5000).toBeGreaterThan(0.08)
+      expect(rares / 5000).toBeLessThan(0.12)
+    })
+
+    it('zukanCreaturesFor lists normal creatures, variants and only the own exclusives', () => {
+      const m = parseArtManifest(withRares())
+      const ids = (s: 'seiryu' | 'byakko' | 'suzaku') => zukanCreaturesFor(m, s).map((c) => c.id)
+      const normal = ['seiryu', 'byakko', 'suzaku', 'g1-01', 'g1-02', 'g1-03', 'g2-01', 'g1-boss', 'g1-boss-s1']
+      expect(ids('seiryu')).toEqual([...normal.slice(0, 8), 'ex-seiryu-1', 'ex-seiryu-2', 'g1-boss-s1'])
+      expect(ids('byakko')).toEqual([...normal.slice(0, 8), 'ex-byakko-1', 'g1-boss-s1'])
+      expect(ids('suzaku')).toEqual(normal)
+    })
   })
 
   it('pickEnemy picks only enemies of the grade and returns null without any', () => {
