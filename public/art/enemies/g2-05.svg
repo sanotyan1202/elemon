@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- おおがらす（2年生）つばさを ひろげた 大きな からす。左向き -->
+  <defs>
+    <linearGradient id="g205b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4338ca"/><stop offset=".5" stop-color="#1e1b4b"/><stop offset="1" stop-color="#0c0a1f"/>
+    </linearGradient>
+    <linearGradient id="g205w" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3730a3"/><stop offset="1" stop-color="#0f0d26"/>
+    </linearGradient>
+    <radialGradient id="g205a" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#818cf8" stop-opacity=".3"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="160" cy="104" rx="136" ry="96" fill="url(#g205a)"/>
+  <ellipse cx="158" cy="186" rx="60" ry="6" fill="#000" opacity=".35"/>
+  <!-- far wing -->
+  <path d="M128 98 C118 70 100 46 74 36 C82 50 82 58 76 64 C92 66 96 74 92 80 C104 82 110 90 108 98Z" fill="url(#g205w)" stroke="#a5b4fc" stroke-width="3" stroke-linejoin="round"/>
+  <!-- tail feathers -->
+  <path d="M200 150 L250 160 L240 168 L256 176 L232 176 L240 186 L204 172Z" fill="url(#g205w)" stroke="#a5b4fc" stroke-width="3" stroke-linejoin="round"/>
+  <!-- talons -->
+  <path d="M146 166 L144 182 M144 182 L134 186 M144 182 L146 188 M144 182 L152 186 M166 166 L166 182 M166 182 L156 186 M166 182 L168 188 M166 182 L174 186" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+  <!-- body -->
+  <path d="M108 110 C108 88 128 78 150 82 C182 86 204 108 210 136 C214 160 190 176 160 172 C132 168 110 146 108 110Z" fill="url(#g205b)" stroke="#a5b4fc" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M124 130 C130 146 142 156 158 160" stroke="#6366f1" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- near wing raised -->
+  <path d="M142 104 C150 66 182 36 228 24 C218 38 218 44 226 48 C208 54 206 62 214 68 C198 72 194 78 200 86 C184 88 176 98 176 112 C164 118 150 116 142 104Z" fill="url(#g205w)" stroke="#a5b4fc" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M160 96 C176 72 196 56 218 46 M168 104 C182 88 196 78 208 70" stroke="#6366f1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- head -->
+  <path d="M126 70 L132 56 L138 68 L146 58 L146 74Z" fill="url(#g205w)" stroke="#a5b4fc" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="118" cy="92" r="28" fill="url(#g205b)" stroke="#a5b4fc" stroke-width="3.5"/>
+  <!-- beak -->
+  <path d="M96 84 L56 96 L96 104Z" fill="#fbbf24" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60 96 L94 96" stroke="#b45309" stroke-width="2"/>
+  <!-- eye looking left -->
+  <ellipse cx="108" cy="86" rx="8" ry="8.5" fill="#fff" stroke="#0b1022" stroke-width="2"/>
+  <circle cx="105" cy="87" r="5" fill="#f59e0b"/><circle cx="104" cy="87" r="2.6" fill="#0b1022"/>
+  <circle cx="103" cy="85" r="1.3" fill="#fff"/>
+  <path d="M96 76 L120 80" stroke="#a5b4fc" stroke-width="4" stroke-linecap="round"/>
+  <path d="M120 70 C128 68 136 72 140 78" stroke="#818cf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>

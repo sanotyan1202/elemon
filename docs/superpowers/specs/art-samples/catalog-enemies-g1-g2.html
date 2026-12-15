@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>てき一覧 1・2年生</title>
+<style>
+  :root { --bg: #0d1022; --card: #161b3a; --line: #2b3561; --text: #e5e7eb; --sub: #9ca3af; --accent: #fde047 }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', sans-serif }
+  h1 { font-size: 20px; margin: 4px 0 4px }
+  p.lead { color: var(--sub); font-size: 13px; margin: 0 0 16px }
+  h2 { font-size: 17px; margin: 18px 0 8px }
+  .row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center }
+  .stage { background: radial-gradient(ellipse at 50% 85%, #2b3561 0%, #0d1022 72%); border-radius: 8px; aspect-ratio: 3 / 2; display: flex; align-items: center; justify-content: center }
+  .stage img { width: 100%; height: auto; display: block }
+  .name { font-weight: 700; font-size: 16px; margin-top: 6px }
+  .file { color: var(--sub); font-size: 12px; margin-top: 2px }
+  @media (max-width: 700px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+</style>
+</head>
+<body>
+<h1>てきの すがた（1・2年生 × 10しゅるい）</h1>
+<p class="lead">テストの学年の 10しゅるいから ランダムに 1ぴき でてきます。絵は public/art/enemies/ の SVG です。左むき・背景はとうめい。</p>
+<main id="list"></main>
+<script>
+  const grades = [
+    [1, '1年生の てき（小さくて よわそう）', ['ぷるりん', 'こおに', 'ふわおばけ', 'きのこっこ', 'ちびこうもり', 'いもむっし', 'でんでんまる', 'あめくもり', 'どんぐりん', 'ぷくふぐ']],
+    [2, '2年生の てき（すこし 大きくて つよそう）', ['いたずらぎつね', 'とげこうら', 'いわこびと', 'あおびだま', 'おおがらす', 'はさみがに', 'つのかぶと', 'とぐろへび', 'はちのへい', 'からかさこぞう']],
+  ]
+  const list = document.getElementById('list')
+  for (const [g, title, names] of grades) {
+    const h = document.createElement('h2')
+    h.textContent = title
+    list.appendChild(h)
+    const row = document.createElement('div')
+    row.className = 'row'
+    names.forEach((name, i) => {
+      const file = `g${g}-${String(i + 1).padStart(2, '0')}.svg`
+      const card = document.createElement('div')
+      card.className = 'card'
+      card.innerHTML = `<div class="stage"><img src="../../../../public/art/enemies/${file}" alt="${name}"></div>` +
+        `<div class="name">${i + 1}. ${name}</div><div class="file">${file}</div>`
+      row.appendChild(card)
+    })
+    list.appendChild(row)
+  }
+</script>
+</body>
+</html>

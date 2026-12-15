@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- とぐろへび（2年生）とぐろを まいて 首を もちあげる みどりいろの へび。左向き -->
+  <defs>
+    <linearGradient id="g208s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5eead4"/><stop offset=".55" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f5f58"/>
+    </linearGradient>
+    <linearGradient id="g208h" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#99f6e4"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#115e59"/>
+    </linearGradient>
+    <radialGradient id="g208a" cx=".5" cy=".55" r=".5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".25"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="150" cy="110" rx="136" ry="90" fill="url(#g208a)"/>
+  <ellipse cx="158" cy="186" rx="76" ry="7" fill="#000" opacity=".35"/>
+  <!-- tail tip -->
+  <path d="M212 170 C232 170 248 158 246 142" stroke="#0b1022" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <path d="M212 170 C232 170 248 158 246 142" stroke="#14b8a6" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- lower coil -->
+  <ellipse cx="158" cy="168" rx="62" ry="16" fill="url(#g208s)" stroke="#0b1022" stroke-width="3.5"/>
+  <!-- neck -->
+  <path d="M188 150 C198 116 172 98 140 100 C114 102 102 92 106 78" stroke="#0b1022" stroke-width="31" fill="none" stroke-linecap="round"/>
+  <path d="M188 150 C198 116 172 98 140 100 C114 102 102 92 106 78" stroke="#14b8a6" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <path d="M180 140 C186 118 170 106 142 108 C122 110 112 106 108 98" stroke="#fde68a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <g fill="#0f5f58"><path d="M186 124 L192 118 L196 126 L190 132Z"/><path d="M164 96 L172 92 L176 100 L168 104Z"/><path d="M134 92 L142 90 L144 98 L136 100Z"/></g>
+  <!-- upper coil -->
+  <ellipse cx="164" cy="150" rx="48" ry="14" fill="url(#g208s)" stroke="#0b1022" stroke-width="3.5"/>
+  <g fill="#0f5f58"><path d="M128 150 L136 144 L144 150 L136 156Z"/><path d="M162 152 L170 146 L178 152 L170 158Z"/><path d="M194 148 L201 143 L207 148 L200 154Z"/><path d="M110 170 L118 164 L126 170 L118 176Z"/><path d="M200 172 L208 166 L216 172 L208 178Z"/></g>
+  <path d="M130 142 C146 138 170 138 192 142" stroke="#ccfbf1" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- head -->
+  <path d="M80 58 C90 48 114 46 126 56 C138 66 134 84 120 90 C106 96 86 92 72 84 C64 78 68 66 80 58Z" fill="url(#g208h)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M86 54 C96 50 108 50 116 54" stroke="#ccfbf1" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="M72 82 C84 86 98 86 110 82" stroke="#0b1022" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M96 85 L98 91 L101 85Z" fill="#fff" stroke="#0b1022" stroke-width="1"/>
+  <!-- eye looking left -->
+  <ellipse cx="96" cy="66" rx="9" ry="9.5" fill="#fef08a" stroke="#0b1022" stroke-width="2.5"/>
+  <ellipse cx="93" cy="67" rx="3.5" ry="6" fill="#0b1022"/><circle cx="92" cy="64" r="1.6" fill="#fff"/>
+  <path d="M84 56 L106 58" stroke="#0b1022" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="72" cy="68" r="1.8" fill="#0b1022"/>
+  <!-- tongue -->
+  <path d="M70 80 L54 82 L46 76 M54 82 L47 88" stroke="#fb7185" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

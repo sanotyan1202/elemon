@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- いわこびと（2年生）こけと すいしょうの ついた 岩の こびと。こぶしを ふりあげる。左向き -->
+  <defs>
+    <linearGradient id="g203r" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cbd5e1"/><stop offset=".5" stop-color="#7c8aa5"/><stop offset="1" stop-color="#3f4a63"/>
+    </linearGradient>
+    <linearGradient id="g203c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5d0fe"/><stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <radialGradient id="g203a" cx=".5" cy=".55" r=".5">
+      <stop offset="0" stop-color="#c084fc" stop-opacity=".22"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="150" cy="110" rx="130" ry="90" fill="url(#g203a)"/>
+  <ellipse cx="154" cy="186" rx="66" ry="7" fill="#000" opacity=".35"/>
+  <!-- crystals on the back -->
+  <g stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M190 92 L204 50 L214 90Z" fill="url(#g203c)"/>
+    <path d="M206 98 L232 66 L228 104Z" fill="url(#g203c)"/>
+    <path d="M178 90 L180 64 L194 88Z" fill="url(#g203c)"/>
+  </g>
+  <path d="M204 56 L206 84 M228 72 L222 98" stroke="#fdf4ff" stroke-width="2" opacity=".8"/>
+  <!-- back arm -->
+  <path d="M200 112 L228 124 L226 152 L202 148Z" fill="#56627c" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <!-- legs -->
+  <path d="M116 158 L112 184 L144 184 L144 160Z" fill="#56627c" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M164 160 L162 184 L194 184 L188 158Z" fill="url(#g203r)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <!-- body -->
+  <path d="M100 100 L132 80 L184 82 L210 106 L208 154 L180 170 L122 170 L96 152Z" fill="url(#g203r)" stroke="#0b1022" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M140 110 L150 124 L146 138 M182 116 L172 130 M120 144 L132 152" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M132 80 C142 74 170 74 184 82 C176 90 160 86 150 92 C142 88 138 84 132 80Z" fill="#4ade80" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- front arm with a raised fist -->
+  <path d="M112 104 L86 90 L76 104 L100 122Z" fill="url(#g203r)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M58 76 L84 70 L94 92 L76 104 L56 96Z" fill="url(#g203r)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M64 80 L66 92 M74 78 L76 92" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- head -->
+  <path d="M102 84 L108 50 L144 40 L170 56 L166 90 L122 98Z" fill="url(#g203r)" stroke="#0b1022" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M108 50 L144 40 L170 56 C160 54 150 54 142 58 C130 54 118 54 108 50Z" fill="#4ade80" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- glowing eyes looking left -->
+  <path d="M106 66 L134 70" stroke="#0b1022" stroke-width="5" stroke-linecap="round"/>
+  <path d="M108 74 L122 74 L118 80 L108 79Z" fill="#fde047" stroke="#0b1022" stroke-width="2"/>
+  <path d="M130 76 L144 75 L141 81 L131 81Z" fill="#fde047" stroke="#0b1022" stroke-width="2"/>
+  <path d="M112 90 L128 88" stroke="#0b1022" stroke-width="3" stroke-linecap="round"/>
+  <path d="M150 64 L158 72 L154 80" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- ふわおばけ（1年生）白い 小さな おばけ。しっぽが うしろに たなびく。左向き -->
+  <defs>
+    <linearGradient id="g103b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9e5ff"/><stop offset="1" stop-color="#a5b4fc"/>
+    </linearGradient>
+    <radialGradient id="g103g" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#c7d2fe" stop-opacity=".35"/><stop offset="1" stop-color="#c7d2fe" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="160" cy="110" rx="100" ry="76" fill="url(#g103g)"/>
+  <ellipse cx="150" cy="186" rx="34" ry="5" fill="#000" opacity=".3"/>
+  <!-- body with a curling tail -->
+  <path d="M106 104 C106 74 128 56 154 56 C182 56 200 78 198 104 L196 126 C206 140 224 144 242 132 C238 154 216 166 194 158 C184 168 170 168 162 160 C152 170 136 170 128 158 C116 162 104 152 108 138 Z" fill="url(#g103b)" stroke="#3730a3" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M234 136 C240 130 246 128 252 130 C248 136 242 138 236 138" fill="#e0e7ff" stroke="#3730a3" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- little arms reaching left -->
+  <path d="M112 118 C100 112 90 114 86 122 C94 128 104 128 112 130Z" fill="url(#g103b)" stroke="#3730a3" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M188 120 C196 116 204 118 206 124 C200 128 194 128 188 128Z" fill="#c7d2fe" stroke="#3730a3" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- shine -->
+  <path d="M170 66 C182 70 190 80 192 92" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>
+  <!-- eyes (looking left) -->
+  <ellipse cx="126" cy="94" rx="6.5" ry="10" fill="#1e1b4b"/>
+  <ellipse cx="152" cy="92" rx="6.5" ry="10" fill="#1e1b4b"/>
+  <circle cx="124" cy="90" r="2.4" fill="#fff"/><circle cx="150" cy="88" r="2.4" fill="#fff"/>
+  <!-- mouth with a cheeky tongue -->
+  <path d="M128 114 C132 124 146 124 150 114 Z" fill="#1e1b4b" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M132 118 C132 128 138 132 142 126 L144 118Z" fill="#fb7185" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="114" cy="108" rx="6" ry="3.5" fill="#f9a8d4" opacity=".8"/>
+  <ellipse cx="166" cy="106" rx="6" ry="3.5" fill="#f9a8d4" opacity=".8"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- でんでんまる（1年生）ピンクの からの かたつむり。左向き -->
+  <defs>
+    <radialGradient id="g107s" cx=".4" cy=".35" r=".75">
+      <stop offset="0" stop-color="#fbcfe8"/><stop offset=".5" stop-color="#ec4899"/><stop offset="1" stop-color="#9d174d"/>
+    </radialGradient>
+    <linearGradient id="g107b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0e7ff"/><stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="156" cy="183" rx="72" ry="6" fill="#000" opacity=".35"/>
+  <!-- body: foot and raised head -->
+  <path d="M90 178 C82 176 82 166 92 162 L98 120 C98 104 116 98 124 110 C130 120 128 140 130 160 L220 164 C232 166 232 178 220 178Z" fill="url(#g107b)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M100 170 L216 172" stroke="#a5b4fc" stroke-width="2.5" opacity=".8"/>
+  <!-- eye stalks -->
+  <path d="M104 106 C100 96 96 88 94 80 M118 104 C120 94 122 86 124 78" stroke="#0b1022" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M104 106 C100 96 96 88 94 80 M118 104 C120 94 122 86 124 78" stroke="#c7d2fe" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <circle cx="93" cy="74" r="9" fill="#fff" stroke="#0b1022" stroke-width="2.5"/>
+  <circle cx="125" cy="72" r="9" fill="#fff" stroke="#0b1022" stroke-width="2.5"/>
+  <circle cx="89" cy="75" r="4.5" fill="#0b1022"/><circle cx="121" cy="73" r="4.5" fill="#0b1022"/>
+  <circle cx="88" cy="73" r="1.6" fill="#fff"/><circle cx="120" cy="71" r="1.6" fill="#fff"/>
+  <!-- shell -->
+  <circle cx="174" cy="124" r="40" fill="url(#g107s)" stroke="#0b1022" stroke-width="3.5"/>
+  <path d="M176 124 C176 118 184 118 186 124 C188 134 176 140 168 134 C158 126 164 110 178 108 C194 106 204 122 198 138 C192 154 170 158 156 148 C142 138 140 116 152 102" stroke="#0b1022" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M152 96 C158 90 168 88 176 88" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- face -->
+  <path d="M100 140 C104 146 112 146 116 140" stroke="#0b1022" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="102" cy="130" rx="4.5" ry="3" fill="#f472b6" opacity=".8"/>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- きのこっこ（1年生）オレンジの かさの きのこ。小さな 足で てくてく。左向き -->
+  <defs>
+    <radialGradient id="g104c" cx=".35" cy=".25" r=".9">
+      <stop offset="0" stop-color="#fed7aa"/><stop offset=".4" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/>
+    </radialGradient>
+    <linearGradient id="g104s" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fffbeb"/><stop offset=".7" stop-color="#fde68a"/><stop offset="1" stop-color="#d6a756"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="150" cy="184" rx="48" ry="6" fill="#000" opacity=".35"/>
+  <!-- feet -->
+  <ellipse cx="134" cy="180" rx="12" ry="6" fill="#92400e" stroke="#0b1022" stroke-width="2.5"/>
+  <ellipse cx="168" cy="180" rx="12" ry="6" fill="#92400e" stroke="#0b1022" stroke-width="2.5"/>
+  <!-- stem body -->
+  <path d="M120 118 C114 140 116 162 126 176 L176 176 C186 162 188 140 182 118Z" fill="url(#g104s)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- arms -->
+  <path d="M122 146 C110 146 102 152 100 160 C108 162 116 158 122 156Z" fill="url(#g104s)" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M182 146 C192 148 198 154 198 160 C192 162 186 158 182 156Z" fill="#fde68a" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- cap (tilted a little forward) -->
+  <g transform="rotate(-8 150 100)">
+    <path d="M150 124 C128 128 104 126 90 120 L210 120 C196 126 172 128 150 124Z" fill="#fef3c7" stroke="#0b1022" stroke-width="2.5"/>
+    <path d="M90 120 C86 86 114 60 150 60 C186 60 214 86 210 120 C186 128 114 128 90 120Z" fill="url(#g104c)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+    <g fill="#fff7ed" stroke="#0b1022" stroke-width="2">
+      <ellipse cx="124" cy="84" rx="11" ry="8"/>
+      <ellipse cx="160" cy="72" rx="9" ry="6.5"/>
+      <ellipse cx="186" cy="98" rx="10" ry="8"/>
+      <ellipse cx="106" cy="108" rx="7" ry="5"/>
+      <ellipse cx="148" cy="106" rx="7" ry="5.5"/>
+    </g>
+    <path d="M110 76 C118 68 128 64 138 62" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <!-- face (looking left) -->
+  <ellipse cx="134" cy="146" rx="5.5" ry="7.5" fill="#0b1022"/>
+  <ellipse cx="156" cy="146" rx="5.5" ry="7.5" fill="#0b1022"/>
+  <circle cx="132.5" cy="143" r="2" fill="#fff"/><circle cx="154.5" cy="143" r="2" fill="#fff"/>
+  <path d="M136 160 C140 165 148 165 152 160" stroke="#0b1022" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="124" cy="156" rx="5" ry="3" fill="#fb923c" opacity=".7"/>
+  <ellipse cx="166" cy="156" rx="5" ry="3" fill="#fb923c" opacity=".7"/>
+</svg>

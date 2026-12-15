@@ -23,8 +23,30 @@
     ]
   },
   "enemies": {
-    "1": [],
-    "2": []
+    "1": [
+      { "file": "enemies/g1-01.svg", "name": "ぷるりん" },
+      { "file": "enemies/g1-02.svg", "name": "こおに" },
+      { "file": "enemies/g1-03.svg", "name": "ふわおばけ" },
+      { "file": "enemies/g1-04.svg", "name": "きのこっこ" },
+      { "file": "enemies/g1-05.svg", "name": "ちびこうもり" },
+      { "file": "enemies/g1-06.svg", "name": "いもむっし" },
+      { "file": "enemies/g1-07.svg", "name": "でんでんまる" },
+      { "file": "enemies/g1-08.svg", "name": "あめくもり" },
+      { "file": "enemies/g1-09.svg", "name": "どんぐりん" },
+      { "file": "enemies/g1-10.svg", "name": "ぷくふぐ" }
+    ],
+    "2": [
+      { "file": "enemies/g2-01.svg", "name": "いたずらぎつね" },
+      { "file": "enemies/g2-02.svg", "name": "とげこうら" },
+      { "file": "enemies/g2-03.svg", "name": "いわこびと" },
+      { "file": "enemies/g2-04.svg", "name": "あおびだま" },
+      { "file": "enemies/g2-05.svg", "name": "おおがらす" },
+      { "file": "enemies/g2-06.svg", "name": "はさみがに" },
+      { "file": "enemies/g2-07.svg", "name": "つのかぶと" },
+      { "file": "enemies/g2-08.svg", "name": "とぐろへび" },
+      { "file": "enemies/g2-09.svg", "name": "はちのへい" },
+      { "file": "enemies/g2-10.svg", "name": "からかさこぞう" }
+    ]
   },
   "fallbackEnemy": { "file": "fallback-enemy.svg", "name": "まもの" }
 }

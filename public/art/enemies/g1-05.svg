@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- ちびこうもり（1年生）まるい むらさきの こうもり。左向き -->
+  <defs>
+    <radialGradient id="g105b" cx=".4" cy=".3" r=".8">
+      <stop offset="0" stop-color="#d8b4fe"/><stop offset=".5" stop-color="#9333ea"/><stop offset="1" stop-color="#581c87"/>
+    </radialGradient>
+    <linearGradient id="g105w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7e22ce"/><stop offset="1" stop-color="#3b0764"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="150" cy="184" rx="30" ry="5" fill="#000" opacity=".3"/>
+  <!-- wings -->
+  <path d="M130 96 C112 74 88 66 62 72 C72 82 74 92 70 102 C82 98 92 102 94 112 C102 106 112 108 116 118 C120 110 126 106 134 110Z" fill="url(#g105w)" stroke="#e9d5ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M170 96 C188 72 214 62 242 66 C232 78 230 88 234 100 C222 96 212 100 210 110 C202 104 192 106 188 116 C184 108 176 104 168 108Z" fill="url(#g105w)" stroke="#e9d5ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M126 98 L74 80 M120 104 L84 100 M174 98 L230 72 M180 104 L222 96" stroke="#c084fc" stroke-width="2" opacity=".8"/>
+  <!-- ears -->
+  <path d="M128 82 L122 52 L144 74Z" fill="url(#g105b)" stroke="#e9d5ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M156 74 L170 48 L174 80Z" fill="url(#g105b)" stroke="#e9d5ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M129 76 L126 60 L138 73Z M160 74 L168 58 L169 77Z" fill="#f9a8d4"/>
+  <!-- body -->
+  <circle cx="150" cy="104" r="32" fill="url(#g105b)" stroke="#e9d5ff" stroke-width="3"/>
+  <ellipse cx="156" cy="120" rx="16" ry="12" fill="#c084fc" opacity=".6"/>
+  <!-- feet -->
+  <path d="M140 134 L136 144 M146 136 L146 146 M160 134 L164 144 M154 136 L154 146" stroke="#e9d5ff" stroke-width="3" stroke-linecap="round"/>
+  <!-- face (looking left) -->
+  <ellipse cx="134" cy="100" rx="9" ry="10" fill="#fff" stroke="#3b0764" stroke-width="2"/>
+  <ellipse cx="157" cy="98" rx="9" ry="10" fill="#fff" stroke="#3b0764" stroke-width="2"/>
+  <circle cx="130" cy="101" r="5" fill="#1e1b4b"/><circle cx="153" cy="99" r="5" fill="#1e1b4b"/>
+  <circle cx="129" cy="99" r="1.8" fill="#fff"/><circle cx="152" cy="97" r="1.8" fill="#fff"/>
+  <path d="M132 116 C138 121 148 121 152 116" stroke="#1e1b4b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M136 117.5 L138 124 L141 118.5Z" fill="#fff" stroke="#1e1b4b" stroke-width="1"/>
+  <ellipse cx="122" cy="112" rx="5" ry="3" fill="#f9a8d4" opacity=".8"/>
+</svg>

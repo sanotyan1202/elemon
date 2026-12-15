@@ -32,6 +32,21 @@ describe('art files', () => {
     }
   })
 
+  it('has 10 enemies each for grades 1 and 2 with unique names', () => {
+    const m = manifest()
+    const names: string[] = []
+    for (const g of [1, 2] as const) {
+      const list = m.enemies[g] ?? []
+      expect(list, `grade ${g}`).toHaveLength(10)
+      list.forEach((e, i) => {
+        expect(e.src).toBe(`art/enemies/g${g}-${String(i + 1).padStart(2, '0')}.svg`)
+        expect(e.name, e.src).toMatch(/^[ぁ-ゖァ-ヺー]{2,8}$/)
+        names.push(e.name)
+      })
+    }
+    expect(new Set(names).size).toBe(20)
+  })
+
   it('SVGs have a viewBox, no scripts, no event handlers, no external refs, under 40 KB', () => {
     for (const e of allEntries()) {
       if (!e.src.endsWith('.svg')) continue

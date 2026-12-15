@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- どんぐりん（1年生）木の えだの けんを もった どんぐり。左向き -->
+  <defs>
+    <radialGradient id="g109b" cx=".35" cy=".35" r=".8">
+      <stop offset="0" stop-color="#fcd9a8"/><stop offset=".45" stop-color="#d97706"/><stop offset="1" stop-color="#7c2d12"/>
+    </radialGradient>
+    <linearGradient id="g109c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a16207"/><stop offset="1" stop-color="#57300f"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="150" cy="184" rx="42" ry="6" fill="#000" opacity=".35"/>
+  <!-- feet -->
+  <ellipse cx="136" cy="180" rx="10" ry="5" fill="#57300f" stroke="#0b1022" stroke-width="2.5"/>
+  <ellipse cx="164" cy="180" rx="10" ry="5" fill="#57300f" stroke="#0b1022" stroke-width="2.5"/>
+  <!-- twig sword -->
+  <path d="M112 146 L66 112" stroke="#0b1022" stroke-width="9" stroke-linecap="round"/>
+  <path d="M112 146 L66 112" stroke="#a3753f" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M84 125 C80 116 84 108 92 106 C94 114 90 122 84 125Z" fill="#4ade80" stroke="#0b1022" stroke-width="2"/>
+  <!-- body (nut) -->
+  <path d="M112 116 C110 150 124 176 150 176 C176 176 190 150 188 116Z" fill="url(#g109b)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M120 130 C120 146 126 158 134 164" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- arm holding the sword -->
+  <circle cx="114" cy="146" r="7" fill="#d97706" stroke="#0b1022" stroke-width="2.5"/>
+  <!-- cap -->
+  <path d="M104 118 C102 94 124 80 150 80 C176 80 198 94 196 118 C178 126 122 126 104 118Z" fill="url(#g109c)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M112 100 L188 100 M106 112 L194 112 M126 86 L120 120 M146 82 L144 122 M166 84 L168 122 M184 92 L188 118" stroke="#3f2209" stroke-width="2" opacity=".8"/>
+  <path d="M150 80 C150 70 156 64 164 62" stroke="#0b1022" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M150 80 C150 70 156 64 164 62" stroke="#78350f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <!-- face (looking left) -->
+  <path d="M122 128 L136 132 M146 131 L158 128" stroke="#0b1022" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="130" cy="140" rx="5.5" ry="7" fill="#0b1022"/>
+  <ellipse cx="152" cy="140" rx="5.5" ry="7" fill="#0b1022"/>
+  <circle cx="128.5" cy="137.5" r="2" fill="#fff"/><circle cx="150.5" cy="137.5" r="2" fill="#fff"/>
+  <path d="M132 156 C136 161 144 161 148 156" stroke="#0b1022" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="120" cy="152" rx="4.5" ry="3" fill="#fda4af" opacity=".8"/>
+  <ellipse cx="164" cy="152" rx="4.5" ry="3" fill="#fda4af" opacity=".8"/>
+</svg>

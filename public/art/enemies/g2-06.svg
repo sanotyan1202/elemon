@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- はさみがに（2年生）大きな はさみを ふりあげる 赤い かに。左向き -->
+  <defs>
+    <radialGradient id="g206b" cx=".4" cy=".3" r=".8">
+      <stop offset="0" stop-color="#fecaca"/><stop offset=".45" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/>
+    </radialGradient>
+    <linearGradient id="g206c" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fca5a5"/><stop offset=".5" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <radialGradient id="g206a" cx=".5" cy=".55" r=".5">
+      <stop offset="0" stop-color="#f87171" stop-opacity=".25"/><stop offset="1" stop-color="#f87171" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="150" cy="110" rx="136" ry="90" fill="url(#g206a)"/>
+  <ellipse cx="160" cy="186" rx="80" ry="7" fill="#000" opacity=".35"/>
+  <!-- legs -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M124 146 L104 162 L96 184 M136 154 L124 170 L122 186 M198 150 L218 162 L228 184 M186 156 L200 170 L204 186 M210 140 L234 148 L248 170" stroke="#0b1022" stroke-width="10"/>
+    <path d="M124 146 L104 162 L96 184 M136 154 L124 170 L122 186 M198 150 L218 162 L228 184 M186 156 L200 170 L204 186 M210 140 L234 148 L248 170" stroke="#dc2626" stroke-width="5"/>
+  </g>
+  <!-- back claw -->
+  <path d="M196 122 L212 104" stroke="#0b1022" stroke-width="13" stroke-linecap="round"/>
+  <path d="M196 122 L212 104" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>
+  <path d="M206 112 C216 116 232 112 238 100 C244 90 244 82 242 74 L228 86 L230 58 C218 58 208 68 206 80 C204 92 204 104 206 112Z" fill="url(#g206c)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <!-- eye stalks -->
+  <path d="M140 108 L134 80 M160 104 L162 76" stroke="#0b1022" stroke-width="9" stroke-linecap="round"/>
+  <path d="M140 108 L134 80 M160 104 L162 76" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- body -->
+  <ellipse cx="164" cy="132" rx="56" ry="32" fill="url(#g206b)" stroke="#0b1022" stroke-width="4"/>
+  <path d="M124 114 C140 104 170 102 192 108" stroke="#fee2e2" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8"/>
+  <g fill="#fecaca" opacity=".7"><circle cx="186" cy="122" r="4"/><circle cx="200" cy="136" r="3"/><circle cx="176" cy="146" r="3.5"/></g>
+  <!-- eyes looking left -->
+  <circle cx="133" cy="74" r="10" fill="#fff" stroke="#0b1022" stroke-width="2.5"/>
+  <circle cx="162" cy="70" r="10" fill="#fff" stroke="#0b1022" stroke-width="2.5"/>
+  <circle cx="129" cy="75" r="5.5" fill="#0b1022"/><circle cx="158" cy="71" r="5.5" fill="#0b1022"/>
+  <circle cx="128" cy="73" r="2" fill="#fff"/><circle cx="157" cy="69" r="2" fill="#fff"/>
+  <path d="M122 60 L142 66 M154 62 L172 58" stroke="#0b1022" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- grin -->
+  <path d="M120 134 C128 146 146 148 156 138" stroke="#0b1022" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M130 140 L132 146 L136 142Z M144 143 L146 148 L149 142Z" fill="#fff" stroke="#0b1022" stroke-width="1"/>
+  <!-- big front claw -->
+  <path d="M120 126 L92 106" stroke="#0b1022" stroke-width="15" stroke-linecap="round"/>
+  <path d="M120 126 L92 106" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/>
+  <path d="M100 106 C88 114 66 112 56 100 C46 88 44 76 44 66 L68 78 L64 42 C82 42 96 56 102 72 C106 86 106 98 100 106Z" fill="url(#g206c)" stroke="#0b1022" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M60 90 C68 98 80 100 92 96" stroke="#fee2e2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="M50 70 L54 74 M66 50 L70 52" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

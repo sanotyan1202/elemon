@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- こおに（1年生）赤い ちびの 鬼。1本角で こんぼうを ふりあげる。左向き -->
+  <defs>
+    <linearGradient id="g102s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fca5a5"/><stop offset=".5" stop-color="#ef4444"/><stop offset="1" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="g102c" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="150" cy="184" rx="44" ry="6" fill="#000" opacity=".35"/>
+  <!-- back arm -->
+  <path d="M168 134 C180 138 186 148 182 158 C176 160 172 154 170 148Z" fill="#b91c1c" stroke="#0b1022" stroke-width="2.5"/>
+  <!-- legs -->
+  <path d="M132 160 L130 178 C122 180 122 186 130 186 L144 186 L144 160Z" fill="url(#g102s)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M156 160 L156 178 C148 180 148 186 156 186 L170 186 L168 160Z" fill="url(#g102s)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <!-- torso -->
+  <path d="M128 134 C128 124 136 120 150 120 C164 120 172 124 172 136 L172 156 L128 156Z" fill="url(#g102s)" stroke="#0b1022" stroke-width="3"/>
+  <!-- tiger-stripe pants -->
+  <path d="M126 148 L174 148 L172 166 L158 166 L150 160 L142 166 L128 166Z" fill="#facc15" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M134 150 L138 158 L132 164 M150 150 L148 156 M164 150 L160 158 L166 164" stroke="#0b1022" stroke-width="3" fill="none"/>
+  <!-- club -->
+  <path d="M108 148 L88 80 C86 70 96 64 104 68 C110 72 112 76 112 82 L118 146Z" fill="url(#g102c)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#e2e8f0" stroke="#0b1022" stroke-width="1.5">
+    <circle cx="96" cy="82" r="3"/><circle cx="105" cy="88" r="3"/><circle cx="98" cy="98" r="3"/><circle cx="107" cy="104" r="3"/><circle cx="101" cy="114" r="3"/>
+  </g>
+  <!-- front arm gripping the club -->
+  <path d="M134 128 C122 132 114 138 110 144 C114 152 122 150 126 146 L140 138Z" fill="url(#g102s)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="112" cy="142" r="7" fill="#ef4444" stroke="#0b1022" stroke-width="2.5"/>
+  <!-- head -->
+  <path d="M180 92 L196 84 L188 100Z" fill="#ef4444" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="150" cy="96" r="32" fill="url(#g102s)" stroke="#0b1022" stroke-width="3.5"/>
+  <!-- hair tuft -->
+  <path d="M138 66 C150 56 172 60 180 76 C182 84 178 90 172 92 C170 82 164 76 156 76 C148 76 142 72 138 66Z" fill="#4c1d95" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- horn -->
+  <path d="M136 70 L130 42 L150 66Z" fill="#fde047" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M133 58 L142 60 M135 50 L139 52" stroke="#ca8a04" stroke-width="2"/>
+  <!-- face (looking left) -->
+  <path d="M120 84 L136 88 M146 86 L160 82" stroke="#0b1022" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="130" cy="96" rx="7" ry="8" fill="#fff" stroke="#0b1022" stroke-width="2"/>
+  <ellipse cx="152" cy="95" rx="7" ry="8" fill="#fff" stroke="#0b1022" stroke-width="2"/>
+  <circle cx="127" cy="97" r="4" fill="#0b1022"/><circle cx="149" cy="96" r="4" fill="#0b1022"/>
+  <circle cx="126" cy="95" r="1.4" fill="#fff"/><circle cx="148" cy="94" r="1.4" fill="#fff"/>
+  <path d="M126 112 C134 118 146 118 152 112" stroke="#0b1022" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M131 114 L134 120 L137 115.5Z" fill="#fff" stroke="#0b1022" stroke-width="1.2"/>
+  <ellipse cx="162" cy="108" rx="6" ry="3.5" fill="#fda4af" opacity=".8"/>
+</svg>

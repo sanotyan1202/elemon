@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- からかさこぞう（2年生）一つ目で 一本足の かさの おばけ。べろを だして ぴょんぴょん。左向き -->
+  <defs>
+    <linearGradient id="g210u" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5d0fe"/><stop offset=".45" stop-color="#d946ef"/><stop offset="1" stop-color="#86198f"/>
+    </linearGradient>
+    <radialGradient id="g210a" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e879f9" stop-opacity=".28"/><stop offset="1" stop-color="#e879f9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="150" cy="104" rx="130" ry="96" fill="url(#g210a)"/>
+  <ellipse cx="152" cy="190" rx="40" ry="5" fill="#000" opacity=".35"/>
+  <!-- leg and geta -->
+  <path d="M152 134 L152 168" stroke="#0b1022" stroke-width="13" stroke-linecap="round"/>
+  <path d="M152 134 L152 168" stroke="#d6a756" stroke-width="7" stroke-linecap="round"/>
+  <path d="M130 168 L176 168 L176 176 L130 176Z" fill="#92400e" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M136 176 L144 176 L144 184 L136 184Z M162 176 L170 176 L170 184 L162 184Z" fill="#78350f" stroke="#0b1022" stroke-width="2.5"/>
+  <path d="M140 168 L152 160 L164 168" stroke="#ef4444" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- top knob -->
+  <path d="M150 22 L150 8" stroke="#0b1022" stroke-width="8" stroke-linecap="round"/>
+  <path d="M150 22 L150 8" stroke="#a16207" stroke-width="4" stroke-linecap="round"/>
+  <!-- canopy -->
+  <path d="M150 18 C172 36 206 88 216 128 L204 134 L192 130 L178 136 L164 131 L150 137 L136 131 L122 136 L108 130 L96 134 L84 128 C94 88 128 36 150 18Z" fill="url(#g210u)" stroke="#0b1022" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M150 22 L108 128 M150 22 L136 131 M150 22 L164 131 M150 22 L192 128" stroke="#701a75" stroke-width="2" opacity=".6"/>
+  <path d="M136 44 C126 60 116 80 110 98" stroke="#fdf4ff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- patch -->
+  <path d="M176 92 L196 88 L200 106 L180 110Z" fill="#fde68a" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M180 94 L184 98 M190 92 L194 96 M184 104 L188 108" stroke="#0b1022" stroke-width="1.5"/>
+  <!-- one big eye looking left -->
+  <path d="M112 64 L144 66" stroke="#0b1022" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="130" cy="82" r="14" fill="#fff" stroke="#0b1022" stroke-width="3"/>
+  <circle cx="124" cy="83" r="7.5" fill="#0b1022"/><circle cx="121.5" cy="80" r="2.6" fill="#fff"/>
+  <!-- mouth and long tongue -->
+  <path d="M100 104 C108 114 124 114 134 104 C124 108 110 108 100 104Z" fill="#4a044e" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M108 108 C96 116 78 120 68 134 C64 142 74 146 80 140 C90 128 104 122 120 112Z" fill="#fb7185" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M106 114 C96 120 86 126 78 134" stroke="#be123c" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- hop lines -->
+  <path d="M190 160 L204 156 M188 172 L206 172" stroke="#f5d0fe" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+</svg>

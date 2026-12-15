@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- つのかぶと（2年生）むらさきに ひかる 大きな 角の かぶとむし。左向き -->
+  <defs>
+    <linearGradient id="g207s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c4b5fd"/><stop offset=".35" stop-color="#7c3aed"/><stop offset="1" stop-color="#3b0764"/>
+    </linearGradient>
+    <linearGradient id="g207h" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ddd6fe"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/>
+    </linearGradient>
+    <radialGradient id="g207a" cx=".5" cy=".55" r=".5">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity=".3"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="150" cy="110" rx="136" ry="90" fill="url(#g207a)"/>
+  <ellipse cx="160" cy="186" rx="86" ry="7" fill="#000" opacity=".35"/>
+  <!-- legs -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 150 L92 168 L80 186 M150 156 L146 172 L136 186 M206 154 L218 170 L232 186" stroke="#0b1022" stroke-width="10"/>
+    <path d="M112 150 L92 168 L80 186 M150 156 L146 172 L136 186 M206 154 L218 170 L232 186" stroke="#6d28d9" stroke-width="5"/>
+  </g>
+  <!-- wing shell -->
+  <path d="M118 100 C148 66 218 68 244 108 C254 128 248 150 228 158 L134 158 C116 150 110 122 118 100Z" fill="url(#g207s)" stroke="#e9d5ff" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M130 96 C160 84 210 86 238 116" stroke="#3b0764" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M146 84 C170 76 198 78 216 88" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="M150 120 C176 118 206 124 230 138" stroke="#a78bfa" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- head and thorax -->
+  <path d="M84 120 C86 100 104 90 126 94 C134 112 136 134 134 154 L98 158 C86 150 82 134 84 120Z" fill="url(#g207h)" stroke="#e9d5ff" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M110 96 L94 72 L124 92Z" fill="url(#g207h)" stroke="#e9d5ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M96 106 C102 100 110 98 118 98" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+  <!-- big horn -->
+  <path d="M92 134 C70 132 52 116 46 94 L36 74 L52 82 L50 62 L62 84 C68 102 82 112 100 116Z" fill="url(#g207h)" stroke="#e9d5ff" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M56 92 C62 104 72 112 84 116" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- eye looking left -->
+  <ellipse cx="102" cy="128" rx="7.5" ry="8" fill="#fef08a" stroke="#0b1022" stroke-width="2.5"/>
+  <circle cx="99" cy="129" r="4" fill="#0b1022"/><circle cx="98" cy="127" r="1.5" fill="#fff"/>
+  <path d="M92 118 L110 120" stroke="#0b1022" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M96 146 L88 152 M104 148 L100 156" stroke="#0b1022" stroke-width="3" stroke-linecap="round"/>
+</svg>
