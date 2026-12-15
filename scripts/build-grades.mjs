@@ -4,6 +4,7 @@
 //                               (only grades that have an examples file; all of them without an argument)
 // - public/data/kanji-grades.json  char -> grade for ALL 1,026 kanji of the master
 // - public/data/grades.json        { "available": [grades whose grade{n}.json was built] }
+// - public/data/stages.json        stages (10 kanji each) and boss per available grade
 // An examples file that fails check-data is not built.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -28,6 +29,21 @@ export function buildGradeData(master, grade, examples, exclude = {}) {
 
 export function buildGradeMap(master) {
   return Object.fromEntries(master.map((k) => [k.char, k.grade]))
+}
+
+/** stages.json: per grade, stages of 10 kanji in master order (the remainder joins the last stage) + a boss. */
+export function buildStages(master, grades) {
+  const out = {}
+  for (const g of grades) {
+    const chars = master.filter((k) => k.grade === g).map((k) => k.char)
+    const count = Math.max(1, Math.floor(chars.length / 10))
+    const stages = Array.from({ length: count }, (_, i) => ({
+      id: `g${g}-${String(i + 1).padStart(2, '0')}`,
+      chars: chars.slice(i * 10, i === count - 1 ? undefined : (i + 1) * 10),
+    }))
+    out[g] = { stages, boss: { id: `g${g}-boss` } }
+  }
+  return { grades: out }
 }
 
 /** grades.json `available`: grades whose public/data/grade{n}.json was really built (earlier builds + this run). */
@@ -68,8 +84,10 @@ export function main(argv) {
     console.log(`wrote ${OUT}/grade${g}.json`)
   }
   write('kanji-grades.json', buildGradeMap(master))
-  write('grades.json', { available: mergeAvailable(previousAvailable(), targets, (g) => existsSync(`${OUT}/grade${g}.json`)) })
-  console.log(`wrote ${OUT}/kanji-grades.json (${master.length} kanji) and ${OUT}/grades.json`)
+  const available = mergeAvailable(previousAvailable(), targets, (g) => existsSync(`${OUT}/grade${g}.json`))
+  write('grades.json', { available })
+  write('stages.json', buildStages(master, available))
+  console.log(`wrote ${OUT}/kanji-grades.json (${master.length} kanji), ${OUT}/grades.json and ${OUT}/stages.json`)
   return 0
 }
 
