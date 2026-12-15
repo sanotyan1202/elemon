@@ -183,6 +183,27 @@ test('records the stage test only after every answer is written', async () => {
   await waitFor(() => expect(answeredAtRecord).toEqual([5]))
 })
 
+test('still shows the stage clear when reading the progress afterwards fails', async () => {
+  const real = await newStore()
+  await real.recordStageTest('g1-01', 'read', 100, 100, 1)
+  let recorded = false
+  const flaky: Store = {
+    ...real,
+    recordStageTest: async (...args) => {
+      const r = await real.recordStageTest(...args)
+      recorded = true
+      return r
+    },
+    getStageProgress: (ids) => (recorded ? Promise.reject(new Error('boom')) : real.getStageProgress(ids)),
+  }
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const { user } = await open(flaky, '#/stages/g1-01/write')
+  for (let i = 0; i < 5; i++) await answerWrite(user)
+  expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
+  expect(screen.getByText('＋100 けいけんち')).toBeInTheDocument()
+  expect((await real.getMonster())?.exp).toBe(100)
+})
+
 test('tells which test is left when the stage is not cleared yet', async () => {
   const store = await newStore()
   const { user } = await open(store, '#/stages/g1-01/read')

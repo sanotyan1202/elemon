@@ -50,7 +50,7 @@ test('stage detail shows the ten kanji and the best scores', async () => {
   open(store)
   const chars = within(await screen.findByRole('list', { name: 'このステージの かんじ' })).getAllByRole('listitem')
   expect(chars.map((li) => li.textContent)).toEqual(['六', '七', '八', '九', '十'])
-  expect(screen.getByRole('link', { name: /れんしゅう/ })).toHaveTextContent('さいこう 0/10')
+  expect(screen.getByRole('link', { name: /れんしゅう/ })).toHaveTextContent('さいこう 0/5')
   expect(screen.getByRole('link', { name: /よみテスト/ })).toHaveTextContent('さいこう 100てん ★')
   expect(screen.getByRole('link', { name: /かきテスト/ })).toHaveTextContent('さいこう 80てん')
   expect(screen.getByRole('link', { name: /かきテスト/ })).not.toHaveTextContent('★')

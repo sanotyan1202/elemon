@@ -15,6 +15,7 @@ export default function StageDetail() {
 
   if (bossGrade) {
     const allCleared = bossGrade.stages.every((s) => progress.get(s.id)?.clearedAt != null)
+    const left = bossGrade.stages.filter((s) => progress.get(s.id)?.clearedAt == null).length
     return (
       <main className="screen">
         <Link className="back" to="/stages">ステージへ</Link>
@@ -22,7 +23,7 @@ export default function StageDetail() {
         {allCleared ? (
           <Link className="btn primary" to={`/stages/${id}/boss`}>ちょうせん</Link>
         ) : (
-          <p className="boss-locked">ステージを ぜんぶ クリアすると ちょうせん できるよ</p>
+          <p className="boss-locked">ステージを ぜんぶ クリアすると ちょうせん できるよ（あと {left}こ）</p>
         )}
       </main>
     )
@@ -40,7 +41,7 @@ export default function StageDetail() {
       <nav className="menu">
         <Link className="btn" to={`/stages/${id}/practice`}>
           れんしゅう
-          <small>さいこう {p?.bestPractice ?? 0}/10</small>
+          <small>さいこう {p?.bestPractice ?? 0}/{stage!.chars.length}</small>
         </Link>
         <Link className="btn" to={`/stages/${id}/read`}>
           よみテスト

@@ -135,9 +135,8 @@ test('disabled after drawing disables the buttons', () => {
   for (const n of ['こたえあわせ', 'けす', 'もどす']) expect(btn(n).disabled).toBe(true)
 })
 
-test('renders guide paths and custom submit label', () => {
-  const { container } = render(<HandwritingPad onSubmit={() => {}} guide={['M10,10 L90,90', 'M10,90 L90,10']} submitLabel="おわり" />)
-  expect(container.querySelectorAll('path')).toHaveLength(2)
+test('renders a custom submit label', () => {
+  render(<HandwritingPad onSubmit={() => {}} submitLabel="おわり" />)
   expect(btn('おわり')).toBeTruthy()
 })
 

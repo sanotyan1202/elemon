@@ -126,5 +126,5 @@
   .powerup__spark { opacity: 0; }
   .powerup--l2 .monster-image,
   .powerup--l3 .monster-image { filter: brightness(1.3); }
-  .powerup--l3 .powerup__flash { opacity: 0.35; }
+  .powerup__flash { opacity: 0; }
 }

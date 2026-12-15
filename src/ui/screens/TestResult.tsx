@@ -69,7 +69,8 @@ export default function TestResult({ state, score: given, saveFailed = false, en
   }, [growth, leveledUp, evolved, sound])
 
   const artOf = (exp: number) => (profile ? monsterArtByStage(art, profile.species, evolutionOf(exp)) : null)
-  const playerArt = profile ? artOf(stage ? stage.expBefore : profile.exp) : null
+  // ステージ・ボスでは記録が終わる（stage が届く）まで出さない。exp が先に進んで進化後の姿が一瞬出るのを防ぐ
+  const playerArt = profile && stage !== null ? artOf(stage ? stage.expBefore : profile.exp) : null
 
   return (
     <main className="screen">
@@ -97,6 +98,15 @@ export default function TestResult({ state, score: given, saveFailed = false, en
           {`レベルアップ！ Lv.${levelOfExp(growth.expBefore)} → Lv.${levelOfExp(growth.expAfter)}`}
         </p>
       )}
+      {/* 進化の絵が高いので、ボタンは その前に置く（360x640 でスクロールなしに見える） */}
+      <nav className="menu">
+        {onRetry ? (
+          <button type="button" className="btn" onClick={onRetry}>もういちど</button>
+        ) : (
+          <Link className="btn" to="/test">もういちど</Link>
+        )}
+        <Link className="btn" to={back?.to ?? '/'}>{back?.label ?? 'ホームへ'}</Link>
+      </nav>
       {growth && evolved && profile && (
         <div className="evolve" role="status">
           <div className="evolve__art">
@@ -118,14 +128,6 @@ export default function TestResult({ state, score: given, saveFailed = false, en
           </li>
         ))}
       </ol>
-      <nav className="menu">
-        {onRetry ? (
-          <button type="button" className="btn" onClick={onRetry}>もういちど</button>
-        ) : (
-          <Link className="btn" to="/test">もういちど</Link>
-        )}
-        <Link className="btn" to={back?.to ?? '/'}>{back?.label ?? 'ホームへ'}</Link>
-      </nav>
     </main>
   )
 }

@@ -4,7 +4,6 @@ import type { Point } from '../core/strokes'
 import './HandwritingPad.css'
 
 export interface HandwritingPadProps {
-  guide?: string[]
   disabled?: boolean
   onSubmit(strokes: Point[][]): void
   submitLabel?: string
@@ -17,7 +16,6 @@ const MIN_STEP = 0.004
 const toPointsAttr = (s: readonly Point[]) => s.map((p) => `${p[0]},${p[1]}`).join(' ')
 
 export function HandwritingPad({
-  guide,
   disabled = false,
   onSubmit,
   submitLabel = 'こたえあわせ',
@@ -128,13 +126,6 @@ export function HandwritingPad({
       >
         <line x1="0.5" y1="0" x2="0.5" y2="1" className="hw-pad__axis" />
         <line x1="0" y1="0.5" x2="1" y2="0.5" className="hw-pad__axis" />
-        {guide && (
-          <svg viewBox="0 0 109 109" width="1" height="1" className="hw-pad__guide" aria-hidden="true">
-            {guide.map((d, i) => (
-              <path key={i} d={d} />
-            ))}
-          </svg>
-        )}
         {finished}
         {cur &&
           (cur.length === 1 ? (

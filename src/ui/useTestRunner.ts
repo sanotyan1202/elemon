@@ -81,11 +81,17 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
         return
       }
       const outcome = await store.recordStageTest(m.stageId, type, score, STAGE_EXP[grade], Date.now())
-      const p = (await store.getStageProgress([m.stageId])).get(m.stageId)
-      const other: QuestionType = type === 'read' ? 'write' : 'read'
-      const otherBest = (other === 'read' ? p?.bestRead : p?.bestWrite) ?? 0
-      const missing = p?.clearedAt != null ? null : score < 100 ? type : otherBest < 100 ? other : null
-      setStage({ kind: 'stage', id: m.stageId, ...outcome, missing })
+      // 先に結果を出す（あとの読み出しが失敗してもクリアは見せる）。missing はあとで足す
+      setStage({ kind: 'stage', id: m.stageId, ...outcome, missing: null })
+      try {
+        const p = (await store.getStageProgress([m.stageId])).get(m.stageId)
+        const other: QuestionType = type === 'read' ? 'write' : 'read'
+        const otherBest = (other === 'read' ? p?.bestRead : p?.bestWrite) ?? 0
+        const missing = p?.clearedAt != null ? null : score < 100 ? type : otherBest < 100 ? other : null
+        setStage((cur) => (cur ? { ...cur, missing } : cur))
+      } catch (e) {
+        console.warn('failed to read the stage progress', e)
+      }
     })().catch((e) => console.warn('failed to record the stage test', e))
   }, [state, store, grade, type])
 

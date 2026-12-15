@@ -167,7 +167,7 @@ test('the boss is locked until every stage of the grade is cleared', async () =>
   await store.recordStageTest('g1-01', 'read', 100, 100, 1)
   await store.recordStageTest('g1-01', 'write', 100, 100, 2)
   await open(store)
-  expect(await screen.findByText('ステージを ぜんぶ クリアすると ちょうせん できるよ')).toBeInTheDocument()
+  expect(await screen.findByText(/ステージを ぜんぶ クリアすると ちょうせん できるよ（あと \d+こ）/)).toBeInTheDocument()
 })
 
 test('records show the boss test', async () => {

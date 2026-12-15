@@ -166,30 +166,3 @@ export function endpointOverhang(s: Point[], atStart: boolean, o: Point[]): numb
   if (bu >= 1 && bi < o.length - 1 && crossesAt(bi + 1) !== past) return NaN
   return past ? best : -best
 }
-
-/**
- * Map drawn strokes into the template's own bounding box (0..1 coords):
- * normalize the drawn strokes (longest side 1, centered), then scale by the
- * template's long side and center them on the template's bbox center.
- */
-export function fitToTemplate(drawn: Point[][], template: Point[][]): Point[][] {
-  let minX = Infinity
-  let minY = Infinity
-  let maxX = -Infinity
-  let maxY = -Infinity
-  for (const s of template) {
-    for (const [x, y] of s) {
-      if (x < minX) minX = x
-      if (x > maxX) maxX = x
-      if (y < minY) minY = y
-      if (y > maxY) maxY = y
-    }
-  }
-  if (minX === Infinity) return normalize(drawn)
-  const L = Math.max(maxX - minX, maxY - minY)
-  const cx = (minX + maxX) / 2
-  const cy = (minY + maxY) / 2
-  return normalize(drawn).map((s) =>
-    s.map(([x, y]) => [cx + (x - 0.5) * L, cy + (y - 0.5) * L] as Point),
-  )
-}
