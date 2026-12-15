@@ -3,6 +3,7 @@ import { expect } from 'vitest'
 import { silentSound } from '../../src/audio/sound'
 import { parseArtManifest, type ArtManifest } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
+import type { GradeStages } from '../../src/core/stages'
 import { parseStrokeSet } from '../../src/core/strokes'
 import type { AppContextValue } from '../../src/ui/AppContext'
 import { openStore, type Store } from '../../src/storage/db'
@@ -11,6 +12,18 @@ import strokesJson from '../fixtures/strokes-1to10.json'
 import { grade1Fixture } from '../fixtures'
 
 export const strokeFixture = parseStrokeSet(strokesJson)
+
+/** 1年の2ステージ（一〜五、六〜十）とボス */
+export const stagesFixture: GradeStages[] = [
+  {
+    grade: 1,
+    bossId: 'g1-boss',
+    stages: [
+      { id: 'g1-01', grade: 1, index: 0, chars: ['一', '二', '三', '四', '五'] },
+      { id: 'g1-02', grade: 1, index: 1, chars: ['六', '七', '八', '九', '十'] },
+    ],
+  },
+]
 
 const stages = (sp: string) => [1, 2, 3, 4, 5].map((n) => ({ file: `monsters/${sp}-${n}.svg`, name: `${sp}${n}` }))
 
@@ -28,6 +41,7 @@ export function makeTestContext(store: Store, overrides: Partial<AppContextValue
     loadStrokes: async () => strokeFixture,
     gradeMap: {},
     availableGrades: [1, 2, 3, 4, 5, 6],
+    stages: stagesFixture,
     rng: seededRng(1),
     art: artFixture,
     sound: silentSound,

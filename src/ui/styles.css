@@ -67,3 +67,16 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .credits { line-height: 1.7; overflow-wrap: anywhere; }
 .monster-image { display: block; max-width: 100%; height: auto; }
 .monster-image.flip { transform: scaleX(-1); }
+.exp-bar { margin: 4px 0 8px; }
+.exp-track { height: 14px; background: #e2e8f0; border-radius: 7px; overflow: hidden; }
+.exp-fill { height: 100%; background: var(--accent); }
+.exp-note { margin: 4px 0 0; font-size: 0.875rem; color: #64748b; }
+.stage-main { min-height: 72px; font-size: 1.75rem; font-weight: bold; }
+.stage-grade h2 { font-size: 1.125rem; margin: 16px 0 8px; }
+.stage-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.stage-cell { position: relative; min-height: 56px; font-size: 1.25rem; padding: 4px; }
+.stage-star { color: #f59e0b; font-size: 1rem; line-height: 1; }
+.boss-btn { margin-top: 8px; font-weight: bold; }
+.boss-locked { background: #f1f5f9; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; }
+.stage-chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; list-style: none; padding: 0; margin: 8px 0 16px; }
+.stage-chars li { background: #fff; border: 2px solid var(--line); border-radius: 12px; text-align: center; font-size: 2rem; line-height: 1.5; }

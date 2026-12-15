@@ -43,7 +43,7 @@ test('credits the music and pictures as made for this app', async () => {
 
 test('available が [1,2] のとき 3〜6年は「じゅんびちゅう」で押せない', async () => {
   await renderApp({ availableGrades: [1, 2] })
-  await userEvent.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await userEvent.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   expect(screen.getByRole('link', { name: '1ねん' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: '2ねん' })).toBeInTheDocument()
   for (const g of [3, 4, 5, 6]) {
@@ -95,7 +95,7 @@ describe('loadAvailableGrades', () => {
 
 test('全学年そろっていれば全部リンク', async () => {
   await renderApp()
-  await userEvent.click(screen.getByRole('link', { name: 'れんしゅう' }))
+  await userEvent.click(screen.getByRole('link', { name: 'じゆうれんしゅう' }))
   for (const g of [1, 2, 3, 4, 5, 6]) expect(screen.getByRole('link', { name: `${g}ねん` })).toBeInTheDocument()
   expect(screen.queryByText('じゅんびちゅう')).not.toBeInTheDocument()
 })

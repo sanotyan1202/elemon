@@ -51,7 +51,7 @@ async function startRead(hash = '#/') {
   render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7) })} />)
   await settled()
   const user = userEvent.setup()
-  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
   await screen.findByText(/もんめ/)

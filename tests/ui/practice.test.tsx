@@ -20,7 +20,7 @@ async function setup(hash = '#/') {
 
 test('1ねんを選ぶと10字すべてがリンクで並ぶ', async () => {
   const user = await setup()
-  await user.click(screen.getByRole('link', { name: 'れんしゅう' }))
+  await user.click(screen.getByRole('link', { name: 'じゆうれんしゅう' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   for (const k of grade1Fixture.kanji) {
     expect(await screen.findByRole('link', { name: k.char })).toBeInTheDocument()

@@ -64,6 +64,10 @@ export function monsterArt(m: ArtManifest, species: Species, maxLearned: number)
   return m.monsters[species][stageOf(maxLearned) - 1]
 }
 
+export function monsterArtByStage(m: ArtManifest, species: Species, stage: 1 | 2 | 3 | 4 | 5): ArtEntry {
+  return m.monsters[species][stage - 1]
+}
+
 /** その学年の敵からランダムに1つ。いなければ fallbackEnemy */
 export function pickEnemy(m: ArtManifest, grade: Grade, rng: Rng): ArtEntry {
   const list = m.enemies[grade]

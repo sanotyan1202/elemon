@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import type { SoundEngine } from '../audio/sound'
 import type { ArtManifest } from '../core/art'
 import type { Rng } from '../core/random'
+import type { GradeStages } from '../core/stages'
 import type { StrokeSet } from '../core/strokes'
 import type { Grade, GradeData, GradeMap } from '../core/types'
 import type { Store } from '../storage/db'
@@ -13,6 +14,8 @@ export interface AppContextValue {
   gradeMap: GradeMap
   /** データが入っている学年（public/data/grades.json）。 */
   availableGrades: Grade[]
+  /** 学年ごとのステージ（public/data/stages.json） */
+  stages: GradeStages[]
   rng: Rng
   /** 絵の対応表（public/art/art-manifest.json）。 */
   art: ArtManifest

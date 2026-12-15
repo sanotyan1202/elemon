@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { monsterArt } from '../../core/art'
-import { levelOf } from '../../core/monster'
+import { monsterArtByStage } from '../../core/art'
+import { evolutionOf } from '../../core/exp'
 import { useApp } from '../AppContext'
+import { ExpBar } from '../ExpBar'
 import InstallGuide from '../InstallGuide'
 import { MonsterImage } from '../MonsterImage'
 import { useMonster } from '../useMonster'
@@ -11,7 +12,7 @@ export default function Home() {
   const { store, art } = useApp()
   const { profile } = useMonster()
   useBgm('home')
-  const entry = profile ? monsterArt(art, profile.species, profile.maxLearned) : null
+  const entry = profile ? monsterArtByStage(art, profile.species, evolutionOf(profile.exp)) : null
   return (
     <main className="screen">
       <InstallGuide />
@@ -24,13 +25,13 @@ export default function Home() {
             <MonsterImage art={entry} facing="right" className="monster-hero" />
           </div>
           <p className="monster-name">{entry.name}</p>
-          <p className="monster-level">Lv.{levelOf(profile.maxLearned)}</p>
-          <p>おぼえた かんじ {profile.maxLearned}じ</p>
+          <ExpBar exp={profile.exp} />
         </section>
       )}
       <nav className="menu">
-        <Link className="btn" to="/practice">れんしゅう</Link>
-        <Link className="btn" to="/test">しょうテスト</Link>
+        <Link className="btn primary stage-main" to="/stages">ステージ</Link>
+        <Link className="btn" to="/practice">じゆうれんしゅう</Link>
+        <Link className="btn" to="/test">がくねんテスト</Link>
         <Link className="btn" to="/monster">モンスター</Link>
         <Link className="btn" to="/records">きろく</Link>
       </nav>

@@ -33,7 +33,7 @@ async function setup() {
 
 test('plays correct and attack after a right answer in the reading test', async () => {
   const { log, user } = await setup()
-  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
   await screen.findByText(/もんめ/)
@@ -49,7 +49,7 @@ test('plays correct and attack after a right answer in the reading test', async 
 
 test('plays wrong and enemyAttack after a wrong answer', async () => {
   const { log, user } = await setup()
-  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
   await screen.findByText(/もんめ/)

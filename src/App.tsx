@@ -4,6 +4,7 @@ import { createSoundEngine } from './audio/sound'
 import { loadArtManifest } from './core/art'
 import { loadAvailableGrades, loadGradeData, loadGradeMap } from './core/data'
 import { memoByGrade } from './core/memoByGrade'
+import { loadStages } from './core/stages'
 import { loadStrokes } from './core/strokes'
 import { openStore } from './storage/db'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
@@ -19,18 +20,22 @@ import PracticeList from './ui/screens/PracticeList'
 import ReadingTest from './ui/screens/ReadingTest'
 import Records from './ui/screens/Records'
 import Settings from './ui/screens/Settings'
+import StageDetail from './ui/screens/StageDetail'
+import StageList from './ui/screens/StageList'
 import TestTypeSelect from './ui/screens/TestTypeSelect'
 import WritingTest from './ui/screens/WritingTest'
 
 async function buildContext(): Promise<AppContextValue> {
-  const [store, gradeMap, availableGrades, art] = await Promise.all([
+  const [store, gradeMap, availableGrades, art, stages] = await Promise.all([
     openStore(),
     loadGradeMap(),
     loadAvailableGrades(),
     loadArtManifest(),
+    loadStages(),
   ])
   return {
     art,
+    stages,
     store,
     loadGrade: memoByGrade(loadGradeData),
     loadStrokes: memoByGrade(loadStrokes),
@@ -131,6 +136,8 @@ export default function App({ context }: { context?: AppContextValue }) {
           <Route path="/credits" element={<Credits />} />
           <Route element={<RequireMonster />}>
             <Route path="/" element={<Home />} />
+            <Route path="/stages" element={<StageList />} />
+            <Route path="/stages/:id" element={<StageDetail />} />
             <Route path="/monster" element={<MonsterScreen />} />
             <Route path="/test" element={<GradeSelect />} />
             <Route path="/test/:grade" element={<RequireGrade to="/test"><TestTypeSelect /></RequireGrade>} />

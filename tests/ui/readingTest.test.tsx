@@ -26,7 +26,7 @@ const currentExample = (data: GradeData) => {
 }
 
 async function startTest(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
   await screen.findByText(/もんめ/)
@@ -141,7 +141,7 @@ test('3字だけのデータは3問で終わり 30てん / 30てん', async () =
 test('問題が0件なら もんだいが まだ ないよ と出て、記録は保存されない', async () => {
   const empty: GradeData = { ...grade1Fixture, examples: [] }
   const { store: s, user } = await setup(empty)
-  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'よみ' }))
   expect(await screen.findByText('もんだいが まだ ないよ')).toBeInTheDocument()

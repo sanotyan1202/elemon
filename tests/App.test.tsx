@@ -8,11 +8,11 @@ beforeEach(() => {
   window.location.hash = '#/'
 })
 
-test('ホーム画面に れんしゅう と しょうテスト と きろく が出る', async () => {
+test('ホーム画面に じゆうれんしゅう と がくねんテスト と きろく が出る', async () => {
   const store = await withMonster(await openStore('test-app-' + Math.random()))
   render(<App context={makeTestContext(store)} />)
   await settled()
-  expect(screen.getByRole('link', { name: 'れんしゅう' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'しょうテスト' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'じゆうれんしゅう' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'がくねんテスト' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'きろく' })).toBeInTheDocument()
 })

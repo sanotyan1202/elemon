@@ -37,7 +37,7 @@ async function setup(strokes: StrokeSet = strokeFixture) {
 }
 
 async function startTest(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   await user.click(screen.getByRole('link', { name: 'かき' }))
   await screen.findByText(/もんめ/)
@@ -126,7 +126,7 @@ test('WritingTest shows the battle above the sentence', async () => {
 
 test('TestTypeSelect の かき は /test/1/write へのリンク', async () => {
   const { user } = await setup()
-  await user.click(screen.getByRole('link', { name: 'しょうテスト' }))
+  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
   await user.click(screen.getByRole('link', { name: '1ねん' }))
   expect(screen.getByRole('link', { name: 'かき' })).toHaveAttribute('href', '#/test/1/write')
 })
