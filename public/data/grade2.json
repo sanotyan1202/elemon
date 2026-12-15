@@ -200,12 +200,12 @@
       "grade": 2,
       "readings": [
         "まる",
-        "まる.い",
         "まる.める"
       ],
       "strokeCount": 3,
       "extraReadings": [
-        "がん"
+        "がん",
+        "まる.い"
       ]
     },
     {
@@ -3316,42 +3316,6 @@
         },
         {
           "t": "を かく"
-        }
-      ]
-    },
-    {
-      "id": "2-丸-3",
-      "char": "丸",
-      "targetReading": "まる",
-      "okurigana": "い",
-      "segments": [
-        {
-          "t": "丸",
-          "r": "まる",
-          "target": true
-        },
-        {
-          "t": "い ボール"
-        }
-      ]
-    },
-    {
-      "id": "2-丸-4",
-      "char": "丸",
-      "targetReading": "まる",
-      "okurigana": "い",
-      "segments": [
-        {
-          "t": "丸",
-          "r": "まる",
-          "target": true
-        },
-        {
-          "t": "い ビー"
-        },
-        {
-          "t": "玉",
-          "r": "だま"
         }
       ]
     },

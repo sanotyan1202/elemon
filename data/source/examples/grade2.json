@@ -80,8 +80,6 @@
   {"id":"2-間-6","char":"間","targetReading":"げん","allowSoundChange":true,"segments":[{"t":"人","r":"にん"},{"t":"間","r":"げん","target":true},{"t":"は "},{"t":"二","r":"に"},{"t":"本","r":"ほん"},{"t":"の "},{"t":"足","r":"あし"},{"t":"で "},{"t":"歩","r":"ある"},{"t":"く"}]},
   {"id":"2-丸-1","char":"丸","targetReading":"まる","segments":[{"t":"丸","r":"まる","target":true},{"t":"を つける"}]},
   {"id":"2-丸-2","char":"丸","targetReading":"まる","segments":[{"t":"丸","r":"まる","target":true},{"t":"と "},{"t":"四","r":"し"},{"t":"角","r":"かく"},{"t":"を かく"}]},
-  {"id":"2-丸-3","char":"丸","targetReading":"まる","okurigana":"い","segments":[{"t":"丸","r":"まる","target":true},{"t":"い ボール"}]},
-  {"id":"2-丸-4","char":"丸","targetReading":"まる","okurigana":"い","segments":[{"t":"丸","r":"まる","target":true},{"t":"い ビー"},{"t":"玉","r":"だま"}]},
   {"id":"2-丸-5","char":"丸","targetReading":"まる","okurigana":"める","segments":[{"t":"紙","r":"かみ"},{"t":"を "},{"t":"丸","r":"まる","target":true},{"t":"める"}]},
   {"id":"2-丸-6","char":"丸","targetReading":"まる","okurigana":"める","segments":[{"t":"せなかを "},{"t":"丸","r":"まる","target":true},{"t":"める"}]},
   {"id":"2-岩-1","char":"岩","targetReading":"がん","segments":[{"t":"岩","r":"がん","target":true},{"t":"石","r":"せき"},{"t":"を あつめる"}]},
