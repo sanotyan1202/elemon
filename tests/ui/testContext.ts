@@ -59,8 +59,8 @@ export function makeTestContext(store: Store, overrides: Partial<AppContextValue
 }
 
 /** モンスターを選び終えた store（App のルートで /choose に飛ばされないように）。 */
-export async function withMonster(store: Store, species: Species = 'seiryu', maxLearned = 0): Promise<Store> {
-  await store.chooseMonster(species, maxLearned, 1)
+export async function withMonster(store: Store, species: Species = 'seiryu'): Promise<Store> {
+  await store.chooseMonster(species, 1)
   return store
 }
 
@@ -68,5 +68,5 @@ export async function withMonster(store: Store, species: Species = 'seiryu', max
 export const settled = () =>
   waitFor(() => expect(screen.queryByText('よみこみちゅう…')).not.toBeInTheDocument())
 
-export const makeStoreWithMonster = async (species: Species = 'seiryu', maxLearned = 0): Promise<Store> =>
-  withMonster(await openStore('test-monster-' + Math.random()), species, maxLearned)
+export const makeStoreWithMonster = async (species: Species = 'seiryu'): Promise<Store> =>
+  withMonster(await openStore('test-monster-' + Math.random()), species)

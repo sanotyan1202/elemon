@@ -44,8 +44,9 @@ const WRITE_WRONG = ['六', '七', '八', '九', '十']
 async function readyStore(): Promise<Store> {
   const store = await withMonster(await openStore('test-boss-' + Math.random()))
   for (const id of ['g1-01', 'g1-02']) {
-    await store.recordStageTest(id, 'read', 100, 100, 1)
-    await store.recordStageTest(id, 'write', 100, 100, 2)
+    await store.recordStageTest(id, 'read', 100, 1)
+    await store.recordStageTest(id, 'write', 100, 2)
+    await store.addExp((await store.getCompanion())!, 100)
   }
   for (const ex of grade1Fixture.examples) {
     const type = READ_WRONG.includes(ex.char) ? 'read' : 'write'
@@ -173,8 +174,8 @@ test('the boss runs away with one wrong answer and no exp is given', async () =>
 
 test('the boss is locked until every stage of the grade is cleared', async () => {
   const store = await withMonster(await openStore('test-boss-locked-' + Math.random()))
-  await store.recordStageTest('g1-01', 'read', 100, 100, 1)
-  await store.recordStageTest('g1-01', 'write', 100, 100, 2)
+  await store.recordStageTest('g1-01', 'read', 100, 1)
+  await store.recordStageTest('g1-01', 'write', 100, 2)
   await open(store)
   expect(await screen.findByText(/ステージを ぜんぶ クリアすると ちょうせん できるよ（あと \d+こ）/)).toBeInTheDocument()
 })

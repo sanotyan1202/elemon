@@ -15,8 +15,8 @@ const open = (store: Store, availableGrades: (1 | 2)[] = [1]) =>
 
 test('lists stages per grade with stars for cleared ones', async () => {
   const store = await newStore()
-  await store.recordStageTest('g1-01', 'read', 100, 0, 1)
-  await store.recordStageTest('g1-01', 'write', 100, 0, 2)
+  await store.recordStageTest('g1-01', 'read', 100, 1)
+  await store.recordStageTest('g1-01', 'write', 100, 2)
   open(store)
   expect(await screen.findByRole('heading', { name: '1ねんせい' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'ステージ 1 クリア' })).toHaveAttribute('href', '#/stages/g1-01')
@@ -25,8 +25,8 @@ test('lists stages per grade with stars for cleared ones', async () => {
 
 test('locks the boss until every stage of the grade is cleared and says how many are left', async () => {
   const store = await newStore()
-  await store.recordStageTest('g1-01', 'read', 100, 0, 1)
-  await store.recordStageTest('g1-01', 'write', 100, 0, 2)
+  await store.recordStageTest('g1-01', 'read', 100, 1)
+  await store.recordStageTest('g1-01', 'write', 100, 2)
   open(store)
   expect(await screen.findByText(/ぜんぶ クリアすると ちょうせん できるよ（あと 1こ）/)).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /ボス/ })).not.toBeInTheDocument()
@@ -35,8 +35,8 @@ test('locks the boss until every stage of the grade is cleared and says how many
 test('opens the boss once every stage is cleared', async () => {
   const store = await newStore()
   for (const id of ['g1-01', 'g1-02']) {
-    await store.recordStageTest(id, 'read', 100, 0, 1)
-    await store.recordStageTest(id, 'write', 100, 0, 2)
+    await store.recordStageTest(id, 'read', 100, 1)
+    await store.recordStageTest(id, 'write', 100, 2)
   }
   open(store)
   expect(await screen.findByRole('link', { name: /ボス/ })).toHaveAttribute('href', '#/stages/g1-boss')
@@ -44,8 +44,8 @@ test('opens the boss once every stage is cleared', async () => {
 
 test('stage detail shows the ten kanji and the best scores', async () => {
   const store = await newStore()
-  await store.recordStageTest('g1-02', 'read', 100, 0, 1)
-  await store.recordStageTest('g1-02', 'write', 80, 0, 2)
+  await store.recordStageTest('g1-02', 'read', 100, 1)
+  await store.recordStageTest('g1-02', 'write', 80, 2)
   window.location.hash = '#/stages/g1-02'
   open(store)
   const chars = within(await screen.findByRole('list', { name: 'このステージの かんじ' })).getAllByRole('listitem')
@@ -59,8 +59,8 @@ test('stage detail shows the ten kanji and the best scores', async () => {
 test('boss detail has only the challenge button', async () => {
   const store = await newStore()
   for (const id of ['g1-01', 'g1-02']) {
-    await store.recordStageTest(id, 'read', 100, 0, 1)
-    await store.recordStageTest(id, 'write', 100, 0, 2)
+    await store.recordStageTest(id, 'read', 100, 1)
+    await store.recordStageTest(id, 'write', 100, 2)
   }
   window.location.hash = '#/stages/g1-boss'
   open(store)

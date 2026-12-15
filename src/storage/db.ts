@@ -20,7 +20,7 @@ export interface MonsterProfile {
   /** 計画4の「覚えた漢字の数」。もう使わない（古い行との互換のため残す） */
   maxLearned: number
   chosenAt: number
-  /** 経験値。古い行（なし）は 0 として読む */
+  /** 経験値。保存はモンスターの記録（creatures）側で、getMonster() が最初の相棒の分を入れて返す */
   exp: number
 }
 
@@ -35,13 +35,24 @@ export interface StageProgress {
 
 export interface StageOutcome {
   clearedNow: boolean
+}
+
+/** つかまえたモンスターごとの記録（id は図鑑の種類 id） */
+export interface CreatureRecord {
+  id: string
+  exp: number
+  count: number
+  firstCaughtAt: number
+}
+
+export interface CatchOutcome {
+  first: boolean
+  count: number
   expBefore: number
   expAfter: number
 }
 
 const emptyProgress = (id: string): StageProgress => ({ id, bestRead: 0, bestWrite: 0, bestPractice: 0, bossBest: 0, clearedAt: null })
-
-const withExp = (m: MonsterProfile): MonsterProfile => ({ ...m, exp: m.exp ?? 0 })
 
 export interface SoundSettings {
   bgmOn: boolean
@@ -58,7 +69,15 @@ export interface Store {
   available: boolean
   getMonster(): Promise<MonsterProfile | null>
   /** すでに選んでいたら上書きせず既存を返す */
-  chooseMonster(species: Species, maxLearned: number, now: number): Promise<MonsterProfile>
+  chooseMonster(species: Species, now: number): Promise<MonsterProfile>
+  allCreatures(): Promise<CreatureRecord[]>
+  getCreature(id: string): Promise<CreatureRecord | null>
+  /** 行がなければ何もしない（{0,0}） */
+  addExp(id: string, amount: number): Promise<{ expBefore: number; expAfter: number }>
+  /** 初回は count 1・exp 0 で作る。2回目以降は count+1 と bonusExp */
+  catchCreature(id: string, bonusExp: number, now: number): Promise<CatchOutcome>
+  getCompanion(): Promise<string | null>
+  setCompanion(id: string): Promise<void>
   getSound(): Promise<SoundSettings>
   saveSound(s: SoundSettings): Promise<void>
   /** 答え・テスト記録・モンスター・設定をすべて消す */
@@ -71,10 +90,10 @@ export interface Store {
   listTestRecords(): Promise<TestRecord[]>
   getStageProgress(ids: string[]): Promise<Map<string, StageProgress>>
   allStageProgress(): Promise<StageProgress[]>
-  /** 初めてクリアした回だけ clearedNow true で exp を足す（読み・書き両方100） */
-  recordStageTest(id: string, type: 'read' | 'write', score: number, exp: number, now: number): Promise<StageOutcome>
-  /** 全問正解の初回だけ clearedNow true で exp を足す */
-  recordBoss(id: string, correct: number, total: number, exp: number, now: number): Promise<StageOutcome>
+  /** 初めてクリアした回だけ clearedNow true（読み・書き両方100）。経験値は足さない */
+  recordStageTest(id: string, type: 'read' | 'write', score: number, now: number): Promise<StageOutcome>
+  /** 全問正解の初回だけ clearedNow true。経験値は足さない */
+  recordBoss(id: string, correct: number, total: number, now: number): Promise<StageOutcome>
   recordPractice(id: string, successes: number): Promise<void>
 }
 
@@ -93,44 +112,65 @@ interface Backend {
   clearAll(): Promise<void>
   allStages(): Promise<StageProgress[]>
   getStages(ids: string[]): Promise<(StageProgress | undefined)[]>
-  /** stageProgress の1行と monster 行を1つのトランザクションで読み→更新→書きする */
-  updateStage<R>(
-    id: string,
-    fn: (cur: StageProgress | undefined, monster: MonsterProfile | undefined) => { stage: StageProgress; monster?: MonsterProfile; result: R },
-  ): Promise<R>
+  /** stageProgress の1行を読み→更新→書きで不可分に更新する */
+  updateStage<R>(id: string, fn: (cur: StageProgress | undefined) => { stage: StageProgress; result: R }): Promise<R>
+  allCreatures(): Promise<CreatureRecord[]>
+  getCreature(id: string): Promise<CreatureRecord | undefined>
+  /** creatures の1行を読み→更新→書きで不可分に更新する（row を返さなければ書かない） */
+  updateCreature<R>(id: string, fn: (cur: CreatureRecord | undefined) => { row?: CreatureRecord; result: R }): Promise<R>
 }
 
-type ProfileKey = 'monster' | 'sound'
+type ProfileKey = 'monster' | 'sound' | 'companion'
 
 function createStore(backend: Backend, available: boolean): Store {
   const recordOutcome = (
     id: string,
     update: (p: StageProgress) => StageProgress,
-    exp: number,
     now: number,
     isCleared: (p: StageProgress) => boolean,
   ) =>
-    backend.updateStage<StageOutcome>(id, (cur, monster) => {
+    backend.updateStage<StageOutcome>(id, (cur) => {
       const before = cur ?? emptyProgress(id)
       const next = update(before)
       const clearedNow = before.clearedAt === null && isCleared(next)
-      const expBefore = monster ? monster.exp ?? 0 : 0
-      const expAfter = clearedNow && monster ? expBefore + exp : expBefore
-      return {
-        stage: clearedNow ? { ...next, clearedAt: now } : next,
-        monster: clearedNow && monster ? { ...monster, exp: expAfter } : undefined,
-        result: { clearedNow, expBefore, expAfter },
-      }
+      return { stage: clearedNow ? { ...next, clearedAt: now } : next, result: { clearedNow } }
     })
+  const getCompanion = async () => (await backend.updateProfile<{ id: string }>('companion', (cur) => cur))?.id ?? null
   return {
     available,
     async getMonster() {
       const m = await backend.updateProfile<MonsterProfile>('monster', (cur) => cur)
-      return m ? withExp(m) : null
+      if (!m) return null
+      return { ...m, exp: (await backend.getCreature(m.species))?.exp ?? 0 }
     },
-    async chooseMonster(species, maxLearned, now) {
-      const m = await backend.updateProfile<MonsterProfile>('monster', (cur) => cur ?? { species, maxLearned, chosenAt: now, exp: 0 })
-      return withExp(m as MonsterProfile)
+    async chooseMonster(species, now) {
+      const m = (await backend.updateProfile<MonsterProfile>('monster', (cur) => cur ?? { species, maxLearned: 0, chosenAt: now, exp: 0 })) as MonsterProfile
+      await backend.updateCreature(m.species, (cur) => ({
+        row: cur ?? { id: m.species, exp: 0, count: 1, firstCaughtAt: m.chosenAt },
+        result: undefined,
+      }))
+      await backend.updateProfile<{ id: string }>('companion', (cur) => cur ?? { id: m.species })
+      return { ...m, exp: (await backend.getCreature(m.species))?.exp ?? 0 }
+    },
+    allCreatures: () => backend.allCreatures(),
+    async getCreature(id) {
+      return (await backend.getCreature(id)) ?? null
+    },
+    addExp: (id, amount) =>
+      backend.updateCreature(id, (cur) =>
+        cur
+          ? { row: { ...cur, exp: cur.exp + amount }, result: { expBefore: cur.exp, expAfter: cur.exp + amount } }
+          : { result: { expBefore: 0, expAfter: 0 } },
+      ),
+    catchCreature: (id, bonusExp, now) =>
+      backend.updateCreature<CatchOutcome>(id, (cur) => {
+        if (!cur) return { row: { id, exp: 0, count: 1, firstCaughtAt: now }, result: { first: true, count: 1, expBefore: 0, expAfter: 0 } }
+        const expAfter = cur.exp + bonusExp
+        return { row: { ...cur, exp: expAfter, count: cur.count + 1 }, result: { first: false, count: cur.count + 1, expBefore: cur.exp, expAfter } }
+      }),
+    getCompanion,
+    async setCompanion(id) {
+      await backend.updateProfile<{ id: string }>('companion', () => ({ id }))
     },
     async getStageProgress(ids) {
       const map = new Map<string, StageProgress>()
@@ -138,16 +178,15 @@ function createStore(backend: Backend, available: boolean): Store {
       return map
     },
     allStageProgress: () => backend.allStages(),
-    recordStageTest: (id, type, score, exp, now) =>
+    recordStageTest: (id, type, score, now) =>
       recordOutcome(
         id,
         (p) => (type === 'read' ? { ...p, bestRead: Math.max(p.bestRead, score) } : { ...p, bestWrite: Math.max(p.bestWrite, score) }),
-        exp,
         now,
         (p) => p.bestRead >= 100 && p.bestWrite >= 100,
       ),
-    recordBoss: (id, correct, total, exp, now) =>
-      recordOutcome(id, (p) => ({ ...p, bossBest: Math.max(p.bossBest, correct) }), exp, now, () => total > 0 && correct === total),
+    recordBoss: (id, correct, total, now) =>
+      recordOutcome(id, (p) => ({ ...p, bossBest: Math.max(p.bossBest, correct) }), now, () => total > 0 && correct === total),
     async recordPractice(id, successes) {
       await backend.updateStage<void>(id, (cur) => {
         const p = cur ?? emptyProgress(id)
@@ -191,6 +230,7 @@ function memoryBackend(): Backend {
   const tests: TestRecord[] = []
   const profile = new Map<ProfileKey, unknown>()
   const stages = new Map<string, StageProgress>()
+  const creatures = new Map<string, CreatureRecord>()
   let nextId = 1
   return {
     async allStages() {
@@ -200,9 +240,19 @@ function memoryBackend(): Backend {
       return ids.map((id) => stages.get(id))
     },
     async updateStage(id, fn) {
-      const out = fn(stages.get(id), profile.get('monster') as MonsterProfile | undefined)
+      const out = fn(stages.get(id))
       stages.set(id, out.stage)
-      if (out.monster) profile.set('monster', out.monster)
+      return out.result
+    },
+    async allCreatures() {
+      return [...creatures.values()]
+    },
+    async getCreature(id) {
+      return creatures.get(id)
+    },
+    async updateCreature(id, fn) {
+      const out = fn(creatures.get(id))
+      if (out.row) creatures.set(id, out.row)
       return out.result
     },
     async updateProfile<T>(key: ProfileKey, fn: (cur: T | undefined) => T | undefined) {
@@ -215,6 +265,7 @@ function memoryBackend(): Backend {
       tests.length = 0
       profile.clear()
       stages.clear()
+      creatures.clear()
     },
     async getStat(id) {
       return stats.get(id)
@@ -244,6 +295,7 @@ type KanzyDb = Dexie & {
   tests: EntityTable<TestRecord, 'id'>
   profile: EntityTable<{ key: ProfileKey }, 'key'>
   stageProgress: EntityTable<StageProgress, 'id'>
+  creatures: EntityTable<CreatureRecord, 'id'>
 }
 
 /** テスト用: IndexedDB を使わないメモリだけのストア */
@@ -262,18 +314,23 @@ function dexieBackend(db: KanzyDb): Backend {
         return next
       }),
     clearAll: () =>
-      db.transaction('rw', db.stats, db.tests, db.profile, db.stageProgress, async () => {
-        await Promise.all([db.stats.clear(), db.tests.clear(), db.profile.clear(), db.stageProgress.clear()])
+      db.transaction('rw', db.stats, db.tests, db.profile, db.stageProgress, db.creatures, async () => {
+        await Promise.all([db.stats.clear(), db.tests.clear(), db.profile.clear(), db.stageProgress.clear(), db.creatures.clear()])
+      }),
+    allCreatures: () => db.creatures.toArray(),
+    getCreature: (id) => db.creatures.get(id),
+    updateCreature: (id, fn) =>
+      db.transaction('rw', db.creatures, async () => {
+        const out = fn(await db.creatures.get(id))
+        if (out.row) await db.creatures.put(out.row)
+        return out.result
       }),
     allStages: () => db.stageProgress.toArray(),
     getStages: (ids) => db.stageProgress.bulkGet(ids),
     updateStage: (id, fn) =>
-      db.transaction('rw', db.stageProgress, db.profile, async () => {
-        const row = (await db.profile.get('monster')) as ({ key: ProfileKey } & MonsterProfile) | undefined
-        const monster = row ? (({ key: _k, ...rest }) => rest as MonsterProfile)(row) : undefined
-        const out = fn(await db.stageProgress.get(id), monster)
+      db.transaction('rw', db.stageProgress, async () => {
+        const out = fn(await db.stageProgress.get(id))
         await db.stageProgress.put(out.stage)
-        if (out.monster) await db.profile.put({ ...out.monster, key: 'monster' } as { key: ProfileKey })
         return out.result
       }),
     getStat: (id) => db.stats.get(id),
@@ -303,6 +360,15 @@ export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Pr
     db.version(1).stores({ stats: 'id, char', tests: '++id, at' })
     db.version(2).stores({ stats: 'id, char', tests: '++id, at', profile: 'key' })
     db.version(3).stores({ stats: 'id, char', tests: '++id, at', profile: 'key', stageProgress: 'id' })
+    db.version(4)
+      .stores({ stats: 'id, char', tests: '++id, at', profile: 'key', stageProgress: 'id', creatures: 'id' })
+      .upgrade(async (tx) => {
+        // 選んでいたモンスターを、モンスターごとの記録に移して相棒にする
+        const m = (await tx.table('profile').get('monster')) as (Partial<MonsterProfile> & { species: Species }) | undefined
+        if (!m) return
+        await tx.table('creatures').put({ id: m.species, exp: m.exp ?? 0, count: 1, firstCaughtAt: m.chosenAt ?? 0 })
+        await tx.table('profile').put({ key: 'companion', id: m.species })
+      })
     // open() が応答しない環境でアプリが固まらないよう時間切れでメモリに切り替える
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error(`IndexedDB open timed out after ${timeoutMs}ms`)), timeoutMs)

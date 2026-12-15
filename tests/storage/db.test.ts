@@ -138,10 +138,10 @@ describe.each([
   it('returns null before a monster is chosen and keeps the first choice', async () => {
     const store = await make()
     expect(await store.getMonster()).toBeNull()
-    await store.chooseMonster('byakko', 12, 1)
-    const second = await store.chooseMonster('suzaku', 0, 2)
-    expect(second).toMatchObject({ species: 'byakko', maxLearned: 12 })
-    expect(await store.getMonster()).toMatchObject({ species: 'byakko', maxLearned: 12, chosenAt: 1 })
+    await store.chooseMonster('byakko', 1)
+    const second = await store.chooseMonster('suzaku', 2)
+    expect(second).toMatchObject({ species: 'byakko' })
+    expect(await store.getMonster()).toMatchObject({ species: 'byakko', chosenAt: 1 })
   })
 
   it('stores sound settings with defaults and clamps volume', async () => {
@@ -155,7 +155,7 @@ describe.each([
     const store = await make()
     await store.recordAnswer('q1', '日', 'read', true, 1)
     await store.saveTestRecord(rec(1))
-    await store.chooseMonster('suzaku', 3, 1)
+    await store.chooseMonster('suzaku', 1)
     await store.resetAll()
     expect(await store.allStats()).toEqual([])
     expect(await store.listTestRecords()).toEqual([])
@@ -166,39 +166,95 @@ describe.each([
 describe.each([
   ['IndexedDB', async (): Promise<Store> => openStore(uniqueName())],
   ['memory', async (): Promise<Store> => createMemoryStore()],
-])('stage progress (%s)', (_label, make) => {
-  it('clears a stage only when both read and write have reached 100, and adds exp once', async () => {
+])('creatures (%s)', (_label, make) => {
+  it('catches a creature the first time and counts duplicates with bonus exp', async () => {
     const store = await make()
-    await store.chooseMonster('suzaku', 0, 1)
-    expect(await store.recordStageTest('s1', 'read', 100, 140, 10)).toEqual({ clearedNow: false, expBefore: 0, expAfter: 0 })
-    expect((await store.recordStageTest('s1', 'write', 90, 140, 11)).clearedNow).toBe(false)
-    expect(await store.recordStageTest('s1', 'write', 100, 140, 12)).toEqual({ clearedNow: true, expBefore: 0, expAfter: 140 })
-    expect(await store.recordStageTest('s1', 'write', 100, 140, 13)).toEqual({ clearedNow: false, expBefore: 140, expAfter: 140 })
-    expect((await store.getMonster())?.exp).toBe(140)
+    expect(await store.getCreature('x')).toBeNull()
+    expect(await store.catchCreature('x', 50, 10)).toEqual({ first: true, count: 1, expBefore: 0, expAfter: 0 })
+    expect(await store.catchCreature('x', 50, 20)).toEqual({ first: false, count: 2, expBefore: 0, expAfter: 50 })
+    expect(await store.getCreature('x')).toEqual({ id: 'x', exp: 50, count: 2, firstCaughtAt: 10 })
+    expect((await store.allCreatures()).map((c) => c.id)).toEqual(['x'])
+  })
+
+  it('adds exp only to an existing creature', async () => {
+    const store = await make()
+    expect(await store.addExp('x', 30)).toEqual({ expBefore: 0, expAfter: 0 })
+    expect(await store.getCreature('x')).toBeNull()
+    await store.catchCreature('x', 0, 1)
+    expect(await store.addExp('x', 30)).toEqual({ expBefore: 0, expAfter: 30 })
+    expect(await store.addExp('x', 5)).toEqual({ expBefore: 30, expAfter: 35 })
+  })
+
+  it('remembers the companion', async () => {
+    const store = await make()
+    expect(await store.getCompanion()).toBeNull()
+    await store.setCompanion('x')
+    expect(await store.getCompanion()).toBe('x')
+    await store.setCompanion('y')
+    expect(await store.getCompanion()).toBe('y')
+  })
+
+  it('choosing a starter creates its creature and sets it as companion', async () => {
+    const store = await make()
+    await store.chooseMonster('byakko', 7)
+    expect(await store.getCreature('byakko')).toEqual({ id: 'byakko', exp: 0, count: 1, firstCaughtAt: 7 })
+    expect(await store.getCompanion()).toBe('byakko')
+    await store.addExp('byakko', 20)
+    expect((await store.getMonster())?.exp).toBe(20)
+  })
+
+  it('resetAll clears creatures and the companion', async () => {
+    const store = await make()
+    await store.chooseMonster('byakko', 7)
+    await store.resetAll()
+    expect(await store.allCreatures()).toEqual([])
+    expect(await store.getCompanion()).toBeNull()
+  })
+})
+
+describe.each([
+  ['IndexedDB', async (): Promise<Store> => openStore(uniqueName())],
+  ['memory', async (): Promise<Store> => createMemoryStore()],
+])('stage progress (%s)', (_label, make) => {
+  it('clears a stage only when both read and write have reached 100, once', async () => {
+    const store = await make()
+    expect(await store.recordStageTest('s1', 'read', 100, 10)).toEqual({ clearedNow: false })
+    expect((await store.recordStageTest('s1', 'write', 90, 11)).clearedNow).toBe(false)
+    expect(await store.recordStageTest('s1', 'write', 100, 12)).toEqual({ clearedNow: true })
+    expect(await store.recordStageTest('s1', 'write', 100, 13)).toEqual({ clearedNow: false })
     expect((await store.getStageProgress(['s1'])).get('s1')).toMatchObject({ bestRead: 100, bestWrite: 100, clearedAt: 12 })
   })
 
   it('keeps the best scores', async () => {
     const store = await make()
-    await store.recordStageTest('s1', 'read', 80, 100, 1)
-    await store.recordStageTest('s1', 'read', 60, 100, 2)
+    await store.recordStageTest('s1', 'read', 80, 1)
+    await store.recordStageTest('s1', 'read', 60, 2)
     expect((await store.getStageProgress(['s1'])).get('s1')?.bestRead).toBe(80)
   })
 
-  it('clears the boss only with all correct and adds its exp once', async () => {
+  it('clears the boss only with all correct, once', async () => {
     const store = await make()
-    await store.chooseMonster('suzaku', 0, 1)
-    expect(await store.recordBoss('b1', 8, 10, 700, 5)).toEqual({ clearedNow: false, expBefore: 0, expAfter: 0 })
-    expect(await store.recordBoss('b1', 10, 10, 700, 6)).toEqual({ clearedNow: true, expBefore: 0, expAfter: 700 })
-    expect(await store.recordBoss('b1', 10, 10, 700, 7)).toEqual({ clearedNow: false, expBefore: 700, expAfter: 700 })
+    expect(await store.recordBoss('b1', 8, 10, 5)).toEqual({ clearedNow: false })
+    expect(await store.recordBoss('b1', 10, 10, 6)).toEqual({ clearedNow: true })
+    expect(await store.recordBoss('b1', 10, 10, 7)).toEqual({ clearedNow: false })
     expect((await store.getStageProgress(['b1'])).get('b1')).toMatchObject({ bossBest: 10, clearedAt: 6 })
   })
 
-  it('records progress without a monster and reports exp 0', async () => {
+  it('records progress without a monster', async () => {
     const store = await make()
-    await store.recordStageTest('s1', 'read', 100, 140, 1)
-    expect(await store.recordStageTest('s1', 'write', 100, 140, 2)).toEqual({ clearedNow: true, expBefore: 0, expAfter: 0 })
+    await store.recordStageTest('s1', 'read', 100, 1)
+    expect(await store.recordStageTest('s1', 'write', 100, 2)).toEqual({ clearedNow: true })
     expect(await store.getMonster()).toBeNull()
+  })
+
+  it('stage and boss records no longer add exp', async () => {
+    const store = await make()
+    await store.chooseMonster('suzaku', 1)
+    await store.recordStageTest('s1', 'read', 100, 1)
+    await store.recordStageTest('s1', 'write', 100, 2)
+    await store.recordBoss('b1', 10, 10, 3)
+    expect((await store.getCreature('suzaku'))?.exp).toBe(0)
+    expect((await store.getMonster())?.exp).toBe(0)
   })
 
   it('records the best practice successes', async () => {
@@ -234,8 +290,37 @@ describe('openStore (v2 upgrade)', () => {
     expect((await store.allStats()).map((s) => s.id)).toEqual(['q1'])
     expect((await store.listTestRecords()).map((r) => r.at)).toEqual([7])
     expect(await store.allStageProgress()).toEqual([])
-    await store.chooseMonster('suzaku', 0, 1)
-    expect(await store.recordStageTest('s', 'read', 100, 50, 1)).toMatchObject({ expBefore: 0 })
+    await store.chooseMonster('suzaku', 1)
+    expect(await store.recordStageTest('s', 'read', 100, 1)).toEqual({ clearedNow: false })
+  })
+})
+
+describe('openStore (v3 upgrade)', () => {
+  it('upgrades a v3 database: the chosen starter keeps its exp as a creature and becomes the companion', async () => {
+    const name = uniqueName()
+    const old = new Dexie(name)
+    old.version(1).stores({ stats: 'id, char', tests: '++id, at' })
+    old.version(2).stores({ stats: 'id, char', tests: '++id, at', profile: 'key' })
+    old.version(3).stores({ stats: 'id, char', tests: '++id, at', profile: 'key', stageProgress: 'id' })
+    await old.open()
+    await old.table('profile').put({ key: 'monster', species: 'suzaku', maxLearned: 0, chosenAt: 9, exp: 340 })
+    old.close()
+    const store = await openStore(name)
+    expect(store.available).toBe(true)
+    expect(await store.allCreatures()).toEqual([{ id: 'suzaku', exp: 340, count: 1, firstCaughtAt: 9 }])
+    expect(await store.getCompanion()).toBe('suzaku')
+    expect(await store.getMonster()).toMatchObject({ species: 'suzaku', exp: 340 })
+  })
+
+  it('upgrades a v3 database without a monster to an empty collection', async () => {
+    const name = uniqueName()
+    const old = new Dexie(name)
+    old.version(3).stores({ stats: 'id, char', tests: '++id, at', profile: 'key', stageProgress: 'id' })
+    await old.open()
+    old.close()
+    const store = await openStore(name)
+    expect(await store.allCreatures()).toEqual([])
+    expect(await store.getCompanion()).toBeNull()
   })
 })
 

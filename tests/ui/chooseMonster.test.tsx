@@ -60,7 +60,7 @@ test('chooses a monster that starts from 0 exp even with existing records', asyn
 
 test('opening /choose after choosing goes home', async () => {
   const store = await openStore('test-choose-' + Math.random())
-  await store.chooseMonster('byakko', 0, 1)
+  await store.chooseMonster('byakko', 1)
   window.location.hash = '#/choose'
   render(<App context={makeTestContext(store)} />)
   expect(await screen.findByRole('link', { name: 'じゆうれんしゅう' })).toBeInTheDocument()

@@ -87,7 +87,9 @@ async function answerWrite(user: ReturnType<typeof userEvent.setup>) {
 }
 
 /** 経験値を入れておく（ボスの記録を使う） */
-const seedExp = (store: Store, exp: number) => store.recordBoss('seed', 1, 1, exp, 1)
+const seedExp = async (store: Store, exp: number) => {
+  await store.addExp((await store.getCompanion())!, exp)
+}
 
 test('asks each kanji of the stage exactly once', async () => {
   const store = await newStore()
@@ -125,7 +127,7 @@ test('enemy HP has as many hits as questions and is defeated only with all corre
 
 test('shows stage clear and the exp when the second test reaches 100', async () => {
   const store = await newStore()
-  await store.recordStageTest('g1-01', 'read', 100, 100, 1)
+  await store.recordStageTest('g1-01', 'read', 100, 1)
   const { user, played } = await open(store, '#/stages/g1-01/write')
   for (let i = 0; i < 5; i++) await answerWrite(user)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
@@ -139,8 +141,9 @@ test('shows stage clear and the exp when the second test reaches 100', async () 
 
 test('does not give exp again on a second clear', async () => {
   const store = await newStore()
-  await store.recordStageTest('g1-01', 'read', 100, 100, 1)
-  await store.recordStageTest('g1-01', 'write', 100, 100, 2)
+  await store.recordStageTest('g1-01', 'read', 100, 1)
+  await store.recordStageTest('g1-01', 'write', 100, 2)
+  await seedExp(store, 100)
   expect((await store.getMonster())?.exp).toBe(100)
   const { user, played } = await open(store, '#/stages/g1-01/read')
   for (let i = 0; i < 5; i++) await answerRead(user, true)
@@ -154,7 +157,7 @@ test('does not give exp again on a second clear', async () => {
 test('shows level up and evolution from exp before and after', async () => {
   const store = await newStore()
   await seedExp(store, 1250)
-  await store.recordStageTest('g1-01', 'write', 100, 100, 1)
+  await store.recordStageTest('g1-01', 'write', 100, 1)
   const { user, played } = await open(store, '#/stages/g1-01/read')
   for (let i = 0; i < 5; i++) await answerRead(user, true)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
@@ -185,7 +188,7 @@ test('records the stage test only after every answer is written', async () => {
 
 test('still shows the stage clear when reading the progress afterwards fails', async () => {
   const real = await newStore()
-  await real.recordStageTest('g1-01', 'read', 100, 100, 1)
+  await real.recordStageTest('g1-01', 'read', 100, 1)
   let recorded = false
   const flaky: Store = {
     ...real,

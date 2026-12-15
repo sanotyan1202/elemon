@@ -34,7 +34,7 @@ export default function ChooseMonster() {
     setFailed(false)
     try {
       // 経験値は 0 から。maxLearned（計画4）はもう使わないので 0
-      await store.chooseMonster(species, 0, Date.now())
+      await store.chooseMonster(species, Date.now())
       navigate('/', { replace: true })
     } catch {
       setFailed(true)

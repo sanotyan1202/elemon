@@ -71,18 +71,30 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
         setSaveFailed(true)
       })
     if (m.kind === 'grade') return
+    // 暫定: クリアした回だけ相棒に経験値を足す（Task 4 で正解ごとの経験値に置き換える）
+    const addClearExp = async (clearedNow: boolean, amount: number): Promise<Growth> => {
+      const companionId = (await store.getCompanion()) ?? (await store.getMonster())?.species
+      if (!companionId) return { expBefore: 0, expAfter: 0 }
+      if (!clearedNow) {
+        const cur = await store.getCreature(companionId)
+        return { expBefore: cur?.exp ?? 0, expAfter: cur?.exp ?? 0 }
+      }
+      return store.addExp(companionId, amount)
+    }
     // すべての答えの書き込みを待ってから、ステージ・ボスの記録と経験値を更新する
     ;(async () => {
       await Promise.allSettled(pending.current)
       if (m.kind === 'boss') {
         const correct = state.answers.filter((a) => a.correct).length
-        const outcome = await store.recordBoss(m.bossId, correct, state.questions.length, bossExp(grade), Date.now())
-        setStage({ kind: 'boss', id: m.bossId, ...outcome, missing: null })
+        const outcome = await store.recordBoss(m.bossId, correct, state.questions.length, Date.now())
+        const growth = await addClearExp(outcome.clearedNow, bossExp(grade))
+        setStage({ kind: 'boss', id: m.bossId, clearedNow: outcome.clearedNow, ...growth, missing: null })
         return
       }
-      const outcome = await store.recordStageTest(m.stageId, type, score, STAGE_EXP[grade], Date.now())
+      const outcome = await store.recordStageTest(m.stageId, type, score, Date.now())
+      const growth = await addClearExp(outcome.clearedNow, STAGE_EXP[grade])
       // 先に結果を出す（あとの読み出しが失敗してもクリアは見せる）。missing はあとで足す
-      setStage({ kind: 'stage', id: m.stageId, ...outcome, missing: null })
+      setStage({ kind: 'stage', id: m.stageId, clearedNow: outcome.clearedNow, ...growth, missing: null })
       try {
         const p = (await store.getStageProgress([m.stageId])).get(m.stageId)
         const other: QuestionType = type === 'read' ? 'write' : 'read'

@@ -11,8 +11,11 @@ beforeEach(() => {
 /** exp を足すために、モンスターを選んだあとステージを1つクリア扱いにする */
 async function storeWithExp(species: 'seiryu' | 'byakko' | 'suzaku', exp: number) {
   const store = await withMonster(await openStore('test-home-' + Math.random()), species)
-  if (exp > 0) await store.recordStageTest('g1-01', 'read', 100, 0, 1)
-  if (exp > 0) await store.recordStageTest('g1-01', 'write', 100, exp, 2)
+  if (exp > 0) {
+    await store.recordStageTest('g1-01', 'read', 100, 1)
+    await store.recordStageTest('g1-01', 'write', 100, 2)
+    await store.addExp(species, exp)
+  }
   return store
 }
 
@@ -32,7 +35,7 @@ test('home shows the stage button first and the exp bar instead of learned kanji
 
 test('monster screen shows stars per grade', async () => {
   const store = await storeWithExp('seiryu', 100)
-  await store.recordStageTest('g1-02', 'read', 100, 0, 3)
+  await store.recordStageTest('g1-02', 'read', 100, 3)
   window.location.hash = '#/monster'
   render(<App context={makeTestContext(store, { availableGrades: [1, 2] })} />)
   expect(await screen.findByText('1ねん ★ 1/2')).toBeInTheDocument()
