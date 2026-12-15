@@ -1,15 +1,17 @@
-import { readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { judge } from '../../../src/core/handwriting/judge'
 import { seededRng } from '../../../src/core/random'
 import { parseStrokeSet } from '../../../src/core/strokes'
 import { CHILD, distort, type DistortOptions, MILD, REALISTIC } from '../../handwriting/distort'
 
-// 書きの判定は今は 1・2年（手本の線データがある学年）だけ
-const set = {
-  ...parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g1.json', 'utf8'))),
-  ...parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g2.json', 'utf8'))),
-}
+// 書きの判定は、手本の線データ（strokes-g<n>.json）がある学年すべてが対象
+const set = Object.assign(
+  {},
+  ...[1, 2, 3, 4, 5, 6]
+    .filter((g) => existsSync(`public/data/strokes-g${g}.json`))
+    .map((g) => parseStrokeSet(JSON.parse(readFileSync(`public/data/strokes-g${g}.json`, 'utf8')))),
+) as ReturnType<typeof parseStrokeSet>
 const chars = Object.keys(set)
 
 const pct = (x: number): string => `${(x * 100).toFixed(1)}%`
@@ -24,8 +26,8 @@ interface Check {
 }
 
 function correctCharCheck(o: DistortOptions, seed: number, needOverall: number, needMin: number): Check {
-  // 1 字あたり 100 通り（どの字も 88% 以上、の判定が 1 回の当たり外れに左右されにくいように）
-  const TRIALS = 100
+  // 1 字あたり 50 通り（1〜4年で約640字。100通りだと約100秒かかり120秒の上限に近いので半分に）
+  const TRIALS = 50
   const rng = seededRng(seed)
   let ok = 0
   let total = 0
@@ -104,13 +106,17 @@ const CASES: { name: string; run: () => Check }[] = [
   },
 ]
 
-describe('acceptance (grades 1-2 stroke data, seeded distortions)', () => {
+describe('acceptance (all available stroke data, seeded distortions)', () => {
   // すべての検査をここで一度だけ実行して時間を測る（-t で一部だけ選んでも、時間の検査は全体を見る）
   const results = new Map<string, Check>()
   let elapsedMs = 0
   beforeAll(() => {
     const t0 = performance.now()
-    for (const c of CASES) results.set(c.name, c.run())
+    for (const c of CASES) {
+      const r = c.run()
+      results.set(c.name, r)
+      if (process.env.ACCEPT_LOG) appendFileSync(process.env.ACCEPT_LOG, `${r.pass ? 'PASS' : 'FAIL'} ${r.msg}\n`)
+    }
     elapsedMs = performance.now() - t0
   }, 120_000)
 

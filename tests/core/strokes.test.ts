@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parseStrokeSet } from '../../src/core/strokes'
 
@@ -35,7 +35,7 @@ type MasterEntry = { char: string; grade: number; strokeCount: number }
 const master: MasterEntry[] = JSON.parse(readFileSync('data/source/kanji-master.json', 'utf8'))
 
 // 3-6年は生成したら GRADES に足す（node scripts/build-strokes.mjs .cache/kanjivg/kanji <grade>）
-const GRADES = [1, 2]
+const GRADES = [1, 2, 3, 4, 5, 6].filter((g) => existsSync(`public/data/strokes-g${g}.json`))
 
 describe.each(GRADES)('public/data/strokes-g%i.json', (g) => {
   const file = `public/data/strokes-g${g}.json`
