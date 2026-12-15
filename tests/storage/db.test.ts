@@ -172,6 +172,82 @@ describe.each([
   })
 })
 
+describe.each([
+  ['IndexedDB', async (): Promise<Store> => openStore(uniqueName())],
+  ['memory', async (): Promise<Store> => createMemoryStore()],
+])('stage progress (%s)', (_label, make) => {
+  it('clears a stage only when both read and write have reached 100, and adds exp once', async () => {
+    const store = await make()
+    await store.chooseMonster('suzaku', 0, 1)
+    expect(await store.recordStageTest('s1', 'read', 100, 140, 10)).toEqual({ clearedNow: false, expBefore: 0, expAfter: 0 })
+    expect((await store.recordStageTest('s1', 'write', 90, 140, 11)).clearedNow).toBe(false)
+    expect(await store.recordStageTest('s1', 'write', 100, 140, 12)).toEqual({ clearedNow: true, expBefore: 0, expAfter: 140 })
+    expect(await store.recordStageTest('s1', 'write', 100, 140, 13)).toEqual({ clearedNow: false, expBefore: 140, expAfter: 140 })
+    expect((await store.getMonster())?.exp).toBe(140)
+    expect((await store.getStageProgress(['s1'])).get('s1')).toMatchObject({ bestRead: 100, bestWrite: 100, clearedAt: 12 })
+  })
+
+  it('keeps the best scores', async () => {
+    const store = await make()
+    await store.recordStageTest('s1', 'read', 80, 100, 1)
+    await store.recordStageTest('s1', 'read', 60, 100, 2)
+    expect((await store.getStageProgress(['s1'])).get('s1')?.bestRead).toBe(80)
+  })
+
+  it('clears the boss only with all correct and adds its exp once', async () => {
+    const store = await make()
+    await store.chooseMonster('suzaku', 0, 1)
+    expect(await store.recordBoss('b1', 8, 10, 700, 5)).toEqual({ clearedNow: false, expBefore: 0, expAfter: 0 })
+    expect(await store.recordBoss('b1', 10, 10, 700, 6)).toEqual({ clearedNow: true, expBefore: 0, expAfter: 700 })
+    expect(await store.recordBoss('b1', 10, 10, 700, 7)).toEqual({ clearedNow: false, expBefore: 700, expAfter: 700 })
+    expect((await store.getStageProgress(['b1'])).get('b1')).toMatchObject({ bossBest: 10, clearedAt: 6 })
+  })
+
+  it('records progress without a monster and reports exp 0', async () => {
+    const store = await make()
+    await store.recordStageTest('s1', 'read', 100, 140, 1)
+    expect(await store.recordStageTest('s1', 'write', 100, 140, 2)).toEqual({ clearedNow: true, expBefore: 0, expAfter: 0 })
+    expect(await store.getMonster()).toBeNull()
+  })
+
+  it('records the best practice successes', async () => {
+    const store = await make()
+    await store.recordPractice('s1', 3)
+    await store.recordPractice('s1', 2)
+    await store.recordPractice('s1', 5)
+    expect((await store.allStageProgress()).find((p) => p.id === 's1')?.bestPractice).toBe(5)
+  })
+
+  it('resetAll clears stage progress', async () => {
+    const store = await make()
+    await store.recordPractice('s1', 3)
+    await store.resetAll()
+    expect(await store.allStageProgress()).toEqual([])
+  })
+})
+
+describe('openStore (v2 upgrade)', () => {
+  it('reads a v2 monster without exp as exp 0 and keeps v2 records', async () => {
+    const name = uniqueName()
+    const old = new Dexie(name)
+    old.version(1).stores({ stats: 'id, char', tests: '++id, at' })
+    old.version(2).stores({ stats: 'id, char', tests: '++id, at', profile: 'key' })
+    await old.open()
+    await old.table('profile').put({ key: 'monster', species: 'byakko', maxLearned: 12, chosenAt: 3 })
+    await old.table('stats').put({ id: 'q1', char: '日', type: 'read', wrong: 1, right: 0, weakness: 1, lastCorrect: false, lastAt: 5 })
+    await old.table('tests').add(rec(7))
+    old.close()
+    const store = await openStore(name)
+    expect(store.available).toBe(true)
+    expect(await store.getMonster()).toMatchObject({ species: 'byakko', maxLearned: 12, exp: 0 })
+    expect((await store.allStats()).map((s) => s.id)).toEqual(['q1'])
+    expect((await store.listTestRecords()).map((r) => r.at)).toEqual([7])
+    expect(await store.allStageProgress()).toEqual([])
+    await store.chooseMonster('suzaku', 0, 1)
+    expect(await store.recordStageTest('s', 'read', 100, 50, 1)).toMatchObject({ expBefore: 0 })
+  })
+})
+
 describe('openStore (schema upgrade)', () => {
   it('opens a version-1 database without losing its records', async () => {
     const name = uniqueName()

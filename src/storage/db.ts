@@ -11,13 +11,36 @@ export interface TestRecord {
   score: number
   max: number
   items: { questionId: string; char: string; correct: boolean }[]
+  stageId?: string
+  kind?: 'stage' | 'boss' | 'grade'
 }
 
 export interface MonsterProfile {
   species: Species
   maxLearned: number
   chosenAt: number
+  /** 経験値。古い行（なし）は 0 として読む */
+  exp: number
 }
+
+export interface StageProgress {
+  id: string
+  bestRead: number
+  bestWrite: number
+  bestPractice: number
+  bossBest: number
+  clearedAt: number | null
+}
+
+export interface StageOutcome {
+  clearedNow: boolean
+  expBefore: number
+  expAfter: number
+}
+
+const emptyProgress = (id: string): StageProgress => ({ id, bestRead: 0, bestWrite: 0, bestPractice: 0, bossBest: 0, clearedAt: null })
+
+const withExp = (m: MonsterProfile): MonsterProfile => ({ ...m, exp: m.exp ?? 0 })
 
 export interface SoundSettings {
   bgmOn: boolean
@@ -47,6 +70,13 @@ export interface Store {
   allStats(): Promise<QuestionStat[]>
   saveTestRecord(r: TestRecord): Promise<void>
   listTestRecords(): Promise<TestRecord[]>
+  getStageProgress(ids: string[]): Promise<Map<string, StageProgress>>
+  allStageProgress(): Promise<StageProgress[]>
+  /** 初めてクリアした回だけ clearedNow true で exp を足す（読み・書き両方100） */
+  recordStageTest(id: string, type: 'read' | 'write', score: number, exp: number, now: number): Promise<StageOutcome>
+  /** 全問正解の初回だけ clearedNow true で exp を足す */
+  recordBoss(id: string, correct: number, total: number, exp: number, now: number): Promise<StageOutcome>
+  recordPractice(id: string, successes: number): Promise<void>
 }
 
 /** 永続化の差し替え口。Store のロジックは IndexedDB でもメモリでも共通。 */
@@ -62,19 +92,68 @@ interface Backend {
   /** profile 表の1行を読み→更新→書きで不可分に更新する */
   updateProfile<T>(key: ProfileKey, fn: (cur: T | undefined) => T | undefined): Promise<T | undefined>
   clearAll(): Promise<void>
+  allStages(): Promise<StageProgress[]>
+  getStages(ids: string[]): Promise<(StageProgress | undefined)[]>
+  /** stageProgress の1行と monster 行を1つのトランザクションで読み→更新→書きする */
+  updateStage<R>(
+    id: string,
+    fn: (cur: StageProgress | undefined, monster: MonsterProfile | undefined) => { stage: StageProgress; monster?: MonsterProfile; result: R },
+  ): Promise<R>
 }
 
 type ProfileKey = 'monster' | 'sound'
 
 function createStore(backend: Backend, available: boolean): Store {
+  const recordOutcome = (
+    id: string,
+    update: (p: StageProgress) => StageProgress,
+    exp: number,
+    now: number,
+    isCleared: (p: StageProgress) => boolean,
+  ) =>
+    backend.updateStage<StageOutcome>(id, (cur, monster) => {
+      const before = cur ?? emptyProgress(id)
+      const next = update(before)
+      const clearedNow = before.clearedAt === null && isCleared(next)
+      const expBefore = monster ? monster.exp ?? 0 : 0
+      const expAfter = clearedNow && monster ? expBefore + exp : expBefore
+      return {
+        stage: clearedNow ? { ...next, clearedAt: now } : next,
+        monster: clearedNow && monster ? { ...monster, exp: expAfter } : undefined,
+        result: { clearedNow, expBefore, expAfter },
+      }
+    })
   return {
     available,
     async getMonster() {
-      return (await backend.updateProfile<MonsterProfile>('monster', (cur) => cur)) ?? null
+      const m = await backend.updateProfile<MonsterProfile>('monster', (cur) => cur)
+      return m ? withExp(m) : null
     },
     async chooseMonster(species, maxLearned, now) {
-      const m = await backend.updateProfile<MonsterProfile>('monster', (cur) => cur ?? { species, maxLearned, chosenAt: now })
-      return m as MonsterProfile
+      const m = await backend.updateProfile<MonsterProfile>('monster', (cur) => cur ?? { species, maxLearned, chosenAt: now, exp: 0 })
+      return withExp(m as MonsterProfile)
+    },
+    async getStageProgress(ids) {
+      const map = new Map<string, StageProgress>()
+      for (const s of await backend.getStages(ids)) if (s) map.set(s.id, s)
+      return map
+    },
+    allStageProgress: () => backend.allStages(),
+    recordStageTest: (id, type, score, exp, now) =>
+      recordOutcome(
+        id,
+        (p) => (type === 'read' ? { ...p, bestRead: Math.max(p.bestRead, score) } : { ...p, bestWrite: Math.max(p.bestWrite, score) }),
+        exp,
+        now,
+        (p) => p.bestRead >= 100 && p.bestWrite >= 100,
+      ),
+    recordBoss: (id, correct, total, exp, now) =>
+      recordOutcome(id, (p) => ({ ...p, bossBest: Math.max(p.bossBest, correct) }), exp, now, () => total > 0 && correct === total),
+    async recordPractice(id, successes) {
+      await backend.updateStage<void>(id, (cur) => {
+        const p = cur ?? emptyProgress(id)
+        return { stage: { ...p, bestPractice: Math.max(p.bestPractice, successes) }, result: undefined }
+      })
     },
     async raiseMaxLearned(n) {
       let before = 0
@@ -121,8 +200,21 @@ function memoryBackend(): Backend {
   const stats = new Map<string, QuestionStat>()
   const tests: TestRecord[] = []
   const profile = new Map<ProfileKey, unknown>()
+  const stages = new Map<string, StageProgress>()
   let nextId = 1
   return {
+    async allStages() {
+      return [...stages.values()]
+    },
+    async getStages(ids) {
+      return ids.map((id) => stages.get(id))
+    },
+    async updateStage(id, fn) {
+      const out = fn(stages.get(id), profile.get('monster') as MonsterProfile | undefined)
+      stages.set(id, out.stage)
+      if (out.monster) profile.set('monster', out.monster)
+      return out.result
+    },
     async updateProfile<T>(key: ProfileKey, fn: (cur: T | undefined) => T | undefined) {
       const next = fn(profile.get(key) as T | undefined)
       if (next !== undefined) profile.set(key, next)
@@ -132,6 +224,7 @@ function memoryBackend(): Backend {
       stats.clear()
       tests.length = 0
       profile.clear()
+      stages.clear()
     },
     async getStat(id) {
       return stats.get(id)
@@ -160,6 +253,7 @@ type KanzyDb = Dexie & {
   stats: EntityTable<QuestionStat, 'id'>
   tests: EntityTable<TestRecord, 'id'>
   profile: EntityTable<{ key: ProfileKey }, 'key'>
+  stageProgress: EntityTable<StageProgress, 'id'>
 }
 
 /** テスト用: IndexedDB を使わないメモリだけのストア */
@@ -178,8 +272,19 @@ function dexieBackend(db: KanzyDb): Backend {
         return next
       }),
     clearAll: () =>
-      db.transaction('rw', db.stats, db.tests, db.profile, async () => {
-        await Promise.all([db.stats.clear(), db.tests.clear(), db.profile.clear()])
+      db.transaction('rw', db.stats, db.tests, db.profile, db.stageProgress, async () => {
+        await Promise.all([db.stats.clear(), db.tests.clear(), db.profile.clear(), db.stageProgress.clear()])
+      }),
+    allStages: () => db.stageProgress.toArray(),
+    getStages: (ids) => db.stageProgress.bulkGet(ids),
+    updateStage: (id, fn) =>
+      db.transaction('rw', db.stageProgress, db.profile, async () => {
+        const row = (await db.profile.get('monster')) as ({ key: ProfileKey } & MonsterProfile) | undefined
+        const monster = row ? (({ key: _k, ...rest }) => rest as MonsterProfile)(row) : undefined
+        const out = fn(await db.stageProgress.get(id), monster)
+        await db.stageProgress.put(out.stage)
+        if (out.monster) await db.profile.put({ ...out.monster, key: 'monster' } as { key: ProfileKey })
+        return out.result
       }),
     getStat: (id) => db.stats.get(id),
     getStats: (ids) => db.stats.bulkGet(ids),
@@ -207,6 +312,7 @@ export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Pr
     const db = new Dexie(name) as KanzyDb
     db.version(1).stores({ stats: 'id, char', tests: '++id, at' })
     db.version(2).stores({ stats: 'id, char', tests: '++id, at', profile: 'key' })
+    db.version(3).stores({ stats: 'id, char', tests: '++id, at', profile: 'key', stageProgress: 'id' })
     // open() が応答しない環境でアプリが固まらないよう時間切れでメモリに切り替える
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error(`IndexedDB open timed out after ${timeoutMs}ms`)), timeoutMs)
