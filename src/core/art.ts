@@ -25,6 +25,24 @@ export interface Creature {
   rareGrades?: Grade[]
   /** ずかんの せつめい（子ども向け、ひらがな中心） */
   description?: string
+  /** Lv.1 の こうげき・たいりょく（なければ 種類ごとの きまった値。baseStatsOf） */
+  stats?: Stats
+}
+
+/** こうげき（atk）と たいりょく（hp） */
+export interface Stats {
+  atk: number
+  hp: number
+}
+
+/** stats の ない子の Lv.1 の 値（ふつうの子・ボス） */
+export const DEFAULT_STATS: Stats = { atk: 10, hp: 100 }
+export const DEFAULT_BOSS_STATS: Stats = { atk: 12, hp: 130 }
+
+/** その子の Lv.1 の こうげき・たいりょく。null（代わりの絵の敵）は ふつうの値 */
+export function baseStatsOf(c: Creature | null): Stats {
+  if (c?.stats) return c.stats
+  return c?.kind === 'boss' ? DEFAULT_BOSS_STATS : DEFAULT_STATS
 }
 
 /** 学年ごとの エリア（ワールドマップの背景と 戦闘の背景）。src は `art/…` */
@@ -113,6 +131,13 @@ function parseCreature(v: any, i: number): Creature {
     if (typeof v.description !== 'string' || !v.description) fail(`${where}: description must be a non-empty string`)
     description = v.description as string
   }
+  let stats: Stats | undefined
+  if (v.stats !== undefined) {
+    const s = v.stats
+    const ok = (n: unknown) => Number.isInteger(n) && (n as number) > 0
+    if (!s || typeof s !== 'object' || !ok(s.atk) || !ok(s.hp)) fail(`${where}: stats must be { atk, hp } positive integers`)
+    stats = { atk: s.atk, hp: s.hp }
+  }
   return {
     id: v.id,
     name: v.name,
@@ -122,6 +147,7 @@ function parseCreature(v: any, i: number): Creature {
     ...(exclusiveTo ? { exclusiveTo, rareGrades } : {}),
     forms,
     ...(description ? { description } : {}),
+    ...(stats ? { stats } : {}),
   }
 }
 

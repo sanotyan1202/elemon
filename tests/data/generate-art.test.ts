@@ -195,6 +195,16 @@ describe('generate-art manifest', () => {
     expect((JSON.parse(updated) as RawManifest).creatures.find((c) => c.id === 'g1-01')!.description).toBe(desc)
   })
 
+  it('keeps stats between the forms and the description', () => {
+    const m = {
+      creatures: [{ id: 'a', name: 'A', kind: 'enemy', grade: 1, forms: ['a-1.webp'], stats: { atk: 9, hp: 110 }, description: 'x' }],
+      fallbackEnemy: { file: 'f.svg', name: 'f' },
+    } as RawManifest
+    const text = formatManifest(m)
+    expect(text).toContain('"forms": ["a-1.webp"], "stats": { "atk": 9, "hp": 110 }, "description": "x" }')
+    expect(JSON.parse(text)).toEqual(m)
+  })
+
   it('keeps variantOf and description, after the forms, on the same line', () => {
     const m: RawManifest = {
       creatures: [

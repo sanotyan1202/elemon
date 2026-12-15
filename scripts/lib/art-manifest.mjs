@@ -14,6 +14,8 @@ const creatureLine = (c) => {
   if (c.exclusiveTo !== undefined) parts.push(`"exclusiveTo": ${JSON.stringify(c.exclusiveTo)}`)
   if (c.rareGrades !== undefined) parts.push(`"rareGrades": [${c.rareGrades.map((g) => JSON.stringify(g)).join(', ')}]`)
   parts.push(`"forms": [${c.forms.map((f) => JSON.stringify(f)).join(', ')}]`)
+  // Lv.1 の こうげき・たいりょく（バトル v4）
+  if (c.stats !== undefined) parts.push(`"stats": ${inline(c.stats)}`)
   if (c.description !== undefined) parts.push(`"description": ${JSON.stringify(c.description)}`)
   return `    { ${parts.join(', ')} }`
 }

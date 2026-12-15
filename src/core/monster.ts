@@ -36,25 +36,74 @@ export function enemyLevel(grade: Grade, stage: number | 'boss', stageCount: num
   return t.first + Math.round((i * (t.last - t.first)) / (stageCount - 1))
 }
 
-/** こちらが 耐えられる まちがいの数 = clamp(5 + round((こちらのLv − 敵のLv) / 3), 1, 8) */
-export function hitsToFaint(playerLevel: number, enemyLv: number): number {
-  return Math.min(8, Math.max(1, 5 + Math.round((playerLevel - enemyLv) / 3)))
-}
-
-/** ステージの敵を たおすのに 要る 正解の数: 8。こちらが 5 以上 高ければ 7、10 以上 高ければ 6 */
-export function hitsToDefeat(playerLevel: number, enemyLv: number): number {
-  const diff = playerLevel - enemyLv
-  return diff >= 10 ? 6 : diff >= 5 ? 7 : 8
-}
-
 /** こちらの のこりHP（0〜1）。toFaint 回 まちがえると 0 */
 export function playerHp(wrong: number, toFaint: number): number {
   if (!(toFaint > 0)) return 0
   return Math.max(0, 1 - wrong / toFaint)
 }
 
-/** 1回の こうげきで へる こちらのHP（見せる数字）。さいだいHP = これ × 耐えられる回数 */
-export const PLAYER_HP_PER_HIT = 10
+/** こうげき（atk）と たいりょく（hp）。art.ts の Stats と 同じ形 */
+export interface BattleStats {
+  atk: number
+  hp: number
+}
 
-/** 書きバトルの なぞり練習を まちがえずに できたときに もどる HP（1回の こうげき ぶん） */
-export const HEAL_HP = PLAYER_HP_PER_HIT
+/** レベルが 1 あがるごとに こうげき・たいりょくが 何倍に なるか（同じ レベルどうしなら 差は 出ない） */
+export const STAT_GROWTH = 1.04
+
+/**
+ * 敵（ステージの敵・ボス）の こうげきの 倍率。同じ レベル・ふつうの 種類どうしで
+ * 「倒すのに 10 問（たいりょく 100 ÷ こうげき 10）、耐えられる ミス 4 回（100 ÷ (10 × 2.5)）」に なる
+ */
+export const ENEMY_POWER = 2.5
+
+/** 敵を 倒すのに 要る 正解の 数の はんい */
+export const HITS_MIN = 7
+export const HITS_MAX = 15
+/** こちらが 耐えられる ミスの 数の はんい */
+export const FAINT_MIN = 1
+export const FAINT_MAX = 7
+
+const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
+
+/**
+ * そのレベルの こうげき・たいりょく（Lv.1 の 値 × STAT_GROWTH^(Lv−1)）。計算は まるめずに、
+ * 見せるときだけ shownStats で 四捨五入する（同じ レベルどうしの 比が ずれないように）
+ */
+export function statsAt(base: BattleStats, level: number): BattleStats {
+  const k = Math.pow(STAT_GROWTH, Math.max(0, Math.floor(level) - 1))
+  return { atk: base.atk * k, hp: base.hp * k }
+}
+
+/** 見せる 数字（四捨五入、さいてい 1） */
+export const shownStats = (s: BattleStats): BattleStats => ({
+  atk: Math.max(1, Math.round(s.atk)),
+  hp: Math.max(1, Math.round(s.hp)),
+})
+
+/** 敵が 1回 あてる こうげき（ENEMY_POWER 倍） */
+export const enemyDamage = (enemy: BattleStats): number => enemy.atk * ENEMY_POWER
+
+/** 割り算の 切り上げ（ちょうど 割りきれるときの 小さな ずれは むし） */
+const ceilDiv = (a: number, b: number) => Math.ceil(a / b - 1e-9)
+
+/**
+ * バトルの かず: 敵を 倒すのに 要る 正解 = ceil(敵の たいりょく ÷ こちらの こうげき) を 7〜15 に、
+ * 耐えられる ミス = ceil(こちらの たいりょく ÷ 敵の こうげき) を 1〜7 に おさめる（ステージも ボスも）
+ */
+export function battleNumbers(player: BattleStats, enemy: BattleStats): { hits: number; toFaint: number } {
+  return {
+    hits: clamp(ceilDiv(enemy.hp, Math.max(1e-6, player.atk)), HITS_MIN, HITS_MAX),
+    toFaint: clamp(ceilDiv(player.hp, Math.max(1e-6, enemyDamage(enemy))), FAINT_MIN, FAINT_MAX),
+  }
+}
+
+/**
+ * 見せる HP: さいだい × (1 − うけた回数 ÷ 倒れる回数) の 切り上げ（バーと そろう）。
+ * 1回の ダメージの 数字は さいだい ÷ 倒れる回数（四捨五入）。なぞり練習の 回復も この 1回ぶん
+ */
+export function shownHp(maxHp: number, taken: number, toFall: number): number {
+  if (!(toFall > 0)) return 0
+  return Math.max(0, Math.min(maxHp, Math.ceil(maxHp * (1 - taken / toFall) - 1e-9)))
+}
+export const hitSize = (maxHp: number, toFall: number): number => (toFall > 0 ? Math.max(1, Math.round(maxHp / toFall)) : 0)

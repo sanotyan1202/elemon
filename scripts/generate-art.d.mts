@@ -8,6 +8,8 @@ export type RawCreature = {
   exclusiveTo?: string
   rareGrades?: number[]
   forms: string[]
+  /** Lv.1 の こうげき・たいりょく */
+  stats?: { atk: number; hp: number }
   description?: string
 }
 export type RawArea = { name: string; mapBg: string; battleBg: string }

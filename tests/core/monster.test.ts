@@ -1,13 +1,21 @@
 import { describe, it, expect } from 'vitest'
 import {
+  battleNumbers,
   battleOutcome,
+  ENEMY_POWER,
+  enemyDamage,
   enemyHp,
   enemyLevel,
-  HEAL_HP,
-  hitsToDefeat,
-  hitsToFaint,
+  FAINT_MAX,
+  FAINT_MIN,
+  HITS_MAX,
+  HITS_MIN,
+  hitSize,
   playerHp,
-  PLAYER_HP_PER_HIT,
+  shownHp,
+  shownStats,
+  STAT_GROWTH,
+  statsAt,
 } from '../../src/core/monster'
 
 describe('enemy level', () => {
@@ -45,46 +53,60 @@ describe('enemy level', () => {
   })
 })
 
-describe('player toughness', () => {
-  it('is 5 when the levels are the same and moves by one every 3 levels', () => {
-    expect(hitsToFaint(10, 10)).toBe(5)
-    expect(hitsToFaint(11, 10)).toBe(5)
-    expect(hitsToFaint(12, 10)).toBe(6)
-    expect(hitsToFaint(9, 10)).toBe(5)
-    expect(hitsToFaint(8, 10)).toBe(4)
-    expect(hitsToFaint(1, 8)).toBe(3)
+describe('attack and HP', () => {
+  const avg = { atk: 10, hp: 100 }
+  it('grows by STAT_GROWTH per level from the Lv.1 values', () => {
+    expect(statsAt(avg, 1)).toEqual(avg)
+    expect(shownStats(statsAt(avg, 2))).toEqual({ atk: 10, hp: 104 })
+    expect(shownStats(statsAt(avg, 11))).toEqual({ atk: 15, hp: 148 })
+    expect(statsAt(avg, 0)).toEqual(avg)
+    expect(shownStats({ atk: 0.2, hp: 0.4 })).toEqual({ atk: 1, hp: 1 })
+    expect(STAT_GROWTH).toBe(1.04)
   })
-  it('is at most 8 and at least 1', () => {
-    expect(hitsToFaint(17, 10)).toBe(7)
-    expect(hitsToFaint(18, 10)).toBe(8)
-    expect(hitsToFaint(100, 1)).toBe(8)
-    expect(hitsToFaint(1, 12)).toBe(1)
-    expect(hitsToFaint(1, 13)).toBe(1)
-    expect(hitsToFaint(1, 68)).toBe(1)
-    expect(hitsToFaint(3, 12)).toBe(2)
+
+  it('equal level, average species: 10 correct to defeat, 4 misses survivable', () => {
+    for (const lv of [1, 10, 45, 68]) {
+      expect(battleNumbers(statsAt(avg, lv), statsAt(avg, lv))).toEqual({ hits: 10, toFaint: 4 })
+    }
+    expect(enemyDamage(avg)).toBe(25)
+    expect(ENEMY_POWER).toBe(2.5)
   })
-  it('player HP goes down by one share per wrong answer and never below 0', () => {
+
+  it('a stronger companion needs fewer correct answers and survives more misses (clamped 7-15 / 1-7)', () => {
+    const at = (p: number, e: number) => battleNumbers(statsAt(avg, p), statsAt(avg, e))
+    expect(at(6, 1)).toEqual({ hits: 9, toFaint: 5 })
+    expect(at(11, 1)).toEqual({ hits: 7, toFaint: 6 })
+    expect(at(40, 1)).toEqual({ hits: HITS_MIN, toFaint: FAINT_MAX })
+    expect(at(1, 8)).toEqual({ hits: 14, toFaint: 4 })
+    expect(at(1, 30)).toEqual({ hits: HITS_MAX, toFaint: 2 })
+    expect(at(1, 68)).toEqual({ hits: HITS_MAX, toFaint: FAINT_MIN })
+    expect([HITS_MIN, HITS_MAX, FAINT_MIN, FAINT_MAX]).toEqual([7, 15, 1, 7])
+  })
+
+  it('bosses with higher stats need more correct answers', () => {
+    const boss = { atk: 12, hp: 130 }
+    expect(battleNumbers(statsAt(avg, 10), statsAt(boss, 10))).toEqual({ hits: 13, toFaint: 4 })
+  })
+
+  it('shown HP follows the bar and one hit is max / hits', () => {
+    expect(shownHp(100, 0, 4)).toBe(100)
+    expect(shownHp(100, 1, 4)).toBe(75)
+    expect(shownHp(100, 1, 3)).toBe(67)
+    expect(shownHp(100, 3, 3)).toBe(0)
+    expect(shownHp(100, 5, 3)).toBe(0)
+    expect(shownHp(100, -1, 3)).toBe(100)
+    expect(shownHp(100, 0, 0)).toBe(0)
+    expect(hitSize(100, 4)).toBe(25)
+    expect(hitSize(100, 3)).toBe(33)
+    expect(hitSize(100, 0)).toBe(0)
+  })
+
+  it('player HP ratio goes down by one share per wrong answer and never below 0', () => {
     expect(playerHp(0, 5)).toBe(1)
     expect(playerHp(2, 5)).toBeCloseTo(0.6)
     expect(playerHp(5, 5)).toBe(0)
     expect(playerHp(7, 5)).toBe(0)
     expect(playerHp(0, 0)).toBe(0)
-    expect(PLAYER_HP_PER_HIT).toBe(10)
-  })
-})
-
-describe('hits to defeat a stage enemy', () => {
-  it('is 8, 7 when 5+ levels above the enemy, 6 when 10+ above', () => {
-    expect(hitsToDefeat(1, 1)).toBe(8)
-    expect(hitsToDefeat(1, 8)).toBe(8)
-    expect(hitsToDefeat(5, 1)).toBe(8)
-    expect(hitsToDefeat(6, 1)).toBe(7)
-    expect(hitsToDefeat(10, 1)).toBe(7)
-    expect(hitsToDefeat(11, 1)).toBe(6)
-    expect(hitsToDefeat(99, 1)).toBe(6)
-  })
-  it('heals one hit of HP', () => {
-    expect(HEAL_HP).toBe(PLAYER_HP_PER_HIT)
   })
 })
 

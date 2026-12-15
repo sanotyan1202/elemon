@@ -66,9 +66,16 @@ export interface SessionOptions {
   practiceOnMiss?: boolean
 }
 
-export const MAX_BATTLE_QUESTIONS = 30
+/**
+ * バトルの 問題の数の 上限: 倒すのに 要る 正解（さいだい 15）＋ 耐えられる ミス（さいだい 7）。
+ * なぞり練習で 回復した ぶんだけ のばす（ただし BATTLE_QUESTIONS_HARD_CAP まで）
+ */
+export const MAX_BATTLE_QUESTIONS = 15 + 7
+export const BATTLE_QUESTIONS_HARD_CAP = 40
 
-/** maxMisses: こちらが 耐えられる まちがいの数（hitsToFaint）。なければ 途中で おわらない */
+const capOf = (s: SessionState, b: BattleQueue) => Math.min(b.maxQuestions + s.heals, BATTLE_QUESTIONS_HARD_CAP)
+
+/** maxMisses: こちらが 耐えられる まちがいの数（battleNumbers の toFaint）。なければ 途中で おわらない */
 export function startSession(
   questions: SessionQuestion[],
   maxMisses: number | null = null,
@@ -120,7 +127,7 @@ function advance(s: SessionState): SessionState {
     if (next >= s.questions.length) return { ...s, phase: 'finished' }
     return { ...s, index: next, phase: 'asking' }
   }
-  if (correctOf(s) >= b.hitsToWin || s.questions.length >= b.maxQuestions) return { ...s, phase: 'finished' }
+  if (correctOf(s) >= b.hitsToWin || s.questions.length >= capOf(s, b)) return { ...s, phase: 'finished' }
   let rest = b.rest
   let missed = b.missed
   if (rest.length === 0) {
@@ -168,7 +175,7 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
   const last = s.answers[s.answers.length - 1]
   // もう おわる（たおした・問題の上限・さいごの問題）なら 練習は はさまない
   const ending = s.battle
-    ? correctOf(s) >= s.battle.hitsToWin || s.questions.length >= s.battle.maxQuestions
+    ? correctOf(s) >= s.battle.hitsToWin || s.questions.length >= capOf(s, s.battle)
     : s.index + 1 >= s.questions.length
   if (s.practiceOnMiss && last && !last.correct && !ending) return { ...s, phase: 'practice' }
   return advance(s)

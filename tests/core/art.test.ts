@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   areaOf,
+  baseStatsOf,
   battlePool,
+  DEFAULT_BOSS_STATS,
+  DEFAULT_STATS,
   bossOf,
   creature,
   enemiesOf,
@@ -331,6 +334,38 @@ describe('art manifest', () => {
       expect(ids('byakko')).toEqual([...normal.slice(0, 8), 'ex-byakko-1', 'g1-boss-s1'])
       expect(ids('suzaku')).toEqual(normal)
     })
+  })
+
+  it('parses optional stats; baseStatsOf falls back by kind', () => {
+    const r = raw()
+    r.creatures[3] = { ...r.creatures[3], stats: { atk: 9, hp: 110 } }
+    const m = parseArtManifest(r)
+    expect(creature(m, 'g1-01')!.stats).toEqual({ atk: 9, hp: 110 })
+    expect(baseStatsOf(creature(m, 'g1-01'))).toEqual({ atk: 9, hp: 110 })
+    expect(baseStatsOf(creature(m, 'g1-02'))).toEqual(DEFAULT_STATS)
+    expect(baseStatsOf(creature(m, 'g1-boss'))).toEqual(DEFAULT_BOSS_STATS)
+    expect(baseStatsOf(null)).toEqual(DEFAULT_STATS)
+    for (const bad of [{ atk: 0, hp: 10 }, { atk: 1.5, hp: 10 }, { atk: 3 }, 'x']) {
+      const b = raw()
+      b.creatures[3] = { ...b.creatures[3], stats: bad }
+      expect(() => parseArtManifest(b)).toThrow(/stats/)
+    }
+  })
+
+  it('the real manifest gives stats to every creature, within a sane band', async () => {
+    const { readFileSync } = await import('node:fs')
+    const m = parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
+    for (const c of m.creatures) {
+      expect(c.stats, c.id).toBeDefined()
+      const s = c.stats!
+      const boss = c.kind === 'boss'
+      expect(s.atk, c.id).toBeGreaterThanOrEqual(boss ? 11 : 8)
+      expect(s.atk, c.id).toBeLessThanOrEqual(boss ? 14 : 12)
+      expect(s.hp, c.id).toBeGreaterThanOrEqual(boss ? 120 : 85)
+      expect(s.hp, c.id).toBeLessThanOrEqual(boss ? 145 : 120)
+      // いろちがいは もとの ボスと 同じ
+      if (c.variantOf) expect(s).toEqual(creature(m, c.variantOf)!.stats)
+    }
   })
 
   describe('battle pools (2-3 enemies per stage battle)', () => {

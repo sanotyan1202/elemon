@@ -7,6 +7,7 @@ import {
   scoreOf,
   percentScoreOf,
   correctCountOf,
+  MAX_BATTLE_QUESTIONS,
   type SessionQuestion,
   type SessionState,
 } from '../../src/core/testSession'
@@ -243,6 +244,20 @@ describe('stage battle (until the enemy is defeated)', () => {
     expect(s.phase).toBe('finished')
     expect(s.knockedOut).toBe(false)
     expect(s.answers).toHaveLength(5)
+  })
+
+  it('the default cap is 15 correct + 7 misses, longer by the heals (at most 40)', () => {
+    expect(MAX_BATTLE_QUESTIONS).toBe(22)
+    // 回復なし: 3問で おわり
+    let s = startSession(ten(), null, { hitsToWin: 15, maxQuestions: 3, practiceOnMiss: true })
+    s = play(s, Array(10).fill(false), false)
+    expect(s.phase).toBe('finished')
+    expect(s.answers).toHaveLength(3)
+    // 回復するたびに のびるが 40 まで
+    s = startSession(ten(), null, { hitsToWin: 15, practiceOnMiss: true })
+    s = play(s, Array(60).fill(false), true)
+    expect(s.phase).toBe('finished')
+    expect(s.answers).toHaveLength(40)
   })
 
   describe('heal practice after a wrong answer', () => {
