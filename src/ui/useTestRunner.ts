@@ -140,7 +140,12 @@ export function useTestRunner(
         } else {
           try {
             const r = await store.catchCreature(b.enemyId, duplicateBonus(grade), Date.now())
-            caught = { success: true, first: r.first, count: r.count, bonus: r.expAfter - r.expBefore }
+            const bonusGained = r.expAfter - r.expBefore
+            caught = { success: true, first: r.first, count: r.count, bonus: bonusGained }
+            // 連れていった子と同じ子を捕まえたら、ボーナスも成長に入れる（レベル・進化・バーに反映）
+            if (b.enemyId === b.companionId && growth && bonusGained > 0) {
+              growth = { ...growth, expAfter: growth.expAfter + bonusGained }
+            }
           } catch (e) {
             console.warn('failed to record the catch', e)
           }

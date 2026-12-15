@@ -62,6 +62,16 @@ test('practices the ten kanji of the stage in order', async () => {
   expect(await screen.findByText(/5もじ中 5もじ せいこう！/)).toBeInTheDocument()
 })
 
+test('shows the current companion, not the starter', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, 1)
+  await store.setCompanion('g1-01')
+  open(store)
+  await screen.findByLabelText('かんじ 六')
+  expect(screen.getByRole('img', { name: 'enemy1' })).toBeInTheDocument()
+  expect(screen.queryByRole('img', { name: 'seiryu' })).not.toBeInTheDocument()
+})
+
 test('counts a kanji as success only without mistakes', async () => {
   open(await newStore())
   await settled()

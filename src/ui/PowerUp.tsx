@@ -13,12 +13,14 @@ export interface PowerUpProps {
   aura?: number
   /** level 3 のとき、画面いっぱいに光らせる */
   fullscreen?: boolean
+  /** 絵の向き。反転が要るときだけ 'left'（既定は right） */
+  facing?: 'right' | 'left'
 }
 
 const SPARKLES = [0, 1, 2, 3, 4, 5]
 
 /** モンスターのまわりの、パワーアップのかざり（CSS だけ）。 */
-export function PowerUp({ art, level, burst = 0, aura = 0, fullscreen = false }: PowerUpProps) {
+export function PowerUp({ art, level, burst = 0, aura = 0, fullscreen = false, facing = 'right' }: PowerUpProps) {
   const style = { '--aura': 1 + Math.min(aura, 10) * 0.06 } as CSSProperties
   return (
     <div className={`powerup powerup--l${level}`} style={style} data-level={level}>
@@ -32,7 +34,7 @@ export function PowerUp({ art, level, burst = 0, aura = 0, fullscreen = false }:
           ))}
         </span>
       )}
-      <MonsterImage art={art} facing="right" />
+      <MonsterImage art={art} facing={facing} />
       {level === 3 && fullscreen && <span key={`f${burst}`} className="powerup__flash" aria-hidden="true" />}
     </div>
   )

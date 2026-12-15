@@ -4,10 +4,11 @@ import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 import App from '../../src/App'
 import type { Se, SoundEngine } from '../../src/audio/sound'
+import { parseArtManifest, type ArtManifest } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext, settled, withMonster } from './testContext'
+import { artFixture, makeTestContext, settled, withMonster } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
@@ -28,12 +29,12 @@ function controlledRng() {
   return { rng, c }
 }
 
-async function open(store: Store, hash: string, opts: { strict?: boolean } = {}) {
+async function open(store: Store, hash: string, opts: { strict?: boolean; art?: ArtManifest } = {}) {
   window.location.hash = hash
   const played: Se[] = []
   const sound: SoundEngine = { unlock() {}, playBgm() {}, playSe: (s) => played.push(s), apply() {}, setPaused() {} }
   const { rng, c } = controlledRng()
-  const app = <App context={makeTestContext(store, { gradeMap, rng, sound })} />
+  const app = <App context={makeTestContext(store, { gradeMap, rng, sound, ...(opts.art ? { art: opts.art } : {}) })} />
   render(opts.strict ? <StrictMode>{app}</StrictMode> : app)
   await settled()
   const user = userEvent.setup()
@@ -133,6 +134,39 @@ test('a second catch increases the count and gives the duplicate bonus', { timeo
   expect(await store.getCreature('g1-01')).toMatchObject({ count: 2, exp: 50 })
   // 連れていった子の分は別
   expect((await store.getCreature('seiryu'))?.exp).toBe(25)
+})
+
+test('catching the same creature as the companion adds the duplicate bonus to the growth', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, 1)
+  await store.setCompanion('g1-01')
+  await store.recordStageTest('g1-01', 'write', 100, 1)
+  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  // 5問 × 5 ＋ 初クリア 50 ＋ 同じ子のボーナス 50
+  expect(await screen.findByText('＋125 けいけんち')).toBeInTheDocument()
+  expect(screen.getByText('レベルアップ！ Lv.1 → Lv.2')).toBeInTheDocument()
+  expect((await store.getCreature('g1-01'))?.exp).toBe(125)
+})
+
+test('a fallback enemy (no creature for the grade) is never rolled or caught', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  const art = parseArtManifest({
+    creatures: artFixture.creatures.filter((c) => c.kind === 'starter'),
+    fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
+  })
+  const { user, roll } = await open(store, '#/stages/g1-01/read', { art })
+  roll.force = 0
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  expect(await screen.findByText('たおした！')).toBeInTheDocument()
+  await screen.findByText('＋25 けいけんち')
+  await new Promise((r) => setTimeout(r, 100))
+  expect(roll.calls).toBe(0)
+  expect(summary()).toBeUndefined()
+  expect(screen.queryByText(/なかまに なりたそうに/)).not.toBeInTheDocument()
+  expect(await store.getCreature('g1-01')).toBeNull()
+  expect((await store.getCreature('seiryu'))?.count).toBe(1)
 })
 
 test('no catch roll when the enemy flees', async () => {

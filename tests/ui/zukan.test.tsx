@@ -77,6 +77,16 @@ test('detail of the starter works too', async () => {
   await open(store, '#/zukan/seiryu')
   expect(await screen.findByRole('heading', { name: nameOf('seiryu') })).toBeInTheDocument()
   expect(screen.getByText('Lv.1')).toBeInTheDocument()
+  expect(screen.queryByText(/つかまえた かず/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/はじめて つかまえた ひ/)).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'モンスターへ' })).toHaveAttribute('href', '#/monster')
+})
+
+test('detail of a caught creature links back to the picture book', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, FIRST)
+  await open(store, '#/zukan/g1-01')
+  expect(await screen.findByRole('link', { name: 'ずかんへ' })).toHaveAttribute('href', '#/zukan')
 })
 
 test('home shows the companion and a picture book button', async () => {

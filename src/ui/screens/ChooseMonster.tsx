@@ -9,12 +9,6 @@ import { useBgm } from '../useSound'
 
 const CONFIRM_GUARD_MS = 400
 
-const LABELS: Record<Species, string> = {
-  seiryu: '青竜（せいりゅう）',
-  byakko: '白虎（びゃっこ）',
-  suzaku: '朱雀（すざく）',
-}
-
 export default function ChooseMonster() {
   const { store, art } = useApp()
   const { profile } = useMonster()
@@ -28,6 +22,9 @@ export default function ChooseMonster() {
 
   if (profile === undefined) return <p className="screen">よみこみちゅう…</p>
   if (profile) return <Navigate to="/" replace />
+
+  // なまえは art-manifest.json が ただひとつの もと
+  const nameOf = (sp: Species) => creature(art, sp)!.name
 
   const decide = async (species: Species) => {
     setBusy(true)
@@ -55,11 +52,11 @@ export default function ChooseMonster() {
               shownAt.current = Date.now()
               setPicked(sp)
             }}
-            aria-label={`${LABELS[sp]} そだつと こうなる`}
+            aria-label={`${nameOf(sp)} そだつと こうなる`}
           >
             <span className="choose-stage"><MonsterImage art={formArt(creature(art, sp)!, 5)} facing="right" /></span>
             <small>そだつと こうなる</small>
-            <span className="choose-name">{LABELS[sp]}</span>
+            <span className="choose-name">{nameOf(sp)}</span>
           </button>
         ))}
       </div>
@@ -67,7 +64,7 @@ export default function ChooseMonster() {
         <div className="confirm" role="dialog" aria-label="かくにん">
           <div className="confirm-box">
             <p>この こに する？ あとから かえられないよ</p>
-            <p className="confirm-name">{LABELS[picked]}</p>
+            <p className="confirm-name">{nameOf(picked)}</p>
             {failed && <p className="notice">うまく いかなかったよ。もういちど おしてね</p>}
             <div className="confirm-actions">
               <button type="button" className="btn primary" disabled={busy}

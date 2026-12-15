@@ -16,7 +16,6 @@ describe('art files', () => {
     const m = manifest()
     const starters = m.creatures.filter((c) => c.kind === 'starter')
     expect(starters.map((c) => c.id).sort()).toEqual([...SPECIES].sort())
-    expect(starters.map((c) => c.name).sort()).toEqual(['すざく', 'せいりゅう', 'びゃっこ'])
     for (const s of starters) expect(s.forms).toHaveLength(5)
   })
 
@@ -25,7 +24,7 @@ describe('art files', () => {
       expect(src.startsWith('art/'), src).toBe(true)
       const path = ROOT + src
       expect(existsSync(path), src).toBe(true)
-      expect(/\.(svg|png)$/.test(src), src).toBe(true)
+      expect(/\.(svg|png|jpg|webp)$/.test(src), src).toBe(true)
       expect(statSync(path).size, src).toBeLessThan(40 * 1024)
       if (!src.endsWith('.svg')) continue
       const text = readFileSync(path, 'utf8')
@@ -47,7 +46,9 @@ describe('art files', () => {
       const boss = bossOf(m, g)
       expect(boss, `boss ${g}`).not.toBeNull()
       for (const c of [...list, boss!]) {
-        expect(c.name, c.id).toMatch(/^[ぁ-ゖァ-ヺー]{2,10}$/)
+        // なまえは じぶんで かえてよい（かな・かんじ・アルファベット）。からでなく 12もじまで
+        expect(c.name.trim().length, c.id).toBeGreaterThan(0)
+        expect([...c.name].length, c.id).toBeLessThanOrEqual(12)
         names.push(c.name)
       }
       expect(boss!.id).toBe(`g${g}-boss`)
@@ -57,11 +58,12 @@ describe('art files', () => {
     expect(new Set(m.creatures.map((c) => c.id)).size).toBe(m.creatures.length)
   })
 
-  it('boss files are 300x200 SVGs', () => {
+  it('boss SVG files are 300x200 (PNG and other replacements are skipped)', () => {
     const m = manifest()
     for (const g of [1, 2, 3, 4] as const) {
-      const text = readFileSync(ROOT + bossOf(m, g)!.forms[0], 'utf8')
-      expect(text).toContain('viewBox="0 0 300 200"')
+      const src = bossOf(m, g)!.forms[0]
+      if (!src.endsWith('.svg')) continue
+      expect(readFileSync(ROOT + src, 'utf8'), src).toContain('viewBox="0 0 300 200"')
     }
   })
 })

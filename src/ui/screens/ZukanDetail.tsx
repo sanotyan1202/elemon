@@ -7,7 +7,7 @@ import { MonsterImage } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
 import { useBgm } from '../useSound'
 import { companionFacing } from './CompanionSelect'
-import { UNKNOWN_NAME } from './Zukan'
+import { UNKNOWN_NAME, ZUKAN_GRADES } from './Zukan'
 
 const dateText = (t: number) => {
   const d = new Date(t)
@@ -23,8 +23,12 @@ export default function ZukanDetail() {
   if (!data) return <main className="screen"><p>よみこみちゅう…</p></main>
 
   const c = creature(art, id)
-  const back = <Link className="back" to="/zukan">ずかんへ</Link>
-  if (!c || (c.kind !== 'starter' && !(c.grade && c.grade <= 4))) {
+  const isStarter = c?.kind === 'starter'
+  // さいしょの子は モンスター画面から くる。もどるのも そこ
+  const back = isStarter
+    ? <Link className="back" to="/monster">モンスターへ</Link>
+    : <Link className="back" to="/zukan">ずかんへ</Link>
+  if (!c || (!isStarter && !(c.grade && (ZUKAN_GRADES as number[]).includes(c.grade)))) {
     return (
       <main className="screen">
         {back}
@@ -56,10 +60,12 @@ export default function ZukanDetail() {
       </div>
       <h1>{c.name}</h1>
       <ExpBar exp={rec.exp} kind={c.kind} />
-      <ul className="zukan-facts">
-        <li>{`つかまえた かず：${rec.count}`}</li>
-        <li>{`はじめて つかまえた ひ：${dateText(rec.firstCaughtAt)}`}</li>
-      </ul>
+      {!isStarter && (
+        <ul className="zukan-facts">
+          <li>{`つかまえた かず：${rec.count}`}</li>
+          <li>{`はじめて つかまえた ひ：${dateText(rec.firstCaughtAt)}`}</li>
+        </ul>
+      )}
     </main>
   )
 }

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import App from '../../src/App'
+import { parseArtManifest } from '../../src/core/art'
 import { openStore } from '../../src/storage/db'
 import { makeTestContext } from './testContext'
 
@@ -32,6 +33,25 @@ test('shows the three starters with their final form and asks before deciding', 
   await userEvent.click(screen.getByRole('button', { name: 'やめる' }))
   expect(screen.queryByText('この こに する？ あとから かえられないよ')).not.toBeInTheDocument()
   expect(screen.getByText('どの なかまに する？')).toBeInTheDocument()
+})
+
+test('card and confirm names come from the art manifest', async () => {
+  const store = await openStore('test-choose-' + Math.random())
+  const art = parseArtManifest({
+    creatures: [
+      { id: 'seiryu', name: 'アオリュウ', kind: 'starter', forms: [1, 2, 3, 4, 5].map((n) => `monsters/seiryu-${n}.svg`) },
+      { id: 'byakko', name: 'byakko', kind: 'starter', forms: [1, 2, 3, 4, 5].map((n) => `monsters/byakko-${n}.svg`) },
+      { id: 'suzaku', name: 'suzaku', kind: 'starter', forms: [1, 2, 3, 4, 5].map((n) => `monsters/suzaku-${n}.svg`) },
+    ],
+    fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
+  })
+  render(<App context={makeTestContext(store, { art })} />)
+  await screen.findByText('どの なかまに する？')
+  const card = screen.getByRole('button', { name: 'アオリュウ そだつと こうなる' })
+  expect(card).toHaveTextContent('アオリュウ')
+  expect(screen.queryByText(/青竜/)).not.toBeInTheDocument()
+  await userEvent.click(card)
+  expect(screen.getByText('アオリュウ', { selector: '.confirm-name' })).toBeInTheDocument()
 })
 
 test('a quick double tap on a card does not choose the monster', async () => {

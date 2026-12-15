@@ -9,6 +9,8 @@ import { useApp } from '../AppContext'
 import { PowerUp } from '../PowerUp'
 import { SentenceView } from '../SentenceView'
 import { TracePad, type TracePadProps } from '../TracePad'
+import { companionFacing } from './CompanionSelect'
+import { useCreatures } from '../useCreatures'
 import { useGradeData } from '../useGradeData'
 import { useMonster } from '../useMonster'
 import { useStrokes } from '../useStrokes'
@@ -36,6 +38,7 @@ export default function StagePractice({ Pad = TracePad }: StagePracticeProps) {
 function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadProps> }) {
   const { art, store, sound, gradeMap } = useApp()
   const { profile } = useMonster()
+  const creatures = useCreatures()
   const { data, failed } = useGradeData(stage.grade)
   const { strokes, loading } = useStrokes(stage.grade)
   const [index, setIndex] = useState(0)
@@ -57,7 +60,13 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   }
   if (!profile || !data || loading) return <main className="screen"><p>よみこみちゅう…</p></main>
 
-  const entry = formArt(creature(art, profile.species)!, formOf('starter', profile.exp))
+  // いま連れている子。決めていない・対応表にいないときは最初の1匹（Home と同じ）
+  const rec = creatures?.records.find((r) => r.id === creatures.companionId)
+  const picked = rec ? creature(art, rec.id) : null
+  const c = picked ?? creature(art, profile.species)!
+  const exp = picked && rec ? rec.exp : profile.exp
+  const entry = formArt(c, formOf(c.kind, exp))
+  const facing = companionFacing(c, entry)
   const total = stage.chars.length
   const successes = results.filter(Boolean).length
 
@@ -74,7 +83,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     const tier = tierOf(successes, total)
     return (
       <main className="screen sp">
-        <PowerUp art={entry} level={tier} burst={burst} aura={successes} fullscreen />
+        <PowerUp art={entry} level={tier} burst={burst} aura={successes} fullscreen facing={facing} />
         <p className="sp__result" role="status">{`${total}もじ中 ${successes}もじ せいこう！`}</p>
         <div className="pager">
           <button type="button" className="btn" onClick={restart}>もういちど</button>
@@ -121,7 +130,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   return (
     <main className="screen sp">
       {back}
-      <PowerUp art={entry} level={level} burst={burst} aura={successes + (current ? 1 : 0)} />
+      <PowerUp art={entry} level={level} burst={burst} aura={successes + (current ? 1 : 0)} facing={facing} />
       <div className="sp__head">
         <span>{`${index + 1} / ${total} もじめ`}</span>
         <span>{`せいこう ${successes + (current ? 1 : 0)}`}</span>
