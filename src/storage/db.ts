@@ -1,7 +1,27 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Grade, QuestionType } from '../core/types'
 import type { Species } from '../core/monster'
 import { applyAnswer, emptyStat, type QuestionStat } from '../core/weakness'
+import {
+  creatureFromRow,
+  creatureToRow,
+  keyOf,
+  mergeRow,
+  normalizeRow,
+  profileFromRow,
+  profileToRow,
+  rowsEqual,
+  stageFromRow,
+  stageToRow,
+  statFromRow,
+  statToRow,
+  testFromRow,
+  testToRow,
+  type AnyRow,
+  type LocalProfile,
+  type RowOf,
+  type TableName,
+} from '../sync/rows'
 
 export interface TestRecord {
   /** 端末の中だけの連番（並べ替え用） */
@@ -55,6 +75,26 @@ export interface CatchOutcome {
   expAfter: number
 }
 
+/** サーバーへ送る待ちの1行（同じ表・キーは最新の1つだけ） */
+export interface OutboxEntry {
+  seq: number
+  table: TableName
+  key: string
+  row: AnyRow
+  /** 積んだ日時（ms） */
+  at: number
+}
+
+/** 端末にある記録（最初のログインで「うつす？」を聞くかどうか） */
+export interface LocalPresence {
+  hasAny: boolean
+  monster: boolean
+  creatures: number
+  stages: number
+  stats: number
+  tests: number
+}
+
 const emptyProgress = (id: string): StageProgress => ({ id, bestRead: 0, bestWrite: 0, bestPractice: 0, bossBest: 0, clearedAt: null })
 
 export interface SoundSettings {
@@ -67,6 +107,14 @@ export interface SoundSettings {
 export const DEFAULT_SOUND: SoundSettings = { bgmOn: true, seOn: true, bgmVolume: 0.5, seVolume: 0.8 }
 
 const clamp01 = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0)
+
+/** 端末をまたいで重ならない id */
+export function newUid(): string {
+  const c = globalThis.crypto
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID()
+  const rnd = () => Math.random().toString(36).slice(2, 10)
+  return `${Date.now().toString(36)}-${rnd()}-${rnd()}-${rnd()}`
+}
 
 export interface Store {
   available: boolean
@@ -83,7 +131,7 @@ export interface Store {
   setCompanion(id: string): Promise<void>
   getSound(): Promise<SoundSettings>
   saveSound(s: SoundSettings): Promise<void>
-  /** 答え・テスト記録・モンスター・設定をすべて消す */
+  /** 答え・テスト記録・モンスター・設定・送る待ちをすべて消す（端末だけ。サーバーはそのまま） */
   resetAll(): Promise<void>
   getStats(ids: string[]): Promise<Map<string, QuestionStat>>
   recordAnswer(id: string, char: string, type: QuestionType, correct: boolean, now: number): Promise<QuestionStat>
@@ -98,111 +146,238 @@ export interface Store {
   /** 全問正解の初回だけ clearedNow true。経験値は足さない */
   recordBoss(id: string, correct: number, total: number, now: number): Promise<StageOutcome>
   recordPractice(id: string, successes: number): Promise<void>
-}
 
-/** 永続化の差し替え口。Store のロジックは IndexedDB でもメモリでも共通。 */
-interface Backend {
-  getStat(id: string): Promise<QuestionStat | undefined>
-  /** まとめて読む（Dexie は単一トランザクション） */
-  getStats(ids: string[]): Promise<(QuestionStat | undefined)[]>
-  /** 読み→更新→書きを不可分に行う */
-  updateStat(id: string, fn: (cur: QuestionStat | undefined) => QuestionStat): Promise<QuestionStat>
-  allStats(): Promise<QuestionStat[]>
-  addTest(r: TestRecord): Promise<void>
-  allTests(): Promise<TestRecord[]>
-  /** profile 表の1行を読み→更新→書きで不可分に更新する */
-  updateProfile<T>(key: ProfileKey, fn: (cur: T | undefined) => T | undefined): Promise<T | undefined>
-  clearAll(): Promise<void>
-  allStages(): Promise<StageProgress[]>
-  getStages(ids: string[]): Promise<(StageProgress | undefined)[]>
-  /** stageProgress の1行を読み→更新→書きで不可分に更新する */
-  updateStage<R>(id: string, fn: (cur: StageProgress | undefined) => { stage: StageProgress; result: R }): Promise<R>
-  /**
-   * 1つのトランザクションで、monster 行・最初のモンスターの記録・相棒をそろえる。
-   * species があれば未選択のときだけ選ぶ。monster 行があるのに記録や相棒が欠けていれば補う（途中で壊れた古いデータの修復）。
-   */
-  ensureStarter(species: Species | undefined, now: number): Promise<MonsterProfile | undefined>
-  allCreatures(): Promise<CreatureRecord[]>
-  getCreature(id: string): Promise<CreatureRecord | undefined>
-  /** creatures の1行を読み→更新→書きで不可分に更新する（row を返さなければ書かない） */
-  updateCreature<R>(id: string, fn: (cur: CreatureRecord | undefined) => { row?: CreatureRecord; result: R }): Promise<R>
+  // ---- 同期 ----
+  /** 送る待ちの行（積んだ順） */
+  outboxEntries(): Promise<OutboxEntry[]>
+  /** 送れた行を消す（seq で指定。送っている間に積みなおされた行は seq が変わるので残る） */
+  removeOutbox(seqs: number[]): Promise<void>
+  outboxCount(): Promise<number>
+  /** サーバーの行（ある表の全部）を端末の記録と合わせる。合わせた結果がサーバーとちがう行は送る待ちに積む */
+  mergeRemote<T extends TableName>(table: T, rows: readonly unknown[]): Promise<void>
+  /** ログアウト用: 端末の記録と送る待ちをすべて消す */
+  wipeLocal(): Promise<void>
+  localPresence(): Promise<LocalPresence>
 }
 
 type ProfileKey = 'monster' | 'sound' | 'companion'
 
-interface StarterAccess {
-  getMonster(): Promise<MonsterProfile | undefined> | MonsterProfile | undefined
-  putMonster(m: MonsterProfile): Promise<unknown> | unknown
-  getCreature(id: string): Promise<CreatureRecord | undefined> | CreatureRecord | undefined
-  putCreature(c: CreatureRecord): Promise<unknown> | unknown
-  hasCompanion(): Promise<boolean> | boolean
-  putCompanion(id: string): Promise<unknown> | unknown
+/** profile 表の行の中身（companion・sound の updatedAt は同期の「新しいほう」に使う。古い行には無い） */
+interface ProfileValues {
+  monster: MonsterProfile
+  companion: { id: string; updatedAt?: number }
+  sound: SoundSettings & { updatedAt?: number }
 }
 
-/** ensureStarter の本体。backend ごとのトランザクションの中で呼ぶ */
-async function ensureStarterRows(a: StarterAccess, species: Species | undefined, now: number): Promise<MonsterProfile | undefined> {
-  let m = await a.getMonster()
-  if (!m) {
-    if (!species) return undefined
-    m = { species, maxLearned: 0, chosenAt: now, exp: 0 }
-    await a.putMonster(m)
+interface KV<T> {
+  get(id: string): Promise<T | undefined>
+  bulkGet(ids: string[]): Promise<(T | undefined)[]>
+  all(): Promise<T[]>
+  put(row: T): Promise<void>
+  count(): Promise<number>
+}
+
+/** 永続化の差し替え口。Store のロジックは IndexedDB でもメモリでも共通。 */
+interface Backend {
+  stats: KV<QuestionStat>
+  stages: KV<StageProgress>
+  creatures: KV<CreatureRecord>
+  tests: { all(): Promise<TestRecord[]>; add(r: TestRecord): Promise<void>; count(): Promise<number> }
+  profile: {
+    get<K extends ProfileKey>(key: K): Promise<ProfileValues[K] | undefined>
+    put<K extends ProfileKey>(key: K, value: ProfileValues[K]): Promise<void>
   }
-  if (!(await a.getCreature(m.species))) await a.putCreature({ id: m.species, exp: 0, count: 1, firstCaughtAt: m.chosenAt })
-  if (!(await a.hasCompanion())) await a.putCompanion(m.species)
-  return m
+  outbox: {
+    /** 同じ table・key の古い行を消してから積む */
+    put(e: Omit<OutboxEntry, 'seq'>): Promise<void>
+    all(): Promise<OutboxEntry[]>
+    remove(seqs: number[]): Promise<void>
+    count(): Promise<number>
+  }
+  clearAll(): Promise<void>
+  /** 読み→更新→書き（と送る待ちへの積みこみ）を不可分に行う。入れ子にしない */
+  tx<R>(fn: () => Promise<R>): Promise<R>
 }
 
-function createStore(backend: Backend, available: boolean): Store {
+const pickSound = (s: Partial<SoundSettings>): Partial<SoundSettings> => {
+  const out: Partial<SoundSettings> = {}
+  if (s.bgmOn !== undefined) out.bgmOn = s.bgmOn
+  if (s.seOn !== undefined) out.seOn = s.seOn
+  if (s.bgmVolume !== undefined) out.bgmVolume = s.bgmVolume
+  if (s.seVolume !== undefined) out.seVolume = s.seVolume
+  return out
+}
+
+function createStore(b: Backend, available: boolean, clock: () => number = Date.now): Store {
+  const enqueue = <T extends TableName>(table: T, row: RowOf[T]) => b.outbox.put({ table, key: keyOf(table, row), row, at: clock() })
+
+  const readLocalProfile = async (): Promise<LocalProfile> => {
+    const [m, c, s] = await Promise.all([b.profile.get('monster'), b.profile.get('companion'), b.profile.get('sound')])
+    const out: LocalProfile = {}
+    if (m) out.monster = { species: m.species, chosenAt: m.chosenAt }
+    if (c) out.companion = { id: c.id, updatedAt: c.updatedAt ?? 0 }
+    if (s) out.sound = { ...DEFAULT_SOUND, ...pickSound(s), updatedAt: s.updatedAt ?? 0 }
+    return out
+  }
+  const enqueueProfile = async () => enqueue('profiles', profileToRow(await readLocalProfile()))
+
+  /**
+   * monster 行・最初のモンスターの記録・相棒をそろえる（tx の中で呼ぶ）。
+   * species があれば未選択のときだけ選ぶ。monster 行があるのに記録や相棒が欠けていれば補う（途中で壊れた古いデータの修復）。
+   */
+  const ensureStarter = async (species: Species | undefined, now: number): Promise<MonsterProfile | undefined> => {
+    let m = await b.profile.get('monster')
+    let profileChanged = false
+    if (!m) {
+      if (!species) return undefined
+      m = { species, maxLearned: 0, chosenAt: now, exp: 0 }
+      await b.profile.put('monster', m)
+      profileChanged = true
+    }
+    if (!(await b.creatures.get(m.species))) {
+      const c: CreatureRecord = { id: m.species, exp: 0, count: 1, firstCaughtAt: m.chosenAt }
+      await b.creatures.put(c)
+      await enqueue('creatures', creatureToRow(c))
+    }
+    if (!(await b.profile.get('companion'))) {
+      await b.profile.put('companion', { id: m.species, updatedAt: species ? now : clock() })
+      profileChanged = true
+    }
+    if (profileChanged) await enqueueProfile()
+    return m
+  }
+
+  const updateStage = <R>(id: string, fn: (cur: StageProgress | undefined) => { stage: StageProgress; result: R }) =>
+    b.tx(async () => {
+      const out = fn(await b.stages.get(id))
+      await b.stages.put(out.stage)
+      await enqueue('stage_progress', stageToRow(out.stage))
+      return out.result
+    })
+
+  const updateCreature = <R>(id: string, fn: (cur: CreatureRecord | undefined) => { row?: CreatureRecord; result: R }) =>
+    b.tx(async () => {
+      const out = fn(await b.creatures.get(id))
+      if (out.row) {
+        await b.creatures.put(out.row)
+        await enqueue('creatures', creatureToRow(out.row))
+      }
+      return out.result
+    })
+
   const recordOutcome = (
     id: string,
     update: (p: StageProgress) => StageProgress,
     now: number,
     isCleared: (p: StageProgress) => boolean,
   ) =>
-    backend.updateStage<StageOutcome>(id, (cur) => {
+    updateStage<StageOutcome>(id, (cur) => {
       const before = cur ?? emptyProgress(id)
       const next = update(before)
       const clearedNow = before.clearedAt === null && isCleared(next)
       return { stage: clearedNow ? { ...next, clearedAt: now } : next, result: { clearedNow } }
     })
-  const getCompanion = async () => (await backend.updateProfile<{ id: string }>('companion', (cur) => cur))?.id ?? null
+
+  /** 端末の行とサーバーの行をキーごとに合わせる（tx の中で呼ぶ） */
+  const mergeKeyed = async <T extends TableName>(
+    table: T,
+    localRows: RowOf[T][],
+    remoteRows: readonly unknown[],
+    write: (merged: RowOf[T], hadLocal: boolean) => Promise<void>,
+  ) => {
+    const local = new Map(localRows.map((r) => [keyOf(table, r), r]))
+    const remote = new Map<string, RowOf[T]>()
+    for (const raw of remoteRows) {
+      const r = normalizeRow(table, raw)
+      remote.set(keyOf(table, r), r)
+    }
+    for (const key of new Set([...local.keys(), ...remote.keys()])) {
+      const l = local.get(key)
+      const r = remote.get(key)
+      const merged = mergeRow(table, l, r)
+      if (!l || !rowsEqual(merged, l)) await write(merged, !!l)
+      if (!r || !rowsEqual(merged, r)) await enqueue(table, merged)
+    }
+  }
+
+  const mergeProfile = async (rows: readonly unknown[]) => {
+    const local = await readLocalProfile()
+    const localRow = Object.keys(local).length > 0 ? profileToRow(local) : undefined
+    const remoteRow = rows.length > 0 ? normalizeRow('profiles', rows[0]) : undefined
+    if (!localRow && !remoteRow) return
+    const merged = mergeRow('profiles', localRow, remoteRow)
+    if (!localRow || !rowsEqual(merged, localRow)) {
+      const p = profileFromRow(merged)
+      if (p.monster && (p.monster.species !== local.monster?.species || p.monster.chosenAt !== local.monster.chosenAt)) {
+        const old = await b.profile.get('monster')
+        await b.profile.put('monster', { maxLearned: 0, exp: 0, ...old, species: p.monster.species, chosenAt: p.monster.chosenAt })
+      }
+      if (p.companion && !rowsEqual(p.companion, local.companion)) await b.profile.put('companion', p.companion)
+      if (p.sound && !rowsEqual(p.sound, local.sound)) await b.profile.put('sound', p.sound)
+    }
+    if (!remoteRow || !rowsEqual(merged, remoteRow)) await enqueue('profiles', merged)
+  }
+
+  const mergeTable = async (table: TableName, rows: readonly unknown[]) => {
+    switch (table) {
+      case 'profiles':
+        return mergeProfile(rows)
+      case 'creatures':
+        return mergeKeyed('creatures', (await b.creatures.all()).map(creatureToRow), rows, (m) => b.creatures.put(creatureFromRow(m)))
+      case 'stage_progress':
+        return mergeKeyed('stage_progress', (await b.stages.all()).map(stageToRow), rows, (m) => b.stages.put(stageFromRow(m)))
+      case 'question_stats':
+        return mergeKeyed('question_stats', (await b.stats.all()).map(statToRow), rows, (m) => b.stats.put(statFromRow(m)))
+      case 'test_records':
+        // テストの記録は変えない。端末に無いものだけ足す
+        return mergeKeyed('test_records', (await b.tests.all()).filter((r) => r.uid).map(testToRow), rows, async (m, hadLocal) => {
+          if (!hadLocal) await b.tests.add(testFromRow(m))
+        })
+    }
+  }
+
   return {
     available,
     async getMonster() {
-      const m = await backend.ensureStarter(undefined, 0)
+      const m = await b.tx(() => ensureStarter(undefined, 0))
       if (!m) return null
-      return { ...m, exp: (await backend.getCreature(m.species))?.exp ?? 0 }
+      return { ...m, exp: (await b.creatures.get(m.species))?.exp ?? 0 }
     },
     async chooseMonster(species, now) {
-      const m = (await backend.ensureStarter(species, now)) as MonsterProfile
-      return { ...m, exp: (await backend.getCreature(m.species))?.exp ?? 0 }
+      const m = (await b.tx(() => ensureStarter(species, now))) as MonsterProfile
+      return { ...m, exp: (await b.creatures.get(m.species))?.exp ?? 0 }
     },
-    allCreatures: () => backend.allCreatures(),
+    allCreatures: () => b.creatures.all(),
     async getCreature(id) {
-      return (await backend.getCreature(id)) ?? null
+      return (await b.creatures.get(id)) ?? null
     },
     addExp: (id, amount) =>
-      backend.updateCreature(id, (cur) =>
+      updateCreature(id, (cur) =>
         cur
           ? { row: { ...cur, exp: cur.exp + amount }, result: { expBefore: cur.exp, expAfter: cur.exp + amount } }
           : { result: { expBefore: 0, expAfter: 0 } },
       ),
     catchCreature: (id, bonusExp, now) =>
-      backend.updateCreature<CatchOutcome>(id, (cur) => {
+      updateCreature<CatchOutcome>(id, (cur) => {
         if (!cur) return { row: { id, exp: 0, count: 1, firstCaughtAt: now }, result: { first: true, count: 1, expBefore: 0, expAfter: 0 } }
         const expAfter = cur.exp + bonusExp
         return { row: { ...cur, exp: expAfter, count: cur.count + 1 }, result: { first: false, count: cur.count + 1, expBefore: cur.exp, expAfter } }
       }),
-    getCompanion,
+    async getCompanion() {
+      return (await b.profile.get('companion'))?.id ?? null
+    },
     async setCompanion(id) {
-      await backend.updateProfile<{ id: string }>('companion', () => ({ id }))
+      await b.tx(async () => {
+        await b.profile.put('companion', { id, updatedAt: clock() })
+        await enqueueProfile()
+      })
     },
     async getStageProgress(ids) {
       const map = new Map<string, StageProgress>()
-      for (const s of await backend.getStages(ids)) if (s) map.set(s.id, s)
+      for (const s of await b.stages.bulkGet(ids)) if (s) map.set(s.id, s)
       return map
     },
-    allStageProgress: () => backend.allStages(),
+    allStageProgress: () => b.stages.all(),
     recordStageTest: (id, type, score, now) =>
       recordOutcome(
         id,
@@ -213,117 +388,139 @@ function createStore(backend: Backend, available: boolean): Store {
     recordBoss: (id, correct, total, now) =>
       recordOutcome(id, (p) => ({ ...p, bossBest: Math.max(p.bossBest, correct) }), now, () => total > 0 && correct === total),
     async recordPractice(id, successes) {
-      await backend.updateStage<void>(id, (cur) => {
+      await updateStage<void>(id, (cur) => {
         const p = cur ?? emptyProgress(id)
         return { stage: { ...p, bestPractice: Math.max(p.bestPractice, successes) }, result: undefined }
       })
     },
     async getSound() {
-      const s = await backend.updateProfile<SoundSettings>('sound', (cur) => cur)
-      return { ...DEFAULT_SOUND, ...s }
+      const s = await b.profile.get('sound')
+      return { ...DEFAULT_SOUND, ...pickSound(s ?? {}) }
     },
     async saveSound(s) {
-      await backend.updateProfile<SoundSettings>('sound', () => ({
-        ...s,
-        bgmVolume: clamp01(s.bgmVolume),
-        seVolume: clamp01(s.seVolume),
-      }))
+      await b.tx(async () => {
+        await b.profile.put('sound', {
+          bgmOn: s.bgmOn,
+          seOn: s.seOn,
+          bgmVolume: clamp01(s.bgmVolume),
+          seVolume: clamp01(s.seVolume),
+          updatedAt: clock(),
+        })
+        await enqueueProfile()
+      })
     },
-    resetAll: () => backend.clearAll(),
+    resetAll: () => b.clearAll(),
     async getStats(ids) {
-      const found = await backend.getStats(ids)
+      const found = await b.stats.bulkGet(ids)
       const map = new Map<string, QuestionStat>()
       for (const s of found) if (s) map.set(s.id, s)
       return map
     },
-    async recordAnswer(id, char, type, correct, now) {
-      return backend.updateStat(id, (cur) => applyAnswer(cur ?? emptyStat(id, char, type), correct, now))
-    },
-    allStats: () => backend.allStats(),
+    recordAnswer: (id, char, type, correct, now) =>
+      b.tx(async () => {
+        const next = applyAnswer((await b.stats.get(id)) ?? emptyStat(id, char, type), correct, now)
+        await b.stats.put(next)
+        await enqueue('question_stats', statToRow(next))
+        return next
+      }),
+    allStats: () => b.stats.all(),
     async saveTestRecord(r) {
-      await backend.addTest(r)
+      const { id: _localId, ...rest } = r
+      const withUid: TestRecord = { ...rest, uid: r.uid ?? newUid() }
+      await b.tx(async () => {
+        await b.tests.add(withUid)
+        await enqueue('test_records', testToRow(withUid))
+      })
     },
     async listTestRecords() {
       // 新しい順（同時刻なら後から保存したものが先）
-      return (await backend.allTests()).sort((a, b) => b.at - a.at || (b.id ?? 0) - (a.id ?? 0))
+      return (await b.tests.all()).sort((a, c) => c.at - a.at || (c.id ?? 0) - (a.id ?? 0))
+    },
+    outboxEntries: () => b.outbox.all(),
+    removeOutbox: (seqs) => b.outbox.remove(seqs),
+    outboxCount: () => b.outbox.count(),
+    mergeRemote: (table, rows) => b.tx(() => mergeTable(table, rows)),
+    wipeLocal: () => b.clearAll(),
+    async localPresence() {
+      const [monster, creatures, stages, stats, tests] = await Promise.all([
+        b.profile.get('monster'),
+        b.creatures.count(),
+        b.stages.count(),
+        b.stats.count(),
+        b.tests.count(),
+      ])
+      const hasAny = !!monster || creatures + stages + stats + tests > 0
+      return { hasAny, monster: !!monster, creatures, stages, stats, tests }
     },
   }
 }
 
+function memoryKV<T extends { id: string }>(): KV<T> & { map: Map<string, T> } {
+  const map = new Map<string, T>()
+  return {
+    map,
+    get: async (id) => map.get(id),
+    bulkGet: async (ids) => ids.map((id) => map.get(id)),
+    all: async () => [...map.values()],
+    put: async (row) => {
+      map.set(row.id, row)
+    },
+    count: async () => map.size,
+  }
+}
+
 function memoryBackend(): Backend {
-  const stats = new Map<string, QuestionStat>()
+  const stats = memoryKV<QuestionStat>()
+  const stages = memoryKV<StageProgress>()
+  const creatures = memoryKV<CreatureRecord>()
   const tests: TestRecord[] = []
   const profile = new Map<ProfileKey, unknown>()
-  const stages = new Map<string, StageProgress>()
-  const creatures = new Map<string, CreatureRecord>()
-  let nextId = 1
+  let outbox: OutboxEntry[] = []
+  let nextTestId = 1
+  let nextSeq = 1
+  // tx を1つずつ順に走らせる（読み→書きの間に別の更新が割りこまないように）
+  let chain: Promise<unknown> = Promise.resolve()
   return {
-    async allStages() {
-      return [...stages.values()]
+    stats,
+    stages,
+    creatures,
+    tests: {
+      all: async () => tests.slice(),
+      add: async (r) => {
+        tests.push({ ...r, id: nextTestId++ })
+      },
+      count: async () => tests.length,
     },
-    async getStages(ids) {
-      return ids.map((id) => stages.get(id))
+    profile: {
+      get: async <K extends ProfileKey>(key: K) => profile.get(key) as ProfileValues[K] | undefined,
+      put: async (key, value) => {
+        profile.set(key, value)
+      },
     },
-    async updateStage(id, fn) {
-      const out = fn(stages.get(id))
-      stages.set(id, out.stage)
-      return out.result
-    },
-    ensureStarter: (species, now) =>
-      ensureStarterRows(
-        {
-          getMonster: () => profile.get('monster') as MonsterProfile | undefined,
-          putMonster: (m) => profile.set('monster', m),
-          getCreature: (id) => creatures.get(id),
-          putCreature: (c) => creatures.set(c.id, c),
-          hasCompanion: () => profile.has('companion'),
-          putCompanion: (id) => profile.set('companion', { id }),
-        },
-        species,
-        now,
-      ),
-    async allCreatures() {
-      return [...creatures.values()]
-    },
-    async getCreature(id) {
-      return creatures.get(id)
-    },
-    async updateCreature(id, fn) {
-      const out = fn(creatures.get(id))
-      if (out.row) creatures.set(id, out.row)
-      return out.result
-    },
-    async updateProfile<T>(key: ProfileKey, fn: (cur: T | undefined) => T | undefined) {
-      const next = fn(profile.get(key) as T | undefined)
-      if (next !== undefined) profile.set(key, next)
-      return next
+    outbox: {
+      put: async (e) => {
+        outbox = outbox.filter((o) => !(o.table === e.table && o.key === e.key))
+        outbox.push({ ...e, seq: nextSeq++ })
+      },
+      all: async () => outbox.slice(),
+      remove: async (seqs) => {
+        const drop = new Set(seqs)
+        outbox = outbox.filter((o) => !drop.has(o.seq))
+      },
+      count: async () => outbox.length,
     },
     async clearAll() {
-      stats.clear()
+      stats.map.clear()
+      stages.map.clear()
+      creatures.map.clear()
       tests.length = 0
       profile.clear()
-      stages.clear()
-      creatures.clear()
+      outbox = []
     },
-    async getStat(id) {
-      return stats.get(id)
-    },
-    async getStats(ids) {
-      return ids.map((id) => stats.get(id))
-    },
-    async allStats() {
-      return [...stats.values()]
-    },
-    async updateStat(id, fn) {
-      const next = fn(stats.get(id))
-      stats.set(id, next)
-      return next
-    },
-    async addTest(r) {
-      tests.push({ ...r, id: nextId++ })
-    },
-    async allTests() {
-      return tests.slice()
+    tx<R>(fn: () => Promise<R>) {
+      const run = chain.then(fn, fn)
+      chain = run.catch(() => {})
+      return run
     },
   }
 }
@@ -334,76 +531,68 @@ type KanzyDb = Dexie & {
   profile: EntityTable<{ key: ProfileKey }, 'key'>
   stageProgress: EntityTable<StageProgress, 'id'>
   creatures: EntityTable<CreatureRecord, 'id'>
+  outbox: EntityTable<OutboxEntry, 'seq'>
 }
 
 /** テスト用: IndexedDB を使わないメモリだけのストア */
-export function createMemoryStore(): Store {
-  return createStore(memoryBackend(), false)
+export function createMemoryStore(opts: { now?: () => number } = {}): Store {
+  return createStore(memoryBackend(), false, opts.now)
+}
+
+function dexieKV<T extends { id: string }>(table: EntityTable<T, 'id'>): KV<T> {
+  // 主キーは文字列の id（EntityTable の汎用の id 型を Store で使う形にそろえる）
+  const t = table as unknown as Table<T, string, T>
+  return {
+    get: (id) => t.get(id),
+    bulkGet: (ids) => t.bulkGet(ids),
+    all: () => t.toArray(),
+    put: async (row) => {
+      await t.put(row)
+    },
+    count: () => t.count(),
+  }
 }
 
 function dexieBackend(db: KanzyDb): Backend {
+  const all = [db.stats, db.tests, db.profile, db.stageProgress, db.creatures, db.outbox]
   return {
-    updateProfile: <T>(key: ProfileKey, fn: (cur: T | undefined) => T | undefined) =>
-      db.transaction('rw', db.profile, async () => {
-        const row = (await db.profile.get(key)) as ({ key: ProfileKey } & T) | undefined
-        const { key: _k, ...cur } = row ?? ({} as { key: ProfileKey })
-        const next = fn(row ? (cur as unknown as T) : undefined)
-        if (next !== undefined) await db.profile.put({ ...next, key } as { key: ProfileKey })
-        return next
-      }),
-    clearAll: () =>
-      db.transaction('rw', db.stats, db.tests, db.profile, db.stageProgress, db.creatures, async () => {
-        await Promise.all([db.stats.clear(), db.tests.clear(), db.profile.clear(), db.stageProgress.clear(), db.creatures.clear()])
-      }),
-    ensureStarter: (species, now) =>
-      db.transaction('rw', db.profile, db.creatures, () =>
-        ensureStarterRows(
-          {
-            getMonster: async () => {
-              const row = (await db.profile.get('monster')) as ({ key: ProfileKey } & MonsterProfile) | undefined
-              if (!row) return undefined
-              const { key: _k, ...rest } = row
-              return rest as MonsterProfile
-            },
-            putMonster: (m) => db.profile.put({ ...m, key: 'monster' } as { key: ProfileKey }),
-            getCreature: (id) => db.creatures.get(id),
-            putCreature: (c) => db.creatures.put(c),
-            hasCompanion: async () => !!(await db.profile.get('companion')),
-            putCompanion: (id) => db.profile.put({ key: 'companion', id } as { key: ProfileKey }),
-          },
-          species,
-          now,
-        ),
-      ),
-    allCreatures: () => db.creatures.toArray(),
-    getCreature: (id) => db.creatures.get(id),
-    updateCreature: (id, fn) =>
-      db.transaction('rw', db.creatures, async () => {
-        const out = fn(await db.creatures.get(id))
-        if (out.row) await db.creatures.put(out.row)
-        return out.result
-      }),
-    allStages: () => db.stageProgress.toArray(),
-    getStages: (ids) => db.stageProgress.bulkGet(ids),
-    updateStage: (id, fn) =>
-      db.transaction('rw', db.stageProgress, async () => {
-        const out = fn(await db.stageProgress.get(id))
-        await db.stageProgress.put(out.stage)
-        return out.result
-      }),
-    getStat: (id) => db.stats.get(id),
-    getStats: (ids) => db.stats.bulkGet(ids),
-    allStats: () => db.stats.toArray(),
-    updateStat: (id, fn) =>
-      db.transaction('rw', db.stats, async () => {
-        const next = fn(await db.stats.get(id))
-        await db.stats.put(next)
-        return next
-      }),
-    async addTest(r) {
-      await db.tests.add(r)
+    stats: dexieKV<QuestionStat>(db.stats),
+    stages: dexieKV<StageProgress>(db.stageProgress),
+    creatures: dexieKV<CreatureRecord>(db.creatures),
+    tests: {
+      all: () => db.tests.toArray(),
+      add: async (r) => {
+        await db.tests.add(r)
+      },
+      count: () => db.tests.count(),
     },
-    allTests: () => db.tests.toArray(),
+    profile: {
+      async get<K extends ProfileKey>(key: K) {
+        const row = await db.profile.get(key)
+        if (!row) return undefined
+        const { key: _k, ...rest } = row as { key: ProfileKey } & Record<string, unknown>
+        return rest as unknown as ProfileValues[K]
+      },
+      async put(key, value) {
+        await db.profile.put({ ...value, key } as { key: ProfileKey })
+      },
+    },
+    outbox: {
+      async put(e) {
+        await db.outbox.where('[table+key]').equals([e.table, e.key]).delete()
+        await db.outbox.add(e as OutboxEntry)
+      },
+      all: () => db.outbox.toArray(),
+      async remove(seqs) {
+        await db.outbox.bulkDelete(seqs)
+      },
+      count: () => db.outbox.count(),
+    },
+    clearAll: () =>
+      db.transaction('rw', all, async () => {
+        await Promise.all(all.map((t) => t.clear()))
+      }),
+    tx: (fn) => db.transaction('rw', all, fn),
   }
 }
 
@@ -412,7 +601,7 @@ const PROBE_ID = '__probe__'
 const OPEN_TIMEOUT_MS = 3000
 
 // DB 名は旧名 'kanzy' のまま（アプリ名をエレモンに変えても、今までの記録を残すため）
-export async function openStore(name = 'kanzy',timeoutMs = OPEN_TIMEOUT_MS): Promise<Store> {
+export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Promise<Store> {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     const db = new Dexie(name) as KanzyDb
@@ -427,6 +616,24 @@ export async function openStore(name = 'kanzy',timeoutMs = OPEN_TIMEOUT_MS): Pro
         if (!m) return
         await tx.table('creatures').put({ id: m.species, exp: m.exp ?? 0, count: 1, firstCaughtAt: m.chosenAt ?? 0 })
         await tx.table('profile').put({ key: 'companion', id: m.species })
+      })
+    db.version(5)
+      .stores({
+        stats: 'id, char',
+        tests: '++id, at, uid',
+        profile: 'key',
+        stageProgress: 'id',
+        creatures: 'id',
+        outbox: '++seq, [table+key]',
+      })
+      .upgrade(async (tx) => {
+        // サーバーと同期するため、今までのテストの記録に端末をまたいで一意の id を付ける
+        await tx
+          .table('tests')
+          .toCollection()
+          .modify((r: TestRecord) => {
+            if (!r.uid) r.uid = newUid()
+          })
       })
     // open() が応答しない環境でアプリが固まらないよう時間切れでメモリに切り替える
     const timeout = new Promise<never>((_, reject) => {
