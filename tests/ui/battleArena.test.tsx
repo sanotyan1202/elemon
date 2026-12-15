@@ -144,13 +144,13 @@ test('a wrong answer: the enemy attacks and the player HP goes down by one share
 })
 
 test('the second stage enemy (Lv.8) is tougher: more HP, more correct answers needed', async () => {
-  // Lv.8 の 敵: たいりょく 100 × 1.04^7 ≈ 132。Lv.1 の こうげき 10 で 14 回
+  // Lv.8 の 敵: たいりょく 100 × 1.04^7 ≈ 132。Lv.1 の こうげき 10 で 14 回 → 上限 13 回
   const { user } = await startRead('#/stages/g1-02/read', (s) => clearStages(s, 'g1-01'))
   expect(document.querySelector('.battle__side--enemy .battle__level')?.textContent).toBe('Lv.8')
   expect(hpText('enemy')).toBe('132/132')
   await user.click(screen.getByRole('button', { name: targetReading() }))
-  expect(enemyMeter()).toHaveAttribute('aria-valuenow', '93')
-  expect(hpText('enemy')).toBe('123/132')
+  expect(enemyMeter()).toHaveAttribute('aria-valuenow', '92')
+  expect(hpText('enemy')).toBe('122/132')
 })
 
 test('a strong companion has more HP and takes more hits', async () => {

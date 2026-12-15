@@ -1,4 +1,4 @@
-import { FAINT_MAX, HITS_MAX } from './monster'
+import { FAINT_MAX, HEAL_UNITS, HIT_UNITS, HITS_MAX } from './monster'
 import type { Example, QuestionType } from './types'
 
 /** 書きテストでは choices は空（計画2） */
@@ -42,7 +42,10 @@ export interface SessionState {
   maxMisses: number | null
   /** こちらが たおれて 途中で おわった（やられた…） */
   knockedOut: boolean
-  /** うけた こうげきの 数（回復で へる。maxMisses に なると やられる） */
+  /**
+   * うけた ダメージ（「敵の こうげき 半分」の 単位。ミス 1回 = HIT_UNITS、回復 1回で HEAL_UNITS へる）。
+   * maxMisses × HIT_UNITS に なると やられる
+   */
   damage: number
   /** なぞり練習で 回復した 回数 */
   heals: number
@@ -158,21 +161,22 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
       correct: a.correct,
     }
     const answers = [...s.answers, answer]
-    const damage = a.correct ? s.damage : s.damage + 1
+    const damage = a.correct ? s.damage : s.damage + HIT_UNITS
     // まちがえた問題は questionId で おぼえる（ボスでは 同じ字の よみと かきは べつの問題）
     const battle =
       s.battle && !a.correct && !s.battle.missed.some((m) => m.questionId === q.questionId)
         ? { ...s.battle, missed: [...s.battle.missed, q] }
         : s.battle
     // HP が 0 になったら、のこりの問題は出さずに すぐ おわる
-    if (!a.correct && s.maxMisses !== null && damage >= s.maxMisses) {
+    if (!a.correct && s.maxMisses !== null && damage >= s.maxMisses * HIT_UNITS) {
       return { ...s, phase: 'finished', answers, damage, battle, knockedOut: true }
     }
     return { ...s, phase: 'feedback', answers, damage, battle }
   }
   if (a.type === 'practiced') {
     if (s.phase !== 'practice') return s
-    const healed = a.clean ? { damage: Math.max(0, s.damage - 1), heals: s.heals + 1 } : {}
+    // 回復は 敵の こうげき 半分（2回で ミス 1回ぶん）。さいだいHP は こえない
+    const healed = a.clean ? { damage: Math.max(0, s.damage - HEAL_UNITS), heals: s.heals + 1 } : {}
     return advance({ ...s, ...healed })
   }
   if (s.phase !== 'feedback') return s

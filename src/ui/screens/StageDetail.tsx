@@ -4,7 +4,7 @@ import { practiceCleared, practiceNeed } from '../../core/growth'
 import type { QuestionType } from '../../core/types'
 import { stageDefeated } from '../../storage/db'
 import { useApp } from '../AppContext'
-import { battleName, LABELS } from '../labels'
+import { battleName, LABELS, worldName } from '../labels'
 import { MonsterImage } from '../MonsterImage'
 import { isStageLocked } from '../../core/roads'
 import { useCreatures } from '../useCreatures'
@@ -35,7 +35,7 @@ export default function StageDetail() {
       <main className="screen stage-detail">
         {backdrop}
         <Link className="back" to="/stages">ステージへ</Link>
-        <h1>{bossGrade.grade}ねんせいの ボス{p?.clearedAt != null ? ' ★' : ''}</h1>
+        <h1>{`${worldName(bossGrade.grade)}の ボス`}{p?.clearedAt != null ? ' ★' : ''}</h1>
         {allCleared ? (
           <Link className="btn primary" to={`/stages/${id}/boss`}>ちょうせん</Link>
         ) : (
@@ -45,7 +45,7 @@ export default function StageDetail() {
     )
   }
 
-  const title = `${stage!.grade}ねんせい ステージ ${stage!.index + 1}`
+  const title = `${worldName(stage!.grade)} ステージ ${stage!.index + 1}`
   if (isStageLocked(stages, id, clearedSet(progress))) {
     return (
       <main className="screen stage-detail">

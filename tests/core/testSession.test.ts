@@ -259,7 +259,7 @@ describe('stage battle (until the enemy is defeated)', () => {
 
   it('the default cap is the most correct answers + the most misses, longer by the heals (at most 40)', () => {
     expect(MAX_BATTLE_QUESTIONS).toBe(HITS_MAX + FAINT_MAX)
-    expect(MAX_BATTLE_QUESTIONS).toBe(22)
+    expect(MAX_BATTLE_QUESTIONS).toBe(20)
     // 回復なし: 3問で おわり
     let s = startSession(ten(), null, { hitsToWin: 15, maxQuestions: 3, practiceOnMiss: true })
     s = play(s, Array(10).fill(false), false)
@@ -273,10 +273,11 @@ describe('stage battle (until the enemy is defeated)', () => {
   })
 
   describe('heal practice after a wrong answer', () => {
-    it('goes to practice after a wrong answer, and a clean practice heals one hit', () => {
+    it('goes to practice after a wrong answer, and a clean practice heals half a hit', () => {
       let s = startSession(ten(), 3, { hitsToWin: 8, practiceOnMiss: true })
       s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
-      expect(s.damage).toBe(1)
+      // ダメージは 半分の こうげきの 単位（ミス 1回 = 2）
+      expect(s.damage).toBe(2)
       s = sessionReducer(s, { type: 'next' })
       expect(s.phase).toBe('practice')
       expect(s.index).toBe(0)
@@ -284,7 +285,7 @@ describe('stage battle (until the enemy is defeated)', () => {
       expect(sessionReducer(s, { type: 'answer', given: 'x', correct: true })).toBe(s)
       expect(sessionReducer(s, { type: 'next' })).toBe(s)
       s = sessionReducer(s, { type: 'practiced', clean: true })
-      expect(s).toMatchObject({ phase: 'asking', index: 1, damage: 0, heals: 1 })
+      expect(s).toMatchObject({ phase: 'asking', index: 1, damage: 1, heals: 1 })
       // 練習は 答えに 数えない
       expect(s.answers).toHaveLength(1)
     })
@@ -292,18 +293,20 @@ describe('stage battle (until the enemy is defeated)', () => {
     it('no heal when the practice had a mistake', () => {
       let s = startSession(ten(), 3, { hitsToWin: 8, practiceOnMiss: true })
       s = play(s, [false], false)
-      expect(s).toMatchObject({ phase: 'asking', damage: 1, heals: 0 })
+      expect(s).toMatchObject({ phase: 'asking', damage: 2, heals: 0 })
     })
 
-    it('healing lets the player take more hits than toFaint wrong answers', () => {
+    it('two heals undo one miss; without heals the second miss of toFaint 2 is a KO', () => {
       let s = startSession(ten(), 2, { hitsToWin: 8, practiceOnMiss: true })
-      s = play(s, [false, false, false])
-      expect(s.knockedOut).toBe(false)
-      expect(s.damage).toBe(0)
-      expect(s.heals).toBe(3)
-      // 練習を まちがえると へったまま
       s = play(s, [false], false)
       s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
+      expect(s.knockedOut).toBe(true)
+
+      s = startSession(ten(), 2, { hitsToWin: 8, practiceOnMiss: true })
+      s = play(s, [false, false]) // 2 → 1 → 3 → 2
+      expect(s.knockedOut).toBe(false)
+      expect(s).toMatchObject({ damage: 2, heals: 2 })
+      s = sessionReducer(s, { type: 'answer', given: 'x', correct: false }) // 4 → やられる
       expect(s.knockedOut).toBe(true)
     })
 

@@ -64,10 +64,10 @@ test('picture book shows caught creatures and silhouettes for the rest with a co
   expect(screen.getByRole('img', { name: nameOf('g1-01') })).not.toHaveClass('silhouette')
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
     'さいしょの なかま',
-    '1ねん',
-    '2ねん',
-    '3ねん',
-    '4ねん',
+    'ワールド1（1ねんせい）',
+    'ワールド2（2ねんせい）',
+    'ワールド3（3ねんせい）',
+    'ワールド4（4ねんせい）',
     'レア',
   ])
 })
@@ -116,7 +116,7 @@ test('the レア section lists only the own starter’s 3 exclusives, as silhoue
   const srcs = [...document.querySelectorAll('img')].map((i) => i.getAttribute('src') ?? '')
   expect(srcs.some((s) => /ex-(byakko|suzaku)/.test(s))).toBe(false)
   // ふつうの 学年の ところには 入らない
-  for (const g of ['1ねん', '4ねん']) {
+  for (const g of ['ワールド1（1ねんせい）', 'ワールド4（4ねんせい）']) {
     const sec = screen.getByRole('heading', { name: g }).closest('section')!
     expect(sec.innerHTML).not.toMatch(/ex-seiryu/)
   }

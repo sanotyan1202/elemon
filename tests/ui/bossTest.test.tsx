@@ -148,9 +148,9 @@ async function defeatBoss(user: ReturnType<typeof userEvent.setup>): Promise<num
 
 /**
  * ボス（stats なし → こうげき 12・たいりょく 130）は Lv.10: たいりょく 185。こちらは Lv.3（こうげき 10.8）
- * → 17 回 → 上限 15 回。耐えられる ミスは 108 ÷ (12 × 1.42 × 2.5) → 3 回
+ * → 17 回 → 上限 13 回。耐えられる ミスは 108 ÷ (12 × 1.42 × 2.5) → 3 回
  */
-const BOSS_HITS = 15
+const BOSS_HITS = 13
 
 test('the boss mixes reading and writing questions and is defeated with the needed correct answers', async () => {
   const store = await readyStore()
@@ -170,7 +170,7 @@ test('the boss mixes reading and writing questions and is defeated with the need
   for (let i = 0; i < 10; i++) {
     const char = targetChar()
     asked[char] = await answer(user, true)
-    if (i === 0) expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '93')
+    if (i === 0) expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '92')
   }
   // まちがえたほうの種類で出る
   READ_WRONG.forEach((c) => expect(asked[c], c).toBe('read'))
@@ -181,19 +181,19 @@ test('the boss mixes reading and writing questions and is defeated with the need
 
   expect(await screen.findByText(/^(たおした！|クリア！)$/)).toBeInTheDocument()
   expect(await screen.findByText('ボス クリア！')).toBeInTheDocument()
-  // 15問 × 5 ＋ ボスの ボーナス 250
-  expect(screen.getByText('＋325 けいけんち')).toBeInTheDocument()
+  // 13問 × 5 ＋ ボスの ボーナス 250
+  expect(screen.getByText('＋315 けいけんち')).toBeInTheDocument()
   expect(screen.getByText('レベルアップ！ Lv.3 → Lv.6')).toBeInTheDocument()
-  expect(screen.getByText('せいかい 15もん / 15もん')).toBeInTheDocument()
+  expect(screen.getByText('せいかい 13もん / 13もん')).toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
   await waitFor(() => expect(played).toContain('stageClear'))
-  expect((await store.getMonster())?.exp).toBe(525)
+  expect((await store.getMonster())?.exp).toBe(515)
   const p = (await store.getStageProgress(['g1-boss'])).get('g1-boss')
-  expect(p).toMatchObject({ bossBest: 15 })
+  expect(p).toMatchObject({ bossBest: 13 })
   expect(p?.clearedAt).not.toBeNull()
   const records = await store.listTestRecords()
-  expect(records[0]).toMatchObject({ kind: 'boss', stageId: 'g1-boss', grade: 1, score: 15, max: 15 })
-  expect(records[0].items).toHaveLength(15)
+  expect(records[0]).toMatchObject({ kind: 'boss', stageId: 'g1-boss', grade: 1, score: 13, max: 13 })
+  expect(records[0].items).toHaveLength(13)
   // 答えはそれぞれの種類で苦手度に記録する
   const stats = await store.allStats()
   expect(stats.find((s) => s.char === '六' && s.type === 'write')?.right).toBeGreaterThanOrEqual(1)
@@ -237,7 +237,7 @@ test('a boss defeated with misses is still cleared and joins at 25% (no miss pen
   await answer(r.user, false)
   await defeatBoss(r.user)
   expect(await screen.findByText('ボス クリア！')).toBeInTheDocument()
-  expect(screen.getByText('せいかい 15もん / 17もん')).toBeInTheDocument()
+  expect(screen.getByText('せいかい 13もん / 15もん')).toBeInTheDocument()
   await waitFor(() => expect(document.querySelector('.catch-summary')?.textContent).toMatch(/なかまに なった/), { timeout: 9000 })
 })
 
@@ -275,10 +275,10 @@ async function winBoss(store: Store, force: number) {
 test('a cleared boss gives only 10% of the exp the second time', async () => {
   const store = await clearedBossStore()
   await winBoss(store, 0.99)
-  // 15問 × 5 = 75 → 10% で 8。ボーナスもなし
-  expect(await screen.findByText('＋8 けいけんち')).toBeInTheDocument()
+  // 13問 × 5 = 65 → 10% で 7。ボーナスもなし
+  expect(await screen.findByText('＋7 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText('ボス クリア！')).not.toBeInTheDocument()
-  expect((await store.getMonster())?.exp).toBe(208)
+  expect((await store.getMonster())?.exp).toBe(207)
 })
 
 test('a shiny boss (s1) is revealed only on the result after a successful catch', { timeout: 20000 }, async () => {
@@ -337,5 +337,5 @@ test('records show the boss test', async () => {
   await store.saveTestRecord({ at: 1, grade: 1, type: 'read', score: 100, max: 100, items: [], kind: 'boss', stageId: 'g1-boss' })
   window.location.hash = '#/records'
   render(<App context={makeTestContext(store, { gradeMap })} />)
-  await waitFor(() => expect(screen.getByText('1ねん ボス')).toBeInTheDocument())
+  await waitFor(() => expect(screen.getByText('ワールド1（1ねんせい） ボス')).toBeInTheDocument())
 })

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { creature, formArt, type Creature } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
 import { useApp } from '../AppContext'
+import { worldName } from '../labels'
 import { MonsterImage } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
 import { useBgm } from '../useSound'
@@ -51,7 +52,7 @@ export default function MonsterScreen() {
           )
         })}
       </ul>
-      <h2>がくねんごとの ステージ</h2>
+      <h2>ワールドごとの ステージ</h2>
       <ul className="records">
         {stages
           .filter((g) => availableGrades.includes(g.grade))
@@ -59,7 +60,7 @@ export default function MonsterScreen() {
             const got = g.stages.filter((s) => isCleared(progress, s.id)).length
             return (
               <li key={g.grade}>
-                <span>{`${g.grade}ねん ★ ${got}/${g.stages.length}`}</span>
+                <span>{`${worldName(g.grade)} ★ ${got}/${g.stages.length}`}</span>
                 <span>{isCleared(progress, g.bossId) ? 'ボス ★' : 'ボス まだ'}</span>
               </li>
             )

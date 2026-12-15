@@ -77,7 +77,7 @@ test('a locked stage: the detail says to clear the stage before, with no buttons
   window.location.hash = '#/stages/g1-02'
   open(store)
   expect(await screen.findByText(LOCKED)).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: '1ねんせい ステージ 2' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'ワールド1（1ねんせい） ステージ 2' })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /じゅんび|バトル/ })).not.toBeInTheDocument()
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages')

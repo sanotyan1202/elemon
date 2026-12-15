@@ -129,19 +129,20 @@ async function missOnce(user: ReturnType<typeof userEvent.setup>) {
   return ex
 }
 
-test('after a wrong answer the kanji is traced; a clean trace heals one hit (not counted as an answer)', async () => {
+test('after a wrong answer the kanji is traced; a clean trace heals half a hit (not counted as an answer)', async () => {
   const { store, user } = await setup()
   await startTest(user)
   const ex = await missOnce(user)
   expect(screen.getByText('75/100')).toBeInTheDocument()
-  expect(screen.getByText(/を なぞって かいふく！（まちがえずに なぞると HP \+25）/)).toBeInTheDocument()
+  // 回復は 敵の こうげき（25）の 半分
+  expect(screen.getByText(/を なぞって かいふく！（まちがえずに なぞると HP \+13）/)).toBeInTheDocument()
   expect(document.querySelector('.heal-practice__char')?.textContent).toBe(ex.char)
   trace(ex.char)
-  expect(await screen.findByText('かいふく！ HP +25')).toBeInTheDocument()
-  // 少し 見せてから つぎの 問題へ。HP が もどる
+  expect(await screen.findByText('かいふく！ HP +13')).toBeInTheDocument()
+  // 少し 見せてから つぎの 問題へ。HP が 半分 もどる（100 × (1 − 0.5 ÷ 4) = 88）
   expect(await screen.findByText('2 もんめ', undefined, { timeout: 3000 })).toBeInTheDocument()
-  // じぶんも 敵も 100/100（敵には まだ あてていない）
-  expect(screen.getAllByText('100/100')).toHaveLength(2)
+  expect(document.querySelector('.battle__side--player .battle__hpnum')?.textContent).toBe('88/100')
+  expect(document.querySelector('.battle__heal-num')?.textContent).toBe('+13')
   expect(document.querySelector('.battle__heal')).not.toBeNull()
   // 練習は 答えに 数えない
   const id = questionId(ex.id, 'write')

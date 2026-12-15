@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { bossOf, formArt, pickEnemy, pickStageEnemy, type ArtEntry, type Creature } from '../core/art'
 import { levelOfExp } from '../core/growth'
-import { hitSize, shownHp, type Species } from '../core/monster'
+import { healSize, HIT_UNITS, hitSize, shownHp, type Species } from '../core/monster'
 import type { Phase } from '../core/testSession'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
@@ -57,7 +57,7 @@ interface Props {
   playerMaxHp?: number
   /** 敵の たいりょく（見せる さいだいHP）。なければ 数字は 出さない */
   enemyMaxHp?: number
-  /** うけた こうげきの 数（回復で へる）。なければ まちがえた数 */
+  /** うけた ダメージ（半分の こうげきの 単位、SessionState.damage）。なければ まちがえた数から */
   damage?: number
   /** なぞり練習で 回復した 回数（ふえたら 回復の 演出） */
   heals?: number
@@ -107,7 +107,8 @@ export function TestBattle({
   const event = answered && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
   // さいだいHP（こちらの たいりょく）。なければ 1回 10 として 倒れる回数ぶん
   const maxHp = playerMaxHp ?? 10 * toFaint
-  const taken = damage ?? wrong
+  // うけた こうげきの 回数（回復で 0.5 ずつ へる）
+  const taken = damage !== undefined ? damage / HIT_UNITS : wrong
   const hit = hitSize(maxHp, toFaint)
   return (
     <BattleArena
@@ -118,7 +119,7 @@ export function TestBattle({
       playerMaxHp={maxHp}
       damage={hit}
       healSeq={heals}
-      heal={hit}
+      heal={healSize(maxHp, toFaint)}
       enemy={enemy}
       enemyLevel={enemyLevel}
       enemyMaxHp={enemyMaxHp}

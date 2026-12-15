@@ -12,5 +12,8 @@ export const LABELS = {
   battle: 'バトル',
 } as const
 
+/** 学年の よびかた: 「ワールド1（1ねんせい）」 */
+export const worldName = (grade: number): string => `ワールド${grade}（${grade}ねんせい）`
+
 /** よみ・かき の テストの よびかた */
 export const battleName = (t: QuestionType): string => (t === 'read' ? LABELS.read : LABELS.write)

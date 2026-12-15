@@ -4,6 +4,7 @@ import { formOf, levelOfExp } from '../../core/growth'
 import { SPECIES, type Species } from '../../core/monster'
 import type { Grade } from '../../core/types'
 import { useApp } from '../AppContext'
+import { worldName } from '../labels'
 import { MonsterImage } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
 import { useMonster } from '../useMonster'
@@ -45,7 +46,7 @@ export default function Zukan() {
     { title: STARTERS_TITLE, list: starters },
     ...ZUKAN_GRADES.map((grade) => {
       const boss = bossOf(art, grade)
-      return { title: `${grade}ねん`, list: [...enemiesOf(art, grade), ...(boss ? [boss, ...variantsOf(art, boss.id)] : [])] }
+      return { title: worldName(grade), list: [...enemiesOf(art, grade), ...(boss ? [boss, ...variantsOf(art, boss.id)] : [])] }
     }),
   ]
   const rare = rareCreaturesFor(art, profile?.species ?? null, new Set(expOf.keys()))

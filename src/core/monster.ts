@@ -53,9 +53,9 @@ export const ENEMY_POWER = 2.5
 
 /** 敵を 倒すのに 要る 正解の 数の はんい */
 export const HITS_MIN = 7
-export const HITS_MAX = 15
+export const HITS_MAX = 13
 /** こちらが 耐えられる ミスの 数の はんい */
-export const FAINT_MIN = 1
+export const FAINT_MIN = 3
 export const FAINT_MAX = 7
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
@@ -82,8 +82,8 @@ export const enemyDamage = (enemy: BattleStats): number => enemy.atk * ENEMY_POW
 const ceilDiv = (a: number, b: number) => Math.ceil(a / b - 1e-9)
 
 /**
- * バトルの かず: 敵を 倒すのに 要る 正解 = ceil(敵の たいりょく ÷ こちらの こうげき) を 7〜15 に、
- * 耐えられる ミス = ceil(こちらの たいりょく ÷ 敵の こうげき) を 1〜7 に おさめる（ステージも ボスも）
+ * バトルの かず: 敵を 倒すのに 要る 正解 = ceil(敵の たいりょく ÷ こちらの こうげき) を 7〜13 に、
+ * 耐えられる ミス = ceil(こちらの たいりょく ÷ 敵の こうげき) を 3〜7 に おさめる（ステージも ボスも）
  */
 export function battleNumbers(player: BattleStats, enemy: BattleStats): { hits: number; toFaint: number } {
   return {
@@ -94,10 +94,20 @@ export function battleNumbers(player: BattleStats, enemy: BattleStats): { hits: 
 
 /**
  * 見せる HP: さいだい × (1 − うけた回数 ÷ 倒れる回数) の 切り上げ（バーと そろう）。
- * 1回の ダメージの 数字は さいだい ÷ 倒れる回数（四捨五入）。なぞり練習の 回復も この 1回ぶん
+ * 1回の ダメージの 数字は さいだい ÷ 倒れる回数（四捨五入）。taken は 半分（0.5 回）でも よい
  */
 export function shownHp(maxHp: number, taken: number, toFall: number): number {
   if (!(toFall > 0)) return 0
   return Math.max(0, Math.min(maxHp, Math.ceil(maxHp * (1 - taken / toFall) - 1e-9)))
 }
 export const hitSize = (maxHp: number, toFall: number): number => (toFall > 0 ? Math.max(1, Math.round(maxHp / toFall)) : 0)
+
+/**
+ * なぞり練習の 回復 = 敵の こうげき 半分（0.5 回ぶん。2回 回復すると ミス 1回が もどる）。
+ * うけた ダメージは「半分の こうげき」の 単位で 数える（ミス 1回 = HIT_UNITS）
+ */
+export const HIT_UNITS = 2
+export const HEAL_UNITS = 1
+/** 回復の 数字（さいだい ÷ 倒れる回数 ÷ 2、四捨五入、さいてい 1） */
+export const healSize = (maxHp: number, toFall: number): number =>
+  toFall > 0 ? Math.max(1, Math.round((maxHp * HEAL_UNITS) / (toFall * HIT_UNITS))) : 0

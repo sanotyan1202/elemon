@@ -6,6 +6,7 @@ import type { GradeStages } from '../../core/stages'
 import type { Grade } from '../../core/types'
 import type { StageProgress } from '../../storage/db'
 import { useApp } from '../AppContext'
+import { worldName } from '../labels'
 import { FOG_H, layoutArea, MAP_W, type MapPoint } from '../mapLayout'
 import { MonsterImage } from '../MonsterImage'
 import { useCompanion } from '../useCompanion'
@@ -156,7 +157,7 @@ function Area({ grade, name, bg, data, progress, currentId, companion, currentRe
       )}
 
       <h2 className="map-banner" id={titleId}>
-        <span className="map-banner__grade">{grade}ねんせい</span>
+        <span className="map-banner__grade">{worldName(grade)}</span>
         {name && ' '}
         {name && <span className="map-banner__name">{name}</span>}
       </h2>
@@ -200,7 +201,7 @@ export default function StageList() {
             <Area
               key={grade}
               grade={grade}
-              name={area?.name ?? `${grade}ねんせい`}
+              name={area?.name ?? null}
               bg={area?.mapBg ?? null}
               data={playable.find((g) => g.grade === grade) ?? null}
               progress={progress}

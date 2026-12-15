@@ -235,7 +235,7 @@ test('記録画面に保存済みの記録が出る / 無ければメッセー�
   await user.click(screen.getByRole('link', { name: 'ホームへ' }))
   await user.click(screen.getByRole('link', { name: 'きろく' }))
   expect(await screen.findByText('12/3 09:05')).toBeInTheDocument()
-  expect(screen.getByText('1ねん')).toBeInTheDocument()
+  expect(screen.getByText('ワールド1（1ねんせい）')).toBeInTheDocument()
   expect(screen.getByText('よみ')).toBeInTheDocument()
   expect(screen.getByText('70/100てん')).toBeInTheDocument()
 })

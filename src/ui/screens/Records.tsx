@@ -4,7 +4,7 @@ import { findStage, type GradeStages } from '../../core/stages'
 import type { QuestionType } from '../../core/types'
 import type { TestRecord } from '../../storage/db'
 import { useApp } from '../AppContext'
-import { battleName } from '../labels'
+import { battleName, worldName } from '../labels'
 import { tallyText } from './TestResult'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -70,19 +70,19 @@ export default function Records() {
             r.kind === 'boss' ? (
               <li key={r.id}>
                 <span>{formatAt(r.at)}</span>
-                <span>{`${r.grade}ねん ボス`}</span>
+                <span>{`${worldName(r.grade)} ボス`}</span>
                 <strong>{recordTally(r)}</strong>
               </li>
             ) : r.kind === 'stage' && r.stageId ? (
               <li key={r.id}>
                 <span>{formatAt(r.at)}</span>
-                <span>{`${r.grade}ねん ステージ${stageNumber(stages, r.stageId)} ${battleName(r.type)}`}</span>
+                <span>{`${worldName(r.grade)} ステージ${stageNumber(stages, r.stageId)} ${battleName(r.type)}`}</span>
                 <strong>{recordTally(r)}</strong>
               </li>
             ) : (
               <li key={r.id}>
                 <span>{formatAt(r.at)}</span>
-                <span>{r.grade}ねん</span>
+                <span>{worldName(r.grade)}</span>
                 <span>{typeName(r.type)}</span>
                 <strong>{r.score}/{r.max}てん</strong>
               </li>

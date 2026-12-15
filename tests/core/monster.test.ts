@@ -10,6 +10,9 @@ import {
   FAINT_MIN,
   HITS_MAX,
   HITS_MIN,
+  HEAL_UNITS,
+  healSize,
+  HIT_UNITS,
   hitSize,
   shownHp,
   shownStats,
@@ -76,10 +79,11 @@ describe('attack and HP', () => {
     expect(at(6, 1)).toEqual({ hits: 9, toFaint: 5 })
     expect(at(11, 1)).toEqual({ hits: 7, toFaint: 6 })
     expect(at(40, 1)).toEqual({ hits: HITS_MIN, toFaint: FAINT_MAX })
-    expect(at(1, 8)).toEqual({ hits: 14, toFaint: 4 })
-    expect(at(1, 30)).toEqual({ hits: HITS_MAX, toFaint: 2 })
+    expect(at(1, 6)).toEqual({ hits: 13, toFaint: 4 })
+    expect(at(1, 8)).toEqual({ hits: HITS_MAX, toFaint: 4 })
+    expect(at(1, 30)).toEqual({ hits: HITS_MAX, toFaint: FAINT_MIN })
     expect(at(1, 68)).toEqual({ hits: HITS_MAX, toFaint: FAINT_MIN })
-    expect([HITS_MIN, HITS_MAX, FAINT_MIN, FAINT_MAX]).toEqual([7, 15, 1, 7])
+    expect([HITS_MIN, HITS_MAX, FAINT_MIN, FAINT_MAX]).toEqual([7, 13, 3, 7])
   })
 
   it('bosses with higher stats need more correct answers', () => {
@@ -98,6 +102,16 @@ describe('attack and HP', () => {
     expect(hitSize(100, 4)).toBe(25)
     expect(hitSize(100, 3)).toBe(33)
     expect(hitSize(100, 0)).toBe(0)
+    // 半分の こうげきぶんも 見せられる
+    expect(shownHp(100, 0.5, 4)).toBe(88)
+  })
+
+  it('a heal is half an enemy hit (two heals undo one miss)', () => {
+    expect([HIT_UNITS, HEAL_UNITS]).toEqual([2, 1])
+    expect(healSize(100, 4)).toBe(13)
+    expect(healSize(105, 5)).toBe(11)
+    expect(healSize(10, 7)).toBe(1)
+    expect(healSize(100, 0)).toBe(0)
   })
 })
 

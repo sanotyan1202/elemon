@@ -7,7 +7,7 @@ import { judgeWriting } from '../core/handwriting/order'
 import { shuffle } from '../core/random'
 import { answerReading } from '../core/reading'
 import { levelOfExp } from '../core/growth'
-import { battleNumbers, hitSize, shownStats, statsAt, type Species } from '../core/monster'
+import { battleNumbers, healSize, shownStats, statsAt, type Species } from '../core/monster'
 import { toDisplayParts } from '../core/sentence'
 import { enemyLevelOf } from '../core/stages'
 import type { KanjiStrokes, Point, StrokeSet } from '../core/strokes'
@@ -158,8 +158,8 @@ function TestRun({
   const { hits, toFaint } = battleNumbers(playerStats, enemyStats)
   const playerMaxHp = shownStats(playerStats).hp
   const enemyMaxHp = shownStats(enemyStats).hp
-  // なぞり練習の 回復は 敵の こうげき 1回ぶん（耐えられる ミスが 1回 もどる）
-  const healHp = hitSize(playerMaxHp, toFaint)
+  // なぞり練習の 回復は 敵の こうげき 半分（2回で ミス 1回ぶん）
+  const healHp = healSize(playerMaxHp, toFaint)
   const { state, answer, next, nextFrom, practiced, saveFailed, tally, report } = useTestRunner(grade, type, questions, mode, {
     companionId: companion.creature.id,
     enemyId: enemy.creature?.id ?? null,
