@@ -1,0 +1,16 @@
+/* まるい 日本語フォント（M PLUS Rounded 1c）。アプリが 出しうる 文字だけの サブセット（npm run font-subset） */
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/mplus-rounded-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url('/fonts/mplus-rounded-800.woff2') format('woff2');
+}
