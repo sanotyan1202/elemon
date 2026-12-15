@@ -256,7 +256,7 @@
   {"id":"1-早-3","char":"早","targetReading":"はや","okurigana":"い","segments":[{"t":"早","r":"はや","target":true},{"t":"い "},{"t":"時","r":"じ"},{"t":"かん"}]},
   {"id":"1-早-4","char":"早","targetReading":"はや","okurigana":"まる","segments":[{"t":"出","r":"しゅっ"},{"t":"発","r":"ぱつ"},{"t":"の "},{"t":"時","r":"じ"},{"t":"こくが "},{"t":"早","r":"はや","target":true},{"t":"まる"}]},
   {"id":"1-早-5","char":"早","targetReading":"はや","okurigana":"める","segments":[{"t":"出","r":"しゅっ"},{"t":"発","r":"ぱつ"},{"t":"を "},{"t":"早","r":"はや","target":true},{"t":"める"}]},
-  {"id":"1-早-6","char":"早","targetReading":"はや","okurigana":"める","segments":[{"t":"帰","r":"かえ"},{"t":"るのを "},{"t":"早","r":"はや","target":true},{"t":"める"}]},
+  {"id":"1-早-6","char":"早","targetReading":"はや","okurigana":"める","segments":[{"t":"出","r":"で"},{"t":"かけるのを "},{"t":"早","r":"はや","target":true},{"t":"める"}]},
   {"id":"1-草-1","char":"草","targetReading":"そう","segments":[{"t":"草","r":"そう","target":true},{"t":"原","r":"げん"},{"t":"を はしる"}]},
   {"id":"1-草-2","char":"草","targetReading":"そう","segments":[{"t":"雑","r":"ざっ"},{"t":"草","r":"そう","target":true},{"t":"を ぬく"}]},
   {"id":"1-草-3","char":"草","targetReading":"くさ","segments":[{"t":"草","r":"くさ","target":true},{"t":"を かる"}]},
