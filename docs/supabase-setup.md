@@ -56,6 +56,9 @@ Authentication → URL Configuration:
   - `https://sanotyan1202.github.io/elemon/**`
   - `http://localhost:5173/**`
 
+**注意:** `http://localhost:5173/**` は、だれかの PC で動く偽のアプリにもログインの戻り先を許すことになります。
+開発・確かめが終わったら Redirect URLs から localhost を消すか、開発には別の Supabase プロジェクト（と別の `.env.local`）を使います。
+
 アプリは `redirectTo` に「いま開いているアドレス（origin + pathname）」を渡します。ここに無いアドレスへは戻れず、Site URL に戻されます。
 ログインから戻ると、アドレスは `…/elemon/?code=…` になります（PKCE）。アプリは supabase-js に `?code=` を交換させ、
 `?code=…` を消してから（`#/…` は残す）画面を出します。
@@ -68,7 +71,9 @@ Authentication → URL Configuration:
    ただし、すでにある表に後から足した制約（check など）は `create table if not exists` では足されません。
    制約を変えたときは、該当する `alter table … add constraint …` を別に実行するか、表を作り直します。
 4. schema.sql を更新したら、もう一度 Run する（関数・トリガー・ポリシーが新しくなる）。
-   2026-12-16 の Task 3 で `merge_profiles`（companion・sound の「どちらも日時なし」はサーバー側を残す）を変えたので、前に実行していれば再実行が要ります。
+   2026-12-16 に `merge_profiles`（companion・sound の「どちらも日時なし」はサーバー側を残す）を変え、
+   大きさの制約（`question_stats_char_len`・`test_records_kind_len`・`test_records_stage_id_len`・`test_records_items_size`。
+   drop → add なので、すでにある表にも入る）を足したので、前に実行していれば再実行が要ります。
 
 作られるもの: `profiles`・`creatures`・`stage_progress`・`question_stats`・`test_records`（全部 user_id 付き・RLS で自分の行だけ）、
 値を減らさないための合わせ方のトリガー（`merge_*`）、`updated_at` のトリガー、アカウント削除の関数 `delete_my_account()`。
@@ -83,6 +88,7 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_xxxxxxxxxxxxxxxx
 ```
 
 - どちらの値もビルドに埋め込まれ、公開されます（公開してよい値）。守りは RLS が受け持ちます。
+- **`VITE_` で始まる変数はすべて公開されます。** service_role キー・`sb_secret_…`・Google のクライアント シークレットなどを `VITE_` の変数に入れてはいけません。
 - 無いままビルドすると、アプリは「せってい が たりないよ」の画面だけを出します。
 - `npm run dev` → http://localhost:5173/ で「Googleで ログイン」を試せます。`npm run deploy` も同じ値でビルドします。
 

@@ -165,6 +165,14 @@ describe('mergeRow', () => {
     expect(mergeRow('profiles', { ...local, companion_at: 5 }, { ...remote, companion_at: 5 }).companion).toBe('a')
   })
 
+  it('rows the app sends stay inside the schema size checks', () => {
+    // schema.sql: items は 65536 バイト未満、char は16文字まで、stage_id は64文字まで
+    const items = Array.from({ length: 200 }, (_, i) => ({ questionId: `g6-${String(i).padStart(4, '0')}-write`, char: '讃', correct: i % 2 === 0 }))
+    const row = testToRow({ uid: crypto.randomUUID(), at: 1, grade: 6, type: 'write', score: 100, max: 200, items, stageId: 'g6-99', kind: 'stage' })
+    expect(new TextEncoder().encode(JSON.stringify(row.items)).length).toBeLessThan(65536)
+    expect(row.stage_id!.length).toBeLessThanOrEqual(64)
+  })
+
   it('a missing side yields the other (normalized)', () => {
     const c: CreatureRow = { id: 'x', exp: 1, count: 1, first_caught_at: 1 }
     expect(mergeRow('creatures', undefined, { ...c, user_id: 'u' } as CreatureRow)).toEqual(c)

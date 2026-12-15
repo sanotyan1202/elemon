@@ -84,6 +84,17 @@ create table if not exists public.test_records (
   primary key (user_id, id)
 );
 
+-- 大きすぎる値を入れられないように（アプリが送るのは char 1文字・stage_id 10文字ほど・items 数 KB まで）。
+-- あとから足した制約なので、表がすでにあっても入るよう drop → add にする（何度実行してもよい）
+alter table public.question_stats drop constraint if exists question_stats_char_len;
+alter table public.question_stats add constraint question_stats_char_len check (char_length("char") <= 16);
+alter table public.test_records drop constraint if exists test_records_kind_len;
+alter table public.test_records add constraint test_records_kind_len check (kind is null or char_length(kind) <= 16);
+alter table public.test_records drop constraint if exists test_records_stage_id_len;
+alter table public.test_records add constraint test_records_stage_id_len check (stage_id is null or char_length(stage_id) <= 64);
+alter table public.test_records drop constraint if exists test_records_items_size;
+alter table public.test_records add constraint test_records_items_size check (octet_length(items::text) < 65536);
+
 -- ---------- 権限（anon は何もできない。authenticated も RLS で自分の行だけ） ----------
 
 revoke all on public.profiles from anon;

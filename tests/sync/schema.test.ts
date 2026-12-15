@@ -83,6 +83,18 @@ describe('supabase/schema.sql', () => {
     expect(tableBody('creatures')).toContain('check (exp >= 0 and count >= 0)')
   })
 
+  it('limits sizes even on tables created before (drop then add constraint)', () => {
+    for (const [t, c, check] of [
+      ['question_stats', 'question_stats_char_len', 'check (char_length("char") <= 16)'],
+      ['test_records', 'test_records_kind_len', 'check (kind is null or char_length(kind) <= 16)'],
+      ['test_records', 'test_records_stage_id_len', 'check (stage_id is null or char_length(stage_id) <= 64)'],
+      ['test_records', 'test_records_items_size', 'check (octet_length(items::text) < 65536)'],
+    ]) {
+      expect(sql).toContain(`alter table public.${t} drop constraint if exists ${c};`)
+      expect(sql).toContain(`alter table public.${t} add constraint ${c} ${check};`)
+    }
+  })
+
   it('every policy is an owner-only policy (no other policies exist)', () => {
     expect(policies.length).toBe(TABLES.length * 4)
     expect(flat).not.toMatch(/using \(true\)|with check \(true\)/)
