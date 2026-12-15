@@ -63,12 +63,15 @@ function SoundBridge() {
       if (e.target instanceof Element && e.target.closest('.btn')) sound.playSe('tap')
     }
     const visibility = () => sound.setPaused(document.visibilityState === 'hidden')
-    document.addEventListener('pointerdown', unlock, { once: true })
-    document.addEventListener('click', unlock, { once: true })
+    // unlock() は軽くて何度呼んでもよい。iOS で中断されたあとも、次のタップで resume する
+    document.addEventListener('pointerdown', unlock)
+    document.addEventListener('touchend', unlock)
+    document.addEventListener('click', unlock)
     document.addEventListener('click', tap)
     document.addEventListener('visibilitychange', visibility)
     return () => {
       document.removeEventListener('pointerdown', unlock)
+      document.removeEventListener('touchend', unlock)
       document.removeEventListener('click', unlock)
       document.removeEventListener('click', tap)
       document.removeEventListener('visibilitychange', visibility)

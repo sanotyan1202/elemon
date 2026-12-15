@@ -162,6 +162,16 @@ export function createSoundEngine(ctxFactory: () => AudioContext | null = defaul
     if (seBus) seBus.gain.value = settings.seVolume * SE_SCALE
   }
 
+  /** 中断（iOS のバックグラウンド・電話など）から戻すため、running でなければ resume する */
+  function resumeIfNeeded() {
+    if (!ctx || ctx.state === 'running') return
+    try {
+      void ctx.resume?.()?.catch?.(() => {})
+    } catch {
+      // resume できなくても次のタップでまた試す
+    }
+  }
+
   return {
     unlock() {
       try {
@@ -174,7 +184,7 @@ export function createSoundEngine(ctxFactory: () => AudioContext | null = defaul
           seBus.connect(ctx.destination)
           applyVolume()
         }
-        if (ctx.state !== 'running') void ctx.resume?.()?.catch?.(() => {})
+        resumeIfNeeded()
         unlocked = true
         sync()
       } catch (e) {
@@ -209,6 +219,7 @@ export function createSoundEngine(ctxFactory: () => AudioContext | null = defaul
     },
     setPaused(p) {
       paused = p
+      if (!p) resumeIfNeeded()
       sync()
     },
   }

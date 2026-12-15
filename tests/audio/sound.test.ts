@@ -78,6 +78,22 @@ test('starts the requested BGM only after unlock', () => {
   expect(ctx.resume).toHaveBeenCalled()
 })
 
+test('resumes a suspended context on a later unlock and when the page is shown again', () => {
+  const { ctx } = makeFakeCtx()
+  const engine = createSoundEngine(() => ctx as unknown as AudioContext)
+  engine.unlock()
+  expect(ctx.resume).toHaveBeenCalledTimes(1)
+  engine.unlock()
+  expect(ctx.resume).toHaveBeenCalledTimes(1)
+  ctx.state = 'interrupted'
+  engine.unlock()
+  expect(ctx.resume).toHaveBeenCalledTimes(2)
+  ctx.state = 'suspended'
+  engine.setPaused(true)
+  engine.setPaused(false)
+  expect(ctx.resume).toHaveBeenCalledTimes(3)
+})
+
 test('keeps scheduling ahead while the BGM loops, and stops promptly', () => {
   const { ctx, oscillators } = makeFakeCtx()
   const engine = createSoundEngine(() => ctx as unknown as AudioContext)
