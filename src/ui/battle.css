@@ -199,3 +199,156 @@
     100% { filter: none; }
   }
 }
+
+/* 結果画面: 戦いの結末 */
+.ending {
+  position: relative;
+  height: 130px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 8px 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(#1b2a5e, #2c3f86 68%, #2f5a45 68%);
+  color: #fff;
+}
+
+.ending__player,
+.ending__enemy {
+  height: 84px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.ending__player .monster-image,
+.ending__enemy .monster-image {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.ending__text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  margin: 0;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: bold;
+  text-shadow: 0 2px 6px #000;
+}
+
+.ending--win .ending__enemy {
+  animation: ending-defeat 1.2s ease-out 0.3s forwards;
+}
+
+.ending--flee .ending__enemy {
+  animation: ending-flee 1s ease-in 0.3s forwards;
+}
+
+.levelup {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #b45309;
+  animation: result-pop 0.6s ease-out both;
+}
+
+.evolve {
+  text-align: center;
+  margin: 8px 0;
+}
+
+.evolve__art {
+  position: relative;
+  height: 110px;
+  background: #1b2a5e;
+  border-radius: 12px;
+}
+
+.evolve__old,
+.evolve__new {
+  position: absolute;
+  inset: 6px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.evolve__old .monster-image,
+.evolve__new .monster-image {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+.evolve__old {
+  animation: evolve-out 1.6s ease-in forwards;
+}
+
+.evolve__new {
+  opacity: 0;
+  animation: evolve-in 1.2s ease-out 1.5s forwards;
+}
+
+.evolve__text {
+  margin: 6px 0 0;
+  font-size: 1.2rem;
+  font-weight: bold;
+  animation: result-pop 0.6s ease-out 1.8s both;
+}
+
+@keyframes ending-defeat {
+  0% { opacity: 1; filter: brightness(1); }
+  20% { opacity: 1; filter: brightness(4) saturate(0); }
+  40% { opacity: 1; filter: brightness(1.5); }
+  60% { opacity: 1; filter: brightness(4) saturate(0); }
+  100% { opacity: 0; filter: brightness(6) saturate(0); }
+}
+
+@keyframes ending-flee {
+  0% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(220px); opacity: 0; }
+}
+
+@keyframes evolve-out {
+  0% { filter: brightness(1); opacity: 1; }
+  80% { filter: brightness(6) saturate(0) drop-shadow(0 0 12px #fde047); opacity: 1; }
+  100% { filter: brightness(8) saturate(0); opacity: 0; }
+}
+
+@keyframes evolve-in {
+  0% { filter: brightness(8) saturate(0); opacity: 0; }
+  60% { filter: brightness(3) saturate(0.4); opacity: 1; }
+  100% { filter: none; opacity: 1; }
+}
+
+@keyframes result-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ending--win .ending__enemy,
+  .ending--flee .ending__enemy,
+  .levelup,
+  .evolve__text {
+    animation: none;
+  }
+  .ending--win .ending__enemy,
+  .ending--flee .ending__enemy {
+    opacity: 0.3;
+  }
+  .evolve__old {
+    animation: none;
+    opacity: 0;
+  }
+  .evolve__new {
+    animation: none;
+    opacity: 1;
+  }
+}

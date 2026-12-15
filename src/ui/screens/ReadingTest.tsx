@@ -47,10 +47,10 @@ function Loader({ grade }: { grade: Grade }) {
 
 function Session({ grade, questions }: { grade: Grade; questions: SessionQuestion[] }) {
   const { gradeMap } = useApp()
-  const { state, answer, next, saveFailed } = useTestRunner(grade, 'read', questions)
+  const { state, answer, next, saveFailed, growth } = useTestRunner(grade, 'read', questions)
   const enemy = useTestEnemy(grade)
 
-  if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} />
+  if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} enemy={enemy} growth={growth} />
 
   const q = state.questions[state.index]
   const correctReading = answerReading(q.example)

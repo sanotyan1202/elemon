@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { QUESTIONS_PER_TEST } from '../core/config'
+import { learnedChars } from '../core/monster'
 import { scoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
 import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
 import { pickQuestions } from '../core/weakness'
@@ -13,7 +14,11 @@ export interface TestRunner {
   next(): void
   /** テスト記録の保存に失敗したら true */
   saveFailed: boolean
+  /** 覚えた数の最大値の変化。まだ（または失敗）なら null */
+  growth: Growth | null
 }
+
+export type Growth = { before: number; after: number }
 
 export function useTestRunner(grade: Grade, type: QuestionType, questions: SessionQuestion[]): TestRunner {
   const { store } = useApp()
@@ -21,6 +26,8 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
   const [saveFailed, setSaveFailed] = useState(false)
   const answeredIndex = useRef(-1)
   const saved = useRef(false)
+  const pending = useRef<Promise<unknown>[]>([])
+  const [growth, setGrowth] = useState<Growth | null>(null)
 
   useEffect(() => {
     if (state.phase !== 'finished' || saved.current) return
@@ -39,21 +46,29 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
         console.warn('failed to save test record', e)
         setSaveFailed(true)
       })
+    // すべての答えの書き込みを待ってから、覚えた数の最大値を上げる
+    ;(async () => {
+      await Promise.allSettled(pending.current)
+      const learned = learnedChars(await store.allStats())
+      setGrowth(await store.raiseMaxLearned(learned.size))
+    })().catch((e) => console.warn('failed to update monster growth', e))
   }, [state, store, grade, type])
 
   const answer = (given: string, correct: boolean) => {
     if (state.phase !== 'asking' || answeredIndex.current === state.index) return
     answeredIndex.current = state.index
     const q = state.questions[state.index]
-    store
-      .recordAnswer(q.questionId, q.example.char, type, correct, Date.now())
-      .catch((e) => console.warn('failed to record answer', e))
+    pending.current.push(
+      store
+        .recordAnswer(q.questionId, q.example.char, type, correct, Date.now())
+        .catch((e) => console.warn('failed to record answer', e)),
+    )
     dispatch({ type: 'answer', given, correct })
   }
 
   const next = () => dispatch({ type: 'next' })
 
-  return { state, answer, next, saveFailed }
+  return { state, answer, next, saveFailed, growth }
 }
 
 /**

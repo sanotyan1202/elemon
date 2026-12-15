@@ -54,11 +54,11 @@ function Loader({ grade, strokes }: { grade: Grade; strokes: StrokeSet }) {
 
 function Session({ grade, questions, strokes }: { grade: Grade; questions: SessionQuestion[]; strokes: StrokeSet }) {
   const { gradeMap } = useApp()
-  const { state, answer, next, saveFailed } = useTestRunner(grade, 'write', questions)
+  const { state, answer, next, saveFailed, growth } = useTestRunner(grade, 'write', questions)
   const enemy = useTestEnemy(grade)
   const [attempt, setAttempt] = useState<{ index: number; drawn: Point[][]; result: JudgeResult } | null>(null)
 
-  if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} />
+  if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} enemy={enemy} growth={growth} />
 
   const q = state.questions[state.index]
   const model = strokes[q.example.char]
