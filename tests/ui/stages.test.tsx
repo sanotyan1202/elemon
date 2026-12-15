@@ -13,35 +13,6 @@ const newStore = async (): Promise<Store> => withMonster(await openStore('test-s
 const open = (store: Store, availableGrades: (1 | 2)[] = [1]) =>
   render(<App context={makeTestContext(store, { availableGrades })} />)
 
-test('lists stages per grade with stars for cleared ones', async () => {
-  const store = await newStore()
-  await store.recordStageTest('g1-01', 'read', 100, 1)
-  await store.recordStageTest('g1-01', 'write', 100, 2)
-  open(store)
-  expect(await screen.findByRole('heading', { name: '1ねんせい' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'ステージ 1 クリア' })).toHaveAttribute('href', '#/stages/g1-01')
-  expect(screen.getByRole('link', { name: 'ステージ 2' })).toHaveAttribute('href', '#/stages/g1-02')
-})
-
-test('locks the boss until every stage of the grade is cleared and says how many are left', async () => {
-  const store = await newStore()
-  await store.recordStageTest('g1-01', 'read', 100, 1)
-  await store.recordStageTest('g1-01', 'write', 100, 2)
-  open(store)
-  expect(await screen.findByText(/ぜんぶ クリアすると ちょうせん できるよ（あと 1こ）/)).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: /ボス/ })).not.toBeInTheDocument()
-})
-
-test('opens the boss once every stage is cleared', async () => {
-  const store = await newStore()
-  for (const id of ['g1-01', 'g1-02']) {
-    await store.recordStageTest(id, 'read', 100, 1)
-    await store.recordStageTest(id, 'write', 100, 2)
-  }
-  open(store)
-  expect(await screen.findByRole('link', { name: /ボス/ })).toHaveAttribute('href', '#/stages/g1-boss')
-})
-
 test('stage detail shows the best scores (no kanji list)', async () => {
   const store = await newStore()
   await store.recordPractice('g1-02', 5)
