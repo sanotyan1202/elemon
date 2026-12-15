@@ -60,7 +60,7 @@ test('shows the companion picker with the last companion selected and starts wit
   expect(img).toHaveClass('flip')
 
   await user.click(screen.getByRole('button', { name: 'これで いく！' }))
-  expect(await screen.findByText('1 / 5 もんめ')).toBeInTheDocument()
+  expect(await screen.findByText('1 もんめ')).toBeInTheDocument()
   expect(playerName()).toBe('enemy1')
   expect(document.querySelector('.battle__side--player .battle__level')?.textContent).toBe('Lv.10')
   const playerImg = document.querySelector('.battle__side--player img')!
@@ -89,7 +89,7 @@ test('only the starter is offered before catching anything', async () => {
   const playerImg = within(tiles()[0]).getByRole('img')
   expect(playerImg).not.toHaveClass('flip')
   await user.click(screen.getByRole('button', { name: 'これで いく！' }))
-  expect(await screen.findByText('1 / 5 もんめ')).toBeInTheDocument()
+  expect(await screen.findByText('1 もんめ')).toBeInTheDocument()
   expect(playerName()).toBe('seiryu')
 })
 

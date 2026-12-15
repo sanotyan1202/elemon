@@ -16,6 +16,9 @@ import '../battle.css'
 
 export type { TestReport }
 
+/** 「せいかい ○もん / ○もん」（きろくも 同じ） */
+export const tallyText = (correct: number, total: number) => `せいかい ${correct}もん / ${total}もん`
+
 /** たおした音のあと、ステージクリア → レベルアップ → 進化 → なかまに なる場面 の順（ms） */
 const CLEAR_SE_AT = 800
 /** バーが のびはじめるまで（ステージクリアの音が 先に鳴る） */
@@ -28,7 +31,8 @@ const friendDelay = (clearedNow: boolean, leveledUp: boolean, evolved: boolean) 
 
 interface Props {
   state: SessionState
-  score: { score: number; max: number }
+  /** せいかいの数 / 問題の数（「せいかい ○もん / ○もん」） */
+  tally: { correct: number; total: number }
   saveFailed?: boolean
   /** 連れていった子（テストを始めたときの経験値） */
   companion: Companion
@@ -49,7 +53,7 @@ interface Props {
   rare?: boolean
 }
 
-export default function TestResult({ state, score: { score, max }, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false, background = null, rare = false }: Props) {
+export default function TestResult({ state, tally, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false, background = null, rare = false }: Props) {
   const { sound } = useApp()
   // こちらが たおれたら（やられた…）クリアにも なかまにも ならない
   const outcome = state.knockedOut ? 'ko' : battleOutcome(state.answers.filter((a) => a.correct).length, hits)
@@ -140,7 +144,7 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
           onDone={() => setBarDone(true)}
         />
       )}
-      <p className="score score--compact">{score}てん / {max}てん</p>
+      <p className="score score--compact">{tallyText(tally.correct, tally.total)}</p>
       {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
       {/* 進化や捕まえる演出が高いので、ボタンは その前に置く（360x640 でスクロールなしに見える） */}
       <nav className="menu result-actions">
@@ -152,7 +156,7 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
           <p className="stage-clear__title">{report?.kind === 'boss' ? 'ボス クリア！' : 'ステージクリア！'}</p>
         </div>
       )}
-      {report?.missing && <p className="stage-hint">{`つぎは ${battleName(report.missing)}で 100てんを とろう`}</p>}
+      {report?.missing && <p className="stage-hint">{`つぎは ${battleName(report.missing)}で てきを たおそう`}</p>}
       {growth && evolved && barDone && (
         <div className="evolve" role="status">
           <div className="evolve__art">
@@ -167,8 +171,9 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
         </div>
       )}
       <ol className="result-list">
-        {state.answers.map((a) => (
-          <li key={a.questionId} className={a.correct ? 'ok' : 'ng'}>
+        {/* 同じ字が 2回 出ることが あるので key は 順番 */}
+        {state.answers.map((a, i) => (
+          <li key={i} className={a.correct ? 'ok' : 'ng'}>
             <span className="mark">{a.correct ? '〇' : '✕'}</span> {a.char}
           </li>
         ))}

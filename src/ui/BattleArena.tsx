@@ -1,5 +1,5 @@
 import type { ArtEntry } from '../core/art'
-import { enemyHp } from '../core/monster'
+import { enemyHp, shownHp } from '../core/monster'
 import { MonsterImage } from './MonsterImage'
 import './battle.css'
 
@@ -15,8 +15,14 @@ interface Props {
   playerMaxHp: number
   /** まちがえて うけた ダメージ（hurt のときに 数字で 出す） */
   damage?: number
+  /** 回復した 回数。ふえるたびに 回復の 演出（0 なら 出さない） */
+  healSeq?: number
+  /** 回復した HP（演出で 数字で 出す） */
+  heal?: number
   enemy: ArtEntry
   enemyLevel: number
+  /** 敵の たいりょく（見せる さいだいHP）。あれば HP の 数字を 出す */
+  enemyMaxHp?: number
   /** これまでの正解数 */
   correct: number
   /** 敵をたおすのに要る正解数（ステージのテスト・ボスは問題数） */
@@ -41,8 +47,11 @@ export function BattleArena({
   playerHp,
   playerMaxHp,
   damage = 0,
+  healSeq = 0,
+  heal = 0,
   enemy,
   enemyLevel,
+  enemyMaxHp,
   correct,
   hits,
   event,
@@ -103,6 +112,16 @@ export function BattleArena({
         <div key={`p-${seqKey}`} className={playerClass}>
           <MonsterImage art={player} facing={playerFacing} />
         </div>
+        {/* 回復: みどりの ひかりと ＋の数字（回復の たびに key が かわり、はじめから） */}
+        {healSeq > 0 && (
+          <span key={`h-${healSeq}`} className="battle__heal" aria-hidden="true">
+            <span className="battle__heal-glow" aria-hidden="true" />
+            {SPARKLES.slice(0, 4).map((i) => (
+              <i key={i} aria-hidden="true" style={{ left: `${18 + i * 20}%`, animationDelay: `${i * 0.12}s` }} />
+            ))}
+            {heal > 0 && <b className="battle__heal-num" aria-hidden="true">{`+${heal}`}</b>}
+          </span>
+        )}
       </div>
       <div className="battle__side battle__side--enemy">
         <div className="battle__label battle__label--enemy">
@@ -110,16 +129,21 @@ export function BattleArena({
             <span className="battle__name">{enemy.name}</span>
             <span className="battle__level">Lv.{enemyLevel}</span>
           </span>
-          <div
-            className="battle__hp"
-            role="meter"
-            aria-label="てきの たいりょく"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(hp * 100)}
-          >
-            <i style={{ width: `${hp * 100}%` }} />
-          </div>
+          <span className="battle__hprow">
+            {enemyMaxHp !== undefined && (
+              <span className="battle__hpnum">{`${shownHp(enemyMaxHp, correct, hits)}/${enemyMaxHp}`}</span>
+            )}
+            <span
+              className="battle__hp"
+              role="meter"
+              aria-label="てきの たいりょく"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(hp * 100)}
+            >
+              <i style={{ width: `${hp * 100}%` }} />
+            </span>
+          </span>
         </div>
         <div key={`e-${seqKey}`} className={enemyClass}>
           {rare && <span className="battle__rare-glow" aria-hidden="true" />}

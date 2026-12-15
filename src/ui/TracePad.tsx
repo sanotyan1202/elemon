@@ -18,6 +18,8 @@ export interface TracePadProps {
   onDone(r: TraceReport): void
   /** 線が手本に重なるアニメーションの長さ（ミリ秒）。0 ですぐ重ねる */
   snapMs?: number
+  /** バトルの中（ひくい画面では ちぢめる） */
+  compact?: boolean
 }
 
 const MIN_STEP = 0.004
@@ -46,7 +48,7 @@ interface Anim {
   pts: Point[]
 }
 
-export function TracePad({ model, onDone, snapMs = 200 }: TracePadProps): React.JSX.Element {
+export function TracePad({ model, onDone, snapMs = 200, compact = false }: TracePadProps): React.JSX.Element {
   const { sound } = useApp()
   const total = model.pts.length
   const [done, setDone] = useState<number[]>([])
@@ -192,7 +194,7 @@ export function TracePad({ model, onDone, snapMs = 200 }: TracePadProps): React.
   const arrow = next !== undefined ? arrowAt(model.pts[next]) : null
 
   return (
-    <div className="hw-pad tp">
+    <div className={compact ? 'hw-pad hw-pad--compact tp' : 'hw-pad tp'}>
       <svg
         className="hw-pad__area tp__area"
         viewBox="0 0 1 1"

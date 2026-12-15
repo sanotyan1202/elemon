@@ -47,14 +47,27 @@ export interface MonsterProfile {
   exp: number
 }
 
+/**
+ * ステージの よみ・かきバトルの 記録（bestRead / bestWrite）。バトル v4 から「敵を たおした」は 100 で 残す
+ * （たおせなかったら 0。max なので 下がらない）。前の 100点満点の 記録の 100 も「たおした」と 同じに あつかう。
+ * これで 表の形（Dexie・サーバー）は かえずに すむ。
+ */
+export const DEFEATED_SCORE = 100
+
 export interface StageProgress {
   id: string
+  /** 100 = よみバトルで 敵を たおした（前の 100点を ふくむ）。それより 小さいのは 前の 点数 */
   bestRead: number
+  /** 100 = かきバトルで 敵を たおした（前の 100点を ふくむ） */
   bestWrite: number
   bestPractice: number
   bossBest: number
   clearedAt: number | null
 }
+
+/** その種類の バトルで 敵を たおしたことが あるか */
+export const stageDefeated = (p: StageProgress | undefined, type: 'read' | 'write'): boolean =>
+  ((type === 'read' ? p?.bestRead : p?.bestWrite) ?? 0) >= DEFEATED_SCORE
 
 export interface StageOutcome {
   clearedNow: boolean
@@ -173,9 +186,15 @@ export interface Store {
   listTestRecords(): Promise<TestRecord[]>
   getStageProgress(ids: string[]): Promise<Map<string, StageProgress>>
   allStageProgress(): Promise<StageProgress[]>
-  /** 初めてクリアした回だけ clearedNow true（読み・書き両方100）。経験値は足さない */
+  /**
+   * 初めてクリアした回だけ clearedNow true（読み・書き両方で 敵を たおした = 両方 100）。経験値は足さない。
+   * score は 敵を たおしたら DEFEATED_SCORE、たおせなかったら 0
+   */
   recordStageTest(id: string, type: 'read' | 'write', score: number, now: number): Promise<StageOutcome>
-  /** 全問正解の初回だけ clearedNow true。経験値は足さない */
+  /**
+   * ボスを 倒した（correct が total = 倒すのに 要る 正解の数 に とどいた）初回だけ clearedNow true。経験値は足さない。
+   * バトル v4 から total は 問題の数ではなく 要る 正解の数（やられたら correct < total のまま）
+   */
   recordBoss(id: string, correct: number, total: number, now: number): Promise<StageOutcome>
   recordPractice(id: string, successes: number): Promise<void>
 
@@ -446,10 +465,10 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
         id,
         (p) => (type === 'read' ? { ...p, bestRead: Math.max(p.bestRead, score) } : { ...p, bestWrite: Math.max(p.bestWrite, score) }),
         now,
-        (p) => p.bestRead >= 100 && p.bestWrite >= 100,
+        (p) => stageDefeated(p, 'read') && stageDefeated(p, 'write'),
       ),
     recordBoss: (id, correct, total, now) =>
-      recordOutcome(id, (p) => ({ ...p, bossBest: Math.max(p.bossBest, correct) }), now, () => total > 0 && correct === total),
+      recordOutcome(id, (p) => ({ ...p, bossBest: Math.max(p.bossBest, correct) }), now, () => total > 0 && correct >= total),
     async recordPractice(id, successes) {
       await updateStage<void>(id, (cur) => {
         const p = cur ?? emptyProgress(id)

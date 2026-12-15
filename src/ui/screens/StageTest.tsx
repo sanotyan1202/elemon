@@ -9,7 +9,10 @@ import { useApp } from '../AppContext'
 import { Loading, TestLoader, TestSession, type BackLink } from '../TestSession'
 import { clearedSet, useStageProgress } from '../useStages'
 
-/** ステージのテスト（/stages/:id/read・write）。練習をクリアしてから。字ごとに1問、HP は問題数ぶん。 */
+/**
+ * ステージのバトル（/stages/:id/read・write）。練習をクリアしてから。
+ * 字ごとに1問（まぜた順）を 出し、そのあと まちがえた字を もう一度…と 敵を たおすか やられるまで つづく
+ */
 export default function StageTest({ type }: { type: QuestionType }) {
   const { stages } = useApp()
   const id = useParams().id ?? ''
@@ -43,7 +46,6 @@ function StageTestRun({ stage, type }: { stage: Stage; type: QuestionType }) {
           questions={questions}
           strokes={strokes}
           mode={{ kind: 'stage', stageId: stage.id }}
-          hits={questions.length}
           back={back}
           onRetry={() => setAttempt((a) => a + 1)}
         />

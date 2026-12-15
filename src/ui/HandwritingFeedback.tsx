@@ -17,6 +17,8 @@ export interface HandwritingFeedbackProps {
 /** こたえあわせの結果。ペンのパッドの代わりに同じ場所へ出す。 */
 export function HandwritingFeedback({ result, okText, ngText, model, drawn, answer, children }: HandwritingFeedbackProps) {
   const ref = useRef<HTMLDivElement>(null)
+  // 書き順・線の向きの ✕ は 手本に 書き順の 番号を つけて 見せる
+  const orderWrong = result.reason === 'order' || result.reason === 'direction'
   useEffect(() => {
     ref.current?.scrollIntoView?.({ block: 'nearest' })
   }, [])
@@ -26,14 +28,22 @@ export function HandwritingFeedback({ result, okText, ngText, model, drawn, answ
       {result.ok ? <p className="ok">{okText}</p> : <p className="ng">{ngText}</p>}
       {result.reason === 'stroke-count' && <p>かくすうが ちがうよ（てほんは {model.pts.length}かく）</p>}
       {result.reason === 'too-small' && <p>もっと おおきく かこう</p>}
-      {!result.ok && result.badStrokes.length > 0 && <p>あかい せんが ずれているよ</p>}
+      {orderWrong && <p className="order-note">かきじゅんが ちがうよ</p>}
+      {result.reason === 'direction' && <p>あかい せんの むきが ぎゃくだよ</p>}
+      {result.reason === 'shape' && result.badStrokes.length > 0 && <p>あかい せんが ずれているよ</p>}
       {answer && (
         <>
           <p>せいかいは</p>
           <p className="kanji-answer">{answer}</p>
         </>
       )}
-      <KanjiSideBySide model={model} drawn={drawn} badStrokes={result.badStrokes} matches={result.matches} />
+      <KanjiSideBySide
+        model={model}
+        drawn={drawn}
+        badStrokes={result.badStrokes}
+        matches={result.matches}
+        numbered={orderWrong}
+      />
       {children}
     </div>
   )

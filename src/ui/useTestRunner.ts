@@ -7,16 +7,17 @@ import {
   CLEAR_BONUS,
   duplicateBonus,
   EXP_PER_CORRECT,
+  expPerCorrect,
   repeatExp,
   rollCatch,
   rollShiny,
 } from '../core/growth'
 import { battleOutcome } from '../core/monster'
 import type { Rng } from '../core/random'
-import { percentScoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
+import { sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
 import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
 import { pickQuestions, type Candidate, type QuestionStat } from '../core/weakness'
-import type { StageProgress } from '../storage/db'
+import { DEFEATED_SCORE, stageDefeated, type StageProgress } from '../storage/db'
 import { useApp } from './AppContext'
 import { useGradeData } from './useGradeData'
 
@@ -33,7 +34,7 @@ export interface BattleSetup {
   enemyId: string | null
   /** 敵をたおすのに要る正解数 */
   hits: number
-  /** こちらが 耐えられる まちがいの数（hitsToFaint）。この回数 まちがえると やられて おわる */
+  /** こちらが 耐えられる まちがいの数（battleNumbers の toFaint）。この回数 まちがえると やられて おわる */
   toFaint: number
 }
 
@@ -55,7 +56,7 @@ export interface TestReport {
   kind: TestMode['kind']
   /** ステージ・ボスをこのテストで初めてクリアした */
   clearedNow: boolean
-  /** ステージで、まだ100点になっていないテスト（クリア済み・ほかの種類なら null） */
+  /** ステージで、まだ 敵を たおしていない バトル（クリア済み・ほかの種類なら null） */
   missing: QuestionType | null
   /** 連れていった子の経験値（入れられなかったら null） */
   growth: Growth | null
@@ -72,8 +73,10 @@ export interface TestRunner {
   nextFrom(index: number): void
   /** テスト記録の保存に失敗したら true */
   saveFailed: boolean
-  /** 点数（ステージのテスト・ボスは100点満点） */
-  score: { score: number; max: number }
+  /** なぞり練習の けっか（clean なら 回復） */
+  practiced(clean: boolean): void
+  /** せいかいの数 / 問題の数 */
+  tally: { correct: number; total: number }
   /** 経験値・クリア・捕まえた結果。まだなら null */
   report: TestReport | null
 }
@@ -90,7 +93,13 @@ export function useTestRunner(
   const { store, rng, art } = useApp()
   const artRef = useRef(art)
   artRef.current = art
-  const [state, dispatch] = useReducer(sessionReducer, questions, (qs) => startSession(qs, battle.toFaint))
+  // 敵を たおすか やられるまで つづく（ボスも）。ステージの 書きバトルは まちがえたら なぞり練習
+  const [state, dispatch] = useReducer(sessionReducer, questions, (qs) =>
+    startSession(qs, battle.toFaint, {
+      hitsToWin: battle.hits,
+      practiceOnMiss: mode.kind === 'stage' && type === 'write',
+    }),
+  )
   const [saveFailed, setSaveFailed] = useState(false)
   const [report, setReport] = useState<TestReport | null>(null)
   const answeredIndex = useRef(-1)
@@ -101,14 +110,15 @@ export function useTestRunner(
   modeRef.current = mode
   const battleRef = useRef(battle)
   battleRef.current = battle
-  const score = percentScoreOf(state)
+  const tally = tallyOf(state)
 
   useEffect(() => {
     if (state.phase !== 'finished' || saved.current) return
     saved.current = true
     const m = modeRef.current
     const b = battleRef.current
-    const { score, max } = percentScoreOf(state)
+    // きろくの 点数: 正解の数 / 答えた数（表示は 答えの ならびから 数える）
+    const { correct: score, total: max } = tallyOf(state)
     store
       .saveTestRecord({
         at: Date.now(),
@@ -125,35 +135,37 @@ export function useTestRunner(
         setSaveFailed(true)
       })
     const correct = state.answers.filter((a) => a.correct).length
-    const total = state.questions.length
+    const misses = state.answers.length - correct
+    // たおした: やられずに 要る正解数に とどいた（ボスも 同じ）
+    const defeated = !state.knockedOut && battleOutcome(correct, b.hits) === 'win'
     // すべての答えの書き込みを待ってから、ステージ・ボスの記録 → 経験値 → 捕まえる抽選
     ;(async () => {
       await Promise.allSettled(pending.current)
       const progressId = m.kind === 'boss' ? m.bossId : m.stageId
-      // 2回目以降かどうかは、この回を記録する前の記録で決める（クリアした回そのものは満額）
+      // 2回目以降かどうかは、この回を記録する前の記録で決める（はじめて たおした回そのものは満額）
       let before: StageProgress | undefined
       try {
         before = (await store.getStageProgress([progressId])).get(progressId)
       } catch (e) {
         console.warn('failed to read the stage progress', e)
       }
-      const repeat =
-        m.kind === 'boss' ? before?.clearedAt != null : ((type === 'read' ? before?.bestRead : before?.bestWrite) ?? 0) >= 100
+      const repeat = m.kind === 'boss' ? before?.clearedAt != null : stageDefeated(before, type)
 
       let clearedNow = false
       try {
         const outcome =
           m.kind === 'boss'
-            ? await store.recordBoss(m.bossId, correct, total, Date.now())
-            : await store.recordStageTest(m.stageId, type, score, Date.now())
+            ? await store.recordBoss(m.bossId, correct, b.hits, Date.now())
+            : await store.recordStageTest(m.stageId, type, defeated ? DEFEATED_SCORE : 0, Date.now())
         clearedNow = outcome.clearedNow
       } catch (e) {
         console.warn('failed to record the stage test', e)
       }
 
-      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 10%
+      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 10%。書きバトルは 1.2 倍
       const bonus = !clearedNow ? 0 : m.kind === 'boss' ? bossBonus(grade) : CLEAR_BONUS[grade]
-      const base = correct * EXP_PER_CORRECT[grade] + bonus
+      const perCorrect = m.kind === 'boss' ? EXP_PER_CORRECT[grade] : expPerCorrect(grade, type)
+      const base = correct * perCorrect + bonus
       const amount = repeat && base > 0 ? repeatExp(base) : base
       let growth: Growth | null = null
       try {
@@ -164,8 +176,8 @@ export function useTestRunner(
 
       // 倒したときだけ抽選する（やられたときは しない）
       let caught: CatchReport | null = null
-      if (b.enemyId && !state.knockedOut && battleOutcome(correct, b.hits) === 'win') {
-        if (!rollCatch(catchChance(m.kind, { defeated: correct >= total, misses: total - correct }), rng)) {
+      if (b.enemyId && defeated) {
+        if (!rollCatch(catchChance(m.kind, { defeated, misses }), rng)) {
           caught = { success: false, first: false, count: 0, bonus: 0, variant: null }
         } else {
           // ボスは さらに 色ちがいの抽選。当たったら色ちがいの子を捕まえる（戦いの間はふつうの色）
@@ -192,8 +204,7 @@ export function useTestRunner(
       try {
         const p = (await store.getStageProgress([m.stageId])).get(m.stageId)
         const other: QuestionType = type === 'read' ? 'write' : 'read'
-        const otherBest = (other === 'read' ? p?.bestRead : p?.bestWrite) ?? 0
-        const missing = p?.clearedAt != null ? null : score < 100 ? type : otherBest < 100 ? other : null
+        const missing = p?.clearedAt != null ? null : !defeated ? type : !stageDefeated(p, other) ? other : null
         setReport((cur) => (cur ? { ...cur, missing } : cur))
       } catch (e) {
         console.warn('failed to read the stage progress', e)
@@ -216,7 +227,14 @@ export function useTestRunner(
   const next = () => dispatch({ type: 'next' })
   const nextFrom = (index: number) => dispatch({ type: 'next', index })
 
-  return { state, answer, next, nextFrom, saveFailed, score, report }
+  const practiced = (clean: boolean) => dispatch({ type: 'practiced', clean })
+
+  return { state, answer, next, nextFrom, practiced, saveFailed, tally, report }
+}
+
+/** 結果の「せいかい ○もん / ○もん」: 正解の数 / 答えた数（敵を たおすまで つづくので） */
+export function tallyOf(s: SessionState): { correct: number; total: number } {
+  return { correct: s.answers.filter((a) => a.correct).length, total: s.answers.length }
 }
 
 /** 候補から出題を選ぶ関数。既定は苦手度の重みつきで QUESTIONS_PER_TEST 問 */

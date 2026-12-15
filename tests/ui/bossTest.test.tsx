@@ -113,7 +113,7 @@ const drawStroke = (pts: readonly (readonly [number, number])[]) => {
 }
 
 /** 今の問題に答える。読みなら 'read'、書きなら 'write' を返す */
-async function answer(user: ReturnType<typeof userEvent.setup>, correct: boolean): Promise<'read' | 'write'> {
+async function answer(user: ReturnType<typeof userEvent.setup>, correct: boolean, next = true): Promise<'read' | 'write'> {
   const char = targetChar()
   if (document.querySelector('.choices')) {
     const reading = grade1Fixture.examples.find((e) => e.char === char)!.targetReading
@@ -121,77 +121,119 @@ async function answer(user: ReturnType<typeof userEvent.setup>, correct: boolean
       ? screen.getByRole('button', { name: reading })
       : screen.getAllByRole('button').find((b) => b.className.includes('choice') && b.textContent !== reading)!
     await user.click(btn)
-    await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+    if (next) await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
     return 'read'
   }
   const pts = correct ? strokeFixture[char].pts : [[[0.1, 0.9], [0.9, 0.1]] as const]
   pts.forEach((s) => drawStroke(s))
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
-  await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+  if (next) await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
   return 'write'
 }
 
-test('boss test mixes reading and writing questions and clears only with all correct', async () => {
+/** 結果画面まで 正解しつづける。答えた数を かえす */
+async function defeatBoss(user: ReturnType<typeof userEvent.setup>): Promise<number> {
+  let n = 0
+  while (!screen.queryByRole('heading', { name: 'けっか' }) && n < 40) {
+    await answer(user, true)
+    n++
+  }
+  return n
+}
+
+/**
+ * ボス（stats なし → こうげき 12・たいりょく 130）は Lv.10: たいりょく 185。こちらは Lv.3（こうげき 10.8）
+ * → 17 回 → 上限 15 回。耐えられる ミスは 108 ÷ (12 × 1.42 × 2.5) → 3 回
+ */
+const BOSS_HITS = 15
+
+test('the boss mixes reading and writing questions and is defeated with the needed correct answers', async () => {
   const store = await readyStore()
   expect((await store.getMonster())?.exp).toBe(200)
   const { user, played, bgm } = await open(store)
   await goWithCompanion(user)
-  expect(await screen.findByText('1 / 10 もんめ')).toBeInTheDocument()
+  expect(await screen.findByText('1 もんめ')).toBeInTheDocument()
   expect(bgm).toContain('boss')
   // 敵はボス（大きめ）
   expect(await screen.findByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '100')
   expect(document.querySelector('.battle--boss .battle__side--enemy .battle__name')?.textContent).toBe('おにおやぶん')
-  // 1年の ボスは Lv.10。こちらは Lv.3 → 5 + round(-7/3) = 3回 耐えられる
   expect(document.querySelector('.battle--boss .battle__side--enemy .battle__level')?.textContent).toBe('Lv.10')
-  expect(screen.getByText('30/30')).toBeInTheDocument()
+  expect(document.querySelector('.battle__side--player .battle__hpnum')?.textContent).toBe('108/108')
+  expect(document.querySelector('.battle__side--enemy .battle__hpnum')?.textContent).toBe('185/185')
 
   const asked: Record<string, 'read' | 'write'> = {}
   for (let i = 0; i < 10; i++) {
     const char = targetChar()
     asked[char] = await answer(user, true)
-    if (i === 0) expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '90')
+    if (i === 0) expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '93')
   }
   // まちがえたほうの種類で出る
   READ_WRONG.forEach((c) => expect(asked[c], c).toBe('read'))
   WRITE_WRONG.forEach((c) => expect(asked[c], c).toBe('write'))
+  // 10問で まだ たおれない。2巡めへ
+  expect(screen.getByText('11 もんめ')).toBeInTheDocument()
+  expect(await defeatBoss(user)).toBe(BOSS_HITS - 10)
 
   expect(await screen.findByText(/^(たおした！|クリア！)$/)).toBeInTheDocument()
   expect(await screen.findByText('ボス クリア！')).toBeInTheDocument()
-  expect(screen.getByText('＋300 けいけんち')).toBeInTheDocument()
+  // 15問 × 5 ＋ ボスの ボーナス 250
+  expect(screen.getByText('＋325 けいけんち')).toBeInTheDocument()
   expect(screen.getByText('レベルアップ！ Lv.3 → Lv.6')).toBeInTheDocument()
+  expect(screen.getByText('せいかい 15もん / 15もん')).toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
   await waitFor(() => expect(played).toContain('stageClear'))
-  expect((await store.getMonster())?.exp).toBe(500)
+  expect((await store.getMonster())?.exp).toBe(525)
   const p = (await store.getStageProgress(['g1-boss'])).get('g1-boss')
-  expect(p).toMatchObject({ bossBest: 10 })
+  expect(p).toMatchObject({ bossBest: 15 })
   expect(p?.clearedAt).not.toBeNull()
   const records = await store.listTestRecords()
-  expect(records[0]).toMatchObject({ kind: 'boss', stageId: 'g1-boss', grade: 1, score: 100, max: 100 })
-  expect(records[0].items).toHaveLength(10)
+  expect(records[0]).toMatchObject({ kind: 'boss', stageId: 'g1-boss', grade: 1, score: 15, max: 15 })
+  expect(records[0].items).toHaveLength(15)
   // 答えはそれぞれの種類で苦手度に記録する
   const stats = await store.allStats()
-  expect(stats.find((s) => s.char === '六' && s.type === 'write')?.right).toBe(1)
-  expect(stats.find((s) => s.char === '一' && s.type === 'read')?.right).toBe(1)
+  expect(stats.find((s) => s.char === '六' && s.type === 'write')?.right).toBeGreaterThanOrEqual(1)
+  expect(stats.find((s) => s.char === '一' && s.type === 'read')?.right).toBeGreaterThanOrEqual(1)
+  expect(stats.find((s) => s.char === '六' && s.type === 'read')).toBeUndefined()
   expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages/g1-boss')
 })
 
-test('the boss runs away with one wrong answer and only the exp for correct answers is given', async () => {
+test('a miss does not end the boss battle; being knocked out does, with only the exp for correct answers', async () => {
   const store = await readyStore()
   const { user } = await open(store)
   await goWithCompanion(user)
-  await screen.findByText('1 / 10 もんめ')
-  for (let i = 0; i < 10; i++) await answer(user, i !== 4)
-  expect(await screen.findByText('にげられた…')).toBeInTheDocument()
-  expect(screen.getByText('90てん / 100てん')).toBeInTheDocument()
+  await screen.findByText('1 もんめ')
+  for (let i = 0; i < 4; i++) await answer(user, true)
+  await answer(user, false)
+  await answer(user, false)
+  expect(screen.getByText('7 もんめ')).toBeInTheDocument()
+  // 3 回めの ミスで やられる
+  await answer(user, false, false)
+  await screen.findByRole('heading', { name: 'けっか' }, { timeout: 3000 })
+  expect(screen.getByText('やられた…')).toBeInTheDocument()
+  expect(screen.getByText('せいかい 4もん / 7もん')).toBeInTheDocument()
   await new Promise((r) => setTimeout(r, 50))
   expect(screen.queryByText('ボス クリア！')).not.toBeInTheDocument()
-  // 9問 × 5
-  expect((await store.getMonster())?.exp).toBe(245)
-  expect((await store.getStageProgress(['g1-boss'])).get('g1-boss')).toMatchObject({ bossBest: 9, clearedAt: null })
+  // 4問 × 5
+  await waitFor(async () => expect((await store.getMonster())?.exp).toBe(220))
+  expect((await store.getStageProgress(['g1-boss'])).get('g1-boss')).toMatchObject({ bossBest: 4, clearedAt: null })
 
   await user.click(screen.getByRole('button', { name: 'もういちど' }))
   await goWithCompanion(user)
-  expect(await screen.findByText('1 / 10 もんめ')).toBeInTheDocument()
+  expect(await screen.findByText('1 もんめ')).toBeInTheDocument()
+})
+
+test('a boss defeated with misses is still cleared and joins at 25% (no miss penalty)', { timeout: 20000 }, async () => {
+  const store = await readyStore()
+  const r = await open(store)
+  await goWithCompanion(r.user)
+  await screen.findByText('1 もんめ')
+  r.roll.force = 0.24
+  await answer(r.user, false)
+  await answer(r.user, false)
+  await defeatBoss(r.user)
+  expect(await screen.findByText('ボス クリア！')).toBeInTheDocument()
+  expect(screen.getByText('せいかい 15もん / 17もん')).toBeInTheDocument()
+  await waitFor(() => expect(document.querySelector('.catch-summary')?.textContent).toMatch(/なかまに なった/), { timeout: 9000 })
 })
 
 test('the boss is locked until every stage of the grade is cleared', async () => {
@@ -212,15 +254,15 @@ async function clearedBossStore(): Promise<Store> {
 const summary = () => document.querySelector('.catch-summary')?.textContent
 const SCENE_WAIT = { timeout: 9000 }
 
-/** 10問 全部 正解して、捕まえる演出が始まるまで */
+/** 全部 正解して たおし、捕まえる演出が始まるまで */
 async function winBoss(store: Store, force: number) {
   const r = await open(store)
   await goWithCompanion(r.user)
-  await screen.findByText('1 / 10 もんめ')
+  await screen.findByText('1 もんめ')
   // 戦いの間は ふつうの色のボス
   expect(document.querySelector('.battle__side--enemy .battle__name')?.textContent).toBe('おにおやぶん')
   r.roll.force = force
-  for (let i = 0; i < 10; i++) await answer(r.user, true)
+  await defeatBoss(r.user)
   expect(await screen.findByText(/^(たおした！|クリア！)$/)).toBeInTheDocument()
   return r
 }
@@ -228,10 +270,10 @@ async function winBoss(store: Store, force: number) {
 test('a cleared boss gives only 10% of the exp the second time', async () => {
   const store = await clearedBossStore()
   await winBoss(store, 0.99)
-  // 10問 × 5 = 50 → 10% で 5。ボーナスもなし
-  expect(await screen.findByText('＋5 けいけんち')).toBeInTheDocument()
+  // 15問 × 5 = 75 → 10% で 8。ボーナスもなし
+  expect(await screen.findByText('＋8 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText('ボス クリア！')).not.toBeInTheDocument()
-  expect((await store.getMonster())?.exp).toBe(205)
+  expect((await store.getMonster())?.exp).toBe(208)
 })
 
 test('a shiny boss (s1) is revealed only on the result after a successful catch', { timeout: 20000 }, async () => {

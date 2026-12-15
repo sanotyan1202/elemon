@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { bossOf, formArt, pickEnemy, pickStageEnemy, type ArtEntry, type Creature } from '../core/art'
 import { levelOfExp } from '../core/growth'
-import { PLAYER_HP_PER_HIT, type Species } from '../core/monster'
+import { hitSize, shownHp, type Species } from '../core/monster'
 import type { Phase } from '../core/testSession'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
@@ -20,14 +20,16 @@ export interface TestEnemy {
  * テスト1回ぶんの敵（boss ならその学年のボス）。最初に1度だけ選び、テスト中は変えない。
  * ステージなら、starter（最初に えらんだ子）の レアモンスターが RARE_CHANCE で かわりに 出る。ボスは かわらない。
  */
-export function useTestEnemy(grade: Grade, boss = false, starter: Species | null = null): TestEnemy {
+export function useTestEnemy(grade: Grade, boss = false, starter: Species | null = null, pool: Creature[] = []): TestEnemy {
   const { art, rng } = useApp()
   const [enemy] = useState<TestEnemy>(() => {
     const { creature: c, rare } = boss
       ? { creature: bossOf(art, grade), rare: false }
       : starter
-        ? pickStageEnemy(art, grade, starter, rng)
-        : { creature: pickEnemy(art, grade, rng), rare: false }
+        ? pickStageEnemy(art, grade, starter, rng, pool)
+        : pool.length > 0
+          ? { creature: pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))], rare: false }
+          : { creature: pickEnemy(art, grade, rng), rare: false }
     return c ? { creature: c, art: formArt(c, 1), rare } : { creature: null, art: art.fallbackEnemy, rare: false }
   })
   return enemy
@@ -51,6 +53,14 @@ interface Props {
   enemyLevel: number
   /** こちらが 耐えられる まちがいの数 */
   toFaint: number
+  /** こちらの たいりょく（見せる さいだいHP）。なければ 10 × toFaint */
+  playerMaxHp?: number
+  /** 敵の たいりょく（見せる さいだいHP）。なければ 数字は 出さない */
+  enemyMaxHp?: number
+  /** うけた こうげきの 数（回復で へる）。なければ まちがえた数 */
+  damage?: number
+  /** なぞり練習で 回復した 回数（ふえたら 回復の 演出） */
+  heals?: number
   /** ボス戦（敵を大きく出す） */
   boss?: boolean
   /** その学年の 戦いの 背景（art/…） */
@@ -70,6 +80,10 @@ export function TestBattle({
   hits,
   enemyLevel,
   toFaint,
+  playerMaxHp,
+  enemyMaxHp,
+  damage,
+  heals = 0,
   boss = false,
   background = null,
   rare = false,
@@ -91,17 +105,23 @@ export function TestBattle({
   const correct = answers.filter((a) => a.correct).length
   const wrong = answers.length - correct
   const event = answered && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
-  const maxHp = PLAYER_HP_PER_HIT * toFaint
+  // さいだいHP（こちらの たいりょく）。なければ 1回 10 として 倒れる回数ぶん
+  const maxHp = playerMaxHp ?? 10 * toFaint
+  const taken = damage ?? wrong
+  const hit = hitSize(maxHp, toFaint)
   return (
     <BattleArena
       player={companionArt(companion)}
       playerFacing={companionFacing(companion.creature, companionArt(companion))}
       level={levelOfExp(companion.exp)}
-      playerHp={Math.max(0, maxHp - PLAYER_HP_PER_HIT * wrong)}
+      playerHp={shownHp(maxHp, taken, toFaint)}
       playerMaxHp={maxHp}
-      damage={PLAYER_HP_PER_HIT}
+      damage={hit}
+      healSeq={heals}
+      heal={hit}
       enemy={enemy}
       enemyLevel={enemyLevel}
+      enemyMaxHp={enemyMaxHp}
       correct={correct}
       hits={hits}
       event={event}

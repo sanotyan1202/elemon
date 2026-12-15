@@ -63,15 +63,121 @@ async function answerCorrectly(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
 }
 
-test('毎問 手本どおり書くと 100てん で type write の記録が1件', async () => {
+/** Lv.1 どうしで 敵を たおすのに 要る せいかい */
+const HITS = 10
+
+test('毎問 手本どおり書くと 敵を たおして type write の記録が1件', async () => {
   const { store, user } = await setup()
   await startTest(user)
   expect(screen.getByText('（ ）の かんじを かこう')).toBeInTheDocument()
-  for (let i = 0; i < 5; i++) await answerCorrectly(user)
-  expect(await screen.findByText(/100てん \/ 100てん/)).toBeInTheDocument()
+  for (let i = 0; i < HITS; i++) await answerCorrectly(user)
+  expect(await screen.findByText('せいかい 10もん / 10もん')).toBeInTheDocument()
   const records = await store.listTestRecords()
   expect(records).toHaveLength(1)
-  expect(records[0]).toMatchObject({ score: 100, max: 100, grade: 1, type: 'write' })
+  expect(records[0]).toMatchObject({ score: 10, max: 10, grade: 1, type: 'write' })
+})
+
+/** 1画より 多い字に なるまで 正しく 書いて すすむ */
+async function skipToMultiStroke(user: ReturnType<typeof userEvent.setup>) {
+  while (strokeFixture[currentExample().char].pts.length < 2) await answerCorrectly(user)
+}
+
+test('the right shape in the wrong stroke order is ✕ with かきじゅんが ちがうよ and numbered strokes', async () => {
+  const { store, user } = await setup()
+  await startTest(user)
+  await skipToMultiStroke(user)
+  const ex = currentExample()
+  const model = strokeFixture[ex.char]
+  // 書く順を 逆に（形は 手本どおり）
+  ;[...model.pts].reverse().forEach((s) => drawStroke(s))
+  await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+  expect(screen.getByText('✕ ざんねん')).toBeInTheDocument()
+  expect(screen.getByText('かきじゅんが ちがうよ')).toBeInTheDocument()
+  expect(screen.getByText('おてほん（かきじゅん）')).toBeInTheDocument()
+  // 手本と 書いた字の 両方に 番号
+  expect(document.querySelectorAll('.stroke-num')).toHaveLength(model.pts.length * 2)
+  const id = questionId(ex.id, 'write')
+  expect((await store.getStats([id])).get(id)?.wrong).toBe(1)
+})
+
+test('a stroke written backwards is ✕ (direction)', async () => {
+  const { user } = await setup()
+  await startTest(user)
+  const model = strokeFixture[currentExample().char]
+  model.pts.forEach((s, i) => drawStroke(i === 0 ? [...s].reverse() : s))
+  await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+  expect(screen.getByText('かきじゅんが ちがうよ')).toBeInTheDocument()
+  expect(screen.getByText('あかい せんの むきが ぎゃくだよ')).toBeInTheDocument()
+})
+
+/** なぞり練習: 手本の 画を じゅんに なぞる（mistake なら はじめに 1本 まちがえる） */
+function trace(char: string, mistake = false) {
+  if (mistake) drawStroke([[0.05, 0.95], [0.1, 0.9]])
+  strokeFixture[char].pts.forEach((s) => drawStroke(s))
+}
+
+async function missOnce(user: ReturnType<typeof userEvent.setup>) {
+  const ex = currentExample()
+  drawStroke([[0.2, 0.2], [0.8, 0.8]])
+  drawStroke([[0.8, 0.2], [0.2, 0.8]])
+  drawStroke([[0.5, 0.1], [0.5, 0.9]])
+  drawStroke([[0.1, 0.5], [0.9, 0.5]])
+  drawStroke([[0.1, 0.1], [0.9, 0.1]])
+  drawStroke([[0.1, 0.9], [0.9, 0.9]])
+  await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+  await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+  return ex
+}
+
+test('after a wrong answer the kanji is traced; a clean trace heals one hit (not counted as an answer)', async () => {
+  const { store, user } = await setup()
+  await startTest(user)
+  const ex = await missOnce(user)
+  expect(screen.getByText('75/100')).toBeInTheDocument()
+  expect(screen.getByText(/を なぞって かいふく！（まちがえずに なぞると HP \+25）/)).toBeInTheDocument()
+  expect(document.querySelector('.heal-practice__char')?.textContent).toBe(ex.char)
+  trace(ex.char)
+  expect(await screen.findByText('かいふく！ HP +25')).toBeInTheDocument()
+  // 少し 見せてから つぎの 問題へ。HP が もどる
+  expect(await screen.findByText('2 もんめ', undefined, { timeout: 3000 })).toBeInTheDocument()
+  // じぶんも 敵も 100/100（敵には まだ あてていない）
+  expect(screen.getAllByText('100/100')).toHaveLength(2)
+  expect(document.querySelector('.battle__heal')).not.toBeNull()
+  // 練習は 答えに 数えない
+  const id = questionId(ex.id, 'write')
+  const stat = (await store.getStats([id])).get(id)
+  expect(stat).toMatchObject({ wrong: 1, right: 0 })
+})
+
+test('a trace with a mistake does not heal', async () => {
+  const { user } = await setup()
+  await startTest(user)
+  const ex = await missOnce(user)
+  trace(ex.char, true)
+  expect(await screen.findByText('おしい！ かいふく できなかった')).toBeInTheDocument()
+  expect(await screen.findByText('2 もんめ', undefined, { timeout: 3000 })).toBeInTheDocument()
+  expect(screen.getByText('75/100')).toBeInTheDocument()
+  expect(document.querySelector('.battle__heal')).toBeNull()
+})
+
+test('the knock-out answer skips the practice', async () => {
+  const { user } = await setup()
+  await startTest(user)
+  // 4 回 まちがえると やられる（練習は まちがえて 回復しない）
+  for (let i = 0; i < 3; i++) {
+    const ex = await missOnce(user)
+    trace(ex.char, true)
+    await screen.findByText(`${i + 2} もんめ`, undefined, { timeout: 3000 })
+  }
+  drawStroke([[0.2, 0.2], [0.8, 0.8]])
+  drawStroke([[0.8, 0.2], [0.2, 0.8]])
+  drawStroke([[0.5, 0.1], [0.5, 0.9]])
+  drawStroke([[0.1, 0.5], [0.9, 0.5]])
+  drawStroke([[0.1, 0.1], [0.9, 0.1]])
+  drawStroke([[0.1, 0.9], [0.9, 0.9]])
+  await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+  expect(screen.getByText('やられた…')).toBeInTheDocument()
+  expect(screen.queryByText(/なぞって かいふく/)).not.toBeInTheDocument()
 })
 
 test('画数が違うと ✕ と かくすうが ちがうよ、stat は write で wrong 1', async () => {
@@ -105,12 +211,12 @@ test('線データに無い字は出題されない', async () => {
   const { user } = await setup(rest)
   await startTest(user)
   const seen: string[] = []
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < HITS; i++) {
     seen.push(currentExample().char)
     await answerCorrectly(user)
   }
   expect(seen).not.toContain('一')
-  expect(await screen.findByText(/100てん \/ 100てん/)).toBeInTheDocument()
+  expect(await screen.findByText('せいかい 10もん / 10もん')).toBeInTheDocument()
 })
 
 test('WritingTest shows the battle above the sentence', async () => {

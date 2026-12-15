@@ -72,6 +72,22 @@ test('the winning hit shows the hit animation instead of the weak blink', () => 
   expect(document.querySelector('.battle__enemy.battle--weak')).toBeNull()
 })
 
+test('a heal shows the green glow and +HP each time healSeq goes up', () => {
+  const { rerender } = render(arena({ healSeq: 0, heal: 25 }))
+  expect(document.querySelector('.battle__heal')).toBeNull()
+  rerender(arena({ healSeq: 1, heal: 25 }))
+  expect(document.querySelector('.battle__heal-num')?.textContent).toBe('+25')
+  const first = document.querySelector('.battle__heal')
+  rerender(arena({ healSeq: 2, heal: 25 }))
+  // あたらしい 演出（はじめから）
+  expect(document.querySelector('.battle__heal')).not.toBe(first)
+})
+
+test('the enemy HP number is shown when its max HP is given', () => {
+  render(arena({ enemyMaxHp: 120, correct: 2, hits: 6 }))
+  expect(document.querySelector('.battle__side--enemy .battle__hpnum')?.textContent).toBe('80/120')
+})
+
 test('the player HP bar turns red when low', () => {
   render(arena({ playerHp: 10, playerMaxHp: 50 }))
   expect(playerMeter()).toHaveClass('battle__hp--low')
@@ -105,40 +121,45 @@ test('plays the attack animation and lowers enemy HP after a correct answer', as
   expect(enemyMeter()).toHaveAttribute('aria-valuenow', '100')
   await user.click(screen.getByRole('button', { name: targetReading() }))
   expect(document.querySelector('.battle--attack')).not.toBeNull()
-  // 5問のステージ: 1問で 1/5 へる
-  expect(enemyMeter()).toHaveAttribute('aria-valuenow', '80')
+  // Lv.1 どうし（こうげき 10・たいりょく 100）: 1問で 1/10 へる。敵の HP の 数字も
+  expect(enemyMeter()).toHaveAttribute('aria-valuenow', '90')
+  expect(hpText('enemy')).toBe('90/100')
   expect(playerMeter()).toHaveAttribute('aria-valuenow', '100')
 })
 
+const hpText = (side: 'player' | 'enemy') => document.querySelector(`.battle__side--${side} .battle__hpnum`)?.textContent
+
 test('a wrong answer: the enemy attacks and the player HP goes down by one share', async () => {
-  // Lv.1 と 1ステージめの敵 Lv.1 → 5回 耐えられる（HP 50）
+  // Lv.1 と 1ステージめの敵 Lv.1 → 100 ÷ (10 × 2.5) = 4回 耐えられる
   const { user } = await startRead()
-  expect(screen.getByText('50/50')).toBeInTheDocument()
+  expect(hpText('player')).toBe('100/100')
   expect(document.querySelector('.battle__side--enemy .battle__level')?.textContent).toBe('Lv.1')
   await user.click(wrongButton())
   expect(document.querySelector('.battle--stagger')).not.toBeNull()
   expect(document.querySelector('.battle--lunge')).not.toBeNull()
-  expect(document.querySelector('.battle__damage')?.textContent).toBe('-10')
+  expect(document.querySelector('.battle__damage')?.textContent).toBe('-25')
   expect(enemyMeter()).toHaveAttribute('aria-valuenow', '100')
-  expect(playerMeter()).toHaveAttribute('aria-valuenow', '80')
-  expect(screen.getByText('40/50')).toBeInTheDocument()
+  expect(playerMeter()).toHaveAttribute('aria-valuenow', '75')
+  expect(hpText('player')).toBe('75/100')
 })
 
-test('the second stage has a stronger enemy, so the player can take fewer hits', async () => {
-  // 1年の2ステージの 2つめ → Lv.8。Lv.1 なら 5 + round(-7/3) = 3回
+test('the second stage enemy (Lv.8) is tougher: more HP, more correct answers needed', async () => {
+  // Lv.8 の 敵: たいりょく 100 × 1.04^7 ≈ 132。Lv.1 の こうげき 10 で 14 回
   const { user } = await startRead('#/stages/g1-02/read', (s) => clearStages(s, 'g1-01'))
   expect(document.querySelector('.battle__side--enemy .battle__level')?.textContent).toBe('Lv.8')
-  expect(screen.getByText('30/30')).toBeInTheDocument()
-  await user.click(wrongButton())
-  expect(screen.getByText('20/30')).toBeInTheDocument()
+  expect(hpText('enemy')).toBe('132/132')
+  await user.click(screen.getByRole('button', { name: targetReading() }))
+  expect(enemyMeter()).toHaveAttribute('aria-valuenow', '93')
+  expect(hpText('enemy')).toBe('123/132')
 })
 
-test('a strong companion takes more hits', async () => {
+test('a strong companion has more HP and takes more hits', async () => {
   const { user } = await startRead('#/stages/g1-01/read', (s) => s.addExp('seiryu', 2000))
-  // Lv.21 と Lv.1 → 8回（上限）
-  expect(screen.getByText('80/80')).toBeInTheDocument()
+  // Lv.21: たいりょく 100 × 1.04^20 ≈ 219。敵 Lv.1 の こうげき 25 → 9回 → 上限 7回
+  expect(hpText('player')).toBe('219/219')
   await user.click(wrongButton())
-  await waitFor(() => expect(screen.getByText('70/80')).toBeInTheDocument())
+  await waitFor(() => expect(hpText('player')).toBe('188/219'))
+  expect(document.querySelector('.battle__damage')?.textContent).toBe('-31')
 })
 
 test('keeps the same enemy for the whole test', async () => {

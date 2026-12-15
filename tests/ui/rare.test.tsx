@@ -125,8 +125,9 @@ test('befriending a rare one says レアモンスターの … and registers it'
   const store = await newStore('seiryu')
   const { user, roll } = await open(store, '#/stages/g1-01/read', 0.05)
   await waitFor(() => expect(banner()).not.toBeInTheDocument(), { timeout: 3000 })
-  roll.force = 0.59
-  for (let i = 0; i < 5; i++) {
+  // ミスなしで たおせば 100%
+  roll.force = 0.99
+  while (!screen.queryByRole('heading', { name: 'けっか' })) {
     const reading = grade1Fixture.examples.find((e) => e.char === targetChar())!.targetReading
     await user.click(screen.getByRole('button', { name: reading }))
     await user.click(await screen.findByRole('button', { name: 'つぎへ' }))

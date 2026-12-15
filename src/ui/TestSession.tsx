@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { areaOf } from '../core/art'
+import { areaOf, baseStatsOf, stageEnemyPool } from '../core/art'
 import { makeReadingChoices } from '../core/choices'
-import { judge, type JudgeResult } from '../core/handwriting/judge'
+import type { JudgeResult } from '../core/handwriting/judge'
+import { judgeWriting } from '../core/handwriting/order'
 import { answerReading } from '../core/reading'
 import { levelOfExp } from '../core/growth'
-import { hitsToFaint, type Species } from '../core/monster'
+import { battleNumbers, hitSize, shownStats, statsAt, type Species } from '../core/monster'
 import { toDisplayParts } from '../core/sentence'
 import { enemyLevelOf } from '../core/stages'
-import type { Point, StrokeSet } from '../core/strokes'
+import type { KanjiStrokes, Point, StrokeSet } from '../core/strokes'
 import type { SessionAnswer, SessionQuestion, SessionState } from '../core/testSession'
 import { questionId, type Grade, type QuestionType } from '../core/types'
 import { useApp } from './AppContext'
@@ -16,6 +17,7 @@ import { HandwritingFeedback } from './HandwritingFeedback'
 import { HandwritingPad } from './HandwritingPad'
 import { prefersReducedMotion } from './motion'
 import { SentenceView } from './SentenceView'
+import { TracePad, type TraceReport } from './TracePad'
 import { RARE_INTRO_MS, RARE_INTRO_REDUCED_MS, TestBattle, useTestEnemy } from './TestBattle'
 import { CompanionSelect, type Companion } from './screens/CompanionSelect'
 import { useMonster } from './useMonster'
@@ -98,8 +100,6 @@ interface SessionProps {
   /** 書きの問題があるときに要る */
   strokes: StrokeSet | null
   mode: TestMode
-  /** 敵をたおすのに要る正解数 */
-  hits: number
   back: BackLink
   /** 結果画面の「もういちど」 */
   onRetry: () => void
@@ -121,7 +121,6 @@ function TestRun({
   questions,
   strokes,
   mode,
-  hits,
   back,
   onRetry,
   companion,
@@ -130,7 +129,14 @@ function TestRun({
   const { stages, art, sound } = useApp()
   const boss = mode.kind === 'boss'
   const background = areaOf(art, grade)?.battleBg ?? null
-  const enemy = useTestEnemy(grade, boss, starter)
+  // ステージの バトルで 出る敵（2〜3 種類）の 中から
+  const [pool] = useState(() => {
+    if (mode.kind !== 'stage') return []
+    const g = stages.find((x) => x.stages.some((s) => s.id === mode.stageId))
+    const s = g?.stages.find((x) => x.id === mode.stageId)
+    return g && s ? stageEnemyPool(art, grade, s.index, g.stages.length, type) : []
+  })
+  const enemy = useTestEnemy(grade, boss, starter, pool)
   // レアモンスター あらわる！ を 少し 見せてから もんだいへ（音は 1回だけ）
   const [rareIntro, setRareIntro] = useState(enemy.rare)
   const rarePlayed = useRef(false)
@@ -145,8 +151,15 @@ function TestRun({
   }, [enemy.rare, sound])
   // 敵のレベルは ステージ・ボスで きまる。こちらの つよさ（耐えられる まちがいの数）は レベルの差で
   const enemyLevel = enemyLevelOf(stages, mode.kind === 'boss' ? mode.bossId : mode.stageId) ?? 1
-  const toFaint = hitsToFaint(levelOfExp(companion.exp), enemyLevel)
-  const { state, answer, next, nextFrom, saveFailed, score, report } = useTestRunner(grade, type, questions, mode, {
+  // こうげき・たいりょく（種類ごとの Lv.1 の値 × レベルの のび）で、倒すのに 要る 正解と 耐えられる ミスが きまる
+  const playerStats = statsAt(baseStatsOf(companion.creature), levelOfExp(companion.exp))
+  const enemyStats = statsAt(baseStatsOf(enemy.creature), enemyLevel)
+  const { hits, toFaint } = battleNumbers(playerStats, enemyStats)
+  const playerMaxHp = shownStats(playerStats).hp
+  const enemyMaxHp = shownStats(enemyStats).hp
+  // なぞり練習の 回復は 敵の こうげき 1回ぶん（耐えられる ミスが 1回 もどる）
+  const healHp = hitSize(playerMaxHp, toFaint)
+  const { state, answer, next, nextFrom, practiced, saveFailed, tally, report } = useTestRunner(grade, type, questions, mode, {
     companionId: companion.creature.id,
     enemyId: enemy.creature?.id ?? null,
     hits,
@@ -177,7 +190,7 @@ function TestRun({
     return (
       <TestResult
         state={state}
-        score={score}
+        tally={tally}
         saveFailed={saveFailed}
         companion={companion}
         enemy={enemy.art}
@@ -199,7 +212,10 @@ function TestRun({
     <main className="screen">
       <div className="test-head">
         <Link className="back" to={back.to}>{back.label}</Link>
-        <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
+        <p className="progress">
+          {/* 敵を たおすまで つづくので、ぜんぶの 数は 出さない */}
+          {`${state.index + 1} もんめ`}
+        </p>
       </div>
       <TestBattle
         companion={companion}
@@ -209,6 +225,10 @@ function TestRun({
         hits={hits}
         enemyLevel={enemyLevel}
         toFaint={toFaint}
+        playerMaxHp={playerMaxHp}
+        enemyMaxHp={enemyMaxHp}
+        damage={state.damage}
+        heals={state.heals}
         boss={boss}
         background={background}
         rare={enemy.rare}
@@ -216,11 +236,23 @@ function TestRun({
       />
       {/* もんだいは 場面の 下の カードに */}
       <section
-        className={`quiz-card quiz-card--${knockedOut ? 'ko' : qType}${rareIntro ? ' quiz-card--waiting' : ''}`}
+        className={`quiz-card quiz-card--${knockedOut ? 'ko' : state.phase === 'practice' ? 'practice' : qType}${rareIntro ? ' quiz-card--waiting' : ''}`}
         inert={rareIntro}
       >
         {knockedOut ? (
           <p className="ko-text" role="status">やられた…</p>
+        ) : state.phase === 'practice' ? (
+          strokes?.[q.example.char] ? (
+            <HealPractice
+              key={state.index}
+              char={q.example.char}
+              model={strokes[q.example.char]}
+              heal={healHp}
+              onDone={practiced}
+            />
+          ) : (
+            <SkipPractice onDone={practiced} />
+          )
         ) : qType === 'read' ? (
           <ReadQuestion grade={grade} q={q} state={state} answer={answer} next={next} />
         ) : strokes?.[q.example.char] ? (
@@ -294,7 +326,8 @@ function WriteQuestion({ grade, q, state, strokes, answer, next }: QuestionProps
 
   const submit = (drawn: Point[][]) => {
     if (state.phase !== 'asking') return
-    const result = judge(drawn, model.pts)
+    // 形が 合っていても 書き順・線の向きが ちがえば ✕
+    const result = judgeWriting(drawn, model)
     setAttempt({ drawn, result })
     answer('', result.ok)
   }
@@ -321,4 +354,65 @@ function WriteQuestion({ grade, q, state, strokes, answer, next }: QuestionProps
       )}
     </>
   )
+}
+
+/** なぞり練習の けっかを 見せる 時間（ms）。そのあと つぎの 問題へ */
+export const HEAL_SHOW_MS = 1200
+export const HEAL_SHOW_REDUCED_MS = 600
+
+/**
+ * 書きバトルで まちがえた字の なぞり練習（じゅんびと 同じ）。1回も まちがえずに（てつだいなしで）なぞれたら HP が 回復。
+ * 正解の数・経験値・なかまに なる確率には 数えない
+ */
+function HealPractice({
+  char,
+  model,
+  heal,
+  onDone,
+}: {
+  char: string
+  model: KanjiStrokes
+  /** 回復する HP（見せる数字） */
+  heal: number
+  onDone(clean: boolean): void
+}) {
+  const { sound } = useApp()
+  const [clean, setClean] = useState<boolean | null>(null)
+  const onDoneRef = useRef(onDone)
+  onDoneRef.current = onDone
+  useEffect(() => {
+    if (clean === null) return
+    const t = setTimeout(() => onDoneRef.current(clean), prefersReducedMotion() ? HEAL_SHOW_REDUCED_MS : HEAL_SHOW_MS)
+    return () => clearTimeout(t)
+  }, [clean])
+  const done = (r: TraceReport) => {
+    if (clean !== null) return
+    const ok = r.mistakes === 0 && !r.assisted
+    if (ok) sound.playSe('powerUp')
+    setClean(ok)
+  }
+  return (
+    <div className="heal-practice">
+      <p className="heal-practice__title">
+        <span className="heal-practice__char">{char}</span>
+        {`を なぞって かいふく！（まちがえずに なぞると HP +${heal}）`}
+      </p>
+      <TracePad model={model} onDone={done} compact />
+      {clean !== null && (
+        <p className={clean ? 'heal-practice__say ok' : 'heal-practice__say ng'} role="status">
+          {clean ? `かいふく！ HP +${heal}` : 'おしい！ かいふく できなかった'}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** 手本が ない字は 練習を とばす（回復なし） */
+function SkipPractice({ onDone }: { onDone(clean: boolean): void }) {
+  const onDoneRef = useRef(onDone)
+  onDoneRef.current = onDone
+  useEffect(() => {
+    onDoneRef.current(false)
+  }, [])
+  return null
 }

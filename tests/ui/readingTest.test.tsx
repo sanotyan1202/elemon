@@ -45,15 +45,18 @@ beforeEach(() => {
   window.location.hash = '#/'
 })
 
-test('毎回正解を選ぶと 100てん で記録が1件保存される', async () => {
+/** Lv.1 どうしで 敵を たおすのに 要る せいかい（たいりょく 100 ÷ こうげき 10） */
+const HITS = 10
+
+test('毎回正解を選ぶと 敵を たおして 記録が1件保存される', async () => {
   const { store, user, data } = await setup()
   await startTest(user)
-  for (let i = 0; i < 5; i++) await answerCorrectly(user, data)
-  expect(await screen.findByText(/100てん \/ 100てん/)).toBeInTheDocument()
+  for (let i = 0; i < HITS; i++) await answerCorrectly(user, data)
+  expect(await screen.findByText('せいかい 10もん / 10もん')).toBeInTheDocument()
   const records = await store.listTestRecords()
   expect(records).toHaveLength(1)
-  expect(records[0]).toMatchObject({ score: 100, max: 100, grade: 1, type: 'read' })
-  expect(records[0].items).toHaveLength(5)
+  expect(records[0]).toMatchObject({ score: 10, max: 10, grade: 1, type: 'read' })
+  expect(records[0].items).toHaveLength(10)
 })
 
 test('不正解だと ✕ と正しい読みが出て wrong が1になる', async () => {
@@ -102,17 +105,17 @@ describe('auto-advance after a correct answer', () => {
     expect(screen.getByText('〇 せいかい！')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'つぎへ' })).toBeInTheDocument()
     wait(1000)
-    expect(progress()).toBe('1 / 5 もんめ')
+    expect(progress()).toBe('1 もんめ')
     wait(300)
-    expect(progress()).toBe('2 / 5 もんめ')
+    expect(progress()).toBe('2 もんめ')
     // つぎへ を押すと すぐ。あとから タイマーが来ても 2問 すすまない
     pickRight(data)
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'つぎへ' }))
     })
-    expect(progress()).toBe('3 / 5 もんめ')
+    expect(progress()).toBe('3 もんめ')
     wait(2000)
-    expect(progress()).toBe('3 / 5 もんめ')
+    expect(progress()).toBe('3 もんめ')
     expect(screen.queryByText('〇 せいかい！')).not.toBeInTheDocument()
   })
 
@@ -126,7 +129,7 @@ describe('auto-advance after a correct answer', () => {
       fireEvent.click(wrong)
     })
     wait(5000)
-    expect(progress()).toBe('1 / 5 もんめ')
+    expect(progress()).toBe('1 もんめ')
     expect(screen.getByText(/✕/)).toBeInTheDocument()
   })
 
@@ -134,12 +137,12 @@ describe('auto-advance after a correct answer', () => {
     const { user, data } = await setup()
     await startTest(user)
     fake()
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < HITS; i++) {
       pickRight(data)
       wait(1300)
     }
     vi.useRealTimers()
-    expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
+    expect(await screen.findByText('せいかい 10もん / 10もん')).toBeInTheDocument()
   })
 
   test('with reduced motion the wait is about 0.6 s', async () => {
@@ -149,9 +152,9 @@ describe('auto-advance after a correct answer', () => {
     fake()
     pickRight(data)
     wait(500)
-    expect(progress()).toBe('1 / 5 もんめ')
+    expect(progress()).toBe('1 もんめ')
     wait(200)
-    expect(progress()).toBe('2 / 5 もんめ')
+    expect(progress()).toBe('2 もんめ')
   })
 })
 
@@ -206,8 +209,8 @@ test('StrictMode でも記録は1件だけ保存される', async () => {
   )
   await settled()
   await startTest(user)
-  for (let i = 0; i < 5; i++) await answerCorrectly(user, grade1Fixture)
-  expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
+  for (let i = 0; i < HITS; i++) await answerCorrectly(user, grade1Fixture)
+  expect(await screen.findByText('せいかい 10もん / 10もん')).toBeInTheDocument()
   expect(await store.listTestRecords()).toHaveLength(1)
 })
 
@@ -219,8 +222,8 @@ test('記録の保存に失敗したら 結果画面に のこせなかったよ
   render(<App context={makeTestContext(failing, { gradeMap, rng: seededRng(3) })} />)
   await settled()
   await startTest(user)
-  for (let i = 0; i < 5; i++) await answerCorrectly(user, grade1Fixture)
-  expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
+  for (let i = 0; i < HITS; i++) await answerCorrectly(user, grade1Fixture)
+  expect(await screen.findByText('せいかい 10もん / 10もん')).toBeInTheDocument()
   expect(await screen.findByText('きろくを のこせなかったよ')).toBeInTheDocument()
 })
 

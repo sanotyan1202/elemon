@@ -2,7 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, test, vi } from 'vitest'
 import { creature } from '../../src/core/art'
-import { scoreOf, type SessionState } from '../../src/core/testSession'
+import type { SessionState } from '../../src/core/testSession'
+import { tallyOf } from '../../src/ui/useTestRunner'
 import { AppContext } from '../../src/ui/AppContext'
 import TestResult, { type TestReport } from '../../src/ui/screens/TestResult'
 import { artFixture, makeStoreWithMonster } from './testContext'
@@ -45,7 +46,7 @@ async function show(
       <MemoryRouter>
         <TestResult
           state={state}
-          score={scoreOf(state)}
+          tally={tallyOf(state)}
           companion={{ creature: creature(artFixture, companionId)!, exp }}
           enemy={enemy}
           hits={hits}
@@ -109,7 +110,7 @@ test('does not show the stage clear when not cleared now', async () => {
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
   expect(screen.queryByText(/しんかした/)).not.toBeInTheDocument()
   expect(screen.getByText('＋50 けいけんち')).toBeInTheDocument()
-  expect(screen.getByText('つぎは かきバトルで 100てんを とろう')).toBeInTheDocument()
+  expect(screen.getByText('つぎは かきバトルで てきを たおそう')).toBeInTheDocument()
 })
 
 test('the exp bar sits right under the top scene, above the score; the buttons stay above the clear box', async () => {
@@ -180,7 +181,7 @@ test('a KO shows やられた… with only the answered questions and no clear o
   expect(screen.queryByText(/たおした！|にげられた…|クリア！/)).not.toBeInTheDocument()
   expect(screen.getByText('＋10 けいけんち')).toBeInTheDocument()
   expect(document.querySelectorAll('.result-list li')).toHaveLength(4)
-  expect(screen.getByText('20てん / 100てん')).toBeInTheDocument()
+  expect(screen.getByText('せいかい 2もん / 4もん')).toBeInTheDocument()
   await new Promise((r) => setTimeout(r, 2200))
   expect(document.querySelector('.friend')).toBeNull()
   expect(screen.queryByText(/なかまに/)).not.toBeInTheDocument()

@@ -5,6 +5,7 @@ import type { QuestionType } from '../../core/types'
 import type { TestRecord } from '../../storage/db'
 import { useApp } from '../AppContext'
 import { battleName } from '../labels'
+import { tallyText } from './TestResult'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -15,6 +16,15 @@ export function formatAt(at: number): string {
 }
 
 const typeName = (t: QuestionType) => (t === 'read' ? 'よみ' : 'かき')
+
+/**
+ * ステージ・ボスの きろくは「せいかい ○もん / ○もん」。答えの ならび（items）から 数えるので、
+ * 前の 100点満点の きろくも 同じように 読める（やられた回は 答えた数まで）
+ */
+function recordTally(r: TestRecord): string {
+  const correct = r.items.filter((x) => x.correct).length
+  return tallyText(correct, r.items.length)
+}
 
 /** ステージの番号（1から）。データにないステージは id の末尾の数字 */
 function stageNumber(stages: GradeStages[], id: string): number | string {
@@ -61,13 +71,13 @@ export default function Records() {
               <li key={r.id}>
                 <span>{formatAt(r.at)}</span>
                 <span>{`${r.grade}ねん ボス`}</span>
-                <strong>{r.score}てん</strong>
+                <strong>{recordTally(r)}</strong>
               </li>
             ) : r.kind === 'stage' && r.stageId ? (
               <li key={r.id}>
                 <span>{formatAt(r.at)}</span>
                 <span>{`${r.grade}ねん ステージ${stageNumber(stages, r.stageId)} ${battleName(r.type)}`}</span>
-                <strong>{r.score}てん</strong>
+                <strong>{recordTally(r)}</strong>
               </li>
             ) : (
               <li key={r.id}>

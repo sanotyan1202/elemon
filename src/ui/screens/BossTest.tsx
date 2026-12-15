@@ -41,7 +41,6 @@ function BossRun({ gradeStages }: { gradeStages: GradeStages }) {
           questions={questions}
           strokes={strokes}
           mode={{ kind: 'boss', bossId }}
-          hits={questions.length}
           back={back}
           onRetry={() => setAttempt((a) => a + 1)}
         />
