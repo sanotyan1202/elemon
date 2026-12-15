@@ -12,10 +12,25 @@ export interface KanjiSideBySideProps {
   numbered?: boolean
 }
 
-/** 画の はじめの 少し そとに 番号（白い まるの 上） */
+/**
+ * 番号の 位置: 画の はじめの 少し 左上。同じ ところから はじまる 画（貝の 1・2画め など）は
+ * 重ならないよう 右へ ずらす
+ */
+function numberSpots(starts: (readonly [number, number] | undefined)[]): ([number, number] | null)[] {
+  const placed: [number, number][] = []
+  return starts.map((at) => {
+    if (!at) return null
+    let x = Math.min(SIZE - 6, Math.max(6, at[0] * SIZE - 5))
+    const y = Math.min(SIZE - 6, Math.max(6, at[1] * SIZE - 5))
+    while (placed.some((p) => Math.hypot(p[0] - x, p[1] - y) < 10) && x < SIZE - 6) x += 11
+    placed.push([x, y])
+    return [x, y]
+  })
+}
+
+/** 番号（白い まるの 上） */
 function StrokeNumber({ at, n, bad }: { at: readonly [number, number]; n: number; bad?: boolean }) {
-  const x = Math.min(SIZE - 6, Math.max(6, at[0] * SIZE - 5))
-  const y = Math.min(SIZE - 6, Math.max(6, at[1] * SIZE - 5))
+  const [x, y] = at
   return (
     <g className="stroke-num" aria-hidden="true">
       <circle cx={x} cy={y} r={5.5} fill="#fff" stroke={bad ? BAD : '#64748b'} strokeWidth={1} />
@@ -75,7 +90,9 @@ export function KanjiSideBySide({ model, drawn, badStrokes, matches, numbered = 
             )
           })}
           {numbered &&
-            drawn.map((s, i) => (s.length > 0 ? <StrokeNumber key={`n${i}`} at={s[0]} n={i + 1} bad={badDrawn.has(i)} /> : null))}
+            numberSpots(drawn.map((s) => s[0])).map((at, i) =>
+              at ? <StrokeNumber key={`n${i}`} at={at} n={i + 1} bad={badDrawn.has(i)} /> : null,
+            )}
         </svg>
         <figcaption>かいた じ</figcaption>
       </figure>
@@ -93,9 +110,12 @@ export function KanjiSideBySide({ model, drawn, badStrokes, matches, numbered = 
               strokeLinejoin="round"
             />
           ))}
-          {numbered && model.pts.map((s, i) => <StrokeNumber key={`n${i}`} at={s[0]} n={i + 1} bad={badModel.has(i)} />)}
+          {numbered &&
+            numberSpots(model.pts.map((s) => s[0])).map((at, i) =>
+              at ? <StrokeNumber key={`n${i}`} at={at} n={i + 1} bad={badModel.has(i)} /> : null,
+            )}
         </svg>
-        <figcaption>{numbered ? 'おてほん（かきじゅん）' : 'おてほん'}</figcaption>
+        <figcaption>{numbered ? 'かきじゅん' : 'おてほん'}</figcaption>
       </figure>
     </div>
   )

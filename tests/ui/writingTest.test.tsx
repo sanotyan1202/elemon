@@ -93,7 +93,7 @@ test('the right shape in the wrong stroke order is ✕ with かきじゅんが �
   await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
   expect(screen.getByText('✕ ざんねん')).toBeInTheDocument()
   expect(screen.getByText('かきじゅんが ちがうよ')).toBeInTheDocument()
-  expect(screen.getByText('おてほん（かきじゅん）')).toBeInTheDocument()
+  expect(screen.getByText('かきじゅん')).toBeInTheDocument()
   // 手本と 書いた字の 両方に 番号
   expect(document.querySelectorAll('.stroke-num')).toHaveLength(model.pts.length * 2)
   const id = questionId(ex.id, 'write')
