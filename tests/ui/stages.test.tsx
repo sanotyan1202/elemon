@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
 import App from '../../src/App'
 import { openStore, type Store } from '../../src/storage/db'
-import { makeTestContext, withMonster } from './testContext'
+import { clearPractice, clearStages, makeTestContext, withMonster } from './testContext'
 
 beforeEach(() => {
   window.location.hash = '#/stages'
@@ -13,8 +13,10 @@ const newStore = async (): Promise<Store> => withMonster(await openStore('test-s
 const open = (store: Store, availableGrades: (1 | 2)[] = [1]) =>
   render(<App context={makeTestContext(store, { availableGrades })} />)
 
+const LOCKED = 'まえの ステージを クリアすると いけるよ'
+
 test('stage detail shows the best scores (no kanji list)', async () => {
-  const store = await newStore()
+  const store = await clearStages(await newStore(), 'g1-01')
   await store.recordPractice('g1-02', 5)
   await store.recordStageTest('g1-02', 'read', 100, 1)
   await store.recordStageTest('g1-02', 'write', 80, 2)
@@ -26,10 +28,11 @@ test('stage detail shows the best scores (no kanji list)', async () => {
   expect(screen.getByRole('link', { name: /かきバトル/ })).toHaveTextContent('さいこう 80てん')
   expect(screen.getByRole('link', { name: /かきバトル/ })).not.toHaveTextContent('★')
   expect(screen.queryByText(/れんしゅう|テスト/)).not.toBeInTheDocument()
+  expect(screen.queryByText(LOCKED)).not.toBeInTheDocument()
 })
 
 test('before the practice is cleared, the tests cannot be pressed and the detail says how to open them', async () => {
-  const store = await newStore()
+  const store = await clearStages(await newStore(), 'g1-01')
   await store.recordPractice('g1-02', 3)
   window.location.hash = '#/stages/g1-02'
   open(store)
@@ -42,7 +45,7 @@ test('before the practice is cleared, the tests cannot be pressed and the detail
 })
 
 test('after the practice is cleared (old records count too), the tests open', async () => {
-  const store = await newStore()
+  const store = await clearStages(await newStore(), 'g1-01')
   // ルールが変わる前の練習の記録（4/5 = 8割）
   await store.recordPractice('g1-02', 4)
   window.location.hash = '#/stages/g1-02'
@@ -54,12 +57,35 @@ test('after the practice is cleared (old records count too), the tests open', as
   expect(screen.queryByText(/クリアすると ちょうせん/)).not.toBeInTheDocument()
 })
 
-test('boss detail has only the challenge button', async () => {
+test('the first stage is open from the start', async () => {
+  window.location.hash = '#/stages/g1-01'
+  open(await newStore())
+  expect(await screen.findByRole('link', { name: /じゅんび/ })).toHaveAttribute('href', '#/stages/g1-01/practice')
+  expect(screen.queryByText(LOCKED)).not.toBeInTheDocument()
+})
+
+test('a locked stage: the detail says to clear the stage before, with no buttons', async () => {
   const store = await newStore()
-  for (const id of ['g1-01', 'g1-02']) {
-    await store.recordStageTest(id, 'read', 100, 1)
-    await store.recordStageTest(id, 'write', 100, 2)
-  }
+  await store.recordPractice('g1-02', 5) // じゅんびを してあっても
+  window.location.hash = '#/stages/g1-02'
+  open(store)
+  expect(await screen.findByText(LOCKED)).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '1ねんせい ステージ 2' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /じゅんび|バトル/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages')
+})
+
+test.each(['practice', 'read', 'write'])('a direct URL to %s of a locked stage goes to the detail with the locked message', async (type) => {
+  const store = await clearPractice(await newStore())
+  window.location.hash = `#/stages/g1-02/${type}`
+  open(store)
+  expect(await screen.findByText(LOCKED)).toBeInTheDocument()
+  expect(window.location.hash).toBe('#/stages/g1-02')
+})
+
+test('boss detail has only the challenge button', async () => {
+  const store = await clearStages(await newStore(), 'g1-01', 'g1-02')
   window.location.hash = '#/stages/g1-boss'
   open(store)
   expect(await screen.findByRole('link', { name: 'ちょうせん' })).toHaveAttribute('href', '#/stages/g1-boss/boss')

@@ -1,7 +1,10 @@
+import type { RoadGraph } from '../core/roads'
+
 /**
  * ワールドマップの 1エリア（1学年）の 道と点の ならべかた。
  * 座標は はば 360 の 単位（画面では はばに合わせて 拡大・縮小する）。y は 上が 0。
- * 道は 下のふちの まんなかから 入り、S字に くねりながら 上へのぼり、いちばん上の ボスを とおって 上のふちへ ぬける。
+ * 道は 下のふちの まんなかから 入り、くねりながら 上へのぼる。分かれ道では 左右 2本に 分かれて また 合わさり、
+ * いちばん上の ボスを とおって 上のふちへ ぬける。
  */
 export const MAP_W = 360
 const CX = MAP_W / 2
@@ -9,11 +12,13 @@ const CX = MAP_W / 2
 const BOTTOM = 118
 /** 上のふちから ボスまで */
 const TOP = 92
-/** 道の 左右の ふれはば */
-const AMP = 104
-/** 点と点の 道のりの 間かく */
-const SPACING = 76
-/** さいごのステージから ボスまでの 道のり */
+/** 1本道の 左右の ふれはば */
+const AMP = 96
+/** 分かれ道の 左右の 道の まんなかからの はなれぐあい */
+const LANE = 82
+/** 段と段の 高さ */
+const ROW = 80
+/** さいごのステージから ボスまでの 高さ */
 const BOSS_GAP = 100
 /** 背景の絵（720x1080）の 縦横比より 短くしない */
 export const MIN_H = 540
@@ -27,84 +32,64 @@ export interface MapPoint {
 
 export interface AreaLayout {
   height: number
-  /** SVG の path の d */
+  /** SVG の path の d（道ぜんぶ。分かれ道は べつの 線） */
   path: string
-  /** ステージの点（順番どおり）。さいごが ボス */
+  /** ステージの点（番号どおり）。さいごが ボス */
   nodes: MapPoint[]
-}
-
-const SAMPLES = 240
-
-/** u（0〜1）で 道の上の 位置。y は 最初の点からの 高さ（上が +） */
-const curveAt = (u: number, halfWaves: number, v: number): MapPoint => ({
-  x: CX + AMP * Math.sin(Math.PI * halfWaves * u),
-  y: u * v,
-})
-
-/** 道のりの 表（i 番目の 標本までの 長さ） */
-function arcTable(halfWaves: number, v: number): number[] {
-  const table = [0]
-  let prev = curveAt(0, halfWaves, v)
-  for (let i = 1; i <= SAMPLES; i++) {
-    const p = curveAt(i / SAMPLES, halfWaves, v)
-    table.push(table[i - 1] + Math.hypot(p.x - prev.x, p.y - prev.y))
-    prev = p
-  }
-  return table
-}
-
-/** 道のり s の ところの u */
-function uAtArc(table: number[], s: number): number {
-  if (s <= 0) return 0
-  const total = table[SAMPLES]
-  if (s >= total) return 1
-  let lo = 0
-  let hi = SAMPLES
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1
-    if (table[mid] < s) lo = mid
-    else hi = mid
-  }
-  const t = (s - table[lo]) / (table[hi] - table[lo] || 1)
-  return (lo + t) / SAMPLES
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10
 
-/** ステージの数から、エリアの高さ・道・点（ボスをふくむ）を 決める */
-export function layoutArea(stageCount: number): AreaLayout {
-  const n = Math.max(0, Math.floor(stageCount))
-  const halfWaves = Math.max(1, Math.ceil(n / 4))
-  const target = Math.max(0, n - 1) * SPACING + BOSS_GAP
+/** 段: 1本道なら 点 1つ、分かれ道なら 左右 2つ */
+type Row = [number] | [number, number]
 
-  // 道のりが target になる 高さ v を さがす（v が大きいほど 道のりは のびる）
-  let lo = 1
-  let hi = target
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2
-    if (arcTable(halfWaves, mid)[SAMPLES] < target) lo = mid
-    else hi = mid
+function rowsOf(g: RoadGraph): Row[] {
+  const rows: Row[] = []
+  for (const s of g.segments) {
+    if (s.kind === 'run') for (const i of s.stages) rows.push([i])
+    else s.branches[0].forEach((l, j) => rows.push([l, s.branches[1][j]]))
   }
-  let v = hi
-  let height = v + BOTTOM + TOP
-  if (height < MIN_H) {
-    height = MIN_H
-    v = height - BOTTOM - TOP
-  }
-  const table = arcTable(halfWaves, v)
-  const scale = table[SAMPLES] / target
+  return rows
+}
+
+/** 下の点 a から 上の点 b へ、上下に むいた なめらかな 曲線 */
+const curve = (a: MapPoint, b: MapPoint) => {
+  const my = r1((a.y + b.y) / 2)
+  return `M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`
+}
+
+/** 道の 形から、エリアの高さ・道・点（ボスをふくむ）を 決める */
+export function layoutArea(g: RoadGraph): AreaLayout {
+  const rows = rowsOf(g)
+  const n = g.ids.length
+  const natural = Math.max(0, rows.length - 1) * ROW + BOSS_GAP
+  const height = Math.max(MIN_H, natural + BOTTOM + TOP)
+  const scale = (height - BOTTOM - TOP) / natural
   const base = height - BOTTOM
-  const toScreen = (p: MapPoint): MapPoint => ({ x: r1(p.x), y: r1(base - p.y) })
 
-  const nodes: MapPoint[] = []
-  for (let i = 0; i < n; i++) nodes.push(toScreen(curveAt(uAtArc(table, i * SPACING * scale), halfWaves, v)))
-  nodes.push(toScreen(curveAt(1, halfWaves, v)))
+  const nodes: MapPoint[] = new Array(n + 1)
+  // 1本道の 点は ゆるい S字。分かれ道の となりは まんなか（そこから 左右に 分かれる）
+  let wave = 0
+  rows.forEach((row, k) => {
+    const y = r1(base - k * ROW * scale)
+    if (row.length === 2) {
+      nodes[row[0]] = { x: CX - LANE, y }
+      nodes[row[1]] = { x: CX + LANE, y }
+      return
+    }
+    const nearFork = rows[k - 1]?.length === 2 || rows[k + 1]?.length === 2
+    const x = nearFork ? CX : r1(CX + AMP * Math.sin((Math.PI / 2) * (wave + 0.5)))
+    wave += 1
+    nodes[row[0]] = { x, y }
+  })
+  const boss: MapPoint = { x: CX, y: r1(base - natural * scale) }
+  nodes[n] = boss
 
-  const pts: string[] = [`M${CX} ${height}`]
-  for (let i = 0; i <= SAMPLES; i += 4) {
-    const p = toScreen(curveAt(i / SAMPLES, halfWaves, v))
-    pts.push(`L${p.x} ${p.y}`)
-  }
-  pts.push(`L${CX} 0`)
-  return { height: r1(height), path: pts.join(' '), nodes }
+  const parts: string[] = []
+  if (n === 0) parts.push(curve({ x: CX, y: height }, boss))
+  else parts.push(curve({ x: CX, y: height }, nodes[0]))
+  g.preds.forEach((ps, i) => ps.forEach((p) => parts.push(curve(nodes[p], nodes[i]))))
+  if (n > 0) parts.push(curve(nodes[n - 1], boss))
+  parts.push(`M${CX} ${boss.y} L${CX} 0`)
+  return { height: r1(height), path: parts.join(' '), nodes }
 }

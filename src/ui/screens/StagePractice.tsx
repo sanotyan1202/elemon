@@ -4,7 +4,9 @@ import { areaOf, creature, formArt } from '../../core/art'
 import { formOf, practiceCleared, practiceExp, practiceKanjiExp, repeatExp } from '../../core/growth'
 import { displayReading } from '../../core/reading'
 import { toDisplayParts } from '../../core/sentence'
+import { isStageLocked } from '../../core/roads'
 import { findStage, type Stage } from '../../core/stages'
+import { clearedSet, useStageProgress } from '../useStages'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
 import { LABELS } from '../labels'
@@ -46,8 +48,12 @@ export function tierOf(successes: number, total: number): 1 | 2 | 3 {
 export default function StagePractice({ Pad = TracePad }: StagePracticeProps) {
   const { stages } = useApp()
   const id = useParams().id ?? ''
+  const progress = useStageProgress()
   const stage = findStage(stages, id)
   if (!stage) return <Navigate to="/stages" replace />
+  if (!progress) return <main className="screen"><p>よみこみちゅう…</p></main>
+  // まえの ステージが まだなら、ステージの詳細（いけないよ の案内）へ
+  if (isStageLocked(stages, id, clearedSet(progress))) return <Navigate to={`/stages/${id}`} replace />
   return <Practice stage={stage} Pad={Pad} />
 }
 

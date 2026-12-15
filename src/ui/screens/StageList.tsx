@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { areaOf } from '../../core/art'
+import { isUnlocked, nextStageOf, roadOf } from '../../core/roads'
 import type { GradeStages } from '../../core/stages'
 import type { Grade } from '../../core/types'
 import type { StageProgress } from '../../storage/db'
@@ -8,20 +9,21 @@ import { useApp } from '../AppContext'
 import { FOG_H, layoutArea, MAP_W, type MapPoint } from '../mapLayout'
 import { MonsterImage } from '../MonsterImage'
 import { useCompanion } from '../useCompanion'
-import { isCleared, useStageProgress } from '../useStages'
+import { clearedSet, isCleared, useStageProgress } from '../useStages'
 import { companionFacing } from './CompanionSelect'
 import './WorldMap.css'
 
 const GRADES: Grade[] = [1, 2, 3, 4, 5, 6]
 
 /**
- * 相棒が立つ点: あそべる学年を 1年から順に見て、まだクリアしていない 最初のステージ。
+ * 相棒が立つ点: あそべる学年を 1年から順に見て、あそべて まだクリアしていない ステージ（道の いちばん先）。
  * その学年のステージが ぜんぶクリアで ボスがまだなら ボス。ぜんぶ おわっていれば さいごの ボス。
  */
 export function currentNodeId(grades: GradeStages[], progress: Map<string, StageProgress>): string | null {
+  const cleared = clearedSet(progress)
   for (const g of grades) {
-    const next = g.stages.find((s) => !isCleared(progress, s.id))
-    if (next) return next.id
+    const next = nextStageOf(g, cleared)
+    if (next) return next
     if (!isCleared(progress, g.bossId)) return g.bossId
   }
   return grades.length > 0 ? grades[grades.length - 1].bossId : null
@@ -71,10 +73,12 @@ interface AreaProps {
 }
 
 function Area({ grade, name, bg, data, progress, currentId, companion, currentRef }: AreaProps) {
-  const layout = useMemo(() => (data ? layoutArea(data.stages.length) : null), [data])
+  const road = useMemo(() => (data ? roadOf(data) : null), [data])
+  const layout = useMemo(() => (road ? layoutArea(road) : null), [road])
+  const cleared = useMemo(() => clearedSet(progress), [progress])
   const height = layout ? layout.height : FOG_H
   const titleId = `map-area-${grade}`
-  const road = layout ? layout.path : `M180 ${FOG_H} L180 0`
+  const roadPath = layout ? layout.path : `M180 ${FOG_H} L180 0`
   const left = data ? data.stages.filter((s) => !isCleared(progress, s.id)).length : 0
 
   const companionOn = (id: string) =>
@@ -92,28 +96,30 @@ function Area({ grade, name, bg, data, progress, currentId, companion, currentRe
     >
       {bg && <img className="map-area__bg" src={bg} alt="" loading="lazy" decoding="async" draggable={false} />}
       <svg className="map-road" viewBox={`0 0 ${MAP_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
-        <path className="map-road__edge" d={road} />
-        <path className="map-road__dirt" d={road} />
-        <path className="map-road__dash" d={road} />
+        <path className="map-road__edge" d={roadPath} />
+        <path className="map-road__dirt" d={roadPath} />
+        <path className="map-road__dash" d={roadPath} />
       </svg>
 
-      {data && layout && (
+      {data && layout && road && (
         <ol className="map-nodes">
           {data.stages.map((s, i) => {
-            const cleared = isCleared(progress, s.id)
+            const done = cleared.has(s.id)
+            const locked = !isUnlocked(s.id, cleared, road)
             const here = s.id === currentId
             return (
               <li key={s.id} className="map-spot" style={pos(layout.nodes[i], height)} ref={here ? currentRef : undefined}>
                 {companionOn(s.id)}
                 <Link
-                  className={`map-node${cleared ? ' map-node--cleared' : ''}${here ? ' map-node--here' : ''}`}
+                  className={`map-node${done ? ' map-node--cleared' : ''}${locked ? ' map-node--locked' : ''}${here ? ' map-node--here' : ''}`}
                   to={`/stages/${s.id}`}
-                  aria-label={`ステージ ${s.index + 1}${cleared ? ' クリア' : ''}${here ? ' いま ここ' : ''}`}
+                  aria-label={`ステージ ${s.index + 1}${locked ? ' ロック' : ''}${done ? ' クリア' : ''}${here ? ' いま ここ' : ''}`}
                 >
                   <span className="map-node__num">{s.index + 1}</span>
-                  {cleared && <span className="map-node__star" aria-hidden="true">★</span>}
+                  {done && <span className="map-node__star" aria-hidden="true">★</span>}
+                  {locked && <Lock />}
                 </Link>
-                {cleared && <Flag />}
+                {done && <Flag />}
               </li>
             )
           })}

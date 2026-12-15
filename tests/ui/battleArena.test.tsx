@@ -8,7 +8,7 @@ import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { BattleArena } from '../../src/ui/BattleArena'
 import { grade1Fixture } from '../fixtures'
-import { clearPractice, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
+import { clearPractice, clearStages, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
 
 const player = { src: 'art/monsters/seiryu-1.svg', name: 'こりゅう' }
 const enemy = { src: 'art/enemies/g1-01.svg', name: 'おにび' }
@@ -126,7 +126,7 @@ test('a wrong answer: the enemy attacks and the player HP goes down by one share
 
 test('the second stage has a stronger enemy, so the player can take fewer hits', async () => {
   // 1年の2ステージの 2つめ → Lv.8。Lv.1 なら 5 + round(-7/3) = 3回
-  const { user } = await startRead('#/stages/g1-02/read')
+  const { user } = await startRead('#/stages/g1-02/read', (s) => clearStages(s, 'g1-01'))
   expect(document.querySelector('.battle__side--enemy .battle__level')?.textContent).toBe('Lv.8')
   expect(screen.getByText('30/30')).toBeInTheDocument()
   await user.click(wrongButton())

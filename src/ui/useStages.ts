@@ -27,3 +27,7 @@ export function useStageProgress(): Map<string, StageProgress> | null {
 
 export const isCleared = (progress: Map<string, StageProgress>, id: string): boolean =>
   progress.get(id)?.clearedAt != null
+
+/** クリアずみの id（ステージ・ボス） */
+export const clearedSet = (progress: Map<string, StageProgress>): Set<string> =>
+  new Set([...progress.values()].filter((p) => p.clearedAt != null).map((p) => p.id))

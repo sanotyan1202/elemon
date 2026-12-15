@@ -70,6 +70,15 @@ export async function clearPractice(store: Store, ids: string[] = ['g1-01', 'g1-
   return store
 }
 
+/** ステージを クリアずみにする（よみ・かき 100てん）。つぎの ステージが ひらく */
+export async function clearStages(store: Store, ...ids: string[]): Promise<Store> {
+  for (const id of ids) {
+    await store.recordStageTest(id, 'read', 100, 1)
+    await store.recordStageTest(id, 'write', 100, 2)
+  }
+  return store
+}
+
 /** モンスターの読み込み（よみこみちゅう…）が終わるまで待つ。 */
 export const settled = () =>
   waitFor(() => expect(screen.queryByText('よみこみちゅう…')).not.toBeInTheDocument())

@@ -5,6 +5,7 @@ import App from '../../src/App'
 import type { GradeStages } from '../../src/core/stages'
 import type { Grade } from '../../src/core/types'
 import { openStore, type Store } from '../../src/storage/db'
+import { buildRoadGraph } from '../../src/core/roads'
 import { layoutArea } from '../../src/ui/mapLayout'
 import { artFixture, makeTestContext, stagesFixture, withMonster } from './testContext'
 
@@ -127,9 +128,12 @@ test('tapping a node opens the stage detail', async () => {
   expect(await screen.findByRole('heading', { name: '1ねんせい ステージ 2' })).toBeInTheDocument()
 })
 
-test('layout: nodes follow the stage count, stay inside the area and are not crowded', () => {
-  for (const n of [0, 1, 2, 8, 16, 20, 30]) {
-    const l = layoutArea(n)
+const roadOfCount = (n: number) => buildRoadGraph(Array.from({ length: n }, (_, i) => `g1-${String(i + 1).padStart(2, '0')}`))
+
+test('layout: nodes follow the road graph, stay inside the area and are not crowded', () => {
+  for (const n of [0, 1, 2, 7, 8, 12, 16, 20, 30]) {
+    const g = roadOfCount(n)
+    const l = layoutArea(g)
     expect(l.nodes).toHaveLength(n + 1)
     expect(l.height).toBeGreaterThanOrEqual(540)
     for (const p of l.nodes) {
@@ -138,14 +142,83 @@ test('layout: nodes follow the stage count, stay inside the area and are not cro
       expect(p.y).toBeGreaterThan(60)
       expect(p.y).toBeLessThan(l.height - 90)
     }
-    for (let i = 1; i < l.nodes.length; i++) {
-      const a = l.nodes[i - 1]
-      const b = l.nodes[i]
-      expect(b.y).toBeLessThan(a.y) // 上へ のぼる
-      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(62) // 点（54px）が 重ならない
+    // 道で つながる 点は 上へ のぼる
+    g.preds.forEach((ps, i) => ps.forEach((p) => expect(l.nodes[i].y).toBeLessThan(l.nodes[p].y)))
+    // 点（54px）が 重ならない
+    for (let i = 0; i < l.nodes.length; i++) {
+      for (let j = i + 1; j < l.nodes.length; j++) {
+        const a = l.nodes[i]
+        const b = l.nodes[j]
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(62)
+      }
     }
     // ボスは さいご（いちばん上）
     expect(l.nodes[n].y).toBe(Math.min(...l.nodes.map((p) => p.y)))
   }
-  expect(layoutArea(20).height).toBeGreaterThan(layoutArea(8).height)
+  expect(layoutArea(roadOfCount(20)).height).toBeGreaterThan(layoutArea(roadOfCount(8)).height)
+})
+
+test('layout: the two sides of a fork stand side by side, left and right', () => {
+  const l = layoutArea(roadOfCount(8)) // 1→2→{3→4 | 5→6}→7→8
+  expect(l.nodes[2].y).toBe(l.nodes[4].y)
+  expect(l.nodes[3].y).toBe(l.nodes[5].y)
+  expect(l.nodes[2].x).toBeLessThan(l.nodes[4].x)
+  expect(l.nodes[3].x).toBeLessThan(l.nodes[5].x)
+  // 道は 分かれて また 合わさる（曲線）
+  expect(l.path).toMatch(/C/)
+})
+
+/** 1年が 8ステージ: 1→2→{3→4 | 5→6}→7→8 */
+const forkGrade: GradeStages[] = [
+  {
+    grade: 1,
+    bossId: 'g1-boss',
+    stages: Array.from({ length: 8 }, (_, index) => ({ id: `g1-0${index + 1}`, grade: 1 as Grade, index, chars: ['一'] })),
+  },
+]
+const openFork = (store: Store) => render(<App context={makeTestContext(store, { availableGrades: [1], stages: forkGrade })} />)
+const node = (a: HTMLElement, n: number) => within(a).getByRole('link', { name: new RegExp(`^ステージ ${n}( |$)`) })
+
+test('locked stages are greyed with a lock but still open the detail', async () => {
+  const user = userEvent.setup()
+  const store = await newStore()
+  open(store)
+  const g1 = await area(1)
+  expect(node(g1, 1).getAttribute('aria-label')).not.toMatch(/ロック/)
+  const second = node(g1, 2)
+  expect(second.getAttribute('aria-label')).toMatch(/ロック/)
+  expect(second).toHaveClass('map-node--locked')
+  expect(second.querySelector('.map-lock')).toBeInTheDocument()
+  // 学年ごとに 最初の ステージは ひらいている
+  expect(node(await area(2), 1).getAttribute('aria-label')).not.toMatch(/ロック/)
+  await user.click(second)
+  expect(await screen.findByText('まえの ステージを クリアすると いけるよ')).toBeInTheDocument()
+})
+
+test('a fork: clearing the stage before it opens both sides; the companion goes furthest along', async () => {
+  const store = await newStore()
+  await clear(store, 'g1-01', 'g1-02', 'g1-03')
+  openFork(store)
+  const a = await area(1)
+  const locked = (n: number) => /ロック/.test(node(a, n).getAttribute('aria-label')!)
+  expect([1, 2, 3, 4, 5, 6, 7, 8].map(locked)).toEqual([false, false, false, false, false, true, true, true])
+  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-04')
+})
+
+test('a fork with neither side started: the companion takes the lower number', async () => {
+  const store = await newStore()
+  await clear(store, 'g1-01', 'g1-02')
+  openFork(store)
+  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-03')
+})
+
+test('the merge opens from either side; the boss still needs every stage', async () => {
+  const store = await newStore()
+  await clear(store, 'g1-01', 'g1-02', 'g1-05', 'g1-06')
+  openFork(store)
+  const a = await area(1)
+  const locked = (n: number) => /ロック/.test(node(a, n).getAttribute('aria-label')!)
+  expect([1, 2, 3, 4, 5, 6, 7, 8].map(locked)).toEqual([false, false, false, true, false, false, false, true])
+  expect(await screen.findByRole('link', { name: /いま ここ/ })).toHaveAttribute('href', '#/stages/g1-07')
+  expect(within(a).getByText('ボス（あと 4こ）')).toBeInTheDocument()
 })

@@ -6,7 +6,7 @@ import { openStore, type Store } from '../../src/storage/db'
 import { AppContext } from '../../src/ui/AppContext'
 import StagePractice from '../../src/ui/screens/StagePractice'
 import type { TracePadProps } from '../../src/ui/TracePad'
-import { makeTestContext, settled, withMonster } from './testContext'
+import { clearStages, makeTestContext, settled, withMonster } from './testContext'
 
 /** TracePad のかわり。押したボタンのとおりに onDone を呼ぶ。 */
 function FakePad({ onDone }: TracePadProps) {
@@ -19,7 +19,8 @@ function FakePad({ onDone }: TracePadProps) {
   )
 }
 
-const newStore = async (): Promise<Store> => withMonster(await openStore('test-practice-' + Math.random()))
+// 2つめの ステージで 練習するので、1つめは クリアずみに しておく
+const newStore = async (): Promise<Store> => clearStages(await withMonster(await openStore('test-practice-' + Math.random())), 'g1-01')
 
 function open(store: Store, id = 'g1-02') {
   const played: Se[] = []
@@ -270,6 +271,12 @@ test('the stage link waits until the practice is recorded', async () => {
   const link = await screen.findByRole('link', { name: 'ステージへ' })
   expect(link).toHaveAttribute('href', '/stages/g1-02')
   expect((await real.getStageProgress(['g1-02'])).get('g1-02')?.bestPractice).toBe(4)
+})
+
+test('a locked stage does not start the practice: back to the stage detail', async () => {
+  open(await withMonster(await openStore('test-practice-locked-' + Math.random())))
+  expect(await screen.findByText('stage-detail')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /なぞる|できた/ })).not.toBeInTheDocument()
 })
 
 test('goes back to the stage list for an unknown stage', async () => {

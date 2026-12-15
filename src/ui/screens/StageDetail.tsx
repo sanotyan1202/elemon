@@ -3,7 +3,8 @@ import { areaOf } from '../../core/art'
 import { practiceCleared, practiceNeed } from '../../core/growth'
 import { useApp } from '../AppContext'
 import { battleName, LABELS } from '../labels'
-import { useStageProgress } from '../useStages'
+import { isStageLocked } from '../../core/roads'
+import { clearedSet, useStageProgress } from '../useStages'
 
 /** その エリアの マップを ぼかして うしろに しく */
 function Backdrop({ src }: { src: string | null }) {
@@ -39,6 +40,18 @@ export default function StageDetail() {
     )
   }
 
+  const title = `${stage!.grade}ねんせい ステージ ${stage!.index + 1}`
+  if (isStageLocked(stages, id, clearedSet(progress))) {
+    return (
+      <main className="screen stage-detail">
+        {backdrop}
+        <Link className="back" to="/stages">ステージへ</Link>
+        <h1>{title}</h1>
+        <p className="boss-locked stage-locked">まえの ステージを クリアすると いけるよ</p>
+      </main>
+    )
+  }
+
   const total = stage!.chars.length
   // 今までの練習の さいこう が 8割以上なら、クリア済み（やり直さなくてよい）
   const practiceDone = practiceCleared(p?.bestPractice ?? 0, total)
@@ -59,7 +72,7 @@ export default function StageDetail() {
     <main className="screen stage-detail">
       {backdrop}
       <Link className="back" to="/stages">ステージへ</Link>
-      <h1>{stage!.grade}ねんせい ステージ {stage!.index + 1}{p?.clearedAt != null ? ' ★' : ''}</h1>
+      <h1>{title}{p?.clearedAt != null ? ' ★' : ''}</h1>
       <nav className="menu">
         <Link className={practiceDone ? 'btn' : 'btn primary'} to={`/stages/${id}/practice`}>
           {LABELS.practice}{practiceDone ? ' ★' : ''}

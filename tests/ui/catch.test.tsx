@@ -8,7 +8,7 @@ import { parseArtManifest, type ArtManifest } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { artFixture, clearPractice, makeTestContext, settled, withMonster } from './testContext'
+import { artFixture, clearPractice, clearStages, makeTestContext, settled, withMonster } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
@@ -211,7 +211,7 @@ async function clickWrong(user: ReturnType<typeof userEvent.setup>) {
 }
 
 test('a KO ends the test early: やられた…, exp for the correct answers, only answered records, no clear and no catch', { timeout: 15000 }, async () => {
-  const store = await newStore()
+  const store = await clearStages(await newStore(), 'g1-01')
   // 2つめの ステージは 敵 Lv.8。Lv.1 なら 3回 まちがえると やられる
   const { user, roll, played } = await open(store, '#/stages/g1-02/read')
   roll.force = 0
