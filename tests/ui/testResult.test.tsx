@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, test } from 'vitest'
 import { creature } from '../../src/core/art'
-import type { SessionState } from '../../src/core/testSession'
+import { scoreOf, type SessionState } from '../../src/core/testSession'
 import { AppContext } from '../../src/ui/AppContext'
 import TestResult, { type TestReport } from '../../src/ui/screens/TestResult'
 import { artFixture, makeStoreWithMonster } from './testContext'
@@ -31,6 +31,7 @@ async function show(correct: number, hits: number, report: TestReport | null = n
       <MemoryRouter>
         <TestResult
           state={stateWith(correct)}
+          score={scoreOf(stateWith(correct))}
           companion={{ creature: creature(artFixture, companionId)!, exp }}
           enemy={enemy}
           hits={hits}

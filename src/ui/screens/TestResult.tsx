@@ -4,7 +4,7 @@ import type { Se } from '../../audio/sound'
 import type { ArtEntry } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
 import { battleOutcome } from '../../core/monster'
-import { scoreOf, type SessionState } from '../../core/testSession'
+import type { SessionState } from '../../core/testSession'
 import { useApp } from '../AppContext'
 import { CatchScene, catchSummary } from '../CatchScene'
 import { ExpBar } from '../ExpBar'
@@ -26,8 +26,7 @@ const catchDelay = (clearedNow: boolean, leveledUp: boolean, evolved: boolean) =
 
 interface Props {
   state: SessionState
-  /** なければ scoreOf(state) */
-  score?: { score: number; max: number }
+  score: { score: number; max: number }
   saveFailed?: boolean
   /** 連れていった子（テストを始めたときの経験値） */
   companion: Companion
@@ -46,9 +45,8 @@ interface Props {
 
 const testName = (t: 'read' | 'write') => (t === 'read' ? 'よみテスト' : 'かきテスト')
 
-export default function TestResult({ state, score: given, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false }: Props) {
+export default function TestResult({ state, score: { score, max }, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false }: Props) {
   const { sound } = useApp()
-  const { score, max } = given ?? scoreOf(state)
   const outcome = battleOutcome(state.answers.filter((a) => a.correct).length, hits)
   const formCount = companion.creature.forms.length
   const growth = report?.growth ?? null

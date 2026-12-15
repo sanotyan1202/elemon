@@ -100,7 +100,7 @@ test('shows the success count with the tier effect at the end and records the be
   expect(played).toContain('practiceResult3')
   expect(document.querySelector('.powerup')).toHaveAttribute('data-level', '3')
   expect((await store.getStageProgress(['g1-02'])).get('g1-02')?.bestPractice).toBe(4)
-  expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '/stages/g1-02')
+  expect(await screen.findByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '/stages/g1-02')
 
   // もういちど: 最初の字から。さいこうは下がらない
   press('もういちど')
@@ -195,6 +195,40 @@ test('no exp line when nothing succeeded', async () => {
   await new Promise((r) => setTimeout(r, 50))
   expect(screen.queryByText(/けいけんち/)).not.toBeInTheDocument()
   expect((await store.getMonster())?.exp).toBe(0)
+})
+
+test('the result shows the evolved art and plays the evolve se once', async () => {
+  const store = await newStore()
+  await store.addExp('seiryu', 895)
+  const played = open(store)
+  await settled()
+  await runPractice(4)
+  expect(await screen.findByText('seiryuが しんかした！')).toBeInTheDocument()
+  expect(document.querySelector('.powerup img')).toHaveAttribute('src', expect.stringContaining('seiryu-2'))
+  await waitFor(() => expect(played).toContain('evolve'), { timeout: 5000 })
+  expect(played.filter((s) => s === 'evolve')).toHaveLength(1)
+}, 10000)
+
+test('the stage link waits until the practice is recorded', async () => {
+  const real = await newStore()
+  let release: () => void = () => {}
+  const gate = new Promise<void>((r) => (release = r))
+  const store = Object.assign(Object.create(real), {
+    recordPractice: async (id: string, s: number) => {
+      await gate
+      return real.recordPractice(id, s)
+    },
+  }) as Store
+  open(store)
+  await settled()
+  await runPractice(4)
+  expect(await screen.findByText(/5もじ中 4もじ/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'きろくちゅう…' })).toBeDisabled()
+  expect(screen.queryByRole('link', { name: 'ステージへ' })).not.toBeInTheDocument()
+  release()
+  const link = await screen.findByRole('link', { name: 'ステージへ' })
+  expect(link).toHaveAttribute('href', '/stages/g1-02')
+  expect((await real.getStageProgress(['g1-02'])).get('g1-02')?.bestPractice).toBe(4)
 })
 
 test('goes back to the stage list for an unknown stage', async () => {

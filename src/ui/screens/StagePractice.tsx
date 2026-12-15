@@ -33,6 +33,8 @@ interface PracticeOutcome {
 /** 結果の音（練習の結果の音のあと、ms） */
 const PRACTICE_CLEAR_SE_AT = 1200
 const PRACTICE_LEVEL_UP_SE_AT = 2400
+/** レベルアップの音のあと、進化の音まで */
+const PRACTICE_EVOLVE_GAP = 800
 
 /** 結果の段階。0〜3もじ(10もじ中)は1、4〜7は2、8〜10は3 */
 export function tierOf(successes: number, total: number): 1 | 2 | 3 {
@@ -106,13 +108,20 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     const gained = growth ? growth.expAfter - growth.expBefore : 0
     const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
     const evolved = growth !== null && formOf(c.forms.length, growth.expAfter) > formOf(c.forms.length, growth.expBefore)
+    // 進化したときは、進化したあとのすがたを出す
+    const resultEntry = growth ? formArt(c, formOf(c.forms.length, growth.expAfter)) : entry
+    const resultFacing = growth ? companionFacing(c, resultEntry) : facing
     return (
       <main className="screen sp">
-        <PowerUp art={entry} level={tier} burst={burst} aura={successes} fullscreen facing={facing} />
+        <PowerUp art={resultEntry} level={tier} burst={burst} aura={successes} fullscreen facing={resultFacing} />
         <p className="sp__result" role="status">{`${total}もじ中 ${successes}もじ せいこう！`}</p>
         <div className="pager">
           <button type="button" className="btn" onClick={restart}>もういちど</button>
-          <Link className="btn primary" to={`/stages/${stage.id}`}>ステージへ</Link>
+          {outcome ? (
+            <Link className="btn primary" to={`/stages/${stage.id}`}>ステージへ</Link>
+          ) : (
+            <button type="button" className="btn primary" disabled>きろくちゅう…</button>
+          )}
         </div>
         {outcome?.clearedNow && (
           <div className="stage-clear" role="status">
@@ -193,8 +202,11 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     if (runId !== run.current) return
     setOutcome({ clearedNow, growth })
     if (clearedNow) later(() => sound.playSe('stageClear'), PRACTICE_CLEAR_SE_AT)
-    if (growth && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)) {
-      later(() => sound.playSe('levelUp'), clearedNow ? PRACTICE_LEVEL_UP_SE_AT : PRACTICE_CLEAR_SE_AT)
+    const leveled = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
+    const levelAt = clearedNow ? PRACTICE_LEVEL_UP_SE_AT : PRACTICE_CLEAR_SE_AT
+    if (leveled) later(() => sound.playSe('levelUp'), levelAt)
+    if (growth && formOf(c.forms.length, growth.expAfter) > formOf(c.forms.length, growth.expBefore)) {
+      later(() => sound.playSe('evolve'), leveled ? levelAt + PRACTICE_EVOLVE_GAP : levelAt)
     }
   }
 
