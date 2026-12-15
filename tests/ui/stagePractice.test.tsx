@@ -6,7 +6,7 @@ import { openStore, type Store } from '../../src/storage/db'
 import { AppContext } from '../../src/ui/AppContext'
 import StagePractice from '../../src/ui/screens/StagePractice'
 import type { TracePadProps } from '../../src/ui/TracePad'
-import { clearStages, makeTestContext, settled, withMonster } from './testContext'
+import { artFixture, clearStages, makeTestContext, settled, withMonster } from './testContext'
 
 /** TracePad のかわり。押したボタンのとおりに onDone を呼ぶ。 */
 function FakePad({ onDone }: TracePadProps) {
@@ -22,7 +22,7 @@ function FakePad({ onDone }: TracePadProps) {
 // 2つめの ステージで 練習するので、1つめは クリアずみに しておく
 const newStore = async (): Promise<Store> => clearStages(await withMonster(await openStore('test-practice-' + Math.random())), 'g1-01')
 
-function open(store: Store, id = 'g1-02') {
+function open(store: Store, id = 'g1-02', art?: typeof artFixture) {
   const played: Se[] = []
   const sound: SoundEngine = {
     unlock() {},
@@ -32,7 +32,7 @@ function open(store: Store, id = 'g1-02') {
     setPaused() {},
   }
   render(
-    <AppContext.Provider value={makeTestContext(store, { sound })}>
+    <AppContext.Provider value={makeTestContext(store, art ? { sound, art } : { sound })}>
       <MemoryRouter initialEntries={[`/stages/${id}/practice`]}>
         <Routes>
           <Route path="/stages/:id/practice" element={<StagePractice Pad={FakePad} />} />
@@ -61,6 +61,15 @@ test('practices the ten kanji of the stage in order', async () => {
     press(i === 4 ? 'けっかへ' : 'つぎへ')
   }
   expect(await screen.findByText(/5もじ中 5もじ せいこう！/)).toBeInTheDocument()
+})
+
+test('the scene background is an inline style on the training element (not a CSS variable)', async () => {
+  const art = { ...artFixture, areas: { 1: { name: 'a', mapBg: 'art/bg/map-1.webp', battleBg: 'art/bg/battle-1.webp' } } } as typeof artFixture
+  open(await newStore(), 'g1-02', art)
+  await screen.findByLabelText('かんじ 六')
+  const el = document.querySelector('.training') as HTMLElement
+  expect(el.style.backgroundImage).toContain('battle-1.webp')
+  expect(el.getAttribute('style')).not.toContain('--scene-bg')
 })
 
 test('each finished kanji feeds or trains the companion and shows the exp for that kanji', async () => {

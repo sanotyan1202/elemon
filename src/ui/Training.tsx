@@ -32,6 +32,8 @@ export interface TrainingProps {
   gain: number
   /** これまでの せいこう の数。多いほどオーラが大きい */
   aura?: number
+  /** うしろの 背景の 絵（URL）。あれば inline で background-image に する */
+  bg?: string
 }
 
 /** ダンベル（絵文字は 端末で 小さく見えるので 絵で かく） */
@@ -49,9 +51,9 @@ const SPARKS = [0, 1, 2, 3]
 const DASHES = [0, 1, 2]
 
 /** じゅんびの画面の なかま。1字おわるごとに たべたり きたえたりする（CSS だけ） */
-export function Training({ art, facing = 'right', doneIndex, success, gain, aura = 0 }: TrainingProps) {
+export function Training({ art, facing = 'right', doneIndex, success, gain, aura = 0, bg }: TrainingProps) {
   const action = doneIndex === null ? null : trainingAction(doneIndex)
-  const style = { '--aura': 1 + Math.min(aura, 10) * 0.06 } as CSSProperties
+  const style = { '--aura': 1 + Math.min(aura, 10) * 0.06, ...(bg ? { backgroundImage: `url(${bg})` } : {}) } as CSSProperties
   const key = doneIndex ?? -1
   return (
     <div className={`training${action ? ` training--${action}` : ''}`} style={style} data-action={action ?? 'idle'}>

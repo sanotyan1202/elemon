@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { areaOf, creature, formArt } from '../../core/art'
 import { formOf, practiceCleared, practiceExp, practiceKanjiExp, repeatExp } from '../../core/growth'
@@ -81,7 +81,6 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   const back = <Link className="back" to={`/stages/${stage.id}`}>ステージへ</Link>
   // なかまの 場面の うしろは その学年の 戦いの 背景
   const sceneBg = areaOf(art, stage.grade)?.battleBg
-  const sceneStyle = sceneBg ? ({ '--scene-bg': `url(${sceneBg})` } as CSSProperties) : undefined
   if (failed) {
     return (
       <main className="screen">
@@ -122,9 +121,9 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     const resultEntry = growth ? formArt(c, formOf(c.forms.length, growth.expAfter)) : entry
     const resultFacing = growth ? companionFacing(c, resultEntry) : facing
     return (
-      <main className="screen sp" style={sceneStyle}>
+      <main className="screen sp">
         <div className="sp__finale">
-          <PowerUp art={resultEntry} level={tier} burst={burst} aura={successes} fullscreen facing={resultFacing} />
+          <PowerUp bg={sceneBg} art={resultEntry} level={tier} burst={burst} aura={successes} fullscreen facing={resultFacing} />
           <Feast key={burst} successes={successes} tier={tier} />
         </div>
         {growth && (
@@ -225,9 +224,10 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   }
 
   return (
-    <main className="screen sp" style={sceneStyle}>
+    <main className="screen sp">
       {back}
       <Training
+        bg={sceneBg}
         art={entry}
         facing={facing}
         doneIndex={current === null ? null : index}

@@ -29,7 +29,7 @@
   --btn-lo: #fff0d2;
   --btn-edge: #f0d6a4;
   --btn-base: #d6ad6b;
-  --primary-hi: #ff922b;
+  --primary-hi: #ea6f0c;
   --primary: #ef6306;
   --primary-lo: #e8590c;
   --primary-edge: #ffc078;
@@ -169,16 +169,14 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 .install-guide { background: #e7f5ff; border: 2px solid #a5d8ff; border-radius: var(--r-sm); padding: 8px 12px; margin-bottom: 12px; }
 .install-guide p { margin: 0 0 8px; }
 .credits-link { text-align: center; font-size: 0.875rem; margin-top: 20px; }
-.settings-link { float: right; min-height: 48px; line-height: 48px; color: var(--accent); }
 
 /* ===== モンスターの ぶたい ===== */
 .home-monster { text-align: center; margin-bottom: 16px; }
-.monster-band, .monster-stage {
+.monster-stage {
   background: var(--stage-glow); border: 3px solid #fff; border-radius: var(--r-lg); padding: 12px;
   display: flex; justify-content: center; box-shadow: 0 0 0 3px var(--panel-edge), 0 6px 0 3px var(--panel-shadow), var(--shadow-soft);
 }
 .monster-hero { width: 160px; max-width: 60%; filter: drop-shadow(0 6px 4px rgba(80, 50, 0, 0.25)); }
-.monster-name { font-size: 1.25rem; font-weight: 800; margin: 8px 0 0; }
 .monster-level { font-weight: 800; color: var(--accent); margin: 4px 0; }
 .monster-next { list-style: none; padding: 0; margin: 8px 0; }
 

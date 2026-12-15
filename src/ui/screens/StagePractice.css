@@ -1,8 +1,8 @@
 .sp { padding-top: 4px; padding-bottom: 12px; }
 .sp .back { min-height: 40px; }
-/* なかまの 場面: その学年の 背景（--scene-bg）と ふち */
+/* なかまの 場面: その学年の 背景（inline の background-image）と ふち */
 .sp .training, .sp .powerup {
-  background-color: #0d1022; background-image: var(--scene-bg, none);
+  background-color: #0d1022;
   background-size: cover; background-position: center 62%;
   border: 3px solid #fff; border-radius: 16px;
   box-shadow: 0 0 0 2px var(--panel-edge), 0 5px 0 2px var(--panel-shadow), var(--shadow-soft);

@@ -15,13 +15,15 @@ export interface PowerUpProps {
   fullscreen?: boolean
   /** 絵の向き。反転が要るときだけ 'left'（既定は right） */
   facing?: 'right' | 'left'
+  /** うしろの 背景の 絵（URL）。あれば inline で background-image に する */
+  bg?: string
 }
 
 const SPARKLES = [0, 1, 2, 3, 4, 5]
 
 /** モンスターのまわりの、パワーアップのかざり（CSS だけ）。 */
-export function PowerUp({ art, level, burst = 0, aura = 0, fullscreen = false, facing = 'right' }: PowerUpProps) {
-  const style = { '--aura': 1 + Math.min(aura, 10) * 0.06 } as CSSProperties
+export function PowerUp({ art, level, burst = 0, aura = 0, fullscreen = false, facing = 'right', bg }: PowerUpProps) {
+  const style = { '--aura': 1 + Math.min(aura, 10) * 0.06, ...(bg ? { backgroundImage: `url(${bg})` } : {}) } as CSSProperties
   return (
     <div className={`powerup powerup--l${level}`} style={style} data-level={level}>
       <span className="powerup__glow" />
