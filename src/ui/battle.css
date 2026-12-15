@@ -415,19 +415,19 @@
 }
 
 .evolve__old {
-  animation: evolve-out 1.6s ease-in 2.8s forwards;
+  animation: evolve-out 1.6s ease-in 0.2s forwards;
 }
 
 .evolve__new {
   opacity: 0;
-  animation: evolve-in 1.2s ease-out 4.3s forwards;
+  animation: evolve-in 1.2s ease-out 1.7s forwards;
 }
 
 .evolve__text {
   margin: 6px 0 0;
   font-size: 1.2rem;
   font-weight: bold;
-  animation: result-pop 0.6s ease-out 4.6s both;
+  animation: result-pop 0.6s ease-out 2s both;
 }
 
 .stage-clear {

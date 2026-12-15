@@ -243,7 +243,8 @@ test('the result shows the evolved art and plays the evolve se once', async () =
   const played = open(store)
   await settled()
   await runPractice(4)
-  expect(await screen.findByText('seiryuが しんかした！')).toBeInTheDocument()
+  // 進化は バーが のびきってから
+  expect(await screen.findByText('seiryuが しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
   expect(document.querySelector('.powerup img')).toHaveAttribute('src', expect.stringContaining('seiryu-2'))
   await waitFor(() => expect(played).toContain('evolve'), { timeout: 5000 })
   expect(played.filter((s) => s === 'evolve')).toHaveLength(1)

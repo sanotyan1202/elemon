@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { creature, formArt } from '../../core/art'
-import { formOf, levelOfExp, practiceCleared, practiceExp, practiceKanjiExp, repeatExp } from '../../core/growth'
+import { formOf, practiceCleared, practiceExp, practiceKanjiExp, repeatExp } from '../../core/growth'
 import { displayReading } from '../../core/reading'
 import { toDisplayParts } from '../../core/sentence'
 import { findStage, type Stage } from '../../core/stages'
@@ -34,9 +34,8 @@ interface PracticeOutcome {
 
 /** 結果の音（練習の結果の音のあと、ms） */
 const PRACTICE_CLEAR_SE_AT = 1200
-const PRACTICE_LEVEL_UP_SE_AT = 2400
-/** レベルアップの音のあと、進化の音まで */
-const PRACTICE_EVOLVE_GAP = 800
+/** バーが のびきってから、進化の音まで */
+const PRACTICE_EVOLVE_GAP = 200
 
 /** 結果の段階。0〜3もじ(10もじ中)は1、4〜7は2、8〜10は3 */
 export function tierOf(successes: number, total: number): 1 | 2 | 3 {
@@ -64,6 +63,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   const [current, setCurrent] = useState<boolean | null>(null)
   const [burst, setBurst] = useState(0)
   const [finished, setFinished] = useState(false)
+  const [barDone, setBarDone] = useState(false)
   // 経験値・クリアの結果（記録中は null）
   const [outcome, setOutcome] = useState<PracticeOutcome | null>(null)
   const recording = useRef(false)
@@ -100,6 +100,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     setResults([])
     setCurrent(null)
     setFinished(false)
+    setBarDone(false)
     setBurst((b) => b + 1)
     recording.current = false
   }
@@ -107,8 +108,6 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   if (finished) {
     const tier = tierOf(successes, total)
     const growth = outcome?.growth ?? null
-    const gained = growth ? growth.expAfter - growth.expBefore : 0
-    const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
     const evolved = growth !== null && formOf(c.forms.length, growth.expAfter) > formOf(c.forms.length, growth.expBefore)
     // 進化したときは、進化したあとのすがたを出す
     const resultEntry = growth ? formArt(c, formOf(c.forms.length, growth.expAfter)) : entry
@@ -119,6 +118,19 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
           <PowerUp art={resultEntry} level={tier} burst={burst} aura={successes} fullscreen facing={resultFacing} />
           <Feast key={burst} successes={successes} tier={tier} />
         </div>
+        {growth && (
+          <ExpBar
+            name={c.name}
+            fromExp={growth.expBefore}
+            exp={growth.expAfter}
+            showGain
+            onLevelUp={() => sound.playSe('levelUp')}
+            onDone={() => {
+              if (evolved) later(() => sound.playSe('evolve'), PRACTICE_EVOLVE_GAP)
+              setBarDone(true)
+            }}
+          />
+        )}
         <p className="sp__result" role="status">{`${total}もじ中 ${successes}もじ せいこう！`}</p>
         <div className="pager">
           <button type="button" className="btn" onClick={restart}>{`もういちど ${LABELS.practice}`}</button>
@@ -134,14 +146,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
             <p className="sp__clear-note">{`${LABELS.read}・${LABELS.write}に ちょうせん できるよ！`}</p>
           </div>
         )}
-        {growth && gained > 0 && <p className="exp-gain">{`＋${gained} けいけんち`}</p>}
-        {growth && leveledUp && (
-          <p className="levelup" role="status">
-            {`レベルアップ！ Lv.${levelOfExp(growth.expBefore)} → Lv.${levelOfExp(growth.expAfter)}`}
-          </p>
-        )}
-        {growth && evolved && <p className="levelup">{`${c.name}が しんかした！`}</p>}
-        {growth && <ExpBar exp={growth.expAfter} />}
+        {growth && evolved && barDone && <p className="levelup">{`${c.name}が しんかした！`}</p>}
       </main>
     )
   }
@@ -207,12 +212,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     if (runId !== run.current) return
     setOutcome({ clearedNow, growth })
     if (clearedNow) later(() => sound.playSe('stageClear'), PRACTICE_CLEAR_SE_AT)
-    const leveled = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
-    const levelAt = clearedNow ? PRACTICE_LEVEL_UP_SE_AT : PRACTICE_CLEAR_SE_AT
-    if (leveled) later(() => sound.playSe('levelUp'), levelAt)
-    if (growth && formOf(c.forms.length, growth.expAfter) > formOf(c.forms.length, growth.expBefore)) {
-      later(() => sound.playSe('evolve'), leveled ? levelAt + PRACTICE_EVOLVE_GAP : levelAt)
-    }
+    // レベルアップの音は バー、進化の音は バーが のびきったあと
   }
 
   return (
