@@ -14,6 +14,9 @@ const tableBody = (t: string) => {
   return (m?.[1] ?? '').trim()
 }
 
+/** 自分の行だけ・匿名ユーザーは不可（auth.uid() は initplan で1回だけ評価） */
+const OWN = "(select auth.uid()) = user_id and coalesce(((select auth.jwt())->>'is_anonymous')::boolean, false) = false"
+
 const createdTables = [...flat.matchAll(/create table if not exists public\.(\w+)/g)].map((m) => m[1])
 const policies = [...flat.matchAll(/create policy "[^"]+" on public\.(\w+) (.*?);/g)].map((m) => ({ table: m[1], body: m[2] }))
 
@@ -48,11 +51,36 @@ describe('supabase/schema.sql', () => {
     expect(cmds).toEqual(['delete', 'insert', 'select', 'update'])
     for (const p of own) {
       expect(p.body).toContain('to authenticated')
-      if (p.body.startsWith('for insert')) expect(p.body).toMatch(/with check \(auth\.uid\(\) = user_id\)$/)
-      else if (p.body.startsWith('for update'))
-        expect(p.body).toMatch(/using \(auth\.uid\(\) = user_id\) with check \(auth\.uid\(\) = user_id\)$/)
-      else expect(p.body).toMatch(/using \(auth\.uid\(\) = user_id\)$/)
+      if (p.body.startsWith('for insert')) expect(p.body.endsWith(`with check (${OWN})`)).toBe(true)
+      else if (p.body.startsWith('for update')) expect(p.body.endsWith(`using (${OWN}) with check (${OWN})`)).toBe(true)
+      else expect(p.body.endsWith(`using (${OWN})`)).toBe(true)
     }
+  })
+
+  it.each(TABLES)('%s: anon has no privileges, authenticated has only CRUD', (t) => {
+    expect(flat).toContain(`revoke all on public.${t} from anon;`)
+    expect(flat).toContain(`grant select, insert, update, delete on public.${t} to authenticated;`)
+    expect(flat).not.toMatch(new RegExp(`grant [^;]* on public\\.${t} to (anon|public)`))
+  })
+
+  it.each(TABLES)('%s sets updated_at on insert and update', (t) => {
+    expect(flat).toContain(
+      `create or replace trigger ${t}_set_updated_at before insert or update on public.${t} for each row execute function public.set_updated_at();`,
+    )
+  })
+
+  it('updated_at trigger runs after the merge trigger (name order)', () => {
+    expect('_merge' < '_set_updated_at').toBe(true)
+    expect(flat).toContain('new.updated_at := now()')
+  })
+
+  it('has light checks that the client always satisfies', () => {
+    for (const t of ['creatures', 'stage_progress', 'question_stats', 'test_records'])
+      expect(tableBody(t)).toContain('check (char_length(id) <= 64)')
+    expect(tableBody('question_stats')).toContain("check (type in ('read', 'write'))")
+    expect(tableBody('test_records')).toContain("check (kind is null or kind in ('stage', 'boss', 'grade'))")
+    expect(tableBody('test_records')).toContain('check (grade between 1 and 6)')
+    expect(tableBody('creatures')).toContain('check (exp >= 0 and count >= 0)')
   })
 
   it('every policy is an owner-only policy (no other policies exist)', () => {
