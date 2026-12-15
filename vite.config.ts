@@ -12,11 +12,11 @@ export default defineConfig({
       // SW は自動登録スクリプトを index.html に注入する（virtual module を import しないのでテストに影響しない）
       injectRegister: 'auto',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,json,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,json,svg,png,jpg,webp}'],
       },
       manifest: {
-        name: 'かんじー',
-        short_name: 'かんじー',
+        name: 'エレモン',
+        short_name: 'エレモン',
         lang: 'ja',
         display: 'standalone',
         orientation: 'portrait',

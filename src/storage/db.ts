@@ -408,7 +408,8 @@ const PROBE_ID = '__probe__'
 
 const OPEN_TIMEOUT_MS = 3000
 
-export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Promise<Store> {
+// DB 名は旧名 'kanzy' のまま（アプリ名をエレモンに変えても、今までの記録を残すため）
+export async function openStore(name = 'kanzy',timeoutMs = OPEN_TIMEOUT_MS): Promise<Store> {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     const db = new Dexie(name) as KanzyDb

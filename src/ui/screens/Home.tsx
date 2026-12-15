@@ -27,7 +27,7 @@ export default function Home() {
     <main className="screen">
       <InstallGuide />
       <Link className="settings-link" to="/settings">せってい</Link>
-      <h1>かんじー</h1>
+      <h1>エレモン</h1>
       {!store.available && <p className="notice">この ブラウザでは きろくが のこせません</p>}
       {c && entry && data && (
         <section className="home-monster">
