@@ -12,11 +12,20 @@ const allSrcs = () => {
 }
 
 describe('art files', () => {
-  it('has the 3 starters with 5 forms', () => {
+  it('has the 3 starters with 3 forms, and enemies/bosses with 1-3 forms mixed in each grade', () => {
     const m = manifest()
+    for (const c of m.creatures.filter((c) => c.kind !== 'starter')) {
+      expect(c.forms.length, c.id).toBeGreaterThanOrEqual(1)
+      expect(c.forms.length, c.id).toBeLessThanOrEqual(3)
+    }
+    for (const g of [1, 2, 3, 4] as const) {
+      const counts = new Set(enemiesOf(m, g).map((c) => c.forms.length))
+      expect(counts.size, `grade ${g}`).toBe(3)
+      expect(bossOf(m, g)!.forms.length, `boss ${g}`).toBeGreaterThanOrEqual(2)
+    }
     const starters = m.creatures.filter((c) => c.kind === 'starter')
     expect(starters.map((c) => c.id).sort()).toEqual([...SPECIES].sort())
-    for (const s of starters) expect(s.forms).toHaveLength(5)
+    for (const s of starters) expect(s.forms).toHaveLength(3)
   })
 
   it('every form file exists and is a safe SVG or PNG', () => {

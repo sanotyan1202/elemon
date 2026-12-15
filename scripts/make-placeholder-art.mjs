@@ -40,8 +40,8 @@ const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'))
 let created = 0
 let redirected = 0
 manifest.creatures.forEach((c, index) => {
-  const count = c.kind === 'starter' ? 5 : 3
-  for (let i = 0; i < count; i++) {
+  // すがたの数は creature ごとに ちがう（forms の数が そのまま その子の数）
+  for (let i = 0; i < c.forms.length; i++) {
     const file = c.forms[i]
     if (file && existsSync(join(ART, file))) continue
     const form = i + 1

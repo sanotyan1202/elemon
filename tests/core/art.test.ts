@@ -6,7 +6,7 @@ const starter = (id: string) => ({
   id,
   name: id,
   kind: 'starter',
-  forms: [1, 2, 3, 4, 5].map((n) => `monsters/${id}-${n}.svg`),
+  forms: [1, 2, 3].map((n) => `monsters/${id}-${n}.svg`),
 })
 const enemy = (id: string, grade: number) => ({
   id,
@@ -31,21 +31,33 @@ const raw = () => ({
 })
 
 describe('art manifest', () => {
-  it('parses creatures with 5 forms for starters and 3 for others', () => {
+  it('parses creatures with 3 forms for starters and 1-3 for others', () => {
     const m = parseArtManifest(raw())
     expect(m.creatures).toHaveLength(8)
-    expect(creature(m, 'seiryu')!.forms).toHaveLength(5)
+    expect(creature(m, 'seiryu')!.forms).toHaveLength(3)
     expect(creature(m, 'seiryu')!.forms[0]).toBe('art/monsters/seiryu-1.svg')
     expect(creature(m, 'g1-01')!.forms).toHaveLength(3)
     expect(creature(m, 'g1-01')!.grade).toBe(1)
     expect(creature(m, 'nope')).toBeNull()
     expect(m.fallbackEnemy).toEqual({ src: 'art/fallback-enemy.svg', name: 'まもの' })
     const r = raw()
-    r.creatures[0].forms = r.creatures[0].forms.slice(0, 3)
+    r.creatures[0].forms = r.creatures[0].forms.slice(0, 2)
     expect(() => parseArtManifest(r)).toThrow()
+    const r1 = raw()
+    r1.creatures[0].forms.push('monsters/extra.svg')
+    expect(() => parseArtManifest(r1)).toThrow()
     const r2 = raw()
     r2.creatures[3].forms.push('enemies/extra.svg')
     expect(() => parseArtManifest(r2)).toThrow()
+    const r3 = raw()
+    r3.creatures[3].forms = []
+    expect(() => parseArtManifest(r3)).toThrow()
+    const r4 = raw()
+    r4.creatures[3].forms = ['enemies/a.svg']
+    r4.creatures[7].forms = ['bosses/a.svg', 'bosses/b.svg']
+    const ok = parseArtManifest(r4)
+    expect(creature(ok, 'g1-01')!.forms).toHaveLength(1)
+    expect(creature(ok, 'g1-boss')!.forms).toHaveLength(2)
   })
 
   it('rejects duplicate ids and enemies without grade', () => {
@@ -85,9 +97,9 @@ describe('art manifest', () => {
     const m = parseArtManifest(raw())
     const c = creature(m, 'seiryu')!
     expect(formArt(c, 1)).toEqual({ src: 'art/monsters/seiryu-1.svg', name: 'seiryu' })
-    expect(formArt(c, 5).src).toBe('art/monsters/seiryu-5.svg')
+    expect(formArt(c, 3).src).toBe('art/monsters/seiryu-3.svg')
     expect(formArt(c, 0).src).toBe('art/monsters/seiryu-1.svg')
-    expect(formArt(c, 9).src).toBe('art/monsters/seiryu-5.svg')
+    expect(formArt(c, 9).src).toBe('art/monsters/seiryu-3.svg')
     const e = creature(m, 'g1-01')!
     expect(formArt(e, 5).src).toBe('art/enemies/g1-01-3.svg')
   })

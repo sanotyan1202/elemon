@@ -65,7 +65,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   const picked = rec ? creature(art, rec.id) : null
   const c = picked ?? creature(art, profile.species)!
   const exp = picked && rec ? rec.exp : profile.exp
-  const entry = formArt(c, formOf(c.kind, exp))
+  const entry = formArt(c, formOf(c.forms.length, exp))
   const facing = companionFacing(c, entry)
   const total = stage.chars.length
   const successes = results.filter(Boolean).length

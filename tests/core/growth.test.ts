@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CLEAR_BONUS,
+  EVOLUTION_LEVELS,
   EXP_PER_CORRECT,
   bossBonus,
   catchChance,
@@ -27,30 +28,30 @@ describe('growth', () => {
     expect(levelOfExp(27680)).toBe(277)
   })
 
-  it('evolves starters at Lv.10/25/45/70 and caught monsters at Lv.10/25', () => {
-    // Lv.10 は経験値 900
-    expect(formOf('starter', 899)).toBe(1)
-    expect(formOf('starter', 900)).toBe(2)
-    expect(formOf('starter', 2399)).toBe(2)
-    expect(formOf('starter', 2400)).toBe(3)
-    expect(formOf('starter', 4400)).toBe(4)
-    expect(formOf('starter', 6900)).toBe(5)
-    expect(formOf('starter', 99999)).toBe(5)
-    for (const kind of ['enemy', 'boss'] as const) {
-      expect(formOf(kind, 899)).toBe(1)
-      expect(formOf(kind, 900)).toBe(2)
-      expect(formOf(kind, 2400)).toBe(3)
-      expect(formOf(kind, 99999)).toBe(3)
-    }
+  it('evolves at Lv.10 and Lv.25 and stops at the last form of the creature', () => {
+    expect(EVOLUTION_LEVELS).toEqual([1, 10, 25])
+    // Lv.10 は経験値 900、Lv.25 は 2400
+    expect(formOf(3, 899)).toBe(1)
+    expect(formOf(3, 900)).toBe(2)
+    expect(formOf(3, 2399)).toBe(2)
+    expect(formOf(3, 2400)).toBe(3)
+    expect(formOf(3, 99999)).toBe(3)
+    expect(formOf(2, 899)).toBe(1)
+    expect(formOf(2, 900)).toBe(2)
+    expect(formOf(2, 99999)).toBe(2)
+    expect(formOf(1, 99999)).toBe(1)
   })
 
   it('growthProgress gives the exp left to the next form and null at the last form', () => {
-    const p = growthProgress('starter', 500)
+    const p = growthProgress(3, 500)
     expect(p).toMatchObject({ form: 1, level: 6, toNextForm: 400 })
     expect(p.ratio).toBeCloseTo(500 / 900, 5)
-    expect(growthProgress('starter', 900)).toMatchObject({ form: 2, toNextForm: 1500, ratio: 0 })
-    expect(growthProgress('starter', 7000)).toMatchObject({ form: 5, toNextForm: null, ratio: 1 })
-    expect(growthProgress('enemy', 2400)).toMatchObject({ form: 3, toNextForm: null, ratio: 1 })
+    expect(growthProgress(3, 900)).toMatchObject({ form: 2, toNextForm: 1500, ratio: 0 })
+    expect(growthProgress(3, 2400)).toMatchObject({ form: 3, toNextForm: null, ratio: 1 })
+    expect(growthProgress(2, 900)).toMatchObject({ form: 2, toNextForm: null, ratio: 1 })
+    expect(growthProgress(2, 500)).toMatchObject({ form: 1, toNextForm: 400 })
+    expect(growthProgress(1, 0)).toMatchObject({ form: 1, level: 1, toNextForm: null, ratio: 1 })
+    expect(growthProgress(1, 99999)).toMatchObject({ form: 1, toNextForm: null, ratio: 1 })
   })
 
   it('catch chance is 50% for a perfect stage test, 25% for a boss, 10–50% for grade tests by correct answers and 0 when the enemy flees', () => {

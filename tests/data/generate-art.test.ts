@@ -17,12 +17,12 @@ import {
   type RawManifest,
 } from '../../scripts/generate-art.mjs'
 
-const creature = (id: string, kind: string, grade?: number) => ({
+const creature = (id: string, kind: string, grade?: number, count = kind === 'starter' ? 3 : 3) => ({
   id,
   name: `${id}-name`,
   kind,
   ...(grade === undefined ? {} : { grade }),
-  forms: Array.from({ length: kind === 'starter' ? 5 : 3 }, (_, i) => `old/${id}-${i + 1}.svg`),
+  forms: Array.from({ length: count }, (_, i) => `old/${id}-${i + 1}.svg`),
 })
 
 const manifest = (): RawManifest => ({
@@ -30,6 +30,8 @@ const manifest = (): RawManifest => ({
     creature('seiryu', 'starter'),
     creature('byakko', 'starter'),
     creature('g1-01', 'enemy', 1),
+    creature('g1-02', 'enemy', 1, 2),
+    creature('g1-03', 'enemy', 1, 1),
     creature('g1-boss', 'boss', 1),
   ],
   fallbackEnemy: { file: 'fallback-enemy.svg', name: 'まもの' },
@@ -39,20 +41,28 @@ const has = (files: string[]) => (rel: string) => files.includes(rel)
 const keys = (jobs: { id: string; form: number }[]) => jobs.map((j) => `${j.id}-${j.form}`)
 
 describe('generate-art planning', () => {
-  it('plans every form 1 first, then higher forms, in manifest order', () => {
+  it('plans every form 1 first, then higher forms, with exactly as many forms as each creature has', () => {
     const { jobs, apiCount } = planJobs(manifest(), { exists: has([]) })
     expect(keys(jobs)).toEqual([
-      'seiryu-1', 'byakko-1', 'g1-01-1', 'g1-boss-1',
-      'seiryu-2', 'byakko-2', 'g1-01-2', 'g1-boss-2',
+      'seiryu-1', 'byakko-1', 'g1-01-1', 'g1-02-1', 'g1-03-1', 'g1-boss-1',
+      'seiryu-2', 'byakko-2', 'g1-01-2', 'g1-02-2', 'g1-boss-2',
       'seiryu-3', 'byakko-3', 'g1-01-3', 'g1-boss-3',
-      'seiryu-4', 'byakko-4',
-      'seiryu-5', 'byakko-5',
     ])
     expect(jobs.filter((j) => j.id === 'seiryu').every((j) => j.mode === 'copy')).toBe(true)
     expect(jobs.find((j) => j.id === 'byakko' && j.form === 1)!.mode).toBe('base')
     expect(jobs.find((j) => j.id === 'g1-01' && j.form === 3)!.mode).toBe('evolve')
+    expect(jobs.find((j) => j.id === 'g1-02' && j.form === 2)!.total).toBe(2)
     expect(jobs[0].target).toBe('generated/seiryu-1.webp')
-    expect(apiCount).toBe(16 - 5)
+    expect(apiCount).toBe(15 - 3)
+  })
+
+  it('skips the seiryu copies when the targets already exist', () => {
+    const { jobs, skipped } = planJobs(manifest(), {
+      exists: has(['generated/seiryu-1.webp', 'generated/seiryu-2.webp', 'generated/seiryu-3.webp']),
+      only: ['seiryu'],
+    })
+    expect(jobs).toEqual([])
+    expect(skipped).toHaveLength(3)
   })
 
   it('skips targets that already exist', () => {
@@ -76,20 +86,20 @@ describe('generate-art planning', () => {
     const p = planJobs(manifest(), { exists: has([]), limit: 2 })
     expect(keys(p.jobs.filter((j) => j.mode !== 'copy'))).toEqual(['byakko-1', 'g1-01-1'])
     expect(p.apiCount).toBe(2)
-    expect(p.jobs.filter((j) => j.mode === 'copy')).toHaveLength(5)
+    expect(p.jobs.filter((j) => j.mode === 'copy')).toHaveLength(3)
     // g1-boss form 1 is cut by the limit, so its later forms have no base
     expect(p.skipped.find((s) => s.id === 'g1-boss' && s.form === 1)!.reason).toBe('limit')
     expect(p.skipped.find((s) => s.id === 'g1-boss' && s.form === 2)!.reason).toBe('no-base')
   })
 
-  it('jobInputs sends the 5 style refs for form 1 and the own form 1 (+ same-stage ref for starters) later', () => {
-    const refs = ['r1', 'r2', 'r3', 'r4', 'r5']
+  it('jobInputs sends the 3 style refs for form 1 and the own form 1 (+ same-stage ref for starters) later', () => {
+    const refs = ['r1', 'r2', 'r3']
     const gen = (rel: string) => `ART/${rel}`
     const { jobs } = planJobs(manifest(), { exists: has([]) })
     const find = (id: string, form: number) => jobs.find((j) => j.id === id && j.form === form)!
     expect(jobInputs(find('g1-01', 1), refs, gen)).toEqual(refs)
     expect(jobInputs(find('g1-01', 2), refs, gen)).toEqual(['ART/generated/g1-01-1.webp'])
-    expect(jobInputs(find('byakko', 4), refs, gen)).toEqual(['ART/generated/byakko-1.webp', 'r4'])
+    expect(jobInputs(find('byakko', 2), refs, gen)).toEqual(['ART/generated/byakko-1.webp', 'r2'])
     expect(jobInputs(find('seiryu', 3), refs, gen)).toEqual(['r3'])
   })
 
@@ -107,7 +117,7 @@ describe('generate-art planning', () => {
 
 describe('generate-art prompts', () => {
   it('form 1 uses the refs only as style, faces by kind, and forbids text', () => {
-    const enemy = buildBasePrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime')
+    const enemy = buildBasePrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime', 3)
     expect(enemy).toMatch(/ONLY to learn the ART STYLE/)
     expect(enemy).toMatch(/NEW, ORIGINAL/)
     expect(enemy).toContain('a green slime')
@@ -118,25 +128,29 @@ describe('generate-art prompts', () => {
     expect(enemy).toMatch(/Transparent background/)
     expect(enemy).toMatch(/No text, no letters/)
     expect(enemy).toMatch(/not scary/)
-    const starter = buildBasePrompt({ name: 'びゃっこ', kind: 'starter' }, 'a white tiger')
+    expect(enemy).toContain('its 3 growth stages')
+    const starter = buildBasePrompt({ name: 'びゃっこ', kind: 'starter' }, 'a white tiger', 3)
     expect(starter).toContain('facing RIGHT')
-    expect(starter).toContain('stage 1 of 5')
-    expect(buildBasePrompt({ name: 'boss', kind: 'boss', grade: 2 }, 'x')).toMatch(/boss of grade 2/)
+    expect(starter).toContain('stage 1 of 3')
+    expect(buildBasePrompt({ name: 'boss', kind: 'boss', grade: 2 }, 'x', 2)).toMatch(/boss of grade 2/)
+    expect(buildBasePrompt({ name: 'boss', kind: 'boss', grade: 2 }, 'x', 2)).toContain('stage 1 of 2')
+    expect(buildBasePrompt({ name: 'x', kind: 'enemy', grade: 1 }, 'x', 1)).toMatch(/only 1 stage/)
   })
 
   it('higher forms describe the stage and keep identity and facing', () => {
-    const p2 = buildEvolvePrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime', 2)
+    const p2 = buildEvolvePrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime', 2, 3)
     expect(p2).toContain('stage 2 of 3')
+    expect(buildEvolvePrompt({ name: 'x', kind: 'enemy', grade: 1 }, 'd', 2, 2)).toMatch(/stage 2 of 2: its final, strongest form/)
     expect(p2).toMatch(/SAME character/)
     expect(p2).toMatch(/same main colors/)
     expect(p2).toContain('facing LEFT')
     expect(p2).toMatch(/No text/)
     expect(p2).not.toMatch(/second image/)
-    expect(buildEvolvePrompt({ name: 'x', kind: 'enemy', grade: 1 }, 'd', 3)).toMatch(/stage 3 of 3: its final, strongest form/)
-    const s4 = buildEvolvePrompt({ name: 'びゃっこ', kind: 'starter' }, 'a white tiger', 4)
-    expect(s4).toContain('stage 4 of 5')
-    expect(s4).toContain('facing RIGHT')
-    expect(s4).toMatch(/second image shows a DIFFERENT character/)
+    expect(buildEvolvePrompt({ name: 'x', kind: 'enemy', grade: 1 }, 'd', 3, 3)).toMatch(/stage 3 of 3: its final, strongest form/)
+    const s2 = buildEvolvePrompt({ name: 'びゃっこ', kind: 'starter' }, 'a white tiger', 2, 3)
+    expect(s2).toContain('stage 2 of 3')
+    expect(s2).toContain('facing RIGHT')
+    expect(s2).toMatch(/second image shows a DIFFERENT character/)
   })
 })
 

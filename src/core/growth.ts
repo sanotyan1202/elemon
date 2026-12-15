@@ -1,4 +1,3 @@
-import type { CreatureKind } from './art'
 import type { Rng } from './random'
 import type { Grade } from './types'
 
@@ -14,33 +13,32 @@ export const duplicateBonus = (g: Grade): number => CLEAR_BONUS[g]
 /** レベル = 1 + floor(経験値 ÷ 100)。上限なし */
 export const levelOfExp = (exp: number): number => Math.floor(exp / 100) + 1
 
-/** 各すがたになるレベル（添字0は1段階目） */
-export const EVOLUTION_LEVELS: { starter: number[]; caught: number[] } = {
-  starter: [1, 10, 25, 45, 70],
-  caught: [1, 10, 25],
-}
+/** 各すがたになるレベル（添字0は1段階目）。全員同じ。すがたが少ない子は、そこで止まる */
+export const EVOLUTION_LEVELS: number[] = [1, 10, 25]
 
-const levelsOf = (kind: CreatureKind): number[] => (kind === 'starter' ? EVOLUTION_LEVELS.starter : EVOLUTION_LEVELS.caught)
+/** そのすがたの数（1〜3）に丸める */
+const clampCount = (formCount: number): number => Math.min(EVOLUTION_LEVELS.length, Math.max(1, Math.floor(formCount) || 1))
 const expOfLevel = (level: number): number => (level - 1) * 100
 
-/** 今のすがた（1始まり） */
-export function formOf(kind: CreatureKind, exp: number): number {
+/** 今のすがた（1始まり）。formCount はその子のすがたの数（Creature.forms.length）。最後のすがたで止まる */
+export function formOf(formCount: number, exp: number): number {
   const level = levelOfExp(exp)
   let form = 1
-  levelsOf(kind).forEach((need, i) => {
+  EVOLUTION_LEVELS.slice(0, clampCount(formCount)).forEach((need, i) => {
     if (level >= need) form = i + 1
   })
   return form
 }
 
 export function growthProgress(
-  kind: CreatureKind,
+  formCount: number,
   exp: number,
 ): { form: number; level: number; toNextForm: number | null; ratio: number } {
-  const levels = levelsOf(kind)
-  const form = formOf(kind, exp)
+  const count = clampCount(formCount)
+  const form = formOf(count, exp)
   const level = levelOfExp(exp)
-  if (form >= levels.length) return { form, level, toNextForm: null, ratio: 1 }
+  if (form >= count) return { form, level, toNextForm: null, ratio: 1 }
+  const levels = EVOLUTION_LEVELS
   const from = expOfLevel(levels[form - 1])
   const to = expOfLevel(levels[form])
   return { form, level, toNextForm: to - exp, ratio: (exp - from) / (to - from) }

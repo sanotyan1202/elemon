@@ -35,7 +35,8 @@ export const MARGIN: number
 export const WARN_BYTES: number
 export const STYLE_ID: string
 
-export function formCount(kind: string): number
+export const STYLE_REFS: number
+export function formCount(c: { forms: string[] }): number
 export function targetRel(id: string, form: number): string
 export function facingOf(kind: string): 'LEFT' | 'RIGHT'
 export function parseArgs(argv: string[], env?: Record<string, string | undefined>): Options
@@ -43,8 +44,8 @@ export function planJobs(
   manifest: RawManifest,
   opts: { exists: (rel: string) => boolean; only?: string[] | null; forms?: number[] | null; limit?: number },
 ): { jobs: Job[]; skipped: Skipped[]; apiCount: number }
-export function buildBasePrompt(c: PromptCreature, description: string): string
-export function buildEvolvePrompt(c: PromptCreature, description: string, form: number): string
+export function buildBasePrompt(c: PromptCreature, description: string, total: number): string
+export function buildEvolvePrompt(c: PromptCreature, description: string, form: number, total: number): string
 export function jobInputs(job: Job, refs: string[], generatedPath: (rel: string) => string): string[]
 export function promptFor(job: Job, description: string): string | null
 export function formatManifest(m: RawManifest): string

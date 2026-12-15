@@ -50,12 +50,12 @@ export default function TestResult({ state, score: given, saveFailed = false, co
   const { sound } = useApp()
   const { score, max } = given ?? scoreOf(state)
   const outcome = battleOutcome(state.answers.filter((a) => a.correct).length, hits)
-  const kind = companion.creature.kind
+  const formCount = companion.creature.forms.length
   const growth = report?.growth ?? null
   const gained = growth ? growth.expAfter - growth.expBefore : 0
   const clearedNow = report?.clearedNow ?? false
   const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
-  const evolved = growth !== null && formOf(kind, growth.expAfter) > formOf(kind, growth.expBefore)
+  const evolved = growth !== null && formOf(formCount, growth.expAfter) > formOf(formCount, growth.expBefore)
   const caught = report?.catch ?? null
   const [catchDone, setCatchDone] = useState(false)
   useBgm(outcome === 'win' ? 'win' : null)
@@ -138,7 +138,7 @@ export default function TestResult({ state, score: given, saveFailed = false, co
           <p className="evolve__text">{`${companion.creature.name}が しんかした！`}</p>
         </div>
       )}
-      {growth && <ExpBar exp={growth.expAfter} kind={kind} />}
+      {growth && <ExpBar exp={growth.expAfter} formCount={formCount} />}
       {caught && (
         <CatchScene enemy={enemy} result={caught} delay={catchDelay(clearedNow, leveledUp, evolved)} onDone={() => setCatchDone(true)} />
       )}

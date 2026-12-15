@@ -39,9 +39,9 @@ test('card and confirm names come from the art manifest', async () => {
   const store = await openStore('test-choose-' + Math.random())
   const art = parseArtManifest({
     creatures: [
-      { id: 'seiryu', name: 'アオリュウ', kind: 'starter', forms: [1, 2, 3, 4, 5].map((n) => `monsters/seiryu-${n}.svg`) },
-      { id: 'byakko', name: 'byakko', kind: 'starter', forms: [1, 2, 3, 4, 5].map((n) => `monsters/byakko-${n}.svg`) },
-      { id: 'suzaku', name: 'suzaku', kind: 'starter', forms: [1, 2, 3, 4, 5].map((n) => `monsters/suzaku-${n}.svg`) },
+      { id: 'seiryu', name: 'アオリュウ', kind: 'starter', forms: [1, 2, 3].map((n) => `monsters/seiryu-${n}.svg`) },
+      { id: 'byakko', name: 'byakko', kind: 'starter', forms: [1, 2, 3].map((n) => `monsters/byakko-${n}.svg`) },
+      { id: 'suzaku', name: 'suzaku', kind: 'starter', forms: [1, 2, 3].map((n) => `monsters/suzaku-${n}.svg`) },
     ],
     fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
   })

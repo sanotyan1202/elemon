@@ -44,10 +44,10 @@ test('monster screen shows stars per grade', async () => {
   expect(screen.getByText('Lv.2')).toBeInTheDocument()
 })
 
-test('starter detail says it is the last form at stage 5', async () => {
+test('starter detail says it is the last form at stage 3', async () => {
   const store = await storeWithExp('suzaku', 21000)
   window.location.hash = '#/zukan/suzaku'
   render(<App context={makeTestContext(store)} />)
   expect(await screen.findByText('さいごの すがた')).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: 'suzaku' })).toHaveAttribute('src', expect.stringContaining('suzaku-5.svg'))
+  expect(screen.getByRole('img', { name: 'suzaku' })).toHaveAttribute('src', expect.stringContaining('suzaku-3.svg'))
 })

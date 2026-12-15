@@ -13,7 +13,7 @@ export interface Companion {
 }
 
 /** 今のすがたの絵 */
-export const companionArt = (c: Companion, exp = c.exp): ArtEntry => formArt(c.creature, formOf(c.creature.kind, exp))
+export const companionArt = (c: Companion, exp = c.exp): ArtEntry => formArt(c.creature, formOf(c.creature.forms.length, exp))
 
 /**
  * 敵・ボスの絵は左向きに描いてあるので、連れていくときは反転して右を向かせる。
