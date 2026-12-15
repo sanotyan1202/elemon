@@ -1,3 +1,4 @@
+import { FAINT_MAX, HITS_MAX } from './monster'
 import type { Example, QuestionType } from './types'
 
 /** 書きテストでは choices は空（計画2） */
@@ -67,10 +68,10 @@ export interface SessionOptions {
 }
 
 /**
- * バトルの 問題の数の 上限: 倒すのに 要る 正解（さいだい 15）＋ 耐えられる ミス（さいだい 7）。
+ * バトルの 問題の数の 上限: 倒すのに 要る 正解（さいだい HITS_MAX）＋ 耐えられる ミス（さいだい FAINT_MAX）。
  * なぞり練習で 回復した ぶんだけ のばす（ただし BATTLE_QUESTIONS_HARD_CAP まで）
  */
-export const MAX_BATTLE_QUESTIONS = 15 + 7
+export const MAX_BATTLE_QUESTIONS = HITS_MAX + FAINT_MAX
 export const BATTLE_QUESTIONS_HARD_CAP = 40
 
 const capOf = (s: SessionState, b: BattleQueue) => Math.min(b.maxQuestions + s.heals, BATTLE_QUESTIONS_HARD_CAP)
@@ -109,13 +110,16 @@ export function startSession(
 
 const correctOf = (s: SessionState) => s.answers.filter((x) => x.correct).length
 
-/** つぎの 巡の 問題: この巡で まちがえた字（なければ ぜんぶ）。同じ字が つづかないよう、あいだに 別の字を はさむ */
+/**
+ * つぎの 巡の 問題: この巡で まちがえた問題（なければ ぜんぶ）。同じ問題（questionId）が つづかないよう、
+ * あいだに 別の問題を はさむ（ステージは 1字1問なので「同じ字が つづかない」と 同じ）
+ */
 function nextRound(b: BattleQueue, last: SessionQuestion): SessionQuestion[] {
   const round = b.missed.length > 0 ? b.missed : b.pool
-  if (round[0].example.char !== last.example.char) return round
-  const other = round.find((q) => q.example.char !== last.example.char)
+  if (round[0].questionId !== last.questionId) return round
+  const other = round.find((q) => q.questionId !== last.questionId)
   if (other) return [other, ...round.filter((q) => q !== other)]
-  const filler = b.pool.find((q) => q.example.char !== last.example.char)
+  const filler = b.pool.find((q) => q.questionId !== last.questionId)
   return filler ? [filler, ...round] : round
 }
 
@@ -155,8 +159,9 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
     }
     const answers = [...s.answers, answer]
     const damage = a.correct ? s.damage : s.damage + 1
+    // まちがえた問題は questionId で おぼえる（ボスでは 同じ字の よみと かきは べつの問題）
     const battle =
-      s.battle && !a.correct && !s.battle.missed.some((m) => m.example.char === q.example.char)
+      s.battle && !a.correct && !s.battle.missed.some((m) => m.questionId === q.questionId)
         ? { ...s.battle, missed: [...s.battle.missed, q] }
         : s.battle
     // HP が 0 になったら、のこりの問題は出さずに すぐ おわる
@@ -179,23 +184,4 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
     : s.index + 1 >= s.questions.length
   if (s.practiceOnMiss && last && !last.correct && !ending) return { ...s, phase: 'practice' }
   return advance(s)
-}
-
-/** 正解の数 / 答えた数（ステージの バトルの「せいかい ○もん / ○もん」） */
-export function correctCountOf(s: SessionState): { correct: number; answered: number } {
-  return { correct: correctOf(s), answered: s.answers.length }
-}
-
-/** 正解数×10 / 問題数×10 */
-export function scoreOf(s: SessionState): { score: number; max: number } {
-  return { score: s.answers.filter((x) => x.correct).length * 10, max: s.questions.length * 10 }
-}
-
-/** 100点満点（ボス。字数が10でなくても、全問正解のときだけ100点） */
-export function percentScoreOf(s: SessionState): { score: number; max: number } {
-  const n = s.questions.length
-  const correct = s.answers.filter((x) => x.correct).length
-  if (n === 0) return { score: 0, max: 100 }
-  const score = correct === n ? 100 : Math.min(99, Math.round((correct * 100) / n))
-  return { score, max: 100 }
 }

@@ -57,6 +57,8 @@ async function readyStore(): Promise<Store> {
   return store
 }
 
+let currentRoll: { calls: number } | null = null
+
 /** 問題を作るまでは seededRng、force を入れたらその値を返す（捕まえる・色ちがいの抽選を決める） */
 function controlledRng() {
   const base = seededRng(7)
@@ -72,6 +74,7 @@ function controlledRng() {
 async function open(store: Store, hash = '#/stages/g1-boss/boss') {
   window.location.hash = hash
   const { rng, c: roll } = controlledRng()
+  currentRoll = roll
   const played: Se[] = []
   const bgm: (Bgm | null)[] = []
   const sound: SoundEngine = {
@@ -135,6 +138,8 @@ async function answer(user: ReturnType<typeof userEvent.setup>, correct: boolean
 async function defeatBoss(user: ReturnType<typeof userEvent.setup>): Promise<number> {
   let n = 0
   while (!screen.queryByRole('heading', { name: 'けっか' }) && n < 40) {
+    // 抽選の 回数だけ 数えるよう、答える前に 0 に（もう一度 出た よみの問題は 選択肢を まぜなおす）
+    if (currentRoll) currentRoll.calls = 0
     await answer(user, true)
     n++
   }

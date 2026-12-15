@@ -11,7 +11,6 @@ import {
   HITS_MAX,
   HITS_MIN,
   hitSize,
-  playerHp,
   shownHp,
   shownStats,
   STAT_GROWTH,
@@ -99,14 +98,6 @@ describe('attack and HP', () => {
     expect(hitSize(100, 4)).toBe(25)
     expect(hitSize(100, 3)).toBe(33)
     expect(hitSize(100, 0)).toBe(0)
-  })
-
-  it('player HP ratio goes down by one share per wrong answer and never below 0', () => {
-    expect(playerHp(0, 5)).toBe(1)
-    expect(playerHp(2, 5)).toBeCloseTo(0.6)
-    expect(playerHp(5, 5)).toBe(0)
-    expect(playerHp(7, 5)).toBe(0)
-    expect(playerHp(0, 0)).toBe(0)
   })
 })
 

@@ -36,12 +36,6 @@ export function enemyLevel(grade: Grade, stage: number | 'boss', stageCount: num
   return t.first + Math.round((i * (t.last - t.first)) / (stageCount - 1))
 }
 
-/** こちらの のこりHP（0〜1）。toFaint 回 まちがえると 0 */
-export function playerHp(wrong: number, toFaint: number): number {
-  if (!(toFaint > 0)) return 0
-  return Math.max(0, 1 - wrong / toFaint)
-}
-
 /** こうげき（atk）と たいりょく（hp）。art.ts の Stats と 同じ形 */
 export interface BattleStats {
   atk: number

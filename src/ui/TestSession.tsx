@@ -4,6 +4,7 @@ import { areaOf, baseStatsOf, stageEnemyPool } from '../core/art'
 import { makeReadingChoices } from '../core/choices'
 import type { JudgeResult } from '../core/handwriting/judge'
 import { judgeWriting } from '../core/handwriting/order'
+import { shuffle } from '../core/random'
 import { answerReading } from '../core/reading'
 import { levelOfExp } from '../core/growth'
 import { battleNumbers, hitSize, shownStats, statsAt, type Species } from '../core/monster'
@@ -254,7 +255,7 @@ function TestRun({
             <SkipPractice onDone={practiced} />
           )
         ) : qType === 'read' ? (
-          <ReadQuestion grade={grade} q={q} state={state} answer={answer} next={next} />
+          <ReadQuestion key={state.index} grade={grade} q={q} state={state} answer={answer} next={next} />
         ) : strokes?.[q.example.char] ? (
           <WriteQuestion key={state.index} grade={grade} q={q} state={state} strokes={strokes} answer={answer} next={next} />
         ) : (
@@ -276,7 +277,11 @@ interface QuestionProps {
 const lastAnswer = (s: SessionState): SessionAnswer | undefined => s.answers[s.answers.length - 1]
 
 function ReadQuestion({ grade, q, state, answer, next }: QuestionProps) {
-  const { gradeMap } = useApp()
+  const { gradeMap, rng } = useApp()
+  // もう一度 出た 問題は、こたえの ならびを まぜなおす（場所で おぼえないように）
+  const [choices] = useState(() =>
+    state.questions.slice(0, state.index).some((x) => x.questionId === q.questionId) ? shuffle(q.choices, rng) : q.choices,
+  )
   const correctReading = answerReading(q.example)
   const last = lastAnswer(state)
   const given = state.phase === 'feedback' && last ? last.given : null
@@ -286,7 +291,7 @@ function ReadQuestion({ grade, q, state, answer, next }: QuestionProps) {
       <SentenceView parts={toDisplayParts(q.example, 'read', grade, gradeMap)} />
       <p>この かんじの よみは？</p>
       <div className="choices">
-        {q.choices.map((c) => {
+        {choices.map((c) => {
           let cls = 'btn choice'
           if (given !== null) {
             if (c === correctReading) cls += ' correct'

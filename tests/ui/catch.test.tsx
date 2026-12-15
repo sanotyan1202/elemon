@@ -17,6 +17,9 @@ const SCENE_WAIT = { timeout: 6000 }
 
 const newStore = async (): Promise<Store> => clearPractice(await withMonster(await openStore('test-catch-' + Math.random())))
 
+/** いまの テストの rng の 呼ばれた数（もう一度 出た よみの問題は 選択肢を まぜなおすので、答える前に 0 に もどす） */
+let currentRoll: { calls: number } | null = null
+
 /** 問題を作るまでは seededRng、force を入れたらその値を返す（捕まえる抽選を決める） */
 function controlledRng() {
   const base = seededRng(5)
@@ -34,6 +37,7 @@ async function open(store: Store, hash: string, opts: { strict?: boolean; art?: 
   const played: Se[] = []
   const sound: SoundEngine = { unlock() {}, playBgm() {}, playSe: (s) => played.push(s), apply() {}, setPaused() {} }
   const { rng, c } = controlledRng()
+  currentRoll = c
   const app = <App context={makeTestContext(store, { gradeMap, rng, sound, ...(opts.art ? { art: opts.art } : {}) })} />
   render(opts.strict ? <StrictMode>{app}</StrictMode> : app)
   await settled()
@@ -64,6 +68,8 @@ async function defeat(user: ReturnType<typeof userEvent.setup>, misses = 0): Pro
   let n = 0
   for (let i = 0; i < misses; i++, n++) await answerRead(user, false)
   while (!screen.queryByRole('heading', { name: 'けっか' }) && n < 40) {
+    // 抽選の 回数だけ 数えるよう、答える前に 0 に（選択肢の まぜなおしは 問題が 出たときに 終わっている）
+    if (currentRoll) currentRoll.calls = 0
     await answerRead(user, true)
     n++
   }

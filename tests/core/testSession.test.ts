@@ -4,13 +4,17 @@ import { questionId } from '../../src/core/types'
 import {
   startSession,
   sessionReducer,
-  scoreOf,
-  percentScoreOf,
-  correctCountOf,
   MAX_BATTLE_QUESTIONS,
   type SessionQuestion,
   type SessionState,
 } from '../../src/core/testSession'
+import { FAINT_MAX, HITS_MAX } from '../../src/core/monster'
+
+/** 正解の数 / 答えた数 */
+const correctCountOf = (s: SessionState) => ({
+  correct: s.answers.filter((a) => a.correct).length,
+  answered: s.answers.length,
+})
 
 const toQuestions = (examples: typeof grade1Fixture.examples): SessionQuestion[] =>
   examples.map((example) => ({
@@ -20,7 +24,7 @@ const toQuestions = (examples: typeof grade1Fixture.examples): SessionQuestion[]
   }))
 
 describe('testSession', () => {
-  it('10問すべて正解 → finished、100/100', () => {
+  it('10問すべて正解 → finished', () => {
     let s = startSession(toQuestions(grade1Fixture.examples))
     expect(s.phase).toBe('asking')
     for (let i = 0; i < 10; i++) {
@@ -31,7 +35,7 @@ describe('testSession', () => {
     expect(s.phase).toBe('finished')
     expect(s.answers).toHaveLength(10)
     expect(s.answers[0].char).toBe(grade1Fixture.examples[0].char)
-    expect(scoreOf(s)).toEqual({ score: 100, max: 100 })
+    expect(correctCountOf(s)).toEqual({ correct: 10, answered: 10 })
   })
 
   it('feedback 中の2回目の answer は無視される', () => {
@@ -59,14 +63,14 @@ describe('testSession', () => {
     expect(sessionReducer(s, { type: 'next', index: 1 }).index).toBe(2)
   })
 
-  it('3問中2問正解 → 20/30', () => {
+  it('3問中2問正解', () => {
     let s = startSession(toQuestions(tinyFixture.examples.slice(0, 3)))
     for (const correct of [true, false, true]) {
       s = sessionReducer(s, { type: 'answer', given: 'x', correct })
       s = sessionReducer(s, { type: 'next' })
     }
     expect(s.phase).toBe('finished')
-    expect(scoreOf(s)).toEqual({ score: 20, max: 30 })
+    expect(correctCountOf(s)).toEqual({ correct: 2, answered: 3 })
   })
 
   it('finished では何も変わらない', () => {
@@ -104,9 +108,7 @@ describe('testSession', () => {
     // そのあとは なにも かわらない
     expect(sessionReducer(s, { type: 'next' })).toBe(s)
     expect(sessionReducer(s, { type: 'answer', given: 'x', correct: true })).toBe(s)
-    // 点数は 全問のうちの 正解の数で（のこりは 0てん）
-    expect(scoreOf(s)).toEqual({ score: 10, max: 100 })
-    expect(percentScoreOf(s)).toEqual({ score: 10, max: 100 })
+    expect(correctCountOf(s)).toEqual({ correct: 1, answered: 3 })
   })
 
   it('one hit is enough when the player can take only one', () => {
@@ -124,36 +126,12 @@ describe('testSession', () => {
     expect(s).toMatchObject({ phase: 'finished', knockedOut: true })
   })
 
-  it('correctCountOf counts the correct answers out of the answered ones', () => {
-    let s = startSession(toQuestions(tinyFixture.examples.slice(0, 3)))
-    s = sessionReducer(s, { type: 'answer', given: 'x', correct: true })
-    s = sessionReducer(s, { type: 'next' })
-    s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
-    expect(correctCountOf(s)).toEqual({ correct: 1, answered: 2 })
-  })
-
   it('a session started with practiceOnMiss but no hits works like the fixed list', () => {
     let s = startSession(toQuestions(tinyFixture.examples.slice(0, 2)), null)
     s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
     s = sessionReducer(s, { type: 'next' })
     expect(s.phase).toBe('asking')
     expect(s.index).toBe(1)
-  })
-
-  it('percentScoreOf is out of 100 and gives 100 only when all are correct', () => {
-    const run = (results: boolean[]) => {
-      const examples = Array.from({ length: results.length }, (_, i) => grade1Fixture.examples[i % 10])
-      let s = startSession(toQuestions(examples))
-      for (const correct of results) {
-        s = sessionReducer(s, { type: 'answer', given: 'x', correct })
-        s = sessionReducer(s, { type: 'next' })
-      }
-      return percentScoreOf(s)
-    }
-    expect(run([true, true, true])).toEqual({ score: 100, max: 100 })
-    expect(run([true, false, true])).toEqual({ score: 67, max: 100 })
-    expect(run([...Array(12).fill(true), false])).toEqual({ score: 92, max: 100 })
-    expect(run([...Array(199).fill(true), false]).score).toBe(99)
   })
 })
 
@@ -246,7 +224,41 @@ describe('stage battle (until the enemy is defeated)', () => {
     expect(s.answers).toHaveLength(5)
   })
 
-  it('the default cap is 15 correct + 7 misses, longer by the heals (at most 40)', () => {
+  it('the boss queue tracks questions, not chars: the read and write of one char are separate', () => {
+    const ex = grade1Fixture.examples
+    const q = (i: number, type: 'read' | 'write'): SessionQuestion => ({
+      questionId: questionId(ex[i].id, type),
+      example: ex[i],
+      choices: [],
+      type,
+    })
+    // 一(よみ)・一(かき)・二(よみ)
+    let s = startSession([q(0, 'read'), q(0, 'write'), q(1, 'read')], 8, { hitsToWin: 8 })
+    s = play(s, [false, false, true]) // 一 の よみ・かき 両方 まちがい
+    const ids = s.questions.map((x) => x.questionId)
+    expect(ids.slice(3)).toEqual([q(0, 'read').questionId])
+    s = play(s, [true])
+    expect(s.questions.map((x) => x.questionId).slice(3)).toEqual([q(0, 'read').questionId, q(0, 'write').questionId])
+  })
+
+  it('the same question never comes twice in a row (by questionId)', () => {
+    const ex = grade1Fixture.examples
+    const q = (i: number, type: 'read' | 'write'): SessionQuestion => ({
+      questionId: questionId(ex[i].id, type),
+      example: ex[i],
+      choices: [],
+      type,
+    })
+    let s = startSession([q(0, 'read'), q(0, 'write')], 8, { hitsToWin: 8 })
+    s = play(s, [true, false]) // 一(かき) だけ まちがい（さいごに 出た）
+    const ids = s.questions.map((x) => x.questionId)
+    expect(ids[2]).not.toBe(ids[1])
+    // 同じ字の よみは べつの問題なので はさんでよい
+    expect(ids[2]).toBe(q(0, 'read').questionId)
+  })
+
+  it('the default cap is the most correct answers + the most misses, longer by the heals (at most 40)', () => {
+    expect(MAX_BATTLE_QUESTIONS).toBe(HITS_MAX + FAINT_MAX)
     expect(MAX_BATTLE_QUESTIONS).toBe(22)
     // 回復なし: 3問で おわり
     let s = startSession(ten(), null, { hitsToWin: 15, maxQuestions: 3, practiceOnMiss: true })
@@ -299,9 +311,11 @@ describe('stage battle (until the enemy is defeated)', () => {
       let s = startSession(ten(), 3, { hitsToWin: 8, practiceOnMiss: true })
       s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
       s = sessionReducer(s, { type: 'next' })
-      s = sessionReducer(s, { type: 'practiced', clean: true })
+      expect(s.phase).toBe('practice')
+      // 練習の 前に HP が まんタン（damage 0）に なっていても、回復で こえない
+      s = sessionReducer({ ...s, damage: 0 }, { type: 'practiced', clean: true })
       expect(s.damage).toBe(0)
-      expect(s.damage).toBeGreaterThanOrEqual(0)
+      expect(s.phase).toBe('asking')
     })
 
     it('a KO skips the practice', () => {
