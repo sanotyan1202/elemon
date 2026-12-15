@@ -57,7 +57,8 @@ test('detail shows level, count, first caught date and the bar', async () => {
   await store.addExp('g1-01', 1400)
   await open(store, '#/zukan/g1-01')
   const first = (await screen.findAllByRole('img', { name: nameOf('g1-01') }))[0]
-  expect(first).toHaveAttribute('src', expect.stringContaining('placeholder/g1-01-2.svg'))
+  // 絵は さしかえられるので、いまの manifest の form 2 を みる
+  expect(first).toHaveAttribute('src', expect.stringContaining(art.byId.get('g1-01')!.forms[1]))
   expect(screen.getByRole('heading', { name: nameOf('g1-01') })).toBeInTheDocument()
   expect(screen.getByText(/Lv\.\d+/)).toBeInTheDocument()
   expect(screen.getByText(/つかまえた かず：2/)).toBeInTheDocument()

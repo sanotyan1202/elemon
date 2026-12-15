@@ -1,0 +1,72 @@
+export type Kind = 'starter' | 'enemy' | 'boss'
+export type RawCreature = { id: string; name: string; kind: Kind | string; grade?: number; forms: string[] }
+export type RawManifest = { creatures: RawCreature[]; fallbackEnemy: { file: string; name: string } }
+export type Options = {
+  only: string[] | null
+  forms: number[] | null
+  limit: number
+  dryRun: boolean
+  model: string
+  quality: string
+  concurrency: number
+  help: boolean
+}
+export type Job = {
+  id: string
+  name: string
+  kind: string
+  grade?: number
+  form: number
+  total: number
+  target: string
+  mode: 'copy' | 'base' | 'evolve'
+}
+export type Skipped = Omit<Job, 'mode'> & { reason: 'exists' | 'no-base' | 'limit' }
+export type PromptCreature = { name: string; kind: string; grade?: number }
+
+export const EDITS_URL: string
+export const DEFAULT_MODEL: string
+export const DEFAULT_QUALITY: string
+export const QUALITIES: string[]
+export const REQUEST_SIZE: string
+export const OUT_W: number
+export const OUT_H: number
+export const MARGIN: number
+export const WARN_BYTES: number
+export const STYLE_ID: string
+
+export function formCount(kind: string): number
+export function targetRel(id: string, form: number): string
+export function facingOf(kind: string): 'LEFT' | 'RIGHT'
+export function parseArgs(argv: string[], env?: Record<string, string | undefined>): Options
+export function planJobs(
+  manifest: RawManifest,
+  opts: { exists: (rel: string) => boolean; only?: string[] | null; forms?: number[] | null; limit?: number },
+): { jobs: Job[]; skipped: Skipped[]; apiCount: number }
+export function buildBasePrompt(c: PromptCreature, description: string): string
+export function buildEvolvePrompt(c: PromptCreature, description: string, form: number): string
+export function jobInputs(job: Job, refs: string[], generatedPath: (rel: string) => string): string[]
+export function promptFor(job: Job, description: string): string | null
+export function formatManifest(m: RawManifest): string
+export function updateManifestForm(m: RawManifest, id: string, form: number, rel: string): RawManifest
+export function isTransient(err: { status?: number }): boolean
+export function withRetry<T>(
+  fn: () => Promise<T>,
+  opts?: { retries?: number; sleep?: (ms: number) => Promise<void>; log?: (msg: string) => void },
+): Promise<T>
+export function callImageEdit(args: {
+  apiKey: string
+  model: string
+  quality: string
+  prompt: string
+  images: { data: Uint8Array; name: string; mime: string }[]
+  fetchImpl?: (url: string, init: { method: string; headers: Record<string, string>; body: FormData }) => Promise<{
+    ok: boolean
+    status: number
+    text: () => Promise<string>
+    headers?: { get: (name: string) => string | null }
+  }>
+}): Promise<{ png: Buffer; usage: Record<string, number> | null }>
+export function processImage(input: Uint8Array): Promise<Buffer>
+export function findStyleRefs(dir?: string): { refs: string[]; missing: string[] }
+export function main(argv?: string[], env?: Record<string, string | undefined>): Promise<number>

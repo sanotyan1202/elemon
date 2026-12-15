@@ -11,7 +11,7 @@
 
 ## 手じゅん
 
-1. 絵のファイルを `public/art/` のなかに おく（SVG でも PNG でもOK。40KB みまん）
+1. 絵のファイルを `public/art/` のなかに おく（SVG は 40KB みまん。PNG・WebP は 128KB みまん）
 2. そのモンスターの `forms` に ならぶ「パスの もじ」を、おいたファイルの パスに かきかえる
    - まえ: `"placeholder/g3-01-1.svg"`
    - あと: `"enemies/g3-01-1.png"`
@@ -21,6 +21,23 @@
 じぶんの絵は `placeholder/` の そとに おいてください（たとえば `art/custom/` や `art/generated/`）。`forms` は そこを さすようにします。`placeholder/` のなかの ファイルは 仮の絵としてあつかわれるので、むきを ひっくりかえしません。
 
 絵の むきは、さいしょの3ひきは みぎむき、てきとボスは ひだりむき。
+
+## AIで まとめて つくる
+
+OpenAI の Image API で、ぜんぶの モンスターの絵を つくれます（お金が かかります）。絵の タッチは 青竜（せいりゅう）の 5まいの絵に そろえます。
+
+1. 青竜の絵 5まいを `art-source/seiryu/` に おく。なまえは `seiryu-1.png` 〜 `seiryu-5.png`（1 が いちばん 小さい、5 が いちばん つよい。`.jpg` `.webp` でもOK）
+2. それぞれの モンスターの 見た目の せつめいは `art-source/descriptions.json`（えいご）。かえたければ ここを かきかえる
+3. APIキーを 入れる（PowerShell）: `$env:OPENAI_API_KEY = "sk-..."`
+4. まず ためす: `npm run generate-art -- --only g1-01 --dry-run`（なにを つくるか 見るだけ。お金は かからない）
+5. `--dry-run` を とって うごかす: `npm run generate-art -- --only g1-01`
+6. `public/art/generated/` に できた絵を 見て たしかめる
+7. よければ ぜんぶ つくる: `npm run generate-art`
+
+- できた絵は `public/art/generated/<id>-<だんかい>.webp` に おかれ、`art-manifest.json` の `forms` も 自動で かきかわります
+- もう ある絵は つくりません。気に入らない絵は その ファイルを けしてから もういちど うごかすと、つくりなおします
+- とちゅうで 止めても、つぎに うごかせば つづきから つくります
+- べんりな オプション: `--forms 1`（だんかい1だけ）、`--limit 5`（5まいまで）、`--quality low`（安く ためす）
 
 ## なまえを かえたいとき
 

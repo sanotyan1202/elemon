@@ -25,7 +25,8 @@ describe('art files', () => {
       const path = ROOT + src
       expect(existsSync(path), src).toBe(true)
       expect(/\.(svg|png|jpg|webp)$/.test(src), src).toBe(true)
-      expect(statSync(path).size, src).toBeLessThan(40 * 1024)
+      // SVG は 40KB、AIで つくった絵（WebP など）は 128KB まで（ぜんぶ プリキャッシュされるので小さく）
+      expect(statSync(path).size, src).toBeLessThan((src.endsWith('.svg') ? 40 : 128) * 1024)
       if (!src.endsWith('.svg')) continue
       const text = readFileSync(path, 'utf8')
       expect(text, src).toMatch(/viewBox="/)
