@@ -1,6 +1,16 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { allArt, ART_CACHE as BUILD_ART_CACHE, lazyArt, precachedArt, pwaArtConfig } from '../../scripts/lib/pwa-art.mjs'
+import {
+  allArt,
+  ART_CACHE as BUILD_ART_CACHE,
+  contentHash,
+  lazyArt,
+  precachedArt,
+  pwaArtConfig,
+  versionedManifest,
+} from '../../scripts/lib/pwa-art.mjs'
 import { parseArtManifest } from '../../src/core/art'
 import { ART_CACHE, creatureArtUrls, gradeArtUrls } from '../../src/core/artCache'
 import { SPECIES } from '../../src/core/monster'
@@ -38,8 +48,50 @@ describe('PWA art config', () => {
     expect(BUILD_ART_CACHE).toBe(ART_CACHE)
     expect(rule.options?.expiration?.maxEntries).toBeGreaterThanOrEqual(lazyArt(raw).length)
     const pattern = rule.urlPattern as RegExp
-    for (const f of lazyArt(raw)) expect(pattern.test(`https://example.com/app/${f}`), f).toBe(true)
+    for (const f of lazyArt(raw)) {
+      expect(pattern.test(`https://example.com/app/${f}`), f).toBe(true)
+      expect(pattern.test(`https://example.com/app/${f}?v=0123abcdef`), f).toBe(true)
+    }
+    // プリキャッシュの 絵は ?v= を むしして あたる
+    expect(pwaArtConfig(raw).ignoreURLParametersMatching.some((r) => r.test('v'))).toBe(true)
     expect(pattern.test('https://example.com/app/data/grade1.json')).toBe(false)
+  })
+
+  it('versions every art file of the manifest, and the app and prefetch use ?v=<hash> URLs', () => {
+    const versioned = versionedManifest(raw, 'public/art')
+    const versions = versioned.versions as Record<string, string>
+    expect(Object.keys(versions).map((f) => `art/${f}`).sort()).toEqual(allArt(raw).sort())
+    const vm = parseArtManifest(versioned)
+    const forms = vm.byId.get('g1-01')!.forms
+    expect(forms[0]).toBe(`art/generated/g1-01-1.webp?v=${versions['generated/g1-01-1.webp']}`)
+    expect(vm.areas[2]!.mapBg).toMatch(/^art\/bg\/map-2\.webp\?v=[0-9a-f]{10}$/)
+    expect(vm.titleBg).toMatch(/\?v=/)
+    expect(vm.fallbackEnemy.src).toMatch(/^art\/fallback-enemy\.svg\?v=/)
+    expect(gradeArtUrls(vm, 1, 'seiryu').every((u) => /\?v=[0-9a-f]{10}$/.test(u))).toBe(true)
+  })
+
+  it('changing a file’s bytes changes its URL', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'elemon-art-'))
+    try {
+      mkdirSync(join(dir, 'm'))
+      const man = {
+        creatures: SPECIES.map((s) => ({ id: s, name: s, kind: 'starter', forms: [1, 2, 3].map((n) => `m/${s}-${n}.svg`) })),
+        fallbackEnemy: { file: 'm/fallback.svg', name: 'f' },
+      }
+      for (const f of allArt(man)) writeFileSync(join(dir, f.slice('art/'.length)), 'a')
+      const srcOf = (id: string) => parseArtManifest(versionedManifest(man, dir)).byId.get(id)!.forms[0]
+      const before = srcOf('seiryu')
+      const other = srcOf('byakko')
+      writeFileSync(join(dir, 'm/seiryu-1.svg'), 'b')
+      const after = srcOf('seiryu')
+      expect(after).not.toBe(before)
+      expect(after.split('?')[0]).toBe(before.split('?')[0])
+      // ほかの 絵の URL は かわらない（キャッシュは そのまま つかえる）
+      expect(srcOf('byakko')).toBe(other)
+      expect(contentHash(Buffer.from('a'))).not.toBe(contentHash(Buffer.from('b')))
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('every lazy file is warmed by some world (grade + starter) or as an owned creature', () => {

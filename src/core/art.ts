@@ -173,7 +173,27 @@ export function parseArtManifest(json: unknown): ArtManifest {
   const fallbackEnemy = parseEntry(v.fallbackEnemy, 'fallbackEnemy')
   const areas = parseAreas(v.areas)
   const titleBg = v.titleBg === undefined ? null : parseFile(v.titleBg, 'titleBg')
-  return { creatures, byId, fallbackEnemy, areas, titleBg }
+  const ver = versioner(v.versions)
+  for (const c of creatures) c.forms = c.forms.map(ver)
+  for (const a of Object.values(areas)) {
+    a.mapBg = ver(a.mapBg)
+    a.battleBg = ver(a.battleBg)
+  }
+  return { creatures, byId, fallbackEnemy: { ...fallbackEnemy, src: ver(fallbackEnemy.src) }, areas, titleBg: titleBg && ver(titleBg) }
+}
+
+/**
+ * versions（ビルドで 入る。絵の file → 中身の ハッシュ）が あれば src に ?v=<hash> を つける。
+ * おなじ なまえで 絵を さしかえても URL が かわるので、キャッシュの ふるい 絵が 出ない
+ */
+function versioner(versions: unknown): (src: string) => string {
+  if (versions === undefined) return (src) => src
+  if (!versions || typeof versions !== 'object' || Array.isArray(versions)) return fail('versions: not an object')
+  const map = versions as Record<string, unknown>
+  return (src) => {
+    const h = map[src.slice(ART_DIR.length)]
+    return typeof h === 'string' && /^[0-9a-f]+$/.test(h) ? `${src}?v=${h}` : src
+  }
 }
 
 function parseAreas(v: any): Partial<Record<Grade, Area>> {
