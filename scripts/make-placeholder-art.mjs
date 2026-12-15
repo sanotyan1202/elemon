@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { formatManifest } from './lib/art-manifest.mjs'
 
 const ART = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art')
 const MANIFEST = join(ART, 'art-manifest.json')
@@ -29,13 +30,6 @@ function svgFor(c, index, form) {
 `
 }
 
-const line = (c) => {
-  const parts = [`"id": ${JSON.stringify(c.id)}`, `"name": ${JSON.stringify(c.name)}`, `"kind": ${JSON.stringify(c.kind)}`]
-  if (c.grade !== undefined) parts.push(`"grade": ${c.grade}`)
-  parts.push(`"forms": [${c.forms.map((f) => JSON.stringify(f)).join(', ')}]`)
-  return `    { ${parts.join(', ')} }`
-}
-
 const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'))
 let created = 0
 let redirected = 0
@@ -57,8 +51,6 @@ manifest.creatures.forEach((c, index) => {
 })
 
 if (redirected > 0) {
-  const fb = manifest.fallbackEnemy
-  const text = `{\n  "creatures": [\n${manifest.creatures.map(line).join(',\n')}\n  ],\n  "fallbackEnemy": { "file": ${JSON.stringify(fb.file)}, "name": ${JSON.stringify(fb.name)} }\n}\n`
-  writeFileSync(MANIFEST, text, 'utf8')
+  writeFileSync(MANIFEST, formatManifest(manifest), 'utf8')
 }
 console.log(`placeholder art: ${created} files written, ${redirected} forms redirected`)

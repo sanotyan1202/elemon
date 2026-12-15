@@ -23,10 +23,21 @@ export interface Creature {
   description?: string
 }
 
+/** 学年ごとの エリア（ワールドマップの背景と 戦闘の背景）。src は `art/…` */
+export interface Area {
+  name: string
+  mapBg: string
+  battleBg: string
+}
+
 export interface ArtManifest {
   creatures: Creature[]
   byId: Map<string, Creature>
   fallbackEnemy: ArtEntry
+  /** 背景がある学年だけ（ない学年は 背景なしで 表示する） */
+  areas: Partial<Record<Grade, Area>>
+  /** タイトル画面の背景（なければ null） */
+  titleBg: string | null
 }
 
 const STARTER_FORMS = 3
@@ -108,7 +119,32 @@ export function parseArtManifest(json: unknown): ArtManifest {
     if (byId.get(s)?.kind !== 'starter') fail(`starter "${s}" required`)
   }
   const fallbackEnemy = parseEntry(v.fallbackEnemy, 'fallbackEnemy')
-  return { creatures, byId, fallbackEnemy }
+  const areas = parseAreas(v.areas)
+  const titleBg = v.titleBg === undefined ? null : parseFile(v.titleBg, 'titleBg')
+  return { creatures, byId, fallbackEnemy, areas, titleBg }
+}
+
+function parseAreas(v: any): Partial<Record<Grade, Area>> {
+  const areas: Partial<Record<Grade, Area>> = {}
+  if (v === undefined) return areas
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return fail('areas: not an object')
+  for (const [key, a] of Object.entries<any>(v)) {
+    const where = `areas.${key}`
+    if (!/^[1-6]$/.test(key)) fail(`${where}: key must be a grade 1-6`)
+    if (!a || typeof a !== 'object') fail(`${where}: not an object`)
+    if (typeof a.name !== 'string' || !a.name) fail(`${where}: name required`)
+    areas[Number(key) as Grade] = {
+      name: a.name,
+      mapBg: parseFile(a.mapBg, `${where}.mapBg`),
+      battleBg: parseFile(a.battleBg, `${where}.battleBg`),
+    }
+  }
+  return areas
+}
+
+/** その学年の エリア。なければ null */
+export function areaOf(m: ArtManifest, grade: Grade): Area | null {
+  return m.areas[grade] ?? null
 }
 
 export async function loadArtManifest(): Promise<ArtManifest> {

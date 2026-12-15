@@ -10,32 +10,44 @@
 // 出力は public/art/generated/<id>-<form>.webp。すでにあるファイルは つくらない（けせば つくりなおす）。
 // 1まい できるたびに public/art/art-manifest.json の forms を書きかえる（とちゅうで止めても続きから）。
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, extname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { formatManifest } from './lib/art-manifest.mjs'
+import {
+  ART,
+  DEFAULT_MODEL,
+  DEFAULT_QUALITY,
+  MANIFEST,
+  MISSING_KEY_HELP,
+  QUALITIES,
+  ROOT,
+  SEIRYU_DIR,
+  SOURCE,
+  STYLE_REFS,
+  callImageEdit,
+  findStyleRefs,
+  kb,
+  makeUsage,
+  readImage,
+  runPool,
+  withRetry,
+} from './lib/image-api.mjs'
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const ART = join(ROOT, 'public', 'art')
-const MANIFEST = join(ART, 'art-manifest.json')
-const SOURCE = join(ROOT, 'art-source')
-const SEIRYU_DIR = join(SOURCE, 'seiryu')
+// API・画像まわりは scripts/lib/image-api.mjs、manifest の形は scripts/lib/art-manifest.mjs（背景づくりと共有）
+export { EDITS_URL, DEFAULT_MODEL, DEFAULT_QUALITY, QUALITIES, STYLE_REFS, callImageEdit, findStyleRefs, isTransient, withRetry } from './lib/image-api.mjs'
+export { formatManifest } from './lib/art-manifest.mjs'
+
 const DESCRIPTIONS = join(SOURCE, 'descriptions.json')
 
-export const EDITS_URL = 'https://api.openai.com/v1/images/edits'
-export const DEFAULT_MODEL = 'gpt-image-2.5-sunburst'
-export const DEFAULT_QUALITY = 'medium'
-export const QUALITIES = ['low', 'medium', 'high', 'xhigh', 'max', 'auto']
 export const REQUEST_SIZE = '1536x1024'
 export const OUT_W = 600
 export const OUT_H = 400
 export const MARGIN = 12
 export const WARN_BYTES = 120 * 1024
 export const STYLE_ID = 'seiryu'
-const REF_EXTS = ['.png', '.jpg', '.jpeg', '.webp']
-const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' }
 
 // ---------- pure helpers (tests import these) ----------
 
-export const STYLE_REFS = 3
 /** その子のすがたの数 = manifest の forms の数（最初の3匹は3つ、ほかは1〜3つ） */
 export const formCount = (c) => c.forms.length
 export const targetRel = (id, form) => `generated/${id}-${form}.webp`
@@ -252,21 +264,6 @@ export function promptFor(job, description) {
   return null
 }
 
-const manifestLine = (c) => {
-  const parts = [`"id": ${JSON.stringify(c.id)}`, `"name": ${JSON.stringify(c.name)}`, `"kind": ${JSON.stringify(c.kind)}`]
-  if (c.grade !== undefined) parts.push(`"grade": ${c.grade}`)
-  if (c.variantOf !== undefined) parts.push(`"variantOf": ${JSON.stringify(c.variantOf)}`)
-  parts.push(`"forms": [${c.forms.map((f) => JSON.stringify(f)).join(', ')}]`)
-  if (c.description !== undefined) parts.push(`"description": ${JSON.stringify(c.description)}`)
-  return `    { ${parts.join(', ')} }`
-}
-
-/** manifest を「1行に1ぴき」の形で文字列にする */
-export function formatManifest(m) {
-  const fb = m.fallbackEnemy
-  return `{\n  "creatures": [\n${m.creatures.map(manifestLine).join(',\n')}\n  ],\n  "fallbackEnemy": { "file": ${JSON.stringify(fb.file)}, "name": ${JSON.stringify(fb.name)} }\n}\n`
-}
-
 /** id の form を rel に向けた 新しい manifest を返す（元は変えない） */
 export function updateManifestForm(m, id, form, rel) {
   const idx = m.creatures.findIndex((c) => c.id === id)
@@ -278,59 +275,6 @@ export function updateManifestForm(m, id, form, rel) {
   const creatures = m.creatures.slice()
   creatures[idx] = { ...c, forms }
   return { ...m, creatures }
-}
-
-export const isTransient = (err) => err.status === undefined || err.status === 429 || err.status >= 500
-
-/** 429/5xx/通信エラーは まって やりなおす（最大 retries 回） */
-export async function withRetry(fn, { retries = 3, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = () => {} } = {}) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await fn()
-    } catch (err) {
-      if (attempt >= retries || !isTransient(err)) throw err
-      const after = Number(err.retryAfter)
-      const ms = Number.isFinite(after) && after > 0 ? after * 1000 : 2000 * 2 ** attempt
-      log(`  retry ${attempt + 1}/${retries} in ${Math.round(ms / 1000)}s (${err.status ?? 'network'}: ${err.message})`)
-      await sleep(ms)
-    }
-  }
-}
-
-/** POST /v1/images/edits。images は { data, name, mime } */
-export async function callImageEdit({ apiKey, model, quality, prompt, images, fetchImpl = fetch }) {
-  const fd = new FormData()
-  fd.append('model', model)
-  fd.append('prompt', prompt)
-  for (const img of images) fd.append('image[]', new Blob([img.data], { type: img.mime }), img.name)
-  fd.append('size', REQUEST_SIZE)
-  fd.append('quality', quality)
-  fd.append('background', 'transparent')
-  fd.append('output_format', 'png')
-  fd.append('n', '1')
-  // Content-Type は FormData が boundary つきで つける
-  const res = await fetchImpl(EDITS_URL, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}` }, body: fd })
-  const text = await res.text()
-  let json = null
-  try {
-    json = JSON.parse(text)
-  } catch {
-    json = null
-  }
-  if (!res.ok) {
-    const raw = json?.error?.message ?? text.slice(0, 300)
-    const err = new Error(String(raw).split(apiKey).join('[key]'))
-    err.status = res.status
-    err.retryAfter = res.headers?.get?.('retry-after') ?? null
-    throw err
-  }
-  const b64 = json?.data?.[0]?.b64_json
-  if (!b64) {
-    const err = new Error('the response had no image (data[0].b64_json)')
-    err.status = 502
-    throw err
-  }
-  return { png: Buffer.from(b64, 'base64'), usage: json.usage ?? null }
 }
 
 /** 透明な余白を けずって 600x400 に おさめ、WebP にする */
@@ -350,32 +294,7 @@ export async function processImage(input) {
     .toBuffer()
 }
 
-/** art-source/seiryu/seiryu-1..3 を さがす */
-export function findStyleRefs(dir = SEIRYU_DIR) {
-  const refs = []
-  const missing = []
-  for (let n = 1; n <= STYLE_REFS; n++) {
-    const hit = REF_EXTS.map((e) => join(dir, `seiryu-${n}${e}`)).find((p) => existsSync(p))
-    if (hit) refs.push(hit)
-    else missing.push(`seiryu-${n}.png (or .jpg/.webp)`)
-  }
-  return { refs, missing }
-}
-
 // ---------- main ----------
-
-const kb = (n) => `${Math.round(n / 1024)} KB`
-
-async function runPool(items, concurrency, worker) {
-  let next = 0
-  const lanes = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
-    while (next < items.length) {
-      const item = items[next++]
-      await worker(item)
-    }
-  })
-  await Promise.all(lanes)
-}
 
 export async function main(argv = process.argv.slice(2), env = process.env) {
   let opts
@@ -457,12 +376,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   }
   const apiKey = env.OPENAI_API_KEY
   if (apiCount > 0 && !apiKey) {
-    console.error(
-      'ERROR: OPENAI_API_KEY is not set.\n' +
-        '  PowerShell (this window only):  $env:OPENAI_API_KEY = "sk-..."\n' +
-        '  PowerShell (permanently):       setx OPENAI_API_KEY "sk-..."   (then open a new window)\n' +
-        '  Create a key at https://platform.openai.com/api-keys',
-    )
+    console.error(MISSING_KEY_HELP)
     return 1
   }
 
@@ -477,10 +391,10 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     if (c && c.forms[s.form - 1] !== s.target) saveManifest(s.id, s.form, s.target)
   }
 
-  const stats = { made: 0, failed: 0, skipped: skipped.length, tokens: { input: 0, output: 0, total: 0 }, sawUsage: false }
+  const stats = { made: 0, failed: 0, skipped: skipped.length }
+  const usage = makeUsage()
   const failedBase = new Set()
   let aborted = null
-  const readImage = (p) => ({ data: readFileSync(p), name: p.split(/[\\/]/).pop(), mime: MIME[extname(p).toLowerCase()] ?? 'image/png' })
 
   const work = async (j) => {
     if (aborted) return
@@ -498,16 +412,11 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
         const inputs = jobInputs(j, refs, (r) => join(ART, r)).map(readImage)
         const prompt = promptFor(j, descriptions[j.id])
         const res = await withRetry(
-          () => callImageEdit({ apiKey, model: opts.model, quality: opts.quality, prompt, images: inputs }),
+          () => callImageEdit({ apiKey, model: opts.model, quality: opts.quality, prompt, images: inputs, size: REQUEST_SIZE }),
           { log: (m) => console.log(`${label}:${m}`) },
         )
         png = res.png
-        if (res.usage) {
-          stats.sawUsage = true
-          stats.tokens.input += res.usage.input_tokens ?? 0
-          stats.tokens.output += res.usage.output_tokens ?? 0
-          stats.tokens.total += res.usage.total_tokens ?? 0
-        }
+        usage.add(res.usage)
       }
       const webp = await processImage(png)
       const out = join(ART, j.target)
@@ -536,11 +445,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     )
   }
   if (aborted) console.error(aborted)
-  const t = stats.tokens
-  console.log(
-    `summary: made ${stats.made}, skipped ${stats.skipped}, failed ${stats.failed}` +
-      (stats.sawUsage ? `; usage tokens: input ${t.input}, output ${t.output}, total ${t.total}` : ''),
-  )
+  console.log(`summary: made ${stats.made}, skipped ${stats.skipped}, failed ${stats.failed}${usage.text()}`)
   return stats.failed > 0 || aborted ? 1 : 0
 }
 

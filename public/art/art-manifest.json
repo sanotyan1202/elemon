@@ -56,5 +56,14 @@
     { "id": "g4-boss-s1", "name": "だいまおうガルド・ひかり", "kind": "boss", "grade": 4, "variantOf": "g4-boss", "forms": ["generated/g4-boss-s1-1.webp", "generated/g4-boss-s1-2.webp", "generated/g4-boss-s1-3.webp"], "description": "みどりの マントの めずらしい ガルド。みずいろの よろいが ぎらりと ひかるよ。" },
     { "id": "g4-boss-s2", "name": "だいまおうガルド・かげ", "kind": "boss", "grade": 4, "variantOf": "g4-boss", "forms": ["generated/g4-boss-s2-1.webp", "generated/g4-boss-s2-2.webp", "generated/g4-boss-s2-3.webp"], "description": "あおい マントの めずらしい ガルド。むらさきの よろいで ふしぎな ほのおを まとうよ。" }
   ],
-  "fallbackEnemy": { "file": "fallback-enemy.svg", "name": "まもの" }
+  "fallbackEnemy": { "file": "fallback-enemy.svg", "name": "まもの" },
+  "areas": {
+    "1": { "name": "はじまりの そうげん", "mapBg": "bg/map-1.webp", "battleBg": "bg/battle-1.webp" },
+    "2": { "name": "ほのおの かざん", "mapBg": "bg/map-2.webp", "battleBg": "bg/battle-2.webp" },
+    "3": { "name": "すなあらしの さばく", "mapBg": "bg/map-3.webp", "battleBg": "bg/battle-3.webp" },
+    "4": { "name": "なみまの うみ", "mapBg": "bg/map-4.webp", "battleBg": "bg/battle-4.webp" },
+    "5": { "name": "まよいの もり", "mapBg": "bg/map-5.webp", "battleBg": "bg/battle-5.webp" },
+    "6": { "name": "そらの しろ", "mapBg": "bg/map-6.webp", "battleBg": "bg/battle-6.webp" }
+  },
+  "titleBg": "bg/title.webp"
 }

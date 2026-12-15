@@ -195,6 +195,27 @@ describe('generate-art manifest', () => {
     expect(text).toContain('"variantOf": "b", "forms": ["b-s1-1.webp"] }')
     expect(JSON.parse(text)).toEqual(m)
   })
+
+  it('keeps areas (one per line), titleBg and unknown top-level keys', () => {
+    const m = {
+      ...manifest(),
+      areas: {
+        '1': { name: 'はじまりの そうげん', mapBg: 'bg/map-1.webp', battleBg: 'bg/battle-1.webp' },
+        '2': { name: 'ほのおの かざん', mapBg: 'bg/map-2.webp', battleBg: 'bg/battle-2.webp' },
+      },
+      titleBg: 'bg/title.webp',
+      extra: { a: 1 },
+    } as RawManifest
+    const text = formatManifest(m)
+    expect(JSON.parse(text)).toEqual(m)
+    expect(text).toContain('\n    "1": { "name": "はじまりの そうげん", "mapBg": "bg/map-1.webp", "battleBg": "bg/battle-1.webp" },\n')
+    expect(text).toContain('\n  "titleBg": "bg/title.webp",\n')
+    // 1ぴきの form を かえても areas と titleBg は のこる
+    const updated = JSON.parse(formatManifest(updateManifestForm(m, 'g1-01', 1, 'generated/g1-01-1.webp')))
+    expect(updated.areas).toEqual(m.areas)
+    expect(updated.titleBg).toBe('bg/title.webp')
+    expect(formatManifest({ ...manifest(), areas: {} })).toContain('"areas": {}')
+  })
 })
 
 describe('generate-art API and image helpers (no network)', () => {

@@ -8,7 +8,14 @@ export type RawCreature = {
   forms: string[]
   description?: string
 }
-export type RawManifest = { creatures: RawCreature[]; fallbackEnemy: { file: string; name: string } }
+export type RawArea = { name: string; mapBg: string; battleBg: string }
+export type RawManifest = {
+  creatures: RawCreature[]
+  fallbackEnemy: { file: string; name: string }
+  areas?: Record<string, RawArea>
+  titleBg?: string
+  [key: string]: unknown
+}
 export type Options = {
   only: string[] | null
   forms: number[] | null
@@ -69,6 +76,8 @@ export function callImageEdit(args: {
   quality: string
   prompt: string
   images: { data: Uint8Array; name: string; mime: string }[]
+  size?: string
+  background?: 'transparent' | 'opaque' | 'auto'
   fetchImpl?: (url: string, init: { method: string; headers: Record<string, string>; body: FormData }) => Promise<{
     ok: boolean
     status: number

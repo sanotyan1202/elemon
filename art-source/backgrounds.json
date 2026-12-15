@@ -1,0 +1,41 @@
+{
+  "areas": {
+    "1": {
+      "name": "はじまりの そうげん",
+      "scene": "A bright, sunny green meadow where the adventure begins: soft rolling hills, patches of colorful wildflowers (yellow, pink, white), a few round leafy trees, a sparkling little stream, and a tiny peaceful village of cozy cottages with red and orange roofs. Blue sky with fluffy white clouds.",
+      "map": "Rolling green hills and flower fields fill the area; the tiny village sits near the bottom edge, trees and a stream frame the sides.",
+      "battle": "Gentle green hills and a few trees in the distance, the small village far away on a hill, a wide flat grassy field with little flowers in the foreground."
+    },
+    "2": {
+      "name": "ほのおの かざん",
+      "scene": "A volcano region: dark reddish-brown rocks, a big friendly-looking volcano puffing soft orange smoke, rivers of glowing orange lava with warm light, crystals and hot springs. Exciting and warm-colored but kid-friendly and cheerful, never scary or gloomy.",
+      "map": "Rocky plateaus with glowing lava streams winding along the sides, the volcano near the top edge, steam vents and orange crystals scattered around.",
+      "battle": "The volcano rising in the distance under a warm orange-pink sky, lava glowing between rocks in the middle distance, a wide flat area of smooth dark rock and warm sand in the foreground."
+    },
+    "3": {
+      "name": "すなあらしの さばく",
+      "scene": "A golden desert: tall sand dunes with smooth curves, a refreshing green oasis with palm trees and a blue pond, ancient sandstone ruins with broken pillars and arches, small cacti, a light swirl of wind-blown sand. Warm bright sunlight, clear sky.",
+      "map": "Golden dunes cover the area, the oasis on one side, sandstone ruins near the top edge, a few cacti and rocks along the borders.",
+      "battle": "Rolling dunes and sandstone ruins on the horizon, a few palm trees of the oasis to one side, a wide flat stretch of smooth packed sand in the foreground."
+    },
+    "4": {
+      "name": "なみまの うみ",
+      "scene": "A bright tropical sea: turquoise and deep blue water with gentle waves, small green islands with palm trees, white sandy beaches, colorful coral reefs visible through clear shallow water, seashells and rocks, a clear blue sky.",
+      "map": "Islands and sandy shoals spread across sparkling turquoise water, coral reefs in the shallows, a larger island near the top edge.",
+      "battle": "The open sea and small islands on the horizon, gentle waves rolling in, a wide flat white sandy beach in the foreground with a few shells."
+    },
+    "5": {
+      "name": "まよいの もり",
+      "scene": "A mysterious, magical deep forest: huge old trees with twisting roots, soft drifting fog, glowing blue and purple mushrooms, fireflies of light, mossy stones, ferns. Mysterious and enchanting, with soft magical light, but not scary or dark for children.",
+      "map": "Dense giant trees and fog fill the edges, clearings of soft moss between them, glowing mushroom patches scattered around, an ancient huge tree near the top edge.",
+      "battle": "Giant tree trunks and soft fog in the distance, beams of gentle light, glowing mushrooms at the sides, a wide flat mossy clearing in the foreground."
+    },
+    "6": {
+      "name": "そらの しろ",
+      "scene": "A castle in the sky: a majestic white-and-blue castle with tall towers standing on a floating island above the clouds, smaller floating islands with waterfalls pouring into the clouds, rainbows, bright sunlight, soft pastel sky.",
+      "map": "Floating islands and fluffy cloud banks spread across the area, waterfalls dropping into the clouds, the majestic sky castle near the top edge.",
+      "battle": "The sky castle and floating islands in the distance among clouds, a rainbow in the sky, a wide flat floor of solid white cloud and stone tiles in the foreground."
+    }
+  },
+  "title": "A heroic, bright fantasy vista that combines every area of the adventure: a green meadow and a tiny village in the front, a desert and a sparkling sea to the sides, a mysterious forest and a friendly volcano in the middle distance, and a majestic castle on a floating island among the clouds high above, with a rainbow and warm morning sunlight. Grand, hopeful and exciting."
+}

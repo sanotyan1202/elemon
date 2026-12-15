@@ -41,6 +41,12 @@ OpenAI の Image API で、ぜんぶの モンスターの絵を つくれます
 - とちゅうで 止めても、つぎに うごかせば つづきから つくります
 - べんりな オプション: `--forms 1`（だんかい1だけ）、`--limit 5`（5まいまで）、`--quality low`（安く ためす）
 
+## 背景（マップ・戦闘・タイトル）
+
+- 学年ごとの エリアの 名前と 背景は `art-manifest.json` の `areas`（`name`・`mapBg`・`battleBg`）、タイトル画面は `titleBg`
+- AI で つくる: `npm run generate-backgrounds -- --dry-run` で たしかめてから `npm run generate-backgrounds`（13まい）。`--only map-1,3,title` で 一部だけ（`3` は map-3 と battle-3）
+- 情景の せつめいは `art-source/backgrounds.json`（えいご）。できた絵は `public/art/bg/`。けしてから うごかすと つくりなおします
+
 ## なまえを かえたいとき
 
 `name` を かきかえます。ただし、仮の絵（SVG）のなかに かいてある なまえは 自動では かわりません。その仮の絵のファイルを けしてから `npm run placeholders` を うごかすと、あたらしい なまえで つくりなおされます。

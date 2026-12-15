@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bossOf, creature, enemiesOf, formArt, parseArtManifest, pickEnemy, variantsOf } from '../../src/core/art'
+import { areaOf, bossOf, creature, enemiesOf, formArt, parseArtManifest, pickEnemy, variantsOf } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 
 const starter = (id: string) => ({
@@ -122,6 +122,43 @@ describe('art manifest', () => {
       expect(c.description, c.id).not.toBe(creature(m, c.variantOf!)!.description)
     }
     expect(new Set(m.creatures.map((c) => c.description)).size).toBe(m.creatures.length)
+  })
+
+  it('areas and titleBg are optional (older manifests still load)', () => {
+    const m = parseArtManifest(raw())
+    expect(m.areas).toEqual({})
+    expect(areaOf(m, 1)).toBeNull()
+    expect(m.titleBg).toBeNull()
+  })
+
+  it('parses areas per grade and the title background', () => {
+    const r: any = {
+      ...raw(),
+      areas: {
+        '1': { name: 'はじまりの そうげん', mapBg: 'bg/map-1.webp', battleBg: 'bg/battle-1.webp' },
+        '3': { name: 'すなあらしの さばく', mapBg: 'bg/map-3.webp', battleBg: 'bg/battle-3.webp' },
+      },
+      titleBg: 'bg/title.webp',
+    }
+    const m = parseArtManifest(r)
+    expect(areaOf(m, 1)).toEqual({ name: 'はじまりの そうげん', mapBg: 'art/bg/map-1.webp', battleBg: 'art/bg/battle-1.webp' })
+    expect(areaOf(m, 3)!.battleBg).toBe('art/bg/battle-3.webp')
+    expect(areaOf(m, 2)).toBeNull()
+    expect(m.titleBg).toBe('art/bg/title.webp')
+  })
+
+  it('rejects malformed areas and titleBg', () => {
+    const area = { name: 'x', mapBg: 'bg/m.webp', battleBg: 'bg/b.webp' }
+    const bad = (extra: any) => () => parseArtManifest({ ...raw(), ...extra })
+    expect(bad({ areas: [] })).toThrow(/areas/)
+    expect(bad({ areas: { '7': area } })).toThrow(/areas\.7/)
+    expect(bad({ areas: { one: area } })).toThrow(/areas/)
+    expect(bad({ areas: { '1': { ...area, name: '' } } })).toThrow(/name/)
+    expect(bad({ areas: { '1': { ...area, mapBg: '/bg/m.webp' } } })).toThrow(/mapBg/)
+    expect(bad({ areas: { '1': { name: 'x', mapBg: 'bg/m.webp' } } })).toThrow(/battleBg/)
+    expect(bad({ areas: { '1': null } })).toThrow()
+    expect(bad({ titleBg: '' })).toThrow(/titleBg/)
+    expect(bad({ titleBg: 3 })).toThrow(/titleBg/)
   })
 
   it('formArt clamps the form', () => {

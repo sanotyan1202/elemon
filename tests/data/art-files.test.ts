@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { bossOf, enemiesOf, parseArtManifest, variantsOf } from '../../src/core/art'
+import { areaOf, bossOf, enemiesOf, parseArtManifest, variantsOf } from '../../src/core/art'
 import { SPECIES } from '../../src/core/monster'
 
 const ROOT = 'public/'
@@ -81,6 +81,24 @@ describe('art files', () => {
     expect(m.creatures.filter((c) => c.variantOf)).toHaveLength(8)
     expect(new Set(names).size).toBe(names.length)
     expect(new Set(m.creatures.map((c) => c.id)).size).toBe(m.creatures.length)
+  })
+
+  it('has map and battle backgrounds for grades 1-6 and a title background, small enough to precache', () => {
+    const m = manifest()
+    const names = ['はじまりの そうげん', 'ほのおの かざん', 'すなあらしの さばく', 'なみまの うみ', 'まよいの もり', 'そらの しろ']
+    const check = (src: string, kb: number) => {
+      expect(src, src).toMatch(/^art\/bg\/.+\.webp$/)
+      expect(existsSync(ROOT + src), src).toBe(true)
+      expect(statSync(ROOT + src).size, src).toBeLessThanOrEqual(kb * 1024)
+    }
+    for (const g of [1, 2, 3, 4, 5, 6] as const) {
+      const a = areaOf(m, g)!
+      expect(a, `grade ${g}`).toBeTruthy()
+      expect(a.name).toBe(names[g - 1])
+      check(a.mapBg, 200)
+      check(a.battleBg, 120)
+    }
+    check(m.titleBg!, 200)
   })
 
   it('boss SVG files are 300x200 (PNG and other replacements are skipped)', () => {

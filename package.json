@@ -16,6 +16,7 @@
     "grades": "node scripts/build-grades.mjs",
     "placeholders": "node scripts/make-placeholder-art.mjs",
     "generate-art": "node scripts/generate-art.mjs",
+    "generate-backgrounds": "node scripts/generate-backgrounds.mjs",
     "shiny": "node scripts/make-shiny-art.mjs"
   },
   "dependencies": {
