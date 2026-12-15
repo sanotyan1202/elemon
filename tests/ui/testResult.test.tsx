@@ -23,6 +23,10 @@ function stateWith(correct: number, total = 10, answered = total): SessionState 
     answers: questions.slice(0, answered).map((q, i) => ({ questionId: q.questionId, char: '一', given: 'x', correct: i < correct })),
     maxMisses: null,
     knockedOut: answered < total,
+    damage: answered - correct,
+    heals: 0,
+    practiceOnMiss: false,
+    battle: null,
   }
 }
 

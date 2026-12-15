@@ -6,6 +6,7 @@ import {
   bossBonus,
   catchChance,
   duplicateBonus,
+  expPerCorrect,
   formOf,
   growthProgress,
   levelOfExp,
@@ -69,12 +70,26 @@ describe('growth', () => {
     expect(levelProgress(99)).toEqual({ level: 1, toNextLevel: 1, ratio: 0.99 })
   })
 
-  it('catch chance: stage 60%, boss 25%, 0 when the enemy flees', () => {
-    expect(catchChance('stage', 10, 10)).toBe(0.6)
-    expect(catchChance('stage', 9, 10)).toBe(0)
-    expect(catchChance('stage', 0, 0)).toBe(0)
-    expect(catchChance('boss', 20, 20)).toBe(0.25)
-    expect(catchChance('boss', 19, 20)).toBe(0)
+  it('catch chance: stage 100% minus 30% per miss, boss 25%, 0 when not defeated', () => {
+    expect(catchChance('stage', { defeated: true, misses: 0 })).toBe(1)
+    expect(catchChance('stage', { defeated: true, misses: 1 })).toBe(0.7)
+    expect(catchChance('stage', { defeated: true, misses: 2 })).toBe(0.4)
+    expect(catchChance('stage', { defeated: true, misses: 3 })).toBe(0.1)
+    expect(catchChance('stage', { defeated: true, misses: 4 })).toBe(0)
+    expect(catchChance('stage', { defeated: true, misses: 9 })).toBe(0)
+    expect(catchChance('stage', { defeated: false, misses: 0 })).toBe(0)
+    expect(catchChance('boss', { defeated: true, misses: 0 })).toBe(0.25)
+    expect(catchChance('boss', { defeated: false, misses: 1 })).toBe(0)
+  })
+
+  it('writing battles give 1.2x exp per correct answer (rounded up)', () => {
+    expect(expPerCorrect(1, 'read')).toBe(5)
+    expect(expPerCorrect(1, 'write')).toBe(6)
+    expect(expPerCorrect(2, 'write')).toBe(12)
+    expect(expPerCorrect(4, 'write')).toBe(42)
+    expect(expPerCorrect(5, 'write')).toBe(66)
+    expect(expPerCorrect(6, 'read')).toBe(80)
+    expect(expPerCorrect(6, 'write')).toBe(96)
   })
 
   it('practiceKanjiExp is ceil(per-correct exp / 2) for a success, 0 otherwise', () => {

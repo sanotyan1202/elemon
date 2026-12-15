@@ -41,6 +41,12 @@ export function hitsToFaint(playerLevel: number, enemyLv: number): number {
   return Math.min(8, Math.max(1, 5 + Math.round((playerLevel - enemyLv) / 3)))
 }
 
+/** ステージの敵を たおすのに 要る 正解の数: 8。こちらが 5 以上 高ければ 7、10 以上 高ければ 6 */
+export function hitsToDefeat(playerLevel: number, enemyLv: number): number {
+  const diff = playerLevel - enemyLv
+  return diff >= 10 ? 6 : diff >= 5 ? 7 : 8
+}
+
 /** こちらの のこりHP（0〜1）。toFaint 回 まちがえると 0 */
 export function playerHp(wrong: number, toFaint: number): number {
   if (!(toFaint > 0)) return 0
@@ -49,3 +55,6 @@ export function playerHp(wrong: number, toFaint: number): number {
 
 /** 1回の こうげきで へる こちらのHP（見せる数字）。さいだいHP = これ × 耐えられる回数 */
 export const PLAYER_HP_PER_HIT = 10
+
+/** 書きバトルの なぞり練習を まちがえずに できたときに もどる HP（1回の こうげき ぶん） */
+export const HEAL_HP = PLAYER_HP_PER_HIT

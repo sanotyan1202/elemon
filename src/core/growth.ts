@@ -1,5 +1,5 @@
 import type { Rng } from './random'
-import type { Grade } from './types'
+import type { Grade, QuestionType } from './types'
 
 /** 1問正解ごとの経験値 */
 export const EXP_PER_CORRECT: Record<Grade, number> = { 1: 5, 2: 10, 3: 20, 4: 35, 5: 55, 6: 80 }
@@ -51,11 +51,22 @@ export function growthProgress(
   return { form, level, toNextForm: to - exp, ratio: (exp - from) / (to - from) }
 }
 
-/** つかまえる確率（ステージ 60%、ボス 25%）。倒せない（にげられた）ときは 0。練習は関係しない */
-export function catchChance(mode: 'stage' | 'boss', correct: number, total: number): number {
-  if (total <= 0 || correct < total) return 0
-  return mode === 'boss' ? 0.25 : 0.6
+/**
+ * なかまに なる確率。倒せない（にげられた・やられた）ときは 0。
+ * ステージ: 100% から ミス 1回ごとに 30% へる（1ミス 70%、2ミス 40%、3ミス 10%、4ミス以上 0%）。ボス: 25%
+ */
+export function catchChance(mode: 'stage' | 'boss', r: { defeated: boolean; misses: number }): number {
+  if (!r.defeated) return 0
+  if (mode === 'boss') return 0.25
+  return Math.max(0, 10 - 3 * Math.max(0, Math.floor(r.misses))) / 10
 }
+
+/** 書きバトルの 1問正解の 経験値の 倍率 */
+export const WRITE_EXP_RATE = 1.2
+
+/** 1問正解の 経験値。書きバトルは よみの 1.2 倍（切り上げ） */
+export const expPerCorrect = (grade: Grade, type: QuestionType): number =>
+  type === 'write' ? Math.ceil(EXP_PER_CORRECT[grade] * WRITE_EXP_RATE - 1e-9) : EXP_PER_CORRECT[grade]
 
 export const rollCatch = (chance: number, rng: Rng): boolean => rng() < chance
 

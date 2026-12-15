@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { battleOutcome, enemyHp, enemyLevel, hitsToFaint, playerHp, PLAYER_HP_PER_HIT } from '../../src/core/monster'
+import {
+  battleOutcome,
+  enemyHp,
+  enemyLevel,
+  HEAL_HP,
+  hitsToDefeat,
+  hitsToFaint,
+  playerHp,
+  PLAYER_HP_PER_HIT,
+} from '../../src/core/monster'
 
 describe('enemy level', () => {
   it('goes evenly from the first stage to the last stage of each grade', () => {
@@ -61,6 +70,21 @@ describe('player toughness', () => {
     expect(playerHp(7, 5)).toBe(0)
     expect(playerHp(0, 0)).toBe(0)
     expect(PLAYER_HP_PER_HIT).toBe(10)
+  })
+})
+
+describe('hits to defeat a stage enemy', () => {
+  it('is 8, 7 when 5+ levels above the enemy, 6 when 10+ above', () => {
+    expect(hitsToDefeat(1, 1)).toBe(8)
+    expect(hitsToDefeat(1, 8)).toBe(8)
+    expect(hitsToDefeat(5, 1)).toBe(8)
+    expect(hitsToDefeat(6, 1)).toBe(7)
+    expect(hitsToDefeat(10, 1)).toBe(7)
+    expect(hitsToDefeat(11, 1)).toBe(6)
+    expect(hitsToDefeat(99, 1)).toBe(6)
+  })
+  it('heals one hit of HP', () => {
+    expect(HEAL_HP).toBe(PLAYER_HP_PER_HIT)
   })
 })
 

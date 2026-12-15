@@ -95,6 +95,15 @@ function fit(drawn: Point[], model: Point[]): Fit {
 }
 
 /**
+ * 書いた線が 手本の画の 向きどおりか（1）、逆向きか（-1）。じゅんび（なぞり）と 同じ きめ方。
+ * 両方とも 同じ大きさ・位置に そろえてから 呼ぶ。
+ */
+export function strokeDirection(drawn: Point[], model: Point[]): 1 | -1 {
+  if (drawn.length === 0 || model.length === 0) return 1
+  return fit(resample(drawn, RESAMPLE_POINTS), model).span < 0 ? -1 : 1
+}
+
+/**
  * 手本の上をなぞった 1 本を判定する。位置はそろえず、その場所で比べる。
  * - 次に書いてよい画のどれかに、向きまで近く、手本の大半をなぞっている → ok
  * - 逆向き → direction（点のようにごく短い画は向きを問わず位置だけで見る）

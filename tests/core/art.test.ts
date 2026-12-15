@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   areaOf,
+  battlePool,
   bossOf,
   creature,
   enemiesOf,
@@ -10,6 +11,7 @@ import {
   pickStageEnemy,
   RARE_CHANCE,
   rareEnemyFor,
+  stageEnemyPool,
   variantsOf,
   zukanCreaturesFor,
 } from '../../src/core/art'
@@ -328,6 +330,49 @@ describe('art manifest', () => {
       expect(ids('seiryu')).toEqual([...normal.slice(0, 8), 'ex-seiryu-1', 'ex-seiryu-2', 'g1-boss-s1'])
       expect(ids('byakko')).toEqual([...normal.slice(0, 8), 'ex-byakko-1', 'g1-boss-s1'])
       expect(ids('suzaku')).toEqual(normal)
+    })
+  })
+
+  describe('battle pools (2-3 enemies per stage battle)', () => {
+    const ten = Array.from({ length: 10 }, (_, i) => i)
+    const pools = (stageCount: number) =>
+      Array.from({ length: stageCount }, (_, s) => ({
+        read: battlePool(ten, s, stageCount, 'read'),
+        write: battlePool(ten, s, stageCount, 'write'),
+      }))
+
+    it.each([8, 16, 20])('with %i stages: 2-3 distinct enemies, read and write differ, all 10 used evenly', (n) => {
+      const all = pools(n)
+      const count = new Map<number, number>()
+      for (const p of all) {
+        for (const list of [p.read, p.write]) {
+          expect(list.length).toBeGreaterThanOrEqual(2)
+          expect(list.length).toBeLessThanOrEqual(3)
+          expect(new Set(list).size).toBe(list.length)
+          for (const e of list) count.set(e, (count.get(e) ?? 0) + 1)
+        }
+        expect(p.read.some((e) => p.write.includes(e))).toBe(false)
+      }
+      expect([...count.keys()].sort((a, b) => a - b)).toEqual(ten)
+      expect(new Set(count.values()).size).toBe(1)
+    })
+
+    it('is the same every time (no data file needed)', () => {
+      expect(battlePool(ten, 3, 8, 'write')).toEqual(battlePool(ten, 3, 8, 'write'))
+      expect(battlePool([], 0, 8, 'read')).toEqual([])
+      // 敵が 少なくても こわれない
+      expect(battlePool([7], 0, 8, 'read')).toEqual([7])
+      expect(battlePool([1, 2], 2, 3, 'write').length).toBeGreaterThan(0)
+    })
+
+    it('stageEnemyPool uses the normal enemies of the grade; pickStageEnemy picks within the pool', () => {
+      const m = parseArtManifest(raw())
+      const pool = stageEnemyPool(m, 1, 0, 2, 'read')
+      expect(pool.length).toBeGreaterThan(0)
+      expect(pool.every((c) => c.kind === 'enemy' && c.grade === 1)).toBe(true)
+      const seen = new Set<string>()
+      for (let seed = 0; seed < 40; seed++) seen.add(pickStageEnemy(m, 1, 'suzaku', seededRng(seed), pool).creature!.id)
+      expect([...seen].sort()).toEqual(pool.map((c) => c.id).sort())
     })
   })
 

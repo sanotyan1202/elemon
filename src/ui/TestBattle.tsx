@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { bossOf, formArt, pickEnemy, pickStageEnemy, type ArtEntry, type Creature } from '../core/art'
 import { levelOfExp } from '../core/growth'
 import { PLAYER_HP_PER_HIT, type Species } from '../core/monster'
+import type { Phase } from '../core/testSession'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
 import { BattleArena } from './BattleArena'
@@ -43,7 +44,7 @@ interface Props {
   companion: Companion
   enemy: ArtEntry
   answers: readonly { correct: boolean }[]
-  phase: 'asking' | 'feedback' | 'finished'
+  phase: Phase
   /** 敵をたおすのに要る正解数 */
   hits: number
   /** 敵のレベル */

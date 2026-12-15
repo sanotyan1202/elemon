@@ -29,7 +29,8 @@ import {
 export interface JudgeResult {
   ok: boolean
   /** ok のとき null */
-  reason: 'stroke-count' | 'too-small' | 'shape' | null
+  /** order / direction は 書き順の 判定（order.ts の judgeWriting）だけが 返す */
+  reason: 'stroke-count' | 'too-small' | 'shape' | 'order' | 'direction' | null
   /** ずれていた「手本の」画の番号（0始まり）。stroke-count のときは [] */
   badStrokes: number[]
   /** matches[手本の画] = 対応した書いた画の番号（stroke-count のときは []） */

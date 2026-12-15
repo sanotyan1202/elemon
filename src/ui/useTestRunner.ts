@@ -165,7 +165,7 @@ export function useTestRunner(
       // 倒したときだけ抽選する（やられたときは しない）
       let caught: CatchReport | null = null
       if (b.enemyId && !state.knockedOut && battleOutcome(correct, b.hits) === 'win') {
-        if (!rollCatch(catchChance(m.kind, correct, total), rng)) {
+        if (!rollCatch(catchChance(m.kind, { defeated: correct >= total, misses: total - correct }), rng)) {
           caught = { success: false, first: false, count: 0, bonus: 0, variant: null }
         } else {
           // ボスは さらに 色ちがいの抽選。当たったら色ちがいの子を捕まえる（戦いの間はふつうの色）
