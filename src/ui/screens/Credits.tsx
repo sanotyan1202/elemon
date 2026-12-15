@@ -60,6 +60,11 @@ export default function Credits() {
       </section>
 
       <section>
+        <h2>おんがく・え</h2>
+        <p>おんがく・こうかおん・モンスターの え: このアプリのために AI（Claude）が つくったもの</p>
+      </section>
+
+      <section>
         <h2>例文</h2>
         <p>例文は AI が書き、AI が確認しました。人の目による確認はしていません。</p>
       </section>

@@ -18,6 +18,7 @@ import PracticeDetail from './ui/screens/PracticeDetail'
 import PracticeList from './ui/screens/PracticeList'
 import ReadingTest from './ui/screens/ReadingTest'
 import Records from './ui/screens/Records'
+import Settings from './ui/screens/Settings'
 import TestTypeSelect from './ui/screens/TestTypeSelect'
 import WritingTest from './ui/screens/WritingTest'
 
@@ -139,6 +140,7 @@ export default function App({ context }: { context?: AppContextValue }) {
             <Route path="/practice/:grade" element={<RequireGrade to="/practice"><PracticeList /></RequireGrade>} />
             <Route path="/practice/:grade/:char" element={<RequireGrade to="/practice"><PracticeDetail /></RequireGrade>} />
             <Route path="/records" element={<Records />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<main className="screen"><p>ページが ないよ</p><Link to="/">ホームへ</Link></main>} />
           </Route>
         </Routes>

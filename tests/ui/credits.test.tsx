@@ -33,6 +33,14 @@ test('ホームの「しゅってん」から出典ページに行ける', async
   expect(screen.getByText(/音訓の小・中・高等学校段階別割り振り表/)).toBeInTheDocument()
 })
 
+test('credits the music and pictures as made for this app', async () => {
+  await renderApp()
+  await userEvent.click(screen.getByRole('link', { name: 'しゅってん' }))
+  expect(
+    screen.getByText(/おんがく・こうかおん・モンスターの え: このアプリのために AI（Claude）が つくったもの/),
+  ).toBeInTheDocument()
+})
+
 test('available が [1,2] のとき 3〜6年は「じゅんびちゅう」で押せない', async () => {
   await renderApp({ availableGrades: [1, 2] })
   await userEvent.click(screen.getByRole('link', { name: 'しょうテスト' }))
