@@ -6,14 +6,15 @@ import { seededRng } from '../../src/core/random'
 import { openStore } from '../../src/storage/db'
 import type { AppContextValue } from '../../src/ui/AppContext'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext, strokeFixture } from './testContext'
+import { makeTestContext, settled, strokeFixture, withMonster } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
 async function setup(hash = '#/') {
   window.location.hash = hash
-  const store = await openStore('test-practice-' + Math.random())
+  const store = await withMonster(await openStore('test-practice-' + Math.random()))
   render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7) })} />)
+  await settled()
   return userEvent.setup()
 }
 
@@ -38,13 +39,14 @@ test('三を開くと読みと例文が出る', async () => {
 
 test('送り仮名つきの読みは あ（がる） と表示される', async () => {
   window.location.hash = '#/practice/1/%E4%B8%8A'
-  const store = await openStore('test-practice-' + Math.random())
+  const store = await withMonster(await openStore('test-practice-' + Math.random()))
   const data = {
     grade: 1 as const,
     kanji: [{ char: '上', grade: 1 as const, readings: ['うえ', 'あ.がる'], strokeCount: 3 }],
     examples: [],
   }
   render(<App context={makeTestContext(store, { loadGrade: async () => data, gradeMap: { 上: 1 }, rng: seededRng(7) })} />)
+  await settled()
   expect(await screen.findByText('あ（がる）', { selector: 'li' })).toBeInTheDocument()
   expect(screen.getByText('うえ', { selector: 'li' })).toBeInTheDocument()
 })
@@ -95,8 +97,9 @@ describe('なぞり書き', () => {
 
   async function setupTracing(hash = SAN, over: Partial<AppContextValue> = {}) {
     window.location.hash = hash
-    const store = await openStore('test-practice-' + Math.random())
+    const store = await withMonster(await openStore('test-practice-' + Math.random()))
     render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7), ...over })} />)
+    await settled()
     await screen.findByText('かいて みよう', { selector: 'h2' })
     return { store, user: userEvent.setup() }
   }
@@ -180,13 +183,14 @@ describe('なぞり書き', () => {
 
 test('quiz-exclude readings (extraReadings) are shown after the normal readings', async () => {
   window.location.hash = '#/practice/1/%E4%B8%80'
-  const store = await openStore('test-practice-' + Math.random())
+  const store = await withMonster(await openStore('test-practice-' + Math.random()))
   const data = {
     grade: 1 as const,
     kanji: [{ char: '一', grade: 1 as const, readings: ['いち', 'ひと'], extraReadings: ['いつ'], strokeCount: 1 }],
     examples: [],
   }
   render(<App context={makeTestContext(store, { loadGrade: async () => data, gradeMap: { 一: 1 }, rng: seededRng(7) })} />)
+  await settled()
   await screen.findByText('いつ', { selector: 'li' })
   expect([...document.querySelectorAll('.readings li')].map((li) => li.textContent)).toEqual(['いち', 'ひと', 'いつ'])
 })

@@ -43,6 +43,23 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .install-guide { background: #e0f2fe; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
 .install-guide p { margin: 0 0 8px; }
 .credits-link { text-align: center; font-size: 0.875rem; margin-top: 24px; }
+.settings-link { float: right; min-height: 48px; line-height: 48px; color: var(--accent); }
+.home-monster { text-align: center; margin-bottom: 16px; }
+.monster-band, .monster-stage { background: #0d1022; border-radius: 12px; padding: 12px; display: flex; justify-content: center; }
+.monster-hero { width: 160px; max-width: 60%; }
+.monster-name { font-size: 1.25rem; font-weight: bold; margin: 8px 0 0; }
+.monster-level { font-weight: bold; color: var(--accent); margin: 4px 0; }
+.monster-next { list-style: none; padding: 0; margin: 8px 0; }
+.choose-list { display: flex; flex-direction: column; gap: 12px; }
+.choose-card { gap: 4px; }
+.choose-stage { background: #0d1022; border-radius: 8px; padding: 8px; display: flex; justify-content: center; width: 100%; }
+.choose-stage .monster-image { width: 140px; }
+.choose-name { font-weight: bold; }
+.confirm { position: fixed; inset: 0; background: rgba(13, 16, 34, 0.7); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.confirm-box { background: #fff; border-radius: 12px; padding: 20px; max-width: 360px; width: 100%; text-align: center; }
+.confirm-name { font-size: 1.25rem; font-weight: bold; }
+.confirm-actions { display: flex; gap: 12px; }
+.confirm-actions .btn { flex: 1; }
 .credits h2 { font-size: 1.125rem; }
 .credits { line-height: 1.7; overflow-wrap: anywhere; }
 .monster-image { display: block; max-width: 100%; height: auto; }

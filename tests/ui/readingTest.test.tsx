@@ -7,15 +7,16 @@ import { seededRng } from '../../src/core/random'
 import { questionId, type GradeData } from '../../src/core/types'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture, tinyFixture } from '../fixtures'
-import { makeTestContext } from './testContext'
+import { makeTestContext, settled, withMonster } from './testContext'
 
 let n = 0
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
 async function setup(data: GradeData = grade1Fixture, hash = '#/') {
   window.location.hash = hash
-  const store = await openStore('test-reading-' + n++ + '-' + Math.random())
+  const store = await withMonster(await openStore('test-reading-' + n++ + '-' + Math.random()))
   render(<App context={makeTestContext(store, { loadGrade: async () => data, gradeMap, rng: seededRng(7) })} />)
+  await settled()
   return { store, user: userEvent.setup(), data }
 }
 
@@ -151,13 +152,14 @@ test('問題が0件なら もんだいが まだ ないよ と出て、記録は
 
 test('StrictMode でも記録は1件だけ保存される', async () => {
   window.location.hash = '#/'
-  const store = await openStore('test-strict-' + Math.random())
+  const store = await withMonster(await openStore('test-strict-' + Math.random()))
   const user = userEvent.setup()
   render(
     <StrictMode>
       <App context={makeTestContext(store, { loadGrade: async () => tinyFixture, gradeMap, rng: seededRng(3) })} />
     </StrictMode>,
   )
+  await settled()
   await startTest(user)
   for (let i = 0; i < 3; i++) await answerCorrectly(user, tinyFixture)
   expect(await screen.findByText('30てん / 30てん')).toBeInTheDocument()
@@ -166,10 +168,11 @@ test('StrictMode でも記録は1件だけ保存される', async () => {
 
 test('記録の保存に失敗したら 結果画面に のこせなかったよ と出る', async () => {
   window.location.hash = '#/'
-  const real = await openStore('test-savefail-' + Math.random())
+  const real = await withMonster(await openStore('test-savefail-' + Math.random()))
   const failing: Store = { ...real, saveTestRecord: async () => { throw new Error('quota') } }
   const user = userEvent.setup()
   render(<App context={makeTestContext(failing, { loadGrade: async () => tinyFixture, gradeMap, rng: seededRng(3) })} />)
+  await settled()
   await startTest(user)
   for (let i = 0; i < 3; i++) await answerCorrectly(user, tinyFixture)
   expect(await screen.findByText('30てん / 30てん')).toBeInTheDocument()
@@ -191,7 +194,8 @@ test('記録画面に保存済みの記録が出る / 無ければメッセー�
 
 test('きろくが のこせない環境ではホームに注意が出る', async () => {
   window.location.hash = '#/'
-  const real = await openStore('test-unavail-' + Math.random())
+  const real = await withMonster(await openStore('test-unavail-' + Math.random()))
   render(<App context={makeTestContext({ ...real, available: false }, { gradeMap })} />)
+  await settled()
   expect(screen.getByText('この ブラウザでは きろくが のこせません')).toBeInTheDocument()
 })

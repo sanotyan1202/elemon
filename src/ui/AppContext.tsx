@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { ArtManifest } from '../core/art'
 import type { Rng } from '../core/random'
 import type { StrokeSet } from '../core/strokes'
 import type { Grade, GradeData, GradeMap } from '../core/types'
@@ -12,6 +13,8 @@ export interface AppContextValue {
   /** データが入っている学年（public/data/grades.json）。 */
   availableGrades: Grade[]
   rng: Rng
+  /** 絵の対応表（public/art/art-manifest.json）。 */
+  art: ArtManifest
 }
 
 export const AppContext = createContext<AppContextValue | null>(null)

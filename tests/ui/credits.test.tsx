@@ -4,15 +4,16 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import App from '../../src/App'
 import { loadAvailableGrades } from '../../src/core/data'
 import { openStore } from '../../src/storage/db'
-import { makeTestContext } from './testContext'
+import { makeTestContext, settled, withMonster } from './testContext'
 
 beforeEach(() => {
   window.location.hash = '#/'
 })
 
 async function renderApp(overrides = {}) {
-  const store = await openStore('test-credits-' + Math.random())
+  const store = await withMonster(await openStore('test-credits-' + Math.random()))
   render(<App context={makeTestContext(store, overrides)} />)
+  await settled()
 }
 
 test('ホームの「しゅってん」から出典ページに行ける', async () => {

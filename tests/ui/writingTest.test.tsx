@@ -7,7 +7,7 @@ import type { StrokeSet } from '../../src/core/strokes'
 import { questionId, type GradeData } from '../../src/core/types'
 import { openStore } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { makeTestContext, strokeFixture } from './testContext'
+import { makeTestContext, settled, strokeFixture, withMonster } from './testContext'
 
 let n = 0
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 async function setup(strokes: StrokeSet = strokeFixture) {
-  const store = await openStore('test-writing-' + n++ + '-' + Math.random())
+  const store = await withMonster(await openStore('test-writing-' + n++ + '-' + Math.random()))
   render(
     <App
       context={makeTestContext(store, {
@@ -32,6 +32,7 @@ async function setup(strokes: StrokeSet = strokeFixture) {
       })}
     />,
   )
+  await settled()
   return { store, user: userEvent.setup() }
 }
 

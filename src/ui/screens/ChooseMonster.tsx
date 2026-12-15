@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { learnedChars, SPECIES, type Species } from '../../core/monster'
+import { useApp } from '../AppContext'
+import { MonsterImage } from '../MonsterImage'
+import { useMonster } from '../useMonster'
+
+const LABELS: Record<Species, string> = {
+  seiryu: '青竜（せいりゅう）',
+  byakko: '白虎（びゃっこ）',
+  suzaku: '朱雀（すざく）',
+}
+
+export default function ChooseMonster() {
+  const { store, art } = useApp()
+  const { profile } = useMonster()
+  const navigate = useNavigate()
+  const [picked, setPicked] = useState<Species | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  if (profile === undefined) return <p className="screen">よみこみちゅう…</p>
+  if (profile) return <Navigate to="/" replace />
+
+  const decide = async (species: Species) => {
+    setBusy(true)
+    setFailed(false)
+    try {
+      const maxLearned = learnedChars(await store.allStats()).size
+      await store.chooseMonster(species, maxLearned, Date.now())
+      navigate('/', { replace: true })
+    } catch {
+      setFailed(true)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="screen choose">
+      <h1>どの なかまに する？</h1>
+      <div className="choose-list">
+        {SPECIES.map((sp) => (
+          <button
+            key={sp}
+            type="button"
+            className="btn choose-card"
+            onClick={() => setPicked(sp)}
+            aria-label={`${LABELS[sp]} そだつと こうなる`}
+          >
+            <span className="choose-stage"><MonsterImage art={art.monsters[sp][4]} facing="right" /></span>
+            <small>そだつと こうなる</small>
+            <span className="choose-name">{LABELS[sp]}</span>
+          </button>
+        ))}
+      </div>
+      {picked && (
+        <div className="confirm" role="dialog" aria-label="かくにん">
+          <div className="confirm-box">
+            <p>この こに する？ あとから かえられないよ</p>
+            <p className="confirm-name">{LABELS[picked]}</p>
+            {failed && <p className="notice">うまく いかなかったよ。もういちど おしてね</p>}
+            <div className="confirm-actions">
+              <button type="button" className="btn primary" disabled={busy} onClick={() => decide(picked)}>きめる</button>
+              <button type="button" className="btn" disabled={busy} onClick={() => setPicked(null)}>やめる</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  )
+}
