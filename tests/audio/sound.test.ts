@@ -159,13 +159,13 @@ test('snap and strokeMiss play short tones', () => {
   }
 })
 
-test('the shiny sound plays and differs from the normal catch sound', () => {
+test('the shiny sound plays and differs from the normal friend sound', () => {
   const { ctx, oscillators } = makeFakeCtx()
   const engine = createSoundEngine(() => ctx as unknown as AudioContext)
   engine.unlock()
   engine.playSe('shiny')
   expect(oscillators.length).toBe(SE_TONES.shiny.length)
-  expect(SE_TONES.shiny).not.toEqual(SE_TONES.catchSuccess)
+  expect(SE_TONES.shiny).not.toEqual(SE_TONES.friend)
   // 色ちがいの演出（1.8秒）のうちに鳴りおわる
   expect(Math.max(...SE_TONES.shiny.map((t) => t.at + t.dur))).toBeLessThan(1.8)
 })

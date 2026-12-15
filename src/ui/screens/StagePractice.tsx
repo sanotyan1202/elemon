@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { creature, formArt } from '../../core/art'
-import { formOf, levelOfExp, practiceCleared, practiceExp, repeatExp } from '../../core/growth'
+import { formOf, levelOfExp, practiceCleared, practiceExp, practiceKanjiExp, repeatExp } from '../../core/growth'
 import { displayReading } from '../../core/reading'
 import { toDisplayParts } from '../../core/sentence'
 import { findStage, type Stage } from '../../core/stages'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
+import { LABELS } from '../labels'
 import { PowerUp } from '../PowerUp'
+import { Feast, Training } from '../Training'
 import { SentenceView } from '../SentenceView'
 import { TracePad, type TracePadProps } from '../TracePad'
 import { companionFacing } from './CompanionSelect'
@@ -113,10 +115,13 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     const resultFacing = growth ? companionFacing(c, resultEntry) : facing
     return (
       <main className="screen sp">
-        <PowerUp art={resultEntry} level={tier} burst={burst} aura={successes} fullscreen facing={resultFacing} />
+        <div className="sp__finale">
+          <PowerUp art={resultEntry} level={tier} burst={burst} aura={successes} fullscreen facing={resultFacing} />
+          <Feast key={burst} successes={successes} tier={tier} />
+        </div>
         <p className="sp__result" role="status">{`${total}もじ中 ${successes}もじ せいこう！`}</p>
         <div className="pager">
-          <button type="button" className="btn" onClick={restart}>もういちど</button>
+          <button type="button" className="btn" onClick={restart}>{`もういちど ${LABELS.practice}`}</button>
           {outcome ? (
             <Link className="btn primary" to={`/stages/${stage.id}`}>ステージへ</Link>
           ) : (
@@ -125,8 +130,8 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
         </div>
         {outcome?.clearedNow && (
           <div className="stage-clear" role="status">
-            <p className="stage-clear__title">れんしゅう クリア！</p>
-            <p className="sp__clear-note">よみテスト・かきテストに ちょうせん できるよ。なかまに なりやすさ アップ！</p>
+            <p className="stage-clear__title">{`${LABELS.practice} クリア！`}</p>
+            <p className="sp__clear-note">{`${LABELS.read}・${LABELS.write}に ちょうせん できるよ！`}</p>
           </div>
         )}
         {growth && gained > 0 && <p className="exp-gain">{`＋${gained} けいけんち`}</p>}
@@ -136,7 +141,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
           </p>
         )}
         {growth && evolved && <p className="levelup">{`${c.name}が しんかした！`}</p>}
-        {growth && <ExpBar exp={growth.expAfter} formCount={c.forms.length} />}
+        {growth && <ExpBar exp={growth.expAfter} />}
       </main>
     )
   }
@@ -148,7 +153,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   const isLast = index === total - 1
 
   const done = (r: { mistakes: number; assisted: boolean }) => {
-    // 「もういちど」でなぞりなおしても、はじめの結果のまま
+    // 1字の結果は1回だけ
     if (current !== null) return
     const ok = r.mistakes === 0 && !r.assisted
     setCurrent(ok)
@@ -210,12 +215,17 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     }
   }
 
-  const level = current === null ? 0 : current ? 2 : 1
-
   return (
     <main className="screen sp">
       {back}
-      <PowerUp art={entry} level={level} burst={burst} aura={successes + (current ? 1 : 0)} facing={facing} />
+      <Training
+        art={entry}
+        facing={facing}
+        doneIndex={current === null ? null : index}
+        success={current}
+        gain={practiceKanjiExp(stage.grade, current === true)}
+        aura={successes + (current ? 1 : 0)}
+      />
       <div className="sp__head">
         <span>{`${index + 1} / ${total} もじめ`}</span>
         <span>{`せいこう ${successes + (current ? 1 : 0)}`}</span>
@@ -236,7 +246,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
       )}
       {current !== null && (
         <p className={current ? 'sp__say ok' : 'sp__say ng'} role="status">
-          {current ? 'せいこう！ パワーアップ！' : 'おしい！ つぎは できるよ'}
+          {current ? 'せいこう！ げんき もりもり！' : 'おしい！ つぎは できるよ'}
         </p>
       )}
       {(current !== null || !model) && (

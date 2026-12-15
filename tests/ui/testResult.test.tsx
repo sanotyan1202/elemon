@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, test } from 'vitest'
 import { creature } from '../../src/core/art'
@@ -94,14 +94,42 @@ test('does not show the stage clear when not cleared now', async () => {
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
   expect(screen.queryByText(/しんかした/)).not.toBeInTheDocument()
   expect(screen.getByText('＋50 けいけんち')).toBeInTheDocument()
-  expect(screen.getByText('つぎは かきテストで 100てんを とろう')).toBeInTheDocument()
+  expect(screen.getByText('つぎは かきバトルで 100てんを とろう')).toBeInTheDocument()
 })
 
-test('the buttons come before the stage clear, the exp and the catch scene', async () => {
-  await show(10, 10, { ...cleared(850, 950), catch: { success: true, first: true, count: 1, bonus: 0, variant: null } })
-  const order = ['.menu', '.stage-clear', '.exp-gain', '.evolve', '.catch'].map((s) => document.querySelector(s))
+test('the buttons come before the stage clear, the exp and the evolution', async () => {
+  await show(10, 10, cleared(850, 950))
+  const order = ['.menu', '.stage-clear', '.exp-gain', '.evolve'].map((s) => document.querySelector(s))
   order.forEach((el) => expect(el).not.toBeNull())
   for (let i = 1; i < order.length; i++) {
     expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   }
+})
+
+test('the befriending happens inside the top scene, above the buttons', async () => {
+  const report: TestReport = {
+    kind: 'stage',
+    clearedNow: false,
+    missing: null,
+    growth: { expBefore: 0, expAfter: 10 },
+    catch: { success: true, first: true, count: 1, bonus: 0, variant: null },
+  }
+  await show(10, 10, report)
+  const friend = await waitFor(() => {
+    const el = document.querySelector('.ending .friend')
+    expect(el).not.toBeNull()
+    return el!
+  }, { timeout: 3000 })
+  expect(friend.compareDocumentPosition(document.querySelector('.menu')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(document.querySelector('.ending')).toHaveClass('ending--friend')
+  expect(screen.getByText('てきAが なかまに なりたそうに こちらを みている…')).toBeInTheDocument()
+  expect(await screen.findByText('ずかんに とうろく！', undefined, { timeout: 5000 })).toBeInTheDocument()
+  expect(document.querySelector('.catch-summary')?.textContent).toBe('てきAが なかまに なった！')
+}, 10000)
+
+test('when the enemy does not join, the top scene just says クリア！', async () => {
+  await show(10, 10, { kind: 'stage', clearedNow: false, missing: null, growth: null, catch: { success: false, first: false, count: 0, bonus: 0, variant: null } })
+  expect(screen.getByText('クリア！')).toBeInTheDocument()
+  expect(screen.queryByText('たおした！')).not.toBeInTheDocument()
+  expect(document.querySelector('.friend')).toBeNull()
 })

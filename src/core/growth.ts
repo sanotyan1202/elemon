@@ -13,6 +13,13 @@ export const duplicateBonus = (g: Grade): number => CLEAR_BONUS[g]
 /** レベル = 1 + floor(経験値 ÷ 100)。上限なし */
 export const levelOfExp = (exp: number): number => Math.floor(exp / 100) + 1
 
+/** つぎの レベルまで（100 けいけんちごと）。しんかの レベルは 見せない */
+export function levelProgress(exp: number): { level: number; toNextLevel: number; ratio: number } {
+  const e = Math.max(0, Math.floor(exp))
+  const into = e % 100
+  return { level: levelOfExp(e), toNextLevel: 100 - into, ratio: into / 100 }
+}
+
 /** 各すがたになるレベル（添字0は1段階目）。全員同じ。すがたが少ない子は、そこで止まる */
 export const EVOLUTION_LEVELS: number[] = [1, 10, 25]
 
@@ -44,16 +51,10 @@ export function growthProgress(
   return { form, level, toNextForm: to - exp, ratio: (exp - from) / (to - from) }
 }
 
-/** つかまえる確率。倒せない（にげられた）ときは 0 */
-export function catchChance(
-  mode: 'stage' | 'boss',
-  correct: number,
-  total: number,
-  opts: { practiceCleared: boolean },
-): number {
+/** つかまえる確率（ステージ 60%、ボス 25%）。倒せない（にげられた）ときは 0。練習は関係しない */
+export function catchChance(mode: 'stage' | 'boss', correct: number, total: number): number {
   if (total <= 0 || correct < total) return 0
-  if (mode === 'boss') return 0.25
-  return opts.practiceCleared ? 0.75 : 0.5
+  return mode === 'boss' ? 0.25 : 0.6
 }
 
 export const rollCatch = (chance: number, rng: Rng): boolean => rng() < chance
@@ -68,6 +69,9 @@ export const practiceCleared = (bestPractice: number, charCount: number): boolea
 /** 練習の経験値 = せいこう数 × ceil(1問正解の経験値 ÷ 2) */
 export const practiceExp = (grade: Grade, successes: number): number =>
   successes * Math.ceil(EXP_PER_CORRECT[grade] / 2)
+
+/** 練習の1字ぶんの経験値（せいこうなら ceil(1問正解の経験値 ÷ 2)、ちがえば 0） */
+export const practiceKanjiExp = (grade: Grade, success: boolean): number => practiceExp(grade, success ? 1 : 0)
 
 /** 2回目以降の経験値（10%、切り上げ、最低1） */
 export const repeatExp = (amount: number): number => Math.max(1, Math.ceil(amount * 0.1))

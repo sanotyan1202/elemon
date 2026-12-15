@@ -91,12 +91,10 @@ test('reports zero mistakes when every stroke is right the first time', async ()
   expect(onDone).toHaveBeenCalledWith({ mistakes: 0, assisted: false })
 })
 
-test('retry button starts over', async () => {
+test('has no retry button', async () => {
   await setup()
   stroke(0)
-  act(() => screen.getByRole('button', { name: 'もういちど' }).click())
-  expect(document.querySelectorAll('.tp__done')).toHaveLength(0)
-  expect(next()).toBe(model.d[0])
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
 })
 
 test('pointercancel and lost capture discard the stroke without a miss', async () => {

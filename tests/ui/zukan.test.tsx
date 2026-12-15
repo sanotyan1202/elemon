@@ -83,8 +83,9 @@ test('detail shows level, count, first caught date and the bar', async () => {
   expect(first).toHaveAttribute('src', expect.stringContaining(art.byId.get('g1-01')!.forms[1]))
   expect(screen.getByRole('heading', { name: nameOf('g1-01') })).toBeInTheDocument()
   expect(screen.getByText(/Lv\.\d+/)).toBeInTheDocument()
-  expect(screen.getByText(/つかまえた かず：2/)).toBeInTheDocument()
-  expect(screen.getByText(/はじめて つかまえた ひ：2026ねん12がつ16にち/)).toBeInTheDocument()
+  expect(screen.getByText(/なかまに なった かず：2/)).toBeInTheDocument()
+  expect(screen.getByText(/はじめて なかまに なった ひ：2026ねん12がつ16にち/)).toBeInTheDocument()
+  expect(screen.queryByText(/つかまえ/)).not.toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
 })
 
@@ -93,6 +94,7 @@ test('detail of a creature not caught yet is a silhouette', async () => {
   await open(store, '#/zukan/g1-02')
   expect(await screen.findByRole('heading', { name: '？？？' })).toBeInTheDocument()
   expect(screen.getByRole('img', { name: '？？？' })).toHaveClass('silhouette')
+  expect(screen.getByText('まだ なかまに なって いないよ')).toBeInTheDocument()
 })
 
 test('detail of the starter works too', async () => {
@@ -100,8 +102,8 @@ test('detail of the starter works too', async () => {
   await open(store, '#/zukan/seiryu')
   expect(await screen.findByRole('heading', { name: nameOf('seiryu') })).toBeInTheDocument()
   expect(screen.getByText('Lv.1')).toBeInTheDocument()
-  expect(screen.queryByText(/つかまえた かず/)).not.toBeInTheDocument()
-  expect(screen.queryByText(/はじめて つかまえた ひ/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/なかまに なった かず/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/はじめて なかまに なった ひ/)).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'モンスターへ' })).toHaveAttribute('href', '#/monster')
 })
 

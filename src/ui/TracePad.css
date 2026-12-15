@@ -54,14 +54,6 @@
   animation: tp-fade 0.4s ease-out forwards;
 }
 
-.tp__buttons {
-  width: min(100%, 300px);
-}
-
-.tp__buttons .btn {
-  width: 100%;
-}
-
 @keyframes tp-glow {
   from { stroke-opacity: 0.55; }
   to { stroke-opacity: 1; }

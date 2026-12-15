@@ -46,7 +46,7 @@ export default function ZukanDetail() {
           <MonsterImage art={{ ...formArt(c, 1), name: UNKNOWN_NAME }} facing="right" className="monster-hero silhouette" />
         </div>
         <h1>{UNKNOWN_NAME}</h1>
-        <p>まだ つかまえて いないよ</p>
+        <p>まだ なかまに なって いないよ</p>
       </main>
     )
   }
@@ -59,11 +59,11 @@ export default function ZukanDetail() {
         <MonsterImage art={now} facing={companionFacing(c, now)} className="monster-hero" />
       </div>
       <h1>{c.name}</h1>
-      <ExpBar exp={rec.exp} formCount={c.forms.length} />
+      <ExpBar exp={rec.exp} />
       {!isStarter && (
         <ul className="zukan-facts">
-          <li>{`つかまえた かず：${rec.count}`}</li>
-          <li>{`はじめて つかまえた ひ：${dateText(rec.firstCaughtAt)}`}</li>
+          <li>{`なかまに なった かず：${rec.count}`}</li>
+          <li>{`はじめて なかまに なった ひ：${dateText(rec.firstCaughtAt)}`}</li>
         </ul>
       )}
     </main>

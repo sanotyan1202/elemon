@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from 'react'
+import type { ArtEntry } from '../core/art'
+import { useApp } from './AppContext'
+import { MonsterImage } from './MonsterImage'
+import type { CatchReport } from './useTestRunner'
+import './FriendScene.css'
+
+/** 演出の時間（ms、演出が始まってから） */
+const HEARTS_AT = [900, 1500, 2100]
+const RESULT_AT = 2800
+/** 色ちがい: 「…あれ？」を見せてから結果を出すまで */
+const SHINY_REVEAL_MS = 1800
+
+type Phase = 'wait' | 'intro' | 'reveal' | 'done'
+
+/** なかまに なったときの1行（結果画面の上の場面の下にも出す）。色ちがいなら name は元のボスの名前 */
+export function friendSummary(name: string, c: CatchReport): string {
+  const who = c.variant ? `いろちがいの ${name}` : name
+  return c.first ? `${who}が なかまに なった！` : `${who}が また なかまに なった！（${c.count}ひきめ）`
+}
+
+interface Props {
+  enemy: ArtEntry
+  /** なかまに なった結果（success のときだけ 使う） */
+  result: CatchReport
+  /** ほかの音（クリア・レベルアップ・進化）と かさならないように まつ（ms） */
+  delay: number
+  /** 場面が始まったら呼ぶ（たおした！ と 元の敵を かくす） */
+  onStart?(): void
+  /** 結果が出たら呼ぶ */
+  onDone?(): void
+}
+
+const HEARTS = [0, 1, 2, 3, 4]
+
+/**
+ * 結果画面の上の場面（.ending の中）に重ねる。たおした敵が おきあがって、こちらを見て、
+ * ハートが ふわっと出て、おじぎして、なかまの となりへ ぴょん。色ちがいなら「…あれ？」のあとに いろが かわる。
+ */
+export function FriendScene({ enemy, result, delay, onStart, onDone }: Props) {
+  const { sound } = useApp()
+  const [phase, setPhase] = useState<Phase>('wait')
+  const cb = useRef({ onStart, onDone })
+  cb.current = { onStart, onDone }
+  const variant = result.variant
+  const shiny = variant !== null
+
+  useEffect(() => {
+    const finish = () => {
+      setPhase('done')
+      sound.playSe('friend')
+      cb.current.onDone?.()
+    }
+    const timers = [
+      setTimeout(() => {
+        setPhase('intro')
+        cb.current.onStart?.()
+      }, delay),
+      ...HEARTS_AT.map((at) => setTimeout(() => sound.playSe('heart'), delay + at)),
+      ...(shiny
+        ? [
+            setTimeout(() => {
+              setPhase('reveal')
+              sound.playSe('shiny')
+            }, delay + RESULT_AT),
+            setTimeout(finish, delay + RESULT_AT + SHINY_REVEAL_MS),
+          ]
+        : [setTimeout(finish, delay + RESULT_AT)]),
+    ]
+    return () => timers.forEach(clearTimeout)
+  }, [delay, shiny, sound])
+
+  if (phase === 'wait') return null
+  const art = variant && phase !== 'intro' ? variant : enemy
+  const text =
+    phase === 'intro'
+      ? `${enemy.name}が なかまに なりたそうに こちらを みている…`
+      : phase === 'reveal'
+        ? '…あれ？ いろが ちがう！'
+        : friendSummary(enemy.name, result)
+
+  return (
+    <div className={`friend friend--${phase}${shiny && phase !== 'intro' ? ' friend--shiny' : ''}`} aria-live="polite">
+      {phase === 'done' ? (
+        <p className="friend__text catch-summary" role="status">{text}</p>
+      ) : (
+        <p className="friend__text">{text}</p>
+      )}
+      <span className="friend__enemy">
+        <MonsterImage art={art} facing="right" className={variant && art === variant ? 'friend__shiny-art' : undefined} />
+      </span>
+      {phase === 'intro' && (
+        <span className="friend__hearts" aria-hidden="true">
+          {HEARTS.map((i) => (
+            <span key={i} className="friend__heart" style={{ animationDelay: `${0.9 + i * 0.35}s`, left: `${30 + ((i * 17) % 40)}%` }}>
+              {i % 2 === 0 ? '💗' : '✨'}
+            </span>
+          ))}
+        </span>
+      )}
+      {phase !== 'intro' && <span className={shiny ? 'friend__glow friend__glow--shiny' : 'friend__glow'} aria-hidden="true" />}
+    </div>
+  )
+}

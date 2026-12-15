@@ -7,14 +7,12 @@ import {
   CLEAR_BONUS,
   duplicateBonus,
   EXP_PER_CORRECT,
-  practiceCleared,
   repeatExp,
   rollCatch,
   rollShiny,
 } from '../core/growth'
 import { battleOutcome } from '../core/monster'
 import type { Rng } from '../core/random'
-import { findStage } from '../core/stages'
 import { percentScoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
 import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
 import { pickQuestions, type Candidate, type QuestionStat } from '../core/weakness'
@@ -68,6 +66,8 @@ export interface TestRunner {
   /** asking のときだけ有効。recordAnswer を1回だけ呼んで dispatch する。 */
   answer(given: string, correct: boolean): void
   next(): void
+  /** その問題の feedback のときだけ すすむ（自動の つぎへ 用） */
+  nextFrom(index: number): void
   /** テスト記録の保存に失敗したら true */
   saveFailed: boolean
   /** 点数（ステージのテスト・ボスは100点満点） */
@@ -85,9 +85,7 @@ export function useTestRunner(
   mode: TestMode,
   battle: BattleSetup,
 ): TestRunner {
-  const { store, rng, stages, art } = useApp()
-  const stagesRef = useRef(stages)
-  stagesRef.current = stages
+  const { store, rng, art } = useApp()
   const artRef = useRef(art)
   artRef.current = art
   const [state, dispatch] = useReducer(sessionReducer, questions, startSession)
@@ -130,7 +128,7 @@ export function useTestRunner(
     ;(async () => {
       await Promise.allSettled(pending.current)
       const progressId = m.kind === 'boss' ? m.bossId : m.stageId
-      // 2回目以降かどうか・練習クリアは、この回を記録する前の記録で決める（クリアした回そのものは満額）
+      // 2回目以降かどうかは、この回を記録する前の記録で決める（クリアした回そのものは満額）
       let before: StageProgress | undefined
       try {
         before = (await store.getStageProgress([progressId])).get(progressId)
@@ -139,8 +137,6 @@ export function useTestRunner(
       }
       const repeat =
         m.kind === 'boss' ? before?.clearedAt != null : ((type === 'read' ? before?.bestRead : before?.bestWrite) ?? 0) >= 100
-      const stage = m.kind === 'stage' ? findStage(stagesRef.current, m.stageId) : null
-      const practiceDone = !!stage && practiceCleared(before?.bestPractice ?? 0, stage.chars.length)
 
       let clearedNow = false
       try {
@@ -167,7 +163,7 @@ export function useTestRunner(
       // 倒したときだけ抽選する
       let caught: CatchReport | null = null
       if (b.enemyId && battleOutcome(correct, b.hits) === 'win') {
-        if (!rollCatch(catchChance(m.kind, correct, total, { practiceCleared: practiceDone }), rng)) {
+        if (!rollCatch(catchChance(m.kind, correct, total), rng)) {
           caught = { success: false, first: false, count: 0, bonus: 0, variant: null }
         } else {
           // ボスは さらに 色ちがいの抽選。当たったら色ちがいの子を捕まえる（戦いの間はふつうの色）
@@ -216,8 +212,9 @@ export function useTestRunner(
   }
 
   const next = () => dispatch({ type: 'next' })
+  const nextFrom = (index: number) => dispatch({ type: 'next', index })
 
-  return { state, answer, next, saveFailed, score, report }
+  return { state, answer, next, nextFrom, saveFailed, score, report }
 }
 
 /** 候補から出題を選ぶ関数。既定は苦手度の重みつきで QUESTIONS_PER_TEST 問 */

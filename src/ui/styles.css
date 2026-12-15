@@ -74,7 +74,6 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .boss-btn { margin-top: 8px; font-weight: bold; }
 .practice-cleared { background: #fef3c7; color: #b45309; font-weight: bold; text-align: center; border-radius: 8px; padding: 8px 12px; margin: 0; }
 .boss-locked { background: #f1f5f9; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; }
-.stage-chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; list-style: none; padding: 0; margin: 8px 0 16px; }
 .companion-select h1 { margin-bottom: 8px; }
 .companion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding-bottom: 8px; }
 .companion-tile {
@@ -105,4 +104,3 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .zukan-facts li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .companion-go { position: sticky; bottom: 0; padding: 8px 0 12px; background: #f8fafc; }
 .companion-go .btn { width: 100%; }
-.stage-chars li { background: #fff; border: 2px solid var(--line); border-radius: 12px; text-align: center; font-size: 2rem; line-height: 1.5; }

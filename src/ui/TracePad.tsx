@@ -4,6 +4,7 @@ import { resample } from '../core/handwriting/geometry'
 import { judgeTraceStroke, nextStrokes } from '../core/handwriting/trace'
 import type { KanjiStrokes, Point } from '../core/strokes'
 import { useApp } from './AppContext'
+import { prefersReducedMotion } from './motion'
 import './HandwritingPad.css'
 import './TracePad.css'
 
@@ -15,8 +16,6 @@ export interface TraceReport {
 export interface TracePadProps {
   model: KanjiStrokes
   onDone(r: TraceReport): void
-  /** 「もういちど」を押したとき。なければ中の状態だけ最初に戻す */
-  onRetry?: () => void
   /** 線が手本に重なるアニメーションの長さ（ミリ秒）。0 ですぐ重ねる */
   snapMs?: number
 }
@@ -28,13 +27,6 @@ const MAX_MISSES = 3
 
 const toPointsAttr = (s: readonly Point[]) => s.map((p) => `${p[0]},${p[1]}`).join(' ')
 
-const reducedMotion = (): boolean => {
-  try {
-    return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  } catch {
-    return false
-  }
-}
 
 /** 向きを表す矢じるしの位置と角度（書きはじめの少し先） */
 function arrowAt(pts: readonly Point[]): { x: number; y: number; deg: number } {
@@ -54,7 +46,7 @@ interface Anim {
   pts: Point[]
 }
 
-export function TracePad({ model, onDone, onRetry, snapMs = 200 }: TracePadProps): React.JSX.Element {
+export function TracePad({ model, onDone, snapMs = 200 }: TracePadProps): React.JSX.Element {
   const { sound } = useApp()
   const total = model.pts.length
   const [done, setDone] = useState<number[]>([])
@@ -97,7 +89,7 @@ export function TracePad({ model, onDone, onRetry, snapMs = 200 }: TracePadProps
     missRun.current = { stroke: -1, n: 0 }
     const target = model.pts[stroke]
     stopAnim()
-    const ms = reducedMotion() ? 0 : drawn ? snapMs : snapMs === 0 ? 0 : AUTO_DRAW_MS
+    const ms = prefersReducedMotion() ? 0 : drawn ? snapMs : snapMs === 0 ? 0 : AUTO_DRAW_MS
     if (ms > 0 && typeof requestAnimationFrame === 'function') {
       const from = drawn ? resample(drawn, target.length) : null
       const t0 = performance.now()
@@ -194,21 +186,6 @@ export function TracePad({ model, onDone, onRetry, snapMs = 200 }: TracePadProps
     judge(cur)
   }
 
-  const reset = () => {
-    stopAnim()
-    if (missTimer.current) clearTimeout(missTimer.current)
-    doneRef.current = []
-    mistakesRef.current = 0
-    assistedRef.current = false
-    missRun.current = { stroke: -1, n: 0 }
-    curRef.current = null
-    activeId.current = null
-    setDone([])
-    setMiss(null)
-    setAnim(null)
-    onRetry?.()
-  }
-
   const next = finished ? undefined : nextStrokes(model, done)[0]
   const cur = curRef.current
   const start = next !== undefined ? model.pts[next][0] : null
@@ -256,11 +233,6 @@ export function TracePad({ model, onDone, onRetry, snapMs = 200 }: TracePadProps
       <p className="hw-pad__count">
         {done.length}/{total}かく
       </p>
-      <div className="tp__buttons">
-        <button type="button" className="btn" onClick={reset}>
-          もういちど
-        </button>
-      </div>
     </div>
   )
 }

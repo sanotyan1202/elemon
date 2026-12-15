@@ -1,0 +1,263 @@
+.training {
+  position: relative;
+  height: 100px;
+  background: #0d1022;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  --glow: 250, 204, 21;
+}
+
+.training__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(70px * var(--aura, 1));
+  height: calc(70px * var(--aura, 1));
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(var(--glow), 0.5), rgba(var(--glow), 0) 70%);
+  opacity: 0.4;
+}
+
+.training__monster {
+  position: relative;
+  z-index: 2;
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+.training__monster .monster-image {
+  display: block;
+  height: 84px;
+  width: auto;
+  max-width: none;
+}
+
+.training__fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.training__item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 30px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* たべる: たべものが 右から とんできて、もぐもぐ → きえる */
+.training--eat .training__item { animation: training-eat-item 1.1s ease-in forwards; }
+.training--eat .training__monster { animation: training-chomp 1.1s ease-out; }
+
+/* ダンベル: あたまの上で 上げ下げ */
+.training--lift .training__item { top: 6px; line-height: 0; animation: training-lift-item 1.2s ease-in-out forwards; }
+.training__dumbbell { display: block; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5)); }
+.training--lift .training__monster { animation: training-lift 1.2s ease-in-out; }
+
+/* はしる: その場で はやく ゆれて、うしろに 風 */
+.training--run .training__item { left: 22%; font-size: 26px; animation: training-wind 1.1s ease-out forwards; }
+.training--run .training__monster { animation: training-run 1.1s linear; }
+.training__dash {
+  position: absolute;
+  left: 18%;
+  top: calc(36% + var(--i) * 14%);
+  width: 46px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  animation: training-dash 0.45s linear calc(var(--i) * 0.12s) 2;
+}
+
+/* パンチ: まえに つきだして、💥 と きらきら */
+.training--punch .training__item { left: 74%; font-size: 30px; animation: training-pow 1s ease-out forwards; }
+.training--punch .training__monster { animation: training-punch 1s ease-out; }
+
+.training__spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: #fff7c2;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: training-spark 0.9s ease-out 0.3s;
+}
+.training--punch .training__spark { left: 74%; }
+
+/* その字の けいけんち */
+.training__gain {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  z-index: 4;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #fde047;
+  text-shadow: 0 0 6px rgba(250, 204, 21, 0.8), 0 2px 0 #92400e;
+  animation: training-gain 1.2s ease-out forwards;
+}
+.training__gain--try {
+  font-size: 0.95rem;
+  color: #bfdbfe;
+  text-shadow: 0 1px 0 #1e3a8a;
+}
+
+@keyframes training-eat-item {
+  0% { transform: translate(110px, -30px) scale(1) rotate(0deg); opacity: 1; }
+  45% { transform: translate(16px, -12px) scale(1) rotate(-30deg); opacity: 1; }
+  60% { transform: translate(10px, -10px) scale(0.75) rotate(-30deg); }
+  75% { transform: translate(8px, -10px) scale(0.45); }
+  90% { transform: translate(6px, -10px) scale(0.15); opacity: 1; }
+  100% { transform: translate(6px, -10px) scale(0); opacity: 0; }
+}
+
+@keyframes training-chomp {
+  0%, 40% { transform: scale(1, 1); }
+  50% { transform: scale(1.1, 0.9); }
+  60% { transform: scale(0.95, 1.06); }
+  70% { transform: scale(1.1, 0.9); }
+  80% { transform: scale(0.97, 1.03); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes training-lift-item {
+  0% { transform: translate(-50%, 18px); opacity: 0; }
+  15% { transform: translate(-50%, 18px); opacity: 1; }
+  35% { transform: translate(-50%, -2px); }
+  55% { transform: translate(-50%, 14px); }
+  75% { transform: translate(-50%, -2px); opacity: 1; }
+  100% { transform: translate(-50%, 6px); opacity: 0; }
+}
+
+@keyframes training-lift {
+  0%, 15% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-6px) scale(0.98, 1.04); }
+  55% { transform: translateY(2px) scale(1.04, 0.96); }
+  75% { transform: translateY(-6px) scale(0.98, 1.04); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes training-wind {
+  0% { transform: translate(0, -50%); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(-60px, -50%); opacity: 0; }
+}
+
+@keyframes training-run {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  12% { transform: translate(3px, -5px) rotate(4deg); }
+  25% { transform: translate(-2px, 0) rotate(-2deg); }
+  37% { transform: translate(3px, -5px) rotate(4deg); }
+  50% { transform: translate(-2px, 0) rotate(-2deg); }
+  62% { transform: translate(3px, -5px) rotate(4deg); }
+  75% { transform: translate(-2px, 0) rotate(-2deg); }
+  87% { transform: translate(3px, -5px) rotate(4deg); }
+}
+
+@keyframes training-dash {
+  0% { transform: translateX(30px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateX(-40px); opacity: 0; }
+}
+
+@keyframes training-punch {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  40% { transform: translateX(22px) scale(1.06); }
+  65% { transform: translateX(18px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes training-pow {
+  0%, 30% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  45% { transform: translate(-50%, -50%) scale(1.4); opacity: 1; }
+  70% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0; }
+}
+
+@keyframes training-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-10px) scale(0.6); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-42px) scale(1.2); }
+}
+
+@keyframes training-gain {
+  0% { transform: translateY(16px) scale(0.6); opacity: 0; }
+  25% { transform: translateY(0) scale(1.15); opacity: 1; }
+  40% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-4px) scale(1); opacity: 1; }
+}
+
+/* けっかの しめくくり: たべもの・どうぐが ふってくる。段階が上がるほど 大きく・多く */
+.sp__finale { position: relative; }
+
+.feast {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.feast__item {
+  position: absolute;
+  left: var(--x);
+  top: -36px;
+  font-size: 18px;
+  line-height: 1;
+  animation: feast-fall 1.4s cubic-bezier(0.3, 0, 0.6, 1) var(--d) both;
+}
+.feast--t2 .feast__item { font-size: 22px; }
+.feast--t3 .feast__item { font-size: 28px; animation-duration: 1.7s; }
+
+.feast__title {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-weight: bold;
+  font-size: 0.85rem;
+  color: #fde68a;
+  text-shadow: 0 1px 0 #78350f;
+  animation: training-gain 1.2s ease-out 0.4s both;
+}
+.feast--t3 .feast__title { font-size: 1.1rem; color: #fff7c2; }
+
+@keyframes feast-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  70% { transform: translateY(88px) rotate(200deg); opacity: 1; }
+  85% { transform: translateY(80px) rotate(220deg); }
+  100% { transform: translateY(86px) rotate(240deg); opacity: 0.9; }
+}
+
+/* うごきを へらす設定: 動かさず、もの と けいけんち だけ そっと見せる */
+@media (prefers-reduced-motion: reduce) {
+  .training__monster,
+  .training__item,
+  .training__dash,
+  .training__spark,
+  .training__gain,
+  .feast__item,
+  .feast__title {
+    animation: none !important;
+  }
+  .training__dash,
+  .training__spark { opacity: 0; }
+  .training--eat .training__item { transform: translate(30px, -60%); }
+  .training--lift .training__item { transform: translate(-50%, 0); }
+  .training--run .training__item { transform: translate(0, -50%); }
+  .training--punch .training__item { transform: translate(-50%, -50%); }
+  .feast__item { top: auto; bottom: 6px; }
+}

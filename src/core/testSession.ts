@@ -21,7 +21,10 @@ export interface SessionState {
   phase: Phase
   answers: SessionAnswer[]
 }
-export type SessionAction = { type: 'answer'; given: string; correct: boolean } | { type: 'next' }
+export type SessionAction =
+  | { type: 'answer'; given: string; correct: boolean }
+  /** index があれば、その問題の feedback のときだけ すすむ（自動の つぎへ が おくれて来ても とばさない） */
+  | { type: 'next'; index?: number }
 
 export function startSession(questions: SessionQuestion[]): SessionState {
   return { questions, index: 0, phase: questions.length === 0 ? 'finished' : 'asking', answers: [] }
@@ -40,6 +43,7 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
     return { ...s, phase: 'feedback', answers: [...s.answers, answer] }
   }
   if (s.phase !== 'feedback') return s
+  if (a.index !== undefined && a.index !== s.index) return s
   const next = s.index + 1
   if (next >= s.questions.length) return { ...s, phase: 'finished' }
   return { ...s, index: next, phase: 'asking' }

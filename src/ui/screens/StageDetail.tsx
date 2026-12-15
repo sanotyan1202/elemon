@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { practiceCleared, practiceNeed } from '../../core/growth'
 import { useApp } from '../AppContext'
+import { battleName, LABELS } from '../labels'
 import { useStageProgress } from '../useStages'
 
 export default function StageDetail() {
@@ -50,23 +51,18 @@ export default function StageDetail() {
     <main className="screen">
       <Link className="back" to="/stages">ステージへ</Link>
       <h1>{stage!.grade}ねんせい ステージ {stage!.index + 1}{p?.clearedAt != null ? ' ★' : ''}</h1>
-      <ul className="stage-chars" aria-label="このステージの かんじ">
-        {stage!.chars.map((c) => (
-          <li key={c}>{c}</li>
-        ))}
-      </ul>
       <nav className="menu">
         <Link className={practiceDone ? 'btn' : 'btn primary'} to={`/stages/${id}/practice`}>
-          れんしゅう{practiceDone ? ' ★' : ''}
+          {LABELS.practice}{practiceDone ? ' ★' : ''}
           <small>さいこう {p?.bestPractice ?? 0}/{total}</small>
         </Link>
         {practiceDone ? (
-          <p className="practice-cleared">れんしゅう クリア！ なかまに なりやすさ アップ</p>
+          <p className="practice-cleared">{`${LABELS.practice} クリア！ ${LABELS.battle}に ちょうせん できるよ`}</p>
         ) : (
-          <p className="boss-locked">{`れんしゅうを クリアすると ちょうせん できるよ（${practiceNeed(total)}もじ いじょう せいこう）`}</p>
+          <p className="boss-locked">{`${LABELS.practice}を クリアすると ちょうせん できるよ（${practiceNeed(total)}もじ いじょう せいこう）`}</p>
         )}
-        {test('read', 'よみテスト', p?.bestRead ?? 0)}
-        {test('write', 'かきテスト', p?.bestWrite ?? 0)}
+        {test('read', battleName('read'), p?.bestRead ?? 0)}
+        {test('write', battleName('write'), p?.bestWrite ?? 0)}
       </nav>
     </main>
   )

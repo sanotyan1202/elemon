@@ -9,8 +9,10 @@ import {
   formOf,
   growthProgress,
   levelOfExp,
+  levelProgress,
   practiceCleared,
   practiceExp,
+  practiceKanjiExp,
   practiceNeed,
   repeatExp,
   rollCatch,
@@ -60,13 +62,25 @@ describe('growth', () => {
     expect(growthProgress(1, 99999)).toMatchObject({ form: 1, toNextForm: null, ratio: 1 })
   })
 
-  it('catch chance: stage 50% (75% once practice is cleared), boss 25%, 0 when the enemy flees', () => {
-    expect(catchChance('stage', 10, 10, { practiceCleared: false })).toBe(0.5)
-    expect(catchChance('stage', 10, 10, { practiceCleared: true })).toBe(0.75)
-    expect(catchChance('stage', 9, 10, { practiceCleared: true })).toBe(0)
-    expect(catchChance('boss', 20, 20, { practiceCleared: false })).toBe(0.25)
-    expect(catchChance('boss', 20, 20, { practiceCleared: true })).toBe(0.25)
-    expect(catchChance('boss', 19, 20, { practiceCleared: false })).toBe(0)
+  it('levelProgress shows the way to the next level (every 100 exp)', () => {
+    expect(levelProgress(0)).toEqual({ level: 1, toNextLevel: 100, ratio: 0 })
+    expect(levelProgress(1400)).toEqual({ level: 15, toNextLevel: 100, ratio: 0 })
+    expect(levelProgress(1475)).toEqual({ level: 15, toNextLevel: 25, ratio: 0.75 })
+    expect(levelProgress(99)).toEqual({ level: 1, toNextLevel: 1, ratio: 0.99 })
+  })
+
+  it('catch chance: stage 60%, boss 25%, 0 when the enemy flees', () => {
+    expect(catchChance('stage', 10, 10)).toBe(0.6)
+    expect(catchChance('stage', 9, 10)).toBe(0)
+    expect(catchChance('stage', 0, 0)).toBe(0)
+    expect(catchChance('boss', 20, 20)).toBe(0.25)
+    expect(catchChance('boss', 19, 20)).toBe(0)
+  })
+
+  it('practiceKanjiExp is ceil(per-correct exp / 2) for a success, 0 otherwise', () => {
+    expect(practiceKanjiExp(1, true)).toBe(3)
+    expect(practiceKanjiExp(4, true)).toBe(18)
+    expect(practiceKanjiExp(6, false)).toBe(0)
   })
 
   it('practiceCleared needs ceil(chars * 0.8) successes', () => {

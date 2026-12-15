@@ -45,6 +45,17 @@ describe('testSession', () => {
     expect(sessionReducer(s, { type: 'next' })).toBe(s)
   })
 
+  it('next with an index only moves on from that question (the auto-advance never skips two)', () => {
+    let s = startSession(toQuestions(tinyFixture.examples.slice(0, 3)))
+    s = sessionReducer(s, { type: 'answer', given: 'x', correct: true })
+    s = sessionReducer(s, { type: 'next', index: 0 })
+    expect(s.index).toBe(1)
+    s = sessionReducer(s, { type: 'answer', given: 'x', correct: true })
+    // 前の問題の つぎへ がおくれて来ても、すすまない
+    expect(sessionReducer(s, { type: 'next', index: 0 })).toBe(s)
+    expect(sessionReducer(s, { type: 'next', index: 1 }).index).toBe(2)
+  })
+
   it('3問中2問正解 → 20/30', () => {
     let s = startSession(toQuestions(tinyFixture.examples.slice(0, 3)))
     for (const correct of [true, false, true]) {

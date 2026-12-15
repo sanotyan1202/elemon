@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { makeReadingChoices } from '../core/choices'
 import { judge, type JudgeResult } from '../core/handwriting/judge'
@@ -10,6 +10,7 @@ import { questionId, type Grade, type QuestionType } from '../core/types'
 import { useApp } from './AppContext'
 import { HandwritingFeedback } from './HandwritingFeedback'
 import { HandwritingPad } from './HandwritingPad'
+import { prefersReducedMotion } from './motion'
 import { SentenceView } from './SentenceView'
 import { TestBattle, useTestEnemy } from './TestBattle'
 import { CompanionSelect, type Companion } from './screens/CompanionSelect'
@@ -32,7 +33,11 @@ export function Notice({ back, children }: { back: BackLink; children: string })
   )
 }
 
-export const Loading = () => <main className="screen"><p>よみこみちゅう…</p></main>
+/** 正解のあと 自動で つぎへ すすむまで（ms）。うごきを へらす設定なら みじかく */
+export const AUTO_NEXT_MS = 1200
+export const AUTO_NEXT_REDUCED_MS = 600
+
+export const Loading =() => <main className="screen"><p>よみこみちゅう…</p></main>
 
 interface LoaderProps {
   grade: Grade
@@ -102,12 +107,22 @@ export function TestSession(props: SessionProps) {
 function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, companion }: SessionProps & { companion: Companion }) {
   const boss = mode.kind === 'boss'
   const enemy = useTestEnemy(grade, boss)
-  const { state, answer, next, saveFailed, score, report } = useTestRunner(grade, type, questions, mode, {
+  const { state, answer, next, nextFrom, saveFailed, score, report } = useTestRunner(grade, type, questions, mode, {
     companionId: companion.creature.id,
     enemyId: enemy.creature?.id ?? null,
     hits,
   })
   useBgm(state.phase === 'finished' ? undefined : boss ? 'boss' : 'battle')
+
+  // 正解なら、〇 と こうげきを 見せてから 自動で つぎへ（まちがいは せいかいを 読めるよう ボタンを まつ）
+  const last = state.answers[state.answers.length - 1]
+  const autoFrom = state.phase === 'feedback' && last?.correct ? state.index : null
+  useEffect(() => {
+    if (autoFrom === null) return
+    const t = setTimeout(() => nextFrom(autoFrom), prefersReducedMotion() ? AUTO_NEXT_REDUCED_MS : AUTO_NEXT_MS)
+    return () => clearTimeout(t)
+    // nextFrom は dispatch だけなので 毎回 同じ はたらき。問題が かわったときだけ やりなおす
+  }, [autoFrom])
 
   if (state.phase === 'finished') {
     return (

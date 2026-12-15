@@ -230,21 +230,22 @@ export const SE_TONES = {
     { at: 0.98, dur: 0.6, from: 1047, wave: 'triangle' },
     { at: 0.98, dur: 0.6, from: 784, wave: 'triangle' },
   ],
-  // ボールが ことっと ゆれる、低めの2音
-  catchShake: [
-    { at: 0, dur: 0.07, from: 392, wave: 'square' },
-    { at: 0.1, dur: 0.09, from: 330, wave: 'triangle' },
+  // ハートが ふわっと出る: やわらかく 上がる きらきら
+  heart: [
+    { at: 0, dur: 0.12, from: 1047, to: 1319, wave: 'triangle' },
+    { at: 0.1, dur: 0.18, from: 1568, wave: 'triangle' },
   ],
-  // つかまえた: かちっ → 明るく上がる
-  catchSuccess: [
-    { at: 0, dur: 0.06, from: 1568, wave: 'square' },
-    { at: 0.12, dur: 0.1, from: 659, wave: 'square' },
-    { at: 0.22, dur: 0.1, from: 784, wave: 'square' },
-    { at: 0.32, dur: 0.1, from: 988, wave: 'square' },
-    { at: 0.42, dur: 0.45, from: 1319, wave: 'square' },
-    { at: 0.42, dur: 0.45, from: 988, wave: 'triangle' },
+  // なかまに なった: あたたかい 小さな ジングル（ド・ミ・ソ・ミ・ソ〜、さいごに和音）
+  friend: [
+    { at: 0, dur: 0.12, from: 523, wave: 'triangle' },
+    { at: 0.13, dur: 0.12, from: 659, wave: 'triangle' },
+    { at: 0.26, dur: 0.12, from: 784, wave: 'triangle' },
+    { at: 0.39, dur: 0.12, from: 659, wave: 'triangle' },
+    { at: 0.52, dur: 0.5, from: 784, wave: 'triangle' },
+    { at: 0.52, dur: 0.5, from: 1047, wave: 'triangle' },
+    { at: 0.52, dur: 0.5, from: 523, wave: 'triangle' },
   ],
-  // 色ちがい: きらきら と高く上がって下りる音（ふつうの つかまえた とは ちがう）
+  // 色ちがい: きらきら と高く上がって下りる音（ふつうの なかまに なった とは ちがう）
   shiny: [
     { at: 0, dur: 0.07, from: 1568, wave: 'square' },
     { at: 0.07, dur: 0.07, from: 2093, wave: 'square' },
@@ -256,10 +257,5 @@ export const SE_TONES = {
     { at: 0.53, dur: 0.07, from: 3136, wave: 'triangle' },
     { at: 0.64, dur: 0.6, from: 1319, to: 2637, wave: 'triangle' },
     { at: 0.64, dur: 0.6, from: 1976, wave: 'square' },
-  ],
-  // にげられた: ぽんっ と下がる
-  catchFail: [
-    { at: 0, dur: 0.08, from: 880, wave: 'square' },
-    { at: 0.1, dur: 0.35, from: 660, to: 220, wave: 'triangle' },
   ],
 } as const satisfies Record<string, readonly Tone[]>

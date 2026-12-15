@@ -125,7 +125,8 @@ test('enemy HP has as many hits as questions and is defeated only with all corre
   await goWithCompanion(user)
   await screen.findByText('1 / 5 もんめ')
   for (let i = 0; i < 5; i++) await answerRead(user, true)
-  expect(await screen.findByText('たおした！')).toBeInTheDocument()
+  // なかまに ならなかったら「クリア！」
+  expect(await screen.findByText(/^(たおした！|クリア！)$/)).toBeInTheDocument()
 })
 
 test('shows stage clear and the exp when the second test reaches 100', async () => {
@@ -189,7 +190,7 @@ test('opening a stage test URL before clearing the practice goes to the stage de
   for (const type of ['read', 'write']) {
     window.location.hash = `#/stages/g1-01/${type}`
     const { unmount } = render(<App context={makeTestContext(store, { gradeMap })} />)
-    expect(await screen.findByText('れんしゅうを クリアすると ちょうせん できるよ（4もじ いじょう せいこう）')).toBeInTheDocument()
+    expect(await screen.findByText('じゅんびを クリアすると ちょうせん できるよ（4もじ いじょう せいこう）')).toBeInTheDocument()
     expect(window.location.hash).toBe('#/stages/g1-01')
     expect(screen.queryByRole('heading', { name: 'だれを つれていく？' })).not.toBeInTheDocument()
     expect(screen.queryByText(/もんめ/)).not.toBeInTheDocument()
@@ -264,7 +265,7 @@ test('tells which test is left when the stage is not cleared yet', async () => {
   const store = await newStore()
   const { user } = await open(store, '#/stages/g1-01/read')
   for (let i = 0; i < 5; i++) await answerRead(user, true)
-  expect(await screen.findByText('つぎは かきテストで 100てんを とろう')).toBeInTheDocument()
+  expect(await screen.findByText('つぎは かきバトルで 100てんを とろう')).toBeInTheDocument()
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
 })
 
@@ -291,6 +292,6 @@ test('records show stage tests with the stage number', async () => {
   await store.saveTestRecord({ at: 1, grade: 1, type: 'read', score: 100, max: 100, items: [], kind: 'stage', stageId: 'g1-02' })
   window.location.hash = '#/records'
   render(<App context={makeTestContext(store, { gradeMap })} />)
-  await waitFor(() => expect(screen.getByText('1ねん ステージ2 よみ')).toBeInTheDocument())
+  await waitFor(() => expect(screen.getByText('1ねん ステージ2 よみバトル')).toBeInTheDocument())
   expect(screen.getByText('100てん')).toBeInTheDocument()
 })

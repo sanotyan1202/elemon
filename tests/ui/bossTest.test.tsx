@@ -152,7 +152,7 @@ test('boss test mixes reading and writing questions and clears only with all cor
   READ_WRONG.forEach((c) => expect(asked[c], c).toBe('read'))
   WRITE_WRONG.forEach((c) => expect(asked[c], c).toBe('write'))
 
-  expect(await screen.findByText('たおした！')).toBeInTheDocument()
+  expect(await screen.findByText(/^(たおした！|クリア！)$/)).toBeInTheDocument()
   expect(await screen.findByText('ボス クリア！')).toBeInTheDocument()
   expect(screen.getByText('＋300 けいけんち')).toBeInTheDocument()
   expect(screen.getByText('レベルアップ！ Lv.3 → Lv.6')).toBeInTheDocument()
@@ -218,7 +218,7 @@ async function winBoss(store: Store, force: number) {
   expect(document.querySelector('.battle__side--enemy .battle__name')?.textContent).toBe('おにおやぶん')
   r.roll.force = force
   for (let i = 0; i < 10; i++) await answer(r.user, true)
-  expect(await screen.findByText('たおした！')).toBeInTheDocument()
+  expect(await screen.findByText(/^(たおした！|クリア！)$/)).toBeInTheDocument()
   return r
 }
 
@@ -235,14 +235,15 @@ test('a shiny boss (s1) is revealed only on the result after a successful catch'
   const store = await clearedBossStore()
   const { played, roll } = await winBoss(store, 0)
   // 結果が出るまでは ふつうの色。色ちがいの名前も絵も出ない
-  expect(await screen.findByText('おにおやぶんが なかまに なりたそうに こちらを みている…')).toBeInTheDocument()
+  expect(await screen.findByText('おにおやぶんが なかまに なりたそうに こちらを みている…', undefined, SCENE_WAIT)).toBeInTheDocument()
   expect(screen.queryByText(/いろが ちがう/)).not.toBeInTheDocument()
   expect(screen.queryByRole('img', { name: 'おにおやぶん・ひかり' })).not.toBeInTheDocument()
   expect(document.querySelector('.ending__enemy img')).toHaveAttribute('src', 'art/bosses/g1.svg')
   await screen.findByText('…あれ？ いろが ちがう！', undefined, SCENE_WAIT)
   expect(played).toContain('shiny')
   expect(summary()).toBeUndefined()
-  await waitFor(() => expect(summary()).toBe('いろちがいの おにおやぶんを つかまえた！'), SCENE_WAIT)
+  await waitFor(() => expect(summary()).toBe('いろちがいの おにおやぶんが なかまに なった！'), SCENE_WAIT)
+  expect(document.querySelector('.ending .friend__text')?.textContent).toBe('いろちがいの おにおやぶんが なかまに なった！')
   expect(screen.getByRole('img', { name: 'おにおやぶん・ひかり' })).toHaveAttribute('src', 'art/bosses/g1-s1.svg')
   expect(screen.getByText('ずかんに とうろく！')).toBeInTheDocument()
   expect(await store.getCreature('g1-boss-s1')).toMatchObject({ count: 1 })
@@ -254,7 +255,7 @@ test('a shiny boss (s1) is revealed only on the result after a successful catch'
 test('the other shiny (s2) comes with a roll between 5% and 10%', { timeout: 20000 }, async () => {
   const store = await clearedBossStore()
   await winBoss(store, 0.07)
-  await waitFor(() => expect(summary()).toBe('いろちがいの おにおやぶんを つかまえた！'), SCENE_WAIT)
+  await waitFor(() => expect(summary()).toBe('いろちがいの おにおやぶんが なかまに なった！'), SCENE_WAIT)
   expect(await store.getCreature('g1-boss-s2')).toMatchObject({ count: 1 })
   expect(await store.getCreature('g1-boss-s1')).toBeNull()
 })
@@ -262,7 +263,7 @@ test('the other shiny (s2) comes with a roll between 5% and 10%', { timeout: 200
 test('a normal boss catch at 10% or more has no shiny reveal', { timeout: 20000 }, async () => {
   const store = await clearedBossStore()
   const { played } = await winBoss(store, 0.2)
-  await waitFor(() => expect(summary()).toBe('おにおやぶんを つかまえた！'), SCENE_WAIT)
+  await waitFor(() => expect(summary()).toBe('おにおやぶんが なかまに なった！'), SCENE_WAIT)
   expect(played).not.toContain('shiny')
   expect(screen.queryByText(/いろが ちがう/)).not.toBeInTheDocument()
   expect(await store.getCreature('g1-boss')).toMatchObject({ count: 1 })
@@ -272,7 +273,10 @@ test('a normal boss catch at 10% or more has no shiny reveal', { timeout: 20000 
 test('no shiny roll when the boss catch fails (25%)', { timeout: 20000 }, async () => {
   const store = await clearedBossStore()
   const { roll } = await winBoss(store, 0.25)
-  await waitFor(() => expect(summary()).toBe('おにおやぶんは にげていった…'), SCENE_WAIT)
+  expect(await screen.findByText('クリア！')).toBeInTheDocument()
+  await new Promise((r) => setTimeout(r, 300))
+  expect(summary()).toBeUndefined()
+  expect(screen.queryByText(/さっていった|にげ/)).not.toBeInTheDocument()
   expect(roll.calls).toBe(1)
   expect(await store.getCreature('g1-boss-s1')).toBeNull()
   expect(await store.getCreature('g1-boss-s2')).toBeNull()

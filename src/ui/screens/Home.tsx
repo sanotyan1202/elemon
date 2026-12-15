@@ -35,7 +35,7 @@ export default function Home() {
             <MonsterImage art={entry} facing={companionFacing(c, entry)} className="monster-hero" />
           </div>
           <p className="monster-name">{entry.name}</p>
-          <ExpBar exp={exp} formCount={c.forms.length} />
+          <ExpBar exp={exp} />
         </section>
       )}
       <nav className="menu">

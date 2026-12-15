@@ -62,6 +62,46 @@ test('practices the ten kanji of the stage in order', async () => {
   expect(await screen.findByText(/5もじ中 5もじ せいこう！/)).toBeInTheDocument()
 })
 
+test('each finished kanji feeds or trains the companion and shows the exp for that kanji', async () => {
+  open(await newStore())
+  await settled()
+  await screen.findByLabelText('かんじ 六')
+  expect(document.querySelector('.training__item')).toBeNull()
+  press('pad-ok')
+  // 1年: ceil(5 / 2) = 3
+  expect(screen.getByText('＋3')).toBeInTheDocument()
+  const first = document.querySelector('.training')!.getAttribute('data-action')
+  expect(first).toBe('eat')
+  expect(document.querySelector('.training__item')).not.toBeNull()
+  press('つぎへ')
+  expect(screen.queryByText('＋3')).not.toBeInTheDocument()
+  press('pad-ok')
+  const second = document.querySelector('.training')!.getAttribute('data-action')
+  expect(['lift', 'run', 'punch']).toContain(second)
+  press('つぎへ')
+  press('pad-miss')
+  expect(screen.getByText('がんばった！')).toBeInTheDocument()
+  expect(screen.queryByText(/^＋\d+$/)).not.toBeInTheDocument()
+})
+
+test('the tracing pad has no retry button and the result offers もういちど じゅんび', async () => {
+  open(await newStore())
+  await settled()
+  await screen.findByLabelText('かんじ 六')
+  expect(screen.queryByRole('button', { name: /もういちど/ })).not.toBeInTheDocument()
+  await runPractice(5)
+  expect(await screen.findByRole('button', { name: 'もういちど じゅんび' })).toBeInTheDocument()
+})
+
+test('the finale feast grows with the successes', async () => {
+  open(await newStore())
+  await settled()
+  await runPractice(4)
+  await screen.findByText('5もじ中 4もじ せいこう！')
+  expect(document.querySelector('.feast')).toHaveAttribute('data-tier', '3')
+  expect(document.querySelectorAll('.feast__item')).toHaveLength(4)
+})
+
 test('shows the current companion, not the starter', async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, 1)
@@ -103,7 +143,7 @@ test('shows the success count with the tier effect at the end and records the be
   expect(await screen.findByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '/stages/g1-02')
 
   // もういちど: 最初の字から。さいこうは下がらない
-  press('もういちど')
+  press('もういちど じゅんび')
   expect(await screen.findByLabelText('かんじ 六')).toBeInTheDocument()
   for (let i = 0; i < 5; i++) {
     press('pad-miss')
@@ -129,8 +169,8 @@ test('the first clear (4 of 5) gives the full exp to the companion and says the 
   const played = open(store)
   await settled()
   await runPractice(4)
-  expect(await screen.findByText('れんしゅう クリア！')).toBeInTheDocument()
-  expect(screen.getByText(/ちょうせん できるよ。なかまに なりやすさ アップ/)).toBeInTheDocument()
+  expect(await screen.findByText('じゅんび クリア！')).toBeInTheDocument()
+  expect(screen.getByText('よみバトル・かきバトルに ちょうせん できるよ！')).toBeInTheDocument()
   // 1年: せいこう 4 × ceil(5 / 2)
   expect(screen.getByText('＋12 けいけんち')).toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
@@ -148,7 +188,7 @@ test('practice exp goes to the current companion', async () => {
   expect(await screen.findByText('＋6 けいけんち')).toBeInTheDocument()
   expect((await store.getCreature('g1-01'))?.exp).toBe(6)
   expect((await store.getMonster())?.exp).toBe(0)
-  expect(screen.queryByText('れんしゅう クリア！')).not.toBeInTheDocument()
+  expect(screen.queryByText('じゅんび クリア！')).not.toBeInTheDocument()
 })
 
 test('after the practice is cleared, practice gives 10% (rounded up)', async () => {
@@ -157,11 +197,11 @@ test('after the practice is cleared, practice gives 10% (rounded up)', async () 
   await settled()
   await runPractice(4)
   expect(await screen.findByText('＋12 けいけんち')).toBeInTheDocument()
-  press('もういちど')
+  press('もういちど じゅんび')
   await runPractice(5)
   // 5 × 3 = 15 → 10% で 2
   expect(await screen.findByText('＋2 けいけんち')).toBeInTheDocument()
-  expect(screen.queryByText('れんしゅう クリア！')).not.toBeInTheDocument()
+  expect(screen.queryByText('じゅんび クリア！')).not.toBeInTheDocument()
   await waitFor(async () => expect((await store.getMonster())?.exp).toBe(14))
 })
 
@@ -172,7 +212,7 @@ test('an old best practice of 80% counts as cleared (10% exp, no new clear)', as
   await settled()
   await runPractice(5)
   expect(await screen.findByText('＋2 けいけんち')).toBeInTheDocument()
-  expect(screen.queryByText('れんしゅう クリア！')).not.toBeInTheDocument()
+  expect(screen.queryByText('じゅんび クリア！')).not.toBeInTheDocument()
 })
 
 test('shows the level up from practice exp', async () => {

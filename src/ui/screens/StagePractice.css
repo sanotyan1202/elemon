@@ -8,8 +8,6 @@
 .sp__info .sentence { margin: 2px 0 0; font-size: 0.95rem; line-height: 1.3; }
 .sp .hw-pad { gap: 4px; }
 .sp .hw-pad__area { width: min(100%, 240px); }
-.sp .tp__buttons { width: min(100%, 240px); }
-.sp .tp__buttons .btn { min-height: 40px; padding-top: 4px; padding-bottom: 4px; font-size: 1rem; }
 .sp__say { text-align: center; font-weight: bold; margin: 4px 0; }
 .sp__say.ok { color: var(--ok); }
 .sp__say.ng { color: var(--ng); }

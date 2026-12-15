@@ -4,6 +4,7 @@ import { findStage, type GradeStages } from '../../core/stages'
 import type { QuestionType } from '../../core/types'
 import type { TestRecord } from '../../storage/db'
 import { useApp } from '../AppContext'
+import { battleName } from '../labels'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -65,7 +66,7 @@ export default function Records() {
             ) : r.kind === 'stage' && r.stageId ? (
               <li key={r.id}>
                 <span>{formatAt(r.at)}</span>
-                <span>{`${r.grade}ねん ステージ${stageNumber(stages, r.stageId)} ${typeName(r.type)}`}</span>
+                <span>{`${r.grade}ねん ステージ${stageNumber(stages, r.stageId)} ${battleName(r.type)}`}</span>
                 <strong>{r.score}てん</strong>
               </li>
             ) : (

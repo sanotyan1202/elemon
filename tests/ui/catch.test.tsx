@@ -85,48 +85,60 @@ test('exp is given even when the enemy flees', async () => {
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
 })
 
-test('the catch chance is 75% once the practice of the stage is cleared', { timeout: 15000 }, async () => {
+test('the stage catch chance is 60%', { timeout: 15000 }, async () => {
   const store = await newStore()
   const { user, roll } = await open(store, '#/stages/g1-01/read')
-  roll.force = 0.7
+  roll.force = 0.59
   for (let i = 0; i < 5; i++) await answerRead(user, true)
-  await waitFor(() => expect(summary()).toBe('enemy1を つかまえた！'), SCENE_WAIT)
+  await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
   expect(await store.getCreature('g1-01')).toMatchObject({ count: 1 })
 })
 
-test('the enemy runs away at 0.75 or more', { timeout: 15000 }, async () => {
+/** 結果の上の場面が おちつくまで まつ（なかまに ならなかったら 場面は出ない） */
+async function noFriend(played: Se[]) {
+  expect(await screen.findByText('クリア！')).toBeInTheDocument()
+  await new Promise((r) => setTimeout(r, 2200))
+  expect(summary()).toBeUndefined()
+  expect(document.querySelector('.friend')).toBeNull()
+  expect(screen.queryByText(/なかまに なりたそうに|さっていった|にげられた/)).not.toBeInTheDocument()
+  expect(played).not.toContain('heart')
+}
+
+test('at 0.6 or more the enemy does not join: just クリア！ with no sad message', { timeout: 15000 }, async () => {
   const store = await newStore()
-  const { user, roll } = await open(store, '#/stages/g1-01/read')
-  roll.force = 0.75
+  const { user, played, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0.6
   for (let i = 0; i < 5; i++) await answerRead(user, true)
-  await waitFor(() => expect(summary()).toBe('enemy1は にげていった…'), SCENE_WAIT)
+  await noFriend(played)
 })
 
-test('catches the defeated enemy when the roll succeeds and registers it in the picture book', { timeout: 15000 }, async () => {
+test('the defeated enemy becomes a friend in the top scene and is registered in the picture book', { timeout: 15000 }, async () => {
   const store = await newStore()
   const { user, played, roll } = await open(store, '#/stages/g1-01/read')
   roll.force = 0
   for (let i = 0; i < 5; i++) await answerRead(user, true)
   expect(await screen.findByText('たおした！')).toBeInTheDocument()
-  expect(await screen.findByText('enemy1が なかまに なりたそうに こちらを みている…')).toBeInTheDocument()
-  await waitFor(() => expect(summary()).toBe('enemy1を つかまえた！'), SCENE_WAIT)
+  expect(await screen.findByText('enemy1が なかまに なりたそうに こちらを みている…', undefined, SCENE_WAIT)).toBeInTheDocument()
+  // 場面は 結果画面の上の .ending の中
+  expect(document.querySelector('.ending .friend')).not.toBeNull()
+  await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
+  expect(document.querySelector('.ending .friend__text')?.textContent).toBe('enemy1が なかまに なった！')
   expect(screen.getByText('ずかんに とうろく！')).toBeInTheDocument()
-  expect(played).toContain('catchShake')
-  expect(played).toContain('catchSuccess')
-  expect(played).not.toContain('catchFail')
+  expect(played).toContain('heart')
+  expect(played).toContain('friend')
+  expect(document.querySelector('.catch-ball')).toBeNull()
   expect(await store.getCreature('g1-01')).toMatchObject({ count: 1, exp: 0 })
   expect(roll.calls).toBe(1)
   // ボタンは演出のあとも出ている
   expect(screen.getByRole('button', { name: 'もういちど' })).toBeInTheDocument()
 })
 
-test('the enemy runs away when the roll fails', { timeout: 15000 }, async () => {
+test('nothing is registered when the roll fails', { timeout: 15000 }, async () => {
   const store = await newStore()
   const { user, played, roll } = await open(store, '#/stages/g1-01/read')
   roll.force = 0.99
   for (let i = 0; i < 5; i++) await answerRead(user, true)
-  await waitFor(() => expect(summary()).toBe('enemy1は にげていった…'), SCENE_WAIT)
-  expect(played).toContain('catchFail')
+  await noFriend(played)
   expect(await store.getCreature('g1-01')).toBeNull()
 })
 
@@ -189,7 +201,7 @@ test('no catch roll when the enemy flees', async () => {
   expect(await store.getCreature('g1-01')).toBeNull()
   expect(screen.queryByText(/なかまに なりたそうに/)).not.toBeInTheDocument()
   expect(summary()).toBeUndefined()
-  expect(played).not.toContain('catchShake')
+  expect(played).not.toContain('heart')
 })
 
 test('exp and catch happen once per result', { timeout: 15000 }, async () => {
@@ -209,7 +221,7 @@ test('exp and catch happen once per result', { timeout: 15000 }, async () => {
   const { user, roll } = await open(store, '#/stages/g1-01/read', { strict: true })
   roll.force = 0
   for (let i = 0; i < 5; i++) await answerRead(user, true)
-  await waitFor(() => expect(summary()).toBe('enemy1を つかまえた！'), SCENE_WAIT)
+  await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
   await new Promise((r) => setTimeout(r, 100))
   expect(calls).toEqual({ addExp: 1, catchCreature: 1 })
   expect(roll.calls).toBe(1)

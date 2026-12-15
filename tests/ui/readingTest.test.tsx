@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import App from '../../src/App'
 import { seededRng } from '../../src/core/random'
 import { questionId, type GradeData } from '../../src/core/types'
@@ -75,6 +75,84 @@ test('正解すると 〇 せいかい！ が出る', async () => {
   await startTest(user)
   await user.click(screen.getByRole('button', { name: currentExample(data).targetReading }))
   expect(screen.getByText('〇 せいかい！')).toBeInTheDocument()
+})
+
+describe('auto-advance after a correct answer', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  const fake = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const progress = () => document.querySelector('.progress')?.textContent
+  const pickRight = (data: GradeData) =>
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: currentExample(data).targetReading }))
+    })
+  const wait = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms)
+    })
+
+  test('a correct answer moves on by itself after about 1.2 s, but つぎへ still works at once', async () => {
+    const { user, data } = await setup()
+    await startTest(user)
+    fake()
+    pickRight(data)
+    expect(screen.getByText('〇 せいかい！')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'つぎへ' })).toBeInTheDocument()
+    wait(1000)
+    expect(progress()).toBe('1 / 5 もんめ')
+    wait(300)
+    expect(progress()).toBe('2 / 5 もんめ')
+    // つぎへ を押すと すぐ。あとから タイマーが来ても 2問 すすまない
+    pickRight(data)
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'つぎへ' }))
+    })
+    expect(progress()).toBe('3 / 5 もんめ')
+    wait(2000)
+    expect(progress()).toBe('3 / 5 もんめ')
+    expect(screen.queryByText('〇 せいかい！')).not.toBeInTheDocument()
+  })
+
+  test('a wrong answer waits for つぎへ', async () => {
+    const { user, data } = await setup()
+    await startTest(user)
+    fake()
+    const ex = currentExample(data)
+    const wrong = screen.getAllByRole('button').find((b) => b.className.includes('choice') && b.textContent !== ex.targetReading)!
+    act(() => {
+      fireEvent.click(wrong)
+    })
+    wait(5000)
+    expect(progress()).toBe('1 / 5 もんめ')
+    expect(screen.getByText(/✕/)).toBeInTheDocument()
+  })
+
+  test('the last correct answer goes to the result by itself', async () => {
+    const { user, data } = await setup()
+    await startTest(user)
+    fake()
+    for (let i = 0; i < 5; i++) {
+      pickRight(data)
+      wait(1300)
+    }
+    vi.useRealTimers()
+    expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
+  })
+
+  test('with reduced motion the wait is about 0.6 s', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
+    const { user, data } = await setup()
+    await startTest(user)
+    fake()
+    pickRight(data)
+    wait(500)
+    expect(progress()).toBe('1 / 5 もんめ')
+    wait(200)
+    expect(progress()).toBe('2 / 5 もんめ')
+  })
 })
 
 test('選択肢を続けてクリックしても1回しか数えない', async () => {
