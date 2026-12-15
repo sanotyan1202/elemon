@@ -39,6 +39,9 @@
 
 .tp__start path {
   fill: #ef4444;
+  stroke: #fff;
+  stroke-width: 0.008;
+  stroke-linejoin: round;
 }
 
 .tp__miss {

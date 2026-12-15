@@ -45,7 +45,7 @@ function arrowAt(pts: readonly Point[]): { x: number; y: number; deg: number } {
   const len = Math.hypot(dx, dy) || 1
   const ux = dx / len
   const uy = dy / len
-  return { x: a[0] + ux * 0.08, y: a[1] + uy * 0.08, deg: (Math.atan2(dy, dx) * 180) / Math.PI }
+  return { x: a[0] + ux * 0.11, y: a[1] + uy * 0.11, deg: (Math.atan2(dy, dx) * 180) / Math.PI }
 }
 
 interface Anim {
@@ -244,7 +244,7 @@ export function TracePad({ model, onDone, onRetry, snapMs = 200 }: TracePadProps
           <g className="tp__start" aria-hidden="true">
             <circle cx={start[0]} cy={start[1]} r={0.028} />
             <path
-              d="M-0.022,-0.026 L0.03,0 L-0.022,0.026 z"
+              d="M-0.03,-0.035 L0.04,0 L-0.03,0.035 z"
               transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.deg})`}
             />
           </g>
