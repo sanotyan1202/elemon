@@ -8,6 +8,7 @@ import { SentenceView } from '../SentenceView'
 import { useApp } from '../AppContext'
 import { TestBattle, useTestEnemy } from '../TestBattle'
 import { parseGrade } from '../grade'
+import { useBgm } from '../useSound'
 import { useTestQuestions, useTestRunner } from '../useTestRunner'
 import TestResult from './TestResult'
 
@@ -49,6 +50,7 @@ function Session({ grade, questions }: { grade: Grade; questions: SessionQuestio
   const { gradeMap } = useApp()
   const { state, answer, next, saveFailed, growth } = useTestRunner(grade, 'read', questions)
   const enemy = useTestEnemy(grade)
+  useBgm(state.phase === 'finished' ? undefined : 'battle')
 
   if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} enemy={enemy} growth={growth} />
 

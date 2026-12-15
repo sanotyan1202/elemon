@@ -4,6 +4,7 @@ import { learnedChars, SPECIES, type Species } from '../../core/monster'
 import { useApp } from '../AppContext'
 import { MonsterImage } from '../MonsterImage'
 import { useMonster } from '../useMonster'
+import { useBgm } from '../useSound'
 
 const LABELS: Record<Species, string> = {
   seiryu: '青竜（せいりゅう）',
@@ -14,6 +15,7 @@ const LABELS: Record<Species, string> = {
 export default function ChooseMonster() {
   const { store, art } = useApp()
   const { profile } = useMonster()
+  useBgm('home')
   const navigate = useNavigate()
   const [picked, setPicked] = useState<Species | null>(null)
   const [busy, setBusy] = useState(false)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { monsterArt, pickEnemy, type ArtEntry } from '../core/art'
 import { levelOf } from '../core/monster'
 import type { Grade } from '../core/types'
@@ -13,6 +13,9 @@ export function useTestEnemy(grade: Grade): ArtEntry {
   return enemy
 }
 
+/** correct / wrong のあと、攻撃の音まで少し間をあける */
+const ATTACK_DELAY_MS = 200
+
 interface Props {
   enemy: ArtEntry
   answers: readonly { correct: boolean }[]
@@ -23,9 +26,20 @@ interface Props {
 export function TestBattle({ enemy, answers, phase }: Props) {
   const { art } = useApp()
   const { profile } = useMonster()
+  const { sound } = useApp()
+  const last = answers[answers.length - 1]
+  const answerSeq = phase === 'feedback' && last ? answers.length : 0
+  const lastCorrect = last?.correct ?? false
+  const playedSeq = useRef(0)
+  useEffect(() => {
+    // 答えるたびに1回だけ。正解 → correct のあと attack、不正解 → wrong のあと enemyAttack
+    if (answerSeq === 0 || playedSeq.current === answerSeq) return
+    playedSeq.current = answerSeq
+    sound.playSe(lastCorrect ? 'correct' : 'wrong')
+    setTimeout(() => sound.playSe(lastCorrect ? 'attack' : 'enemyAttack'), ATTACK_DELAY_MS)
+  }, [answerSeq, lastCorrect, sound])
   if (!profile) return null
   const correct = answers.filter((a) => a.correct).length
-  const last = answers[answers.length - 1]
   const event = phase === 'feedback' && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
   return (
     <BattleArena

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom'
+import { createSoundEngine } from './audio/sound'
 import { loadArtManifest } from './core/art'
 import { loadAvailableGrades, loadGradeData, loadGradeMap } from './core/data'
 import { memoByGrade } from './core/memoByGrade'
@@ -35,7 +36,46 @@ async function buildContext(): Promise<AppContextValue> {
     gradeMap,
     availableGrades,
     rng: Math.random,
+    sound: createSoundEngine(),
   }
+}
+
+/** 音まわりの仕組み: 保存した設定の反映、最初のタップで音を出す、ボタンの音、隠れたら止める。 */
+function SoundBridge() {
+  const { store, sound } = useApp()
+
+  useEffect(() => {
+    let cancelled = false
+    store.getSound().then(
+      (s) => {
+        if (!cancelled) sound.apply(s)
+      },
+      (e) => console.warn('failed to load sound settings', e),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [store, sound])
+
+  useEffect(() => {
+    const unlock = () => sound.unlock()
+    const tap = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest('.btn')) sound.playSe('tap')
+    }
+    const visibility = () => sound.setPaused(document.visibilityState === 'hidden')
+    document.addEventListener('pointerdown', unlock, { once: true })
+    document.addEventListener('click', unlock, { once: true })
+    document.addEventListener('click', tap)
+    document.addEventListener('visibilitychange', visibility)
+    return () => {
+      document.removeEventListener('pointerdown', unlock)
+      document.removeEventListener('click', unlock)
+      document.removeEventListener('click', tap)
+      document.removeEventListener('visibilitychange', visibility)
+    }
+  }, [sound])
+
+  return null
 }
 
 /** URL の学年がデータのある学年でなければ、その区分の学年えらびに戻す。 */
@@ -80,6 +120,7 @@ export default function App({ context }: { context?: AppContextValue }) {
 
   return (
     <AppContext.Provider value={value}>
+      <SoundBridge />
       <HashRouter>
         <Routes>
           <Route path="/choose" element={<ChooseMonster />} />

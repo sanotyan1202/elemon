@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { monsterArt, type ArtEntry } from '../../core/art'
 import { battleOutcome, levelOf, stageOf } from '../../core/monster'
@@ -6,6 +7,7 @@ import { scoreOf } from '../../core/testSession'
 import { useApp } from '../AppContext'
 import { MonsterImage } from '../MonsterImage'
 import { useMonster } from '../useMonster'
+import { useBgm } from '../useSound'
 import type { Growth } from '../useTestRunner'
 import '../battle.css'
 
@@ -17,12 +19,29 @@ interface Props {
 }
 
 export default function TestResult({ state, saveFailed = false, enemy, growth }: Props) {
-  const { art } = useApp()
+  const { art, sound } = useApp()
   const { profile } = useMonster()
   const { score, max } = scoreOf(state)
   const outcome = battleOutcome(state.answers.filter((a) => a.correct).length)
   const leveledUp = growth !== null && levelOf(growth.after) > levelOf(growth.before)
   const evolved = growth !== null && stageOf(growth.after) > stageOf(growth.before)
+  useBgm(outcome === 'win' ? 'win' : null)
+  const played = useRef({ defeat: false, levelUp: false, evolve: false })
+  useEffect(() => {
+    const p = played.current
+    if (outcome === 'win' && !p.defeat) {
+      p.defeat = true
+      sound.playSe('defeat')
+    }
+    if (leveledUp && !p.levelUp) {
+      p.levelUp = true
+      sound.playSe('levelUp')
+    }
+    if (evolved && !p.evolve) {
+      p.evolve = true
+      sound.playSe('evolve')
+    }
+  }, [outcome, leveledUp, evolved, sound])
   const playerArt = profile ? monsterArt(art, profile.species, growth?.after ?? profile.maxLearned) : null
 
   return (

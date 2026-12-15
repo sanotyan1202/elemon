@@ -1,0 +1,168 @@
+/** 音符: [MIDI の音の高さ（0 = 休み）, 拍の長さ] */
+export type Note = readonly [pitch: number, beats: number]
+
+export interface Track {
+  wave: 'square' | 'triangle'
+  gain: number
+  notes: readonly Note[]
+}
+
+export interface Song {
+  bpm: number
+  loop: boolean
+  /** どのパートも拍の合計が同じ長さ */
+  tracks: readonly Track[]
+}
+
+/** 8分音符 (0.5拍) を並べる */
+const eighths = (...pitches: number[]): Note[] => pitches.map((p) => [p, 0.5] as const)
+
+/** ホーム: 明るくゆったり。ハ長調、8小節、♩=100 */
+const home: Song = {
+  bpm: 100,
+  loop: true,
+  tracks: [
+    {
+      wave: 'square',
+      gain: 0.5,
+      notes: [
+        // C
+        [76, 1], [79, 1], [84, 2],
+        // G
+        [83, 1], [79, 1], [74, 2],
+        // Am
+        [81, 1], [76, 1], [72, 2],
+        // F
+        [77, 1], [81, 1], [79, 2],
+        // C
+        [79, 1], [76, 1], [72, 1], [76, 1],
+        // G
+        [74, 1], [79, 1], [83, 2],
+        // F
+        [81, 1], [77, 1], [74, 1], [77, 1],
+        // G -> C
+        [74, 1], [71, 1], [72, 2],
+      ],
+    },
+    {
+      wave: 'triangle',
+      gain: 0.9,
+      notes: [
+        [48, 2], [55, 2],
+        [43, 2], [50, 2],
+        [45, 2], [52, 2],
+        [41, 2], [48, 2],
+        [48, 2], [55, 2],
+        [43, 2], [50, 2],
+        [41, 2], [48, 2],
+        [43, 2], [48, 2],
+      ],
+    },
+  ],
+}
+
+/** 戦い: 速く勇ましい。ハ長調、8小節、♩=156 */
+const battle: Song = {
+  bpm: 156,
+  loop: true,
+  tracks: [
+    {
+      wave: 'square',
+      gain: 0.45,
+      notes: [
+        // C
+        ...eighths(72, 76, 79, 76, 72, 76, 79, 84),
+        // C
+        ...eighths(84, 79, 76, 79, 84, 79, 76, 72),
+        // F
+        ...eighths(77, 81, 84, 81, 77, 81, 84, 81),
+        // G
+        ...eighths(74, 79, 83, 79, 74, 79, 83, 86),
+        // C
+        ...eighths(84, 83, 84, 79, 76, 79, 84, 79),
+        // Am
+        ...eighths(76, 81, 84, 81, 76, 81, 88, 84),
+        // F
+        ...eighths(77, 81, 84, 81, 89, 84, 81, 77),
+        // G
+        ...eighths(83, 79, 74, 79),
+        [83, 1],
+        [79, 1],
+      ],
+    },
+    {
+      wave: 'triangle',
+      gain: 0.9,
+      notes: [
+        ...eighths(48, 60, 48, 60, 48, 60, 48, 60),
+        ...eighths(48, 60, 48, 60, 48, 60, 48, 60),
+        ...eighths(41, 53, 41, 53, 41, 53, 41, 53),
+        ...eighths(43, 55, 43, 55, 43, 55, 43, 55),
+        ...eighths(48, 60, 48, 60, 48, 60, 48, 60),
+        ...eighths(45, 57, 45, 57, 45, 57, 45, 57),
+        ...eighths(41, 53, 41, 53, 41, 53, 41, 53),
+        ...eighths(43, 55, 43, 55, 43, 55, 43, 55),
+      ],
+    },
+  ],
+}
+
+/** 勝ち: 短いファンファーレ（ループしない） */
+const win: Song = {
+  bpm: 150,
+  loop: false,
+  tracks: [
+    {
+      wave: 'square',
+      gain: 0.5,
+      notes: [...eighths(67, 72, 76, 79, 76), [79, 0.5], [76, 0.5], [79, 2.5]],
+    },
+    {
+      wave: 'triangle',
+      gain: 0.9,
+      notes: [[48, 2.5], [55, 0.5], [52, 0.5], [48, 2.5]],
+    },
+  ],
+}
+
+export const SONGS = { home, battle, win } as const
+
+/** 効果音の1つの音: 開始秒、長さ秒、周波数 (from -> to) */
+export interface Tone {
+  at: number
+  dur: number
+  from: number
+  to?: number
+  wave: 'square' | 'triangle'
+}
+
+export const SE_TONES = {
+  correct: [
+    { at: 0, dur: 0.1, from: 784, wave: 'square' },
+    { at: 0.1, dur: 0.2, from: 1175, wave: 'square' },
+  ],
+  wrong: [
+    { at: 0, dur: 0.15, from: 220, wave: 'square' },
+    { at: 0.15, dur: 0.25, from: 165, wave: 'square' },
+  ],
+  attack: [{ at: 0, dur: 0.25, from: 900, to: 200, wave: 'square' }],
+  enemyAttack: [{ at: 0, dur: 0.3, from: 300, to: 80, wave: 'triangle' }],
+  defeat: [
+    { at: 0, dur: 0.15, from: 523, wave: 'square' },
+    { at: 0.15, dur: 0.15, from: 659, wave: 'square' },
+    { at: 0.3, dur: 0.15, from: 784, wave: 'square' },
+    { at: 0.45, dur: 0.35, from: 1047, wave: 'square' },
+  ],
+  levelUp: [
+    { at: 0, dur: 0.12, from: 523, wave: 'square' },
+    { at: 0.12, dur: 0.12, from: 659, wave: 'square' },
+    { at: 0.24, dur: 0.12, from: 784, wave: 'square' },
+    { at: 0.36, dur: 0.12, from: 1047, wave: 'square' },
+    { at: 0.48, dur: 0.3, from: 1319, wave: 'square' },
+  ],
+  evolve: [
+    { at: 0, dur: 0.6, from: 262, to: 1047, wave: 'triangle' },
+    { at: 0.6, dur: 0.2, from: 1047, wave: 'square' },
+  ],
+  tap: [{ at: 0, dur: 0.06, from: 660, wave: 'square' }],
+} as const satisfies Record<string, readonly Tone[]>

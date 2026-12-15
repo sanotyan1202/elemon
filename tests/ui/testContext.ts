@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import { expect } from 'vitest'
+import { silentSound } from '../../src/audio/sound'
 import { parseArtManifest, type ArtManifest } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 import { parseStrokeSet } from '../../src/core/strokes'
@@ -29,6 +30,7 @@ export function makeTestContext(store: Store, overrides: Partial<AppContextValue
     availableGrades: [1, 2, 3, 4, 5, 6],
     rng: seededRng(1),
     art: artFixture,
+    sound: silentSound,
     ...overrides,
   }
 }

@@ -5,12 +5,14 @@ import { learnedChars, levelOf, STAGE_THRESHOLDS, stageOf } from '../../core/mon
 import { useApp } from '../AppContext'
 import { MonsterImage } from '../MonsterImage'
 import { useMonster } from '../useMonster'
+import { useBgm } from '../useSound'
 
 const MAX_LEVEL = 103
 
 export default function MonsterScreen() {
   const { store, art, gradeMap, availableGrades } = useApp()
   const { profile } = useMonster()
+  useBgm('home')
   const [learned, setLearned] = useState<Set<string> | null>(null)
 
   useEffect(() => {

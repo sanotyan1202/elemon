@@ -5,10 +5,12 @@ import { useApp } from '../AppContext'
 import InstallGuide from '../InstallGuide'
 import { MonsterImage } from '../MonsterImage'
 import { useMonster } from '../useMonster'
+import { useBgm } from '../useSound'
 
 export default function Home() {
   const { store, art } = useApp()
   const { profile } = useMonster()
+  useBgm('home')
   const entry = profile ? monsterArt(art, profile.species, profile.maxLearned) : null
   return (
     <main className="screen">

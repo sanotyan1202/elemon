@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { SoundEngine } from '../audio/sound'
 import type { ArtManifest } from '../core/art'
 import type { Rng } from '../core/random'
 import type { StrokeSet } from '../core/strokes'
@@ -15,6 +16,8 @@ export interface AppContextValue {
   rng: Rng
   /** 絵の対応表（public/art/art-manifest.json）。 */
   art: ArtManifest
+  /** BGM と効果音 */
+  sound: SoundEngine
 }
 
 export const AppContext = createContext<AppContextValue | null>(null)
