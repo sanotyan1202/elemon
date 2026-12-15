@@ -114,6 +114,11 @@ interface Backend {
   getStages(ids: string[]): Promise<(StageProgress | undefined)[]>
   /** stageProgress の1行を読み→更新→書きで不可分に更新する */
   updateStage<R>(id: string, fn: (cur: StageProgress | undefined) => { stage: StageProgress; result: R }): Promise<R>
+  /**
+   * 1つのトランザクションで、monster 行・最初のモンスターの記録・相棒をそろえる。
+   * species があれば未選択のときだけ選ぶ。monster 行があるのに記録や相棒が欠けていれば補う（途中で壊れた古いデータの修復）。
+   */
+  ensureStarter(species: Species | undefined, now: number): Promise<MonsterProfile | undefined>
   allCreatures(): Promise<CreatureRecord[]>
   getCreature(id: string): Promise<CreatureRecord | undefined>
   /** creatures の1行を読み→更新→書きで不可分に更新する（row を返さなければ書かない） */
@@ -121,6 +126,28 @@ interface Backend {
 }
 
 type ProfileKey = 'monster' | 'sound' | 'companion'
+
+interface StarterAccess {
+  getMonster(): Promise<MonsterProfile | undefined> | MonsterProfile | undefined
+  putMonster(m: MonsterProfile): Promise<unknown> | unknown
+  getCreature(id: string): Promise<CreatureRecord | undefined> | CreatureRecord | undefined
+  putCreature(c: CreatureRecord): Promise<unknown> | unknown
+  hasCompanion(): Promise<boolean> | boolean
+  putCompanion(id: string): Promise<unknown> | unknown
+}
+
+/** ensureStarter の本体。backend ごとのトランザクションの中で呼ぶ */
+async function ensureStarterRows(a: StarterAccess, species: Species | undefined, now: number): Promise<MonsterProfile | undefined> {
+  let m = await a.getMonster()
+  if (!m) {
+    if (!species) return undefined
+    m = { species, maxLearned: 0, chosenAt: now, exp: 0 }
+    await a.putMonster(m)
+  }
+  if (!(await a.getCreature(m.species))) await a.putCreature({ id: m.species, exp: 0, count: 1, firstCaughtAt: m.chosenAt })
+  if (!(await a.hasCompanion())) await a.putCompanion(m.species)
+  return m
+}
 
 function createStore(backend: Backend, available: boolean): Store {
   const recordOutcome = (
@@ -139,17 +166,12 @@ function createStore(backend: Backend, available: boolean): Store {
   return {
     available,
     async getMonster() {
-      const m = await backend.updateProfile<MonsterProfile>('monster', (cur) => cur)
+      const m = await backend.ensureStarter(undefined, 0)
       if (!m) return null
       return { ...m, exp: (await backend.getCreature(m.species))?.exp ?? 0 }
     },
     async chooseMonster(species, now) {
-      const m = (await backend.updateProfile<MonsterProfile>('monster', (cur) => cur ?? { species, maxLearned: 0, chosenAt: now, exp: 0 })) as MonsterProfile
-      await backend.updateCreature(m.species, (cur) => ({
-        row: cur ?? { id: m.species, exp: 0, count: 1, firstCaughtAt: m.chosenAt },
-        result: undefined,
-      }))
-      await backend.updateProfile<{ id: string }>('companion', (cur) => cur ?? { id: m.species })
+      const m = (await backend.ensureStarter(species, now)) as MonsterProfile
       return { ...m, exp: (await backend.getCreature(m.species))?.exp ?? 0 }
     },
     allCreatures: () => backend.allCreatures(),
@@ -244,6 +266,19 @@ function memoryBackend(): Backend {
       stages.set(id, out.stage)
       return out.result
     },
+    ensureStarter: (species, now) =>
+      ensureStarterRows(
+        {
+          getMonster: () => profile.get('monster') as MonsterProfile | undefined,
+          putMonster: (m) => profile.set('monster', m),
+          getCreature: (id) => creatures.get(id),
+          putCreature: (c) => creatures.set(c.id, c),
+          hasCompanion: () => profile.has('companion'),
+          putCompanion: (id) => profile.set('companion', { id }),
+        },
+        species,
+        now,
+      ),
     async allCreatures() {
       return [...creatures.values()]
     },
@@ -317,6 +352,26 @@ function dexieBackend(db: KanzyDb): Backend {
       db.transaction('rw', db.stats, db.tests, db.profile, db.stageProgress, db.creatures, async () => {
         await Promise.all([db.stats.clear(), db.tests.clear(), db.profile.clear(), db.stageProgress.clear(), db.creatures.clear()])
       }),
+    ensureStarter: (species, now) =>
+      db.transaction('rw', db.profile, db.creatures, () =>
+        ensureStarterRows(
+          {
+            getMonster: async () => {
+              const row = (await db.profile.get('monster')) as ({ key: ProfileKey } & MonsterProfile) | undefined
+              if (!row) return undefined
+              const { key: _k, ...rest } = row
+              return rest as MonsterProfile
+            },
+            putMonster: (m) => db.profile.put({ ...m, key: 'monster' } as { key: ProfileKey }),
+            getCreature: (id) => db.creatures.get(id),
+            putCreature: (c) => db.creatures.put(c),
+            hasCompanion: async () => !!(await db.profile.get('companion')),
+            putCompanion: (id) => db.profile.put({ key: 'companion', id } as { key: ProfileKey }),
+          },
+          species,
+          now,
+        ),
+      ),
     allCreatures: () => db.creatures.toArray(),
     getCreature: (id) => db.creatures.get(id),
     updateCreature: (id, fn) =>

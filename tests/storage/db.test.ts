@@ -142,6 +142,8 @@ describe.each([
     const second = await store.chooseMonster('suzaku', 2)
     expect(second).toMatchObject({ species: 'byakko' })
     expect(await store.getMonster()).toMatchObject({ species: 'byakko', chosenAt: 1 })
+    expect(await store.getCompanion()).toBe('byakko')
+    expect((await store.allCreatures()).map((c) => c.id)).toEqual(['byakko'])
   })
 
   it('stores sound settings with defaults and clamps volume', async () => {
@@ -321,6 +323,25 @@ describe('openStore (v3 upgrade)', () => {
     const store = await openStore(name)
     expect(await store.allCreatures()).toEqual([])
     expect(await store.getCompanion()).toBeNull()
+  })
+})
+
+describe('openStore (repair of a partial starter)', () => {
+  it('creates the missing creature and companion when only the profile monster exists', async () => {
+    const name = uniqueName()
+    const raw = new Dexie(name)
+    raw.version(1).stores({ stats: 'id, char', tests: '++id, at' })
+    raw.version(2).stores({ stats: 'id, char', tests: '++id, at', profile: 'key' })
+    raw.version(3).stores({ stats: 'id, char', tests: '++id, at', profile: 'key', stageProgress: 'id' })
+    raw.version(4).stores({ stats: 'id, char', tests: '++id, at', profile: 'key', stageProgress: 'id', creatures: 'id' })
+    await raw.open()
+    await raw.table('profile').put({ key: 'monster', species: 'byakko', maxLearned: 0, chosenAt: 4, exp: 0 })
+    raw.close()
+    const store = await openStore(name)
+    expect(await store.getMonster()).toMatchObject({ species: 'byakko', exp: 0 })
+    expect(await store.getCreature('byakko')).toEqual({ id: 'byakko', exp: 0, count: 1, firstCaughtAt: 4 })
+    expect(await store.getCompanion()).toBe('byakko')
+    expect(await store.addExp('byakko', 10)).toEqual({ expBefore: 0, expAfter: 10 })
   })
 })
 
