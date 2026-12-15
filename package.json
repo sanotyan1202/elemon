@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview",
+    "deploy": "npm run build && node scripts/deploy-pages.mjs",
     "strokes": "node scripts/build-strokes.mjs",
     "master": "node scripts/build-master.mjs",
     "check-data": "node scripts/check-data.mjs",
