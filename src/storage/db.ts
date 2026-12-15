@@ -4,7 +4,10 @@ import type { Species } from '../core/monster'
 import { applyAnswer, emptyStat, type QuestionStat } from '../core/weakness'
 
 export interface TestRecord {
+  /** 端末の中だけの連番（並べ替え用） */
   id?: number
+  /** 端末をまたいで一意の id（サーバーの test_records.id）。保存するときに無ければ作る */
+  uid?: string
   at: number
   grade: Grade
   type: QuestionType
