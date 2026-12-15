@@ -41,23 +41,28 @@ describe('data/source/stroke-order-overrides.json', () => {
   })
 })
 
-// 学校の書き順に並べ替えた字（3〜6年）: 作り直したデータが学校の順になっていること
-describe('school order in the built stroke data', () => {
+// 教科書で筆順が分かれる字（3〜6年）: 手本は KanjiVG（日文の教授用資料と同じ）の順、もう一方は alt で正解にする
+describe('textbook-split orders in the built stroke data', () => {
   const load = (g: number) =>
-    JSON.parse(readFileSync(`public/data/strokes-g${g}.json`, 'utf8')) as Record<string, { pts: number[][][] }>
+    JSON.parse(readFileSync(`public/data/strokes-g${g}.json`, 'utf8')) as Record<
+      string,
+      { pts: number[][][]; alt?: number[][] }
+    >
   const isVertical = (s: number[][]) => Math.abs(s[15][1] - s[0][1]) > 2 * Math.abs(s[15][0] - s[0][0])
   const isHorizontal = (s: number[][]) => Math.abs(s[15][0] - s[0][0]) > 2 * Math.abs(s[15][1] - s[0][1])
-  it('済: 斉の下は 左のたてはらい → 右のたて → 横 → 横', () => {
-    const p = load(6)['済'].pts
-    expect(isVertical(p[8]) && p[8][0][0] > 0.65).toBe(true)
-    expect(isHorizontal(p[9]) && isHorizontal(p[10])).toBe(true)
-    expect(p[9][0][1]).toBeLessThan(p[10][0][1])
+  it('済: 手本は 斉の下 ノ → 横 → 横 → 右のたて、alt で 右のたて → 横 → 横', () => {
+    const k = load(6)['済']
+    const p = k.pts
+    expect(isHorizontal(p[8]) && isHorizontal(p[9])).toBe(true)
+    expect(isVertical(p[10]) && p[10][0][0] > 0.65).toBe(true)
+    expect(k.alt).toEqual([[0, 1, 2, 3, 4, 5, 6, 7, 10, 8, 9]])
   })
-  it('編: 冊のつらぬく横画が最後', () => {
-    const p = load(5)['編'].pts
-    expect(isHorizontal(p[14])).toBe(true)
-    expect(isVertical(p[12]) && isVertical(p[13])).toBe(true)
-    expect(p[12][0][0]).toBeLessThan(p[13][0][0])
+  it('編: 手本は 冂 → 横 → たて → たて、alt で たて → たて → 横', () => {
+    const k = load(5)['編']
+    const p = k.pts
+    expect(isHorizontal(p[12])).toBe(true)
+    expect(isVertical(p[13]) && isVertical(p[14])).toBe(true)
+    expect(k.alt).toEqual([[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 12]])
   })
 })
 
