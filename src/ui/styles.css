@@ -251,6 +251,11 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 .scene-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(255, 250, 235, 0.25), rgba(255, 250, 235, 0.55)); }
 .stage-detail .menu { padding: 14px; background: rgba(255, 253, 247, 0.9); border: 3px solid var(--panel-edge); border-radius: var(--r-lg); box-shadow: 0 4px 0 var(--panel-shadow), var(--shadow-soft); }
 .stage-detail .boss-locked { margin: 0; }
+/* バトルで 出る敵（ボタンの 中に 小さく） */
+.battle-pool { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+.battle-pool__item { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.7); border-radius: 50%; }
+.battle-pool__item .monster-image { width: 30px; height: 30px; object-fit: contain; }
+.btn--battle:disabled .battle-pool { opacity: 0.6; }
 
 /* ===== だれを つれていく？ ===== */
 .companion-select h1 { margin-bottom: 10px; }
@@ -328,6 +333,10 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 .evo-row__item--now .evo-row__art { box-shadow: 0 0 0 3px #ffd43b, 0 0 10px 2px rgba(255, 212, 59, 0.7); }
 .evo-row__art .monster-image { height: 64px; width: auto; max-width: 100%; object-fit: contain; }
 .evo-row__name { margin-top: 2px; font-size: 0.75rem; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.evo-row__level { margin-top: 2px; padding: 0 6px; font-size: 0.7rem; font-weight: 800; color: #fff; background: var(--accent); border-radius: 999px; white-space: nowrap; }
+.zukan-stats { display: flex; gap: 8px; list-style: none; padding: 0; margin: 8px 0; }
+.zukan-stats li { flex: 1; display: flex; justify-content: space-between; align-items: baseline; padding: 6px 12px; background: var(--panel); border: 3px solid var(--panel-edge); border-radius: var(--r); box-shadow: 0 3px 0 var(--panel-shadow); font-weight: 800; }
+.zukan-stats b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .evo-none { margin: 6px 0 0; text-align: center; font-weight: 800; color: var(--ink-soft); }
 
 /* ===== タイトル画面（ホーム・ログイン） ===== */

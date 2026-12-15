@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
-import { creature, formArt, type Creature } from '../../core/art'
-import { formOf } from '../../core/growth'
+import { baseStatsOf, creature, formArt, type Creature } from '../../core/art'
+import { EVOLUTION_LEVELS, formOf, levelOfExp } from '../../core/growth'
+import { shownStats, statsAt } from '../../core/monster'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
 import { MonsterImage } from '../MonsterImage'
@@ -17,7 +18,7 @@ const dateText = (t: number) => {
 
 /**
  * しんかの ならび。今の すがた（form、0 なら まだ なかまでない）より先は 黒い影と ？？？。
- * しんかの レベルは 書かない。1つだけの子は「しんかしない」
+ * 2段階目からは しんかする レベル（影でも 見せる）。1つだけの子は「しんかしない」
  */
 function EvolutionRow({ c, form }: { c: Creature; form: number }) {
   return (
@@ -42,6 +43,9 @@ function EvolutionRow({ c, form }: { c: Creature; form: number }) {
                 />
               </span>
               <span className="evo-row__name">{shown.name}</span>
+              {i > 0 && EVOLUTION_LEVELS[i] !== undefined && (
+                <span className="evo-row__level">{`Lv.${EVOLUTION_LEVELS[i]} で しんか`}</span>
+              )}
             </li>
           )
         })}
@@ -95,6 +99,8 @@ export default function ZukanDetail() {
 
   const form = formOf(c.forms.length, rec.exp)
   const now = formArt(c, form)
+  // 今の レベルの こうげき・たいりょく
+  const stats = shownStats(statsAt(baseStatsOf(c), levelOfExp(rec.exp)))
   return (
     <main className="screen zukan-detail">
       {back}
@@ -104,6 +110,16 @@ export default function ZukanDetail() {
       {c.exclusiveTo && <p className="zukan-rare-badge">レアモンスター</p>}
       <h1>{c.name}</h1>
       <ExpBar exp={rec.exp} />
+      <ul className="zukan-stats" aria-label="のうりょく">
+        <li>
+          <span>こうげき</span>
+          <b>{stats.atk}</b>
+        </li>
+        <li>
+          <span>たいりょく</span>
+          <b>{stats.hp}</b>
+        </li>
+      </ul>
       {c.description && <p className="zukan-desc">{c.description}</p>}
       {!isStarter && (
         <ul className="zukan-facts">

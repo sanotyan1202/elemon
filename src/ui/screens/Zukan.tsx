@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { bossOf, enemiesOf, formArt, variantsOf, zukanCreaturesFor, type ArtManifest, type Creature } from '../../core/art'
+import { bossOf, creature, enemiesOf, formArt, variantsOf, zukanCreaturesFor, type ArtManifest, type Creature } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
-import type { Species } from '../../core/monster'
+import { SPECIES, type Species } from '../../core/monster'
 import type { Grade } from '../../core/types'
 import { useApp } from '../AppContext'
 import { MonsterImage } from '../MonsterImage'
@@ -14,6 +14,7 @@ import { companionFacing } from './CompanionSelect'
 export const ZUKAN_GRADES: Grade[] = [1, 2, 3, 4]
 
 export const UNKNOWN_NAME = '？？？'
+export const STARTERS_TITLE = 'さいしょの なかま'
 
 /** カードの ふち: いろちがいは にじいろ、ボスは むらさき、レアは きんいろ */
 const frameOf = (c: Creature) =>
@@ -38,10 +39,15 @@ export default function Zukan() {
   if (!data || profile === undefined) return <main className="screen"><p>よみこみちゅう…</p></main>
 
   const expOf = new Map(data.records.map((r) => [r.id, r.exp]))
-  const groups: { title: string; list: Creature[] }[] = ZUKAN_GRADES.map((grade) => {
-    const boss = bossOf(art, grade)
-    return { title: `${grade}ねん`, list: [...enemiesOf(art, grade), ...(boss ? [boss, ...variantsOf(art, boss.id)] : [])] }
-  })
+  // さいしょの なかま（3匹）: 自分の子は 姿と 名前、ほかの子は 記録が なければ 影（あとで こうかんで）
+  const starters = SPECIES.map((s) => creature(art, s)).filter((c): c is Creature => !!c)
+  const groups: { title: string; list: Creature[] }[] = [
+    { title: STARTERS_TITLE, list: starters },
+    ...ZUKAN_GRADES.map((grade) => {
+      const boss = bossOf(art, grade)
+      return { title: `${grade}ねん`, list: [...enemiesOf(art, grade), ...(boss ? [boss, ...variantsOf(art, boss.id)] : [])] }
+    }),
+  ]
   const rare = rareCreaturesFor(art, profile?.species ?? null, new Set(expOf.keys()))
   if (rare.length > 0) groups.push({ title: 'レア', list: rare })
   const all = groups.flatMap((g) => g.list)

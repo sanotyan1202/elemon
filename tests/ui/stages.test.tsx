@@ -1,7 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
 import App from '../../src/App'
+import { parseArtManifest, stageEnemyPool } from '../../src/core/art'
+import { parseStages } from '../../src/core/stages'
 import { openStore, type Store } from '../../src/storage/db'
+import manifestJson from '../../public/art/art-manifest.json'
+import stagesJson from '../../public/data/stages.json'
+
+const realStages = parseStages(stagesJson)
 import { clearPractice, clearStages, makeTestContext, withMonster } from './testContext'
 
 beforeEach(() => {
@@ -15,7 +21,7 @@ const open = (store: Store, availableGrades: (1 | 2)[] = [1]) =>
 
 const LOCKED = 'まえの ステージを クリアすると いけるよ'
 
-test('stage detail shows the best scores (no kanji list)', async () => {
+test('stage detail shows which battles were won (old 100-point records count) (no kanji list)', async () => {
   const store = await clearStages(await newStore(), 'g1-01')
   await store.recordPractice('g1-02', 5)
   await store.recordStageTest('g1-02', 'read', 100, 1)
@@ -24,9 +30,10 @@ test('stage detail shows the best scores (no kanji list)', async () => {
   open(store)
   expect(await screen.findByRole('link', { name: /じゅんび/ })).toHaveTextContent('さいこう 5/5')
   expect(screen.queryByRole('list', { name: 'このステージの かんじ' })).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /よみバトル/ })).toHaveTextContent('さいこう 100てん ★')
-  expect(screen.getByRole('link', { name: /かきバトル/ })).toHaveTextContent('さいこう 80てん')
+  expect(screen.getByRole('link', { name: /よみバトル/ })).toHaveTextContent('たおした ★')
+  expect(screen.getByRole('link', { name: /かきバトル/ })).toHaveTextContent('まだ たおして いないよ')
   expect(screen.getByRole('link', { name: /かきバトル/ })).not.toHaveTextContent('★')
+  expect(screen.queryByText(/てん/)).not.toBeInTheDocument()
   expect(screen.queryByText(/れんしゅう|テスト/)).not.toBeInTheDocument()
   expect(screen.queryByText(LOCKED)).not.toBeInTheDocument()
 })
@@ -82,6 +89,28 @@ test.each(['practice', 'read', 'write'])('a direct URL to %s of a locked stage g
   open(store)
   expect(await screen.findByText(LOCKED)).toBeInTheDocument()
   expect(window.location.hash).toBe('#/stages/g1-02')
+})
+
+test('each battle shows the enemies that can appear: met ones by picture, the others as silhouettes', async () => {
+  const art = parseArtManifest(manifestJson)
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, 1)
+  window.location.hash = '#/stages/g1-01'
+  render(<App context={makeTestContext(store, { art, stages: realStages })} />)
+  const read = await screen.findByLabelText('よみバトルで でる てき')
+  const write = screen.getByLabelText('かきバトルで でる てき')
+  const pool = (t: 'read' | 'write') => stageEnemyPool(art, 1, 0, 8, t).map((c) => c.id)
+  // よみ・かき 2〜3 匹ずつで、べつの くみあわせ
+  expect(pool('read').slice(0, 2)).toEqual(['g1-01', 'g1-02'])
+  expect(pool('write').some((id) => pool('read').includes(id))).toBe(false)
+  const imgs = (el: Element) => [...el.querySelectorAll('img')]
+  expect(imgs(read)).toHaveLength(pool('read').length)
+  expect(imgs(read)[0]).toHaveAttribute('alt', art.byId.get('g1-01')!.name)
+  expect(imgs(read)[0]).not.toHaveClass('silhouette')
+  expect(imgs(read)[1]).toHaveAttribute('alt', '？？？')
+  expect(imgs(read)[1]).toHaveClass('silhouette')
+  expect(imgs(write).length).toBeGreaterThanOrEqual(2)
+  imgs(write).forEach((img) => expect(img).toHaveClass('silhouette'))
 })
 
 test('boss detail has only the challenge button', async () => {
