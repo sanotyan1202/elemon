@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { areaOf } from '../core/art'
 import { makeReadingChoices } from '../core/choices'
 import { judge, type JudgeResult } from '../core/handwriting/judge'
 import { answerReading } from '../core/reading'
@@ -111,8 +112,9 @@ export function TestSession(props: SessionProps) {
 }
 
 function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, companion }: SessionProps & { companion: Companion }) {
-  const { stages } = useApp()
+  const { stages, art } = useApp()
   const boss = mode.kind === 'boss'
+  const background = areaOf(art, grade)?.battleBg ?? null
   const enemy = useTestEnemy(grade, boss)
   // 敵のレベルは ステージ・ボスで きまる。こちらの つよさ（耐えられる まちがいの数）は レベルの差で
   const enemyLevel = enemyLevelOf(stages, mode.kind === 'boss' ? mode.bossId : mode.stageId) ?? 1
@@ -157,6 +159,7 @@ function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, c
         onRetry={onRetry}
         back={back}
         boss={boss}
+        background={background}
       />
     )
   }
@@ -179,16 +182,20 @@ function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, c
         enemyLevel={enemyLevel}
         toFaint={toFaint}
         boss={boss}
+        background={background}
       />
-      {knockedOut ? (
-        <p className="ko-text" role="status">やられた…</p>
-      ) : qType === 'read' ? (
-        <ReadQuestion grade={grade} q={q} state={state} answer={answer} next={next} />
-      ) : strokes?.[q.example.char] ? (
-        <WriteQuestion key={state.index} grade={grade} q={q} state={state} strokes={strokes} answer={answer} next={next} />
-      ) : (
-        <p className="notice">かきかたの てほんが ないよ</p>
-      )}
+      {/* もんだいは 場面の 下の カードに */}
+      <section className={`quiz-card quiz-card--${knockedOut ? 'ko' : qType}`}>
+        {knockedOut ? (
+          <p className="ko-text" role="status">やられた…</p>
+        ) : qType === 'read' ? (
+          <ReadQuestion grade={grade} q={q} state={state} answer={answer} next={next} />
+        ) : strokes?.[q.example.char] ? (
+          <WriteQuestion key={state.index} grade={grade} q={q} state={state} strokes={strokes} answer={answer} next={next} />
+        ) : (
+          <p className="notice">かきかたの てほんが ないよ</p>
+        )}
+      </section>
     </main>
   )
 }

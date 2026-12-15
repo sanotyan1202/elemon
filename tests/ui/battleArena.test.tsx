@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { expect, test } from 'vitest'
 import App from '../../src/App'
+import { parseArtManifest } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { BattleArena } from '../../src/ui/BattleArena'
@@ -148,4 +149,31 @@ test('keeps the same enemy for the whole test', async () => {
   await user.click(screen.getByRole('button', { name: targetReading() }))
   await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
   expect(name()).toBe(first)
+})
+
+test('draws the given battle background behind the arena', () => {
+  const { rerender } = render(arena({}))
+  expect(document.querySelector('.battle')).not.toHaveClass('battle--scene')
+  rerender(arena({ background: 'art/bg/battle-1.webp' }))
+  const el = document.querySelector('.battle') as HTMLElement
+  expect(el).toHaveClass('battle--scene')
+  expect(el.style.backgroundImage).toContain('art/bg/battle-1.webp')
+})
+
+test('a stage battle uses the battle background of its grade', async () => {
+  window.location.hash = '#/stages/g1-01/read'
+  const store = await clearPractice(await withMonster(await openStore('test-battle-bg-' + Math.random())))
+  const art = parseArtManifest({
+    creatures: [
+      ...['seiryu', 'byakko', 'suzaku'].map((sp) => ({ id: sp, name: sp, kind: 'starter', forms: [1, 2, 3].map((n) => `monsters/${sp}-${n}.svg`) })),
+      { id: 'g1-01', name: 'enemy1', kind: 'enemy', grade: 1, forms: ['enemies/g1-01.svg'] },
+    ],
+    fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
+    areas: { '1': { name: 'そうげん', mapBg: 'bg/map-1.webp', battleBg: 'bg/battle-1.webp' } },
+  })
+  render(<App context={makeTestContext(store, { art, rng: seededRng(7) })} />)
+  await settled()
+  await goWithCompanion(userEvent.setup())
+  await screen.findByText(/もんめ/)
+  expect((document.querySelector('.battle') as HTMLElement).style.backgroundImage).toContain('art/bg/battle-1.webp')
 })

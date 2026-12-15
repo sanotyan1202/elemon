@@ -8,7 +8,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .map-header__back {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px 0 10px;
   border-radius: 999px; background: #fff; color: #10223a; font-weight: bold; font-size: 1rem; text-decoration: none;
   box-shadow: 0 3px 0 #94a3b8;
 }

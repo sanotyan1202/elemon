@@ -40,34 +40,38 @@ export default function Login({ error }: { error?: 'login-failed' }) {
   }
 
   return (
-    <main className="screen login">
-      {starters.length > 0 && (
-        <div className="login-hero" aria-hidden="true">
-          {starters.map((c) => (
-            <MonsterImage key={c.id} art={formArt(c, 1)} facing="right" />
-          ))}
-        </div>
-      )}
-      <h1 className="login-title">エレモン</h1>
-      <p className="login-lead">かんじを おぼえて モンスターを そだてよう</p>
-      {message && <p role="alert" className="notice">{message}</p>}
-      <button type="button" className="btn primary login-google" disabled={busy} onClick={signIn}>
-        Googleで ログイン
-      </button>
-      {isIosStandalone() && (
-        <p className="notice login-ios">
-          iPhone の ホームがめんから ログインできない ときは、Safari で ひらいて ログインしてね。
-          （ホームがめんの アプリと Safari では、この たんまつの きろくは べつべつだよ）
+    <div className="login-page">
+      {art.titleBg && <img className="title-bg" src={art.titleBg} alt="" decoding="async" draggable={false} />}
+      <div className="title-veil" aria-hidden="true" />
+      <main className="screen login">
+        {starters.length > 0 && (
+          <div className="login-hero" aria-hidden="true">
+            {starters.map((c) => (
+              <MonsterImage key={c.id} art={formArt(c, 1)} facing="right" />
+            ))}
+          </div>
+        )}
+        <h1 className="logo login-title">エレモン</h1>
+        <p className="login-lead">かんじを おぼえて モンスターを そだてよう</p>
+        {message && <p role="alert" className="notice">{message}</p>}
+        <button type="button" className="btn primary login-google" disabled={busy} onClick={signIn}>
+          Googleで ログイン
+        </button>
+        {isIosStandalone() && (
+          <p className="notice login-ios">
+            iPhone の ホームがめんから ログインできない ときは、Safari で ひらいて ログインしてね。
+            （ホームがめんの アプリと Safari では、この たんまつの きろくは べつべつだよ）
+          </p>
+        )}
+        <p className="login-parents">
+          ほごしゃの かたへ：Google アカウントで ログインします。あそびの きろくを サーバーに ほぞんします
         </p>
-      )}
-      <p className="login-parents">
-        ほごしゃの かたへ：Google アカウントで ログインします。あそびの きろくを サーバーに ほぞんします
-      </p>
-      <p className="login-links">
-        <Link to="/privacy">プライバシーポリシー</Link>
-        <span aria-hidden="true"> ・ </span>
-        <Link to="/terms">りようきやく</Link>
-      </p>
-    </main>
+        <p className="login-links">
+          <Link to="/privacy">プライバシーポリシー</Link>
+          <span aria-hidden="true"> ・ </span>
+          <Link to="/terms">りようきやく</Link>
+        </p>
+      </main>
+    </div>
   )
 }

@@ -12,6 +12,57 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.test-head .progress {
+  padding: 3px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(#5c7cfa, #3b5bdb);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 0 #2c3e9e;
+  white-space: nowrap;
+}
+
+/* もんだいの カード（場面の 下） */
+.quiz-card {
+  margin-top: 10px;
+  padding: 8px 12px 10px;
+  background: var(--panel);
+  border: 3px solid var(--panel-edge);
+  border-radius: var(--r-lg);
+  box-shadow: 0 4px 0 var(--panel-shadow), var(--shadow-soft);
+}
+
+.quiz-card > p {
+  margin: 4px 0;
+}
+
+.quiz-card .sentence {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.quiz-card .sentence + p {
+  display: inline-block;
+  padding: 0 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--wood);
+  border-radius: 999px;
+}
+
+.quiz-card .choices {
+  margin: 10px 0 6px;
+}
+
+.quiz-card--ko {
+  padding: 0;
 }
 
 .battle {
@@ -21,10 +72,24 @@
   justify-content: space-between;
   align-items: flex-end;
   padding: 6px 10px 8px;
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(#1b2a5e, #2c3f86 68%, #2f5a45 68%);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--panel-edge), 0 5px 0 2px var(--panel-shadow), var(--shadow-soft);
   color: #fff;
+}
+
+/* その学年の 戦いの 背景（style で 絵を わたす） */
+.battle.battle--scene,
+.ending.battle--scene {
+  background-size: cover;
+  background-position: center 62%;
+  background-repeat: no-repeat;
+}
+
+.battle--scene .monster-image {
+  filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.4));
 }
 
 .battle__side {
@@ -39,13 +104,22 @@
   align-items: flex-end;
 }
 
+/* HUD: 名前・レベル・HP の まど */
 .battle__label {
+  position: relative;
+  z-index: 1;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  padding: 3px 8px 5px;
   font-size: 0.8rem;
+  font-weight: 800;
   line-height: 1.2;
+  background: linear-gradient(rgba(44, 36, 84, 0.9), rgba(22, 18, 48, 0.9));
+  border: 2px solid #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 
 .battle__label--enemy {
@@ -59,16 +133,18 @@
 
 .battle__hp {
   width: 90px;
-  height: 8px;
-  background: #11182f;
-  border-radius: 4px;
+  height: 10px;
+  background: #0b0a1c;
+  border: 1.5px solid #c9c2e8;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .battle__hp i {
   display: block;
   height: 100%;
-  background: #4ade80;
+  border-radius: 999px;
+  background: linear-gradient(#b2f2bb, #40c057 50%, #2b8a3e);
   transition: width 0.5s ease-out;
 }
 
@@ -90,11 +166,11 @@
 }
 
 .battle__hp--player i {
-  background: #38bdf8;
+  background: linear-gradient(#a5d8ff, #339af0 50%, #1c7ed6);
 }
 
 .battle__hp--low i {
-  background: #f87171;
+  background: linear-gradient(#ffc9c9, #fa5252 50%, #e03131);
 }
 
 .battle__hpnum {
@@ -173,7 +249,7 @@
   top: 0;
   right: 0;
   z-index: 1;
-  text-shadow: 0 1px 3px #000;
+  border-color: #ffa8a8;
 }
 
 .battle--boss .battle__enemy {
@@ -186,7 +262,7 @@
 }
 
 .battle--boss .battle__hp i {
-  background: #f87171;
+  background: linear-gradient(#ffc9c9, #fa5252 50%, #e03131);
 }
 
 .battle__slash {
@@ -317,9 +393,11 @@
   justify-content: space-between;
   align-items: flex-end;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(#1b2a5e, #2c3f86 68%, #2f5a45 68%);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--panel-edge), 0 5px 0 2px var(--panel-shadow), var(--shadow-soft);
   color: #fff;
 }
 
@@ -349,9 +427,10 @@
   top: 10px;
   margin: 0;
   text-align: center;
-  font-size: 1.4rem;
-  font-weight: bold;
-  text-shadow: 0 2px 6px #000;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffe066;
+  text-shadow: -2px -2px 0 #4a1d6e, 2px -2px 0 #4a1d6e, -2px 2px 0 #4a1d6e, 2px 2px 0 #4a1d6e, 0 4px 0 #2b0f45, 0 6px 10px rgba(0, 0, 0, 0.5);
 }
 
 .ending--win .ending__enemy {
@@ -431,20 +510,22 @@
 }
 
 .stage-clear {
-  margin: 8px 0;
+  margin: 14px 0 8px;
   padding: 8px 12px;
   text-align: center;
-  background: #fef3c7;
-  border: 2px solid #f59e0b;
-  border-radius: 12px;
+  background: linear-gradient(#fff9db, #ffe066);
+  border: 3px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 0 0 3px #f59f00, 0 6px 0 3px #c96f00, 0 0 18px 4px rgba(255, 212, 59, 0.55);
   animation: result-pop 0.6s ease-out 0.8s both;
 }
 
 .stage-clear__title {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #b45309;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #8a3c00;
 }
 
 .exp-gain {

@@ -31,7 +31,7 @@ export default function MonsterScreen() {
     .sort((a, b) => order(a.c, b.c))
 
   return (
-    <main className="screen">
+    <main className="screen monster-screen">
       <Link className="back" to="/">ホームへ</Link>
       <h1>モンスター</h1>
       <ul className="zukan-grid">

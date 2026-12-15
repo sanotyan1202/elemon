@@ -1,11 +1,17 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { areaOf } from '../../core/art'
 import { practiceCleared, practiceNeed } from '../../core/growth'
 import { useApp } from '../AppContext'
 import { battleName, LABELS } from '../labels'
 import { useStageProgress } from '../useStages'
 
+/** その エリアの マップを ぼかして うしろに しく */
+function Backdrop({ src }: { src: string | null }) {
+  return src ? <div className="scene-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${src})` }} /> : null
+}
+
 export default function StageDetail() {
-  const { stages } = useApp()
+  const { stages, art } = useApp()
   const id = useParams().id ?? ''
   const progress = useStageProgress()
   const bossGrade = stages.find((g) => g.bossId === id)
@@ -13,13 +19,15 @@ export default function StageDetail() {
   if (!bossGrade && !stage) return <Navigate to="/stages" replace />
   if (!progress) return <main className="screen"><p>よみこみちゅう…</p></main>
   const p = progress.get(id)
+  const backdrop = <Backdrop src={areaOf(art, bossGrade?.grade ?? stage!.grade)?.mapBg ?? null} />
   const scoreLine = (best: number) => (best >= 100 ? `さいこう 100てん ★` : `さいこう ${best}てん`)
 
   if (bossGrade) {
     const allCleared = bossGrade.stages.every((s) => progress.get(s.id)?.clearedAt != null)
     const left = bossGrade.stages.filter((s) => progress.get(s.id)?.clearedAt == null).length
     return (
-      <main className="screen">
+      <main className="screen stage-detail">
+        {backdrop}
         <Link className="back" to="/stages">ステージへ</Link>
         <h1>{bossGrade.grade}ねんせいの ボス{p?.clearedAt != null ? ' ★' : ''}</h1>
         {allCleared ? (
@@ -48,7 +56,8 @@ export default function StageDetail() {
     )
 
   return (
-    <main className="screen">
+    <main className="screen stage-detail">
+      {backdrop}
       <Link className="back" to="/stages">ステージへ</Link>
       <h1>{stage!.grade}ねんせい ステージ {stage!.index + 1}{p?.clearedAt != null ? ' ★' : ''}</h1>
       <nav className="menu">

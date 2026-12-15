@@ -43,10 +43,12 @@ interface Props {
   back?: { to: string; label: string }
   /** ボス戦（敵を大きく出す） */
   boss?: boolean
+  /** 戦いの 背景の絵（art/…）。なければ ふつうの 色 */
+  background?: string | null
 }
 
 
-export default function TestResult({ state, score: { score, max }, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false }: Props) {
+export default function TestResult({ state, score: { score, max }, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false, background = null }: Props) {
   const { sound } = useApp()
   // こちらが たおれたら（やられた…）クリアにも なかまにも ならない
   const outcome = state.knockedOut ? 'ko' : battleOutcome(state.answers.filter((a) => a.correct).length, hits)
@@ -93,7 +95,10 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
   return (
     <main className="screen">
       <h1>けっか</h1>
-      <div className={`ending ending--${outcome}${boss ? ' ending--boss' : ''}${friendStarted ? ' ending--friend' : ''}`}>
+      <div
+        className={`ending ending--${outcome}${boss ? ' ending--boss' : ''}${friendStarted ? ' ending--friend' : ''}${background ? ' battle--scene' : ''}`}
+        style={background ? { backgroundImage: `url(${background})` } : undefined}
+      >
         <div className="ending__player">
           <MonsterImage art={artOf(startExp)} facing={facingOf(startExp)} />
         </div>
@@ -136,7 +141,7 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
       <p className="score score--compact">{score}てん / {max}てん</p>
       {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
       {/* 進化や捕まえる演出が高いので、ボタンは その前に置く（360x640 でスクロールなしに見える） */}
-      <nav className="menu">
+      <nav className="menu result-actions">
         {onRetry && <button type="button" className="btn" onClick={onRetry}>もういちど</button>}
         <Link className="btn" to={back?.to ?? '/'}>{back?.label ?? 'ホームへ'}</Link>
       </nav>

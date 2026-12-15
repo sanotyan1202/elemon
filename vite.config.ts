@@ -12,7 +12,8 @@ export default defineConfig({
       // SW は自動登録スクリプトを index.html に注入する（virtual module を import しないのでテストに影響しない）
       injectRegister: 'auto',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,json,svg,png,jpg,webp}'],
+        // woff2: まるい フォント（オフラインでも 文字が かわらない）
+        globPatterns: ['**/*.{js,css,html,json,svg,png,jpg,webp,woff2}'],
       },
       manifest: {
         name: 'エレモン',

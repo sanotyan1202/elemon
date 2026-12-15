@@ -11,6 +11,7 @@ import type { AccountServices } from './sync/auth'
 import { createSupabaseServices } from './sync/supabase'
 import { AccountProvider, RequireAccount } from './ui/AccountContext'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
+import { preloadFonts } from './ui/fonts'
 import { useMonster } from './ui/useMonster'
 import BossTest from './ui/screens/BossTest'
 import ChooseMonster from './ui/screens/ChooseMonster'
@@ -42,6 +43,8 @@ async function buildContext(account: AccountServices): Promise<AppContextValue> 
     loadAvailableGrades(),
     loadArtManifest(),
     loadStages(),
+    // フォントが あとから かわって 画面が ずれないよう、さきに 読む（上限つき）
+    preloadFonts(),
   ])
   return {
     art,

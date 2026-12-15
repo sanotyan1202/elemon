@@ -20,6 +20,7 @@
     "shiny": "node scripts/make-shiny-art.mjs"
   },
   "dependencies": {
+    "@fontsource/m-plus-rounded-1c": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "dexie": "^4.4.7",
     "react": "^19.3.1",

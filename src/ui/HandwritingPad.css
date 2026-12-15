@@ -9,8 +9,9 @@
   width: min(100%, 300px);
   aspect-ratio: 1 / 1;
   background: #fff;
-  border: 2px solid #888;
-  border-radius: 8px;
+  border: 3px solid #d9b77a;
+  border-radius: 14px;
+  box-shadow: inset 0 2px 6px rgba(80, 50, 10, 0.1);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -62,7 +63,7 @@
 /* テスト画面: ひくい画面では パッドを ちぢめる */
 .hw-pad--compact .hw-pad__area,
 .hw-pad--compact .hw-pad__buttons {
-  width: min(100%, 300px, max(200px, calc(100svh - 430px)));
+  width: min(100%, 300px, max(200px, calc(100svh - 445px)));
 }
 
 .hw-pad__buttons .btn {
@@ -72,16 +73,10 @@
   white-space: nowrap;
 }
 
-/* こたえあわせ だけ大きく・色付きで目立たせる */
+/* こたえあわせ だけ大きく（色は .btn.primary） */
 .hw-pad__buttons .hw-pad__submit {
   font-size: 1.25rem;
-  font-weight: bold;
-  background: #f97316;
-  border-color: #ea580c;
-  color: #fff;
-  box-shadow: 0 3px 0 #c2410c;
 }
 .hw-pad__buttons .hw-pad__submit:disabled {
   opacity: 0.45;
-  box-shadow: none;
 }

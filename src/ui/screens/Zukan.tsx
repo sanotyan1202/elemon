@@ -13,6 +13,9 @@ export const ZUKAN_GRADES: Grade[] = [1, 2, 3, 4]
 
 export const UNKNOWN_NAME = '？？？'
 
+/** カードの ふち: いろちがいは にじいろ、ボスは むらさき */
+const frameOf = (c: Creature) => (c.variantOf ? ' zukan-tile--shiny' : c.kind === 'boss' ? ' zukan-tile--boss' : '')
+
 export default function Zukan() {
   const { art } = useApp()
   const data = useCreatures()
@@ -45,7 +48,7 @@ export default function Zukan() {
     const now = formArt(c, formOf(c.forms.length, exp))
     return (
       <li key={c.id}>
-        <Link className="zukan-tile" to={`/zukan/${c.id}`} aria-label={`${c.name} Lv.${level}`}>
+        <Link className={`zukan-tile${frameOf(c)}`} to={`/zukan/${c.id}`} aria-label={`${c.name} Lv.${level}`}>
           <span className="zukan-art">
             <MonsterImage art={now} facing={companionFacing(c, now)} />
           </span>

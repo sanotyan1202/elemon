@@ -24,6 +24,8 @@ interface Props {
   event: BattleEvent
   /** ボス戦（敵を大きく出す） */
   boss?: boolean
+  /** 戦いの 背景の絵（art/…）。なければ ふつうの 色 */
+  background?: string | null
 }
 
 export function BattleArena({
@@ -39,6 +41,7 @@ export function BattleArena({
   hits,
   event,
   boss = false,
+  background = null,
 }: Props) {
   const hp = enemyHp(correct, hits)
   const myHp = playerMaxHp > 0 ? Math.max(0, Math.min(1, playerHp / playerMaxHp)) : 0
@@ -65,7 +68,10 @@ export function BattleArena({
   const myHpClass = myHp <= 0.25 ? 'battle__hp battle__hp--player battle__hp--low' : 'battle__hp battle__hp--player'
 
   return (
-    <div className={boss ? 'battle battle--boss' : 'battle'}>
+    <div
+      className={`battle${boss ? ' battle--boss' : ''}${background ? ' battle--scene' : ''}`}
+      style={background ? { backgroundImage: `url(${background})` } : undefined}
+    >
       <div className="battle__side battle__side--player">
         <div className="battle__label">
           <span className="battle__nameline">

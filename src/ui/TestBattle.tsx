@@ -39,10 +39,12 @@ interface Props {
   toFaint: number
   /** ボス戦（敵を大きく出す） */
   boss?: boolean
+  /** その学年の 戦いの 背景（art/…） */
+  background?: string | null
 }
 
 /** テスト画面の上に出す戦いの場面。答えた直後（feedback。やられた ときは finished）だけ動く。 */
-export function TestBattle({ companion, enemy, answers, phase, hits, enemyLevel, toFaint, boss = false }: Props) {
+export function TestBattle({ companion, enemy, answers, phase, hits, enemyLevel, toFaint, boss = false, background = null }: Props) {
   const { sound } = useApp()
   const last = answers[answers.length - 1]
   const answered = phase !== 'asking'
@@ -74,6 +76,7 @@ export function TestBattle({ companion, enemy, answers, phase, hits, enemyLevel,
       hits={hits}
       event={event}
       boss={boss}
+      background={background}
     />
   )
 }
