@@ -1,3 +1,4 @@
+import { SPECIES } from './monster'
 import type { Rng } from './random'
 import type { Grade } from './types'
 
@@ -71,6 +72,9 @@ export function parseArtManifest(json: unknown): ArtManifest {
   for (const c of creatures) {
     if (byId.has(c.id)) fail(`duplicate id "${c.id}"`)
     byId.set(c.id, c)
+  }
+  for (const s of SPECIES) {
+    if (byId.get(s)?.kind !== 'starter') fail(`starter "${s}" required`)
   }
   const fallbackEnemy = parseEntry(v.fallbackEnemy, 'fallbackEnemy')
   return { creatures, byId, fallbackEnemy }

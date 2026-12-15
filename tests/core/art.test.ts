@@ -60,6 +60,15 @@ describe('art manifest', () => {
     expect(() => parseArtManifest(noGradeBoss)).toThrow()
   })
 
+  it('requires all three starters', () => {
+    const r = raw()
+    r.creatures = r.creatures.filter((c) => c.id !== 'byakko')
+    expect(() => parseArtManifest(r)).toThrow(/byakko/)
+    const asEnemy = raw()
+    asEnemy.creatures[1] = enemy('byakko', 1)
+    expect(() => parseArtManifest(asEnemy)).toThrow(/byakko/)
+  })
+
   it('rejects malformed manifests', () => {
     expect(() => parseArtManifest(null)).toThrow()
     expect(() => parseArtManifest({ ...raw(), fallbackEnemy: { file: 1, name: 'x' } })).toThrow()
