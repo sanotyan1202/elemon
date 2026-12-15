@@ -1,7 +1,7 @@
 import { useRef, useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { creature, formArt } from '../../core/art'
-import { evolutionOf } from '../../core/exp'
+import { formOf } from '../../core/growth'
 import { displayReading } from '../../core/reading'
 import { toDisplayParts } from '../../core/sentence'
 import { findStage, type Stage } from '../../core/stages'
@@ -57,7 +57,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   }
   if (!profile || !data || loading) return <main className="screen"><p>よみこみちゅう…</p></main>
 
-  const entry = formArt(creature(art, profile.species)!, evolutionOf(profile.exp))
+  const entry = formArt(creature(art, profile.species)!, formOf('starter', profile.exp))
   const total = stage.chars.length
   const successes = results.filter(Boolean).length
 

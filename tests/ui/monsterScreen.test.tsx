@@ -25,7 +25,7 @@ test('home shows the stage button first and the exp bar instead of learned kanji
   expect(await screen.findByRole('img', { name: 'byakko' })).toHaveAttribute('src', expect.stringContaining('byakko-2.svg'))
   expect(screen.getByText('byakko')).toBeInTheDocument()
   expect(screen.getByText('Lv.15')).toBeInTheDocument()
-  expect(screen.getByText(/しんかまで あと 2840 けいけんち/)).toBeInTheDocument()
+  expect(screen.getByText(/しんかまで あと 1000 けいけんち/)).toBeInTheDocument()
   expect(screen.queryByText(/おぼえた かんじ/)).not.toBeInTheDocument()
   const names = within(screen.getByRole('navigation')).getAllByRole('link').map((a) => a.textContent)
   expect(names).toEqual(['ステージ', 'じゆうれんしゅう', 'がくねんテスト', 'モンスター', 'きろく'])
@@ -42,7 +42,7 @@ test('monster screen shows stars per grade', async () => {
   expect(screen.getByText('ボス まだ')).toBeInTheDocument()
   expect(screen.queryByText(/2ねん/)).not.toBeInTheDocument()
   expect(screen.getByText('Lv.2')).toBeInTheDocument()
-  expect(screen.getByText(/しんかまで あと 1200 けいけんち/)).toBeInTheDocument()
+  expect(screen.getByText(/しんかまで あと 800 けいけんち/)).toBeInTheDocument()
 })
 
 test('monster screen says it is the last form at stage 5', async () => {

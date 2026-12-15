@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { creature, formArt } from '../../core/art'
-import { evolutionOf } from '../../core/exp'
+import { formOf } from '../../core/growth'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
 import InstallGuide from '../InstallGuide'
@@ -12,7 +12,7 @@ export default function Home() {
   const { store, art } = useApp()
   const { profile } = useMonster()
   useBgm('home')
-  const entry = profile ? formArt(creature(art, profile.species)!, evolutionOf(profile.exp)) : null
+  const entry = profile ? formArt(creature(art, profile.species)!, formOf('starter', profile.exp)) : null
   return (
     <main className="screen">
       <InstallGuide />

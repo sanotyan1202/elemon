@@ -69,7 +69,7 @@ test('shows the level up from exp before to after', async () => {
 })
 
 test('shows the evolution when the exp crosses the next stage', async () => {
-  await show(10, 10, cleared(1250, 1350))
+  await show(10, 10, cleared(850, 950))
   expect(await screen.findByText('seiryuに しんかした！')).toBeInTheDocument()
 })
 

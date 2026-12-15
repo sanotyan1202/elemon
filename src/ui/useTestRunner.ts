@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { QUESTIONS_PER_TEST } from '../core/config'
-import { bossExp, STAGE_EXP } from '../core/exp'
+import { bossBonus, CLEAR_BONUS } from '../core/growth'
 import type { Rng } from '../core/random'
 import { percentScoreOf, scoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
 import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
@@ -87,12 +87,12 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
       if (m.kind === 'boss') {
         const correct = state.answers.filter((a) => a.correct).length
         const outcome = await store.recordBoss(m.bossId, correct, state.questions.length, Date.now())
-        const growth = await addClearExp(outcome.clearedNow, bossExp(grade))
+        const growth = await addClearExp(outcome.clearedNow, bossBonus(grade))
         setStage({ kind: 'boss', id: m.bossId, clearedNow: outcome.clearedNow, ...growth, missing: null })
         return
       }
       const outcome = await store.recordStageTest(m.stageId, type, score, Date.now())
-      const growth = await addClearExp(outcome.clearedNow, STAGE_EXP[grade])
+      const growth = await addClearExp(outcome.clearedNow, CLEAR_BONUS[grade])
       // 先に結果を出す（あとの読み出しが失敗してもクリアは見せる）。missing はあとで足す
       setStage({ kind: 'stage', id: m.stageId, clearedNow: outcome.clearedNow, ...growth, missing: null })
       try {

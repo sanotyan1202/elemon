@@ -131,10 +131,10 @@ test('shows stage clear and the exp when the second test reaches 100', async () 
   const { user, played } = await open(store, '#/stages/g1-01/write')
   for (let i = 0; i < 5; i++) await answerWrite(user)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
-  expect(screen.getByText('＋100 けいけんち')).toBeInTheDocument()
+  expect(screen.getByText('＋50 けいけんち')).toBeInTheDocument()
   await waitFor(() => expect(played).toContain('stageClear'))
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
-  expect((await store.getMonster())?.exp).toBe(100)
+  expect((await store.getMonster())?.exp).toBe(50)
   expect((await store.getStageProgress(['g1-01'])).get('g1-01')?.clearedAt).not.toBeNull()
   expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages/g1-01')
 })
@@ -156,17 +156,17 @@ test('does not give exp again on a second clear', async () => {
 
 test('shows level up and evolution from exp before and after', async () => {
   const store = await newStore()
-  await seedExp(store, 1250)
+  await seedExp(store, 850)
   await store.recordStageTest('g1-01', 'write', 100, 1)
   const { user, played } = await open(store, '#/stages/g1-01/read')
   for (let i = 0; i < 5; i++) await answerRead(user, true)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
-  expect(screen.getByText('レベルアップ！ Lv.13 → Lv.14')).toBeInTheDocument()
+  expect(screen.getByText('レベルアップ！ Lv.9 → Lv.10')).toBeInTheDocument()
   expect(screen.getByText('seiryuに しんかした！')).toBeInTheDocument()
   await waitFor(() => expect(played).toEqual(expect.arrayContaining(['stageClear', 'levelUp', 'evolve'])), { timeout: 4000 })
   // ステージクリア → レベルアップ → 進化 の順
   expect(played.filter((s) => ['stageClear', 'levelUp', 'evolve'].includes(s))).toEqual(['stageClear', 'levelUp', 'evolve'])
-  expect((await store.getMonster())?.exp).toBe(1350)
+  expect((await store.getMonster())?.exp).toBe(900)
 })
 
 test('records the stage test only after every answer is written', async () => {
@@ -203,8 +203,8 @@ test('still shows the stage clear when reading the progress afterwards fails', a
   const { user } = await open(flaky, '#/stages/g1-01/write')
   for (let i = 0; i < 5; i++) await answerWrite(user)
   expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
-  expect(screen.getByText('＋100 けいけんち')).toBeInTheDocument()
-  expect((await real.getMonster())?.exp).toBe(100)
+  expect(screen.getByText('＋50 けいけんち')).toBeInTheDocument()
+  expect((await real.getMonster())?.exp).toBe(50)
 })
 
 test('tells which test is left when the stage is not cleared yet', async () => {

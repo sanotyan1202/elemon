@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import type { Se } from '../../audio/sound'
 import { creature, formArt, type ArtEntry } from '../../core/art'
-import { evolutionOf, levelOfExp } from '../../core/exp'
+import { formOf, levelOfExp } from '../../core/growth'
 import { battleOutcome } from '../../core/monster'
 import { scoreOf, type SessionState } from '../../core/testSession'
 import { useApp } from '../AppContext'
@@ -47,7 +47,7 @@ export default function TestResult({ state, score: given, saveFailed = false, en
   const outcome = battleOutcome(state.answers.filter((a) => a.correct).length, hits)
   const growth = stage?.clearedNow ? stage : null
   const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
-  const evolved = growth !== null && evolutionOf(growth.expAfter) > evolutionOf(growth.expBefore)
+  const evolved = growth !== null && formOf('starter', growth.expAfter) > formOf('starter', growth.expBefore)
   useBgm(outcome === 'win' ? 'win' : null)
 
   const defeatPlayed = useRef(false)
@@ -68,7 +68,7 @@ export default function TestResult({ state, score: given, saveFailed = false, en
     // growth は1回だけ変わる（null → 結果）
   }, [growth, leveledUp, evolved, sound])
 
-  const artOf = (exp: number) => (profile ? formArt(creature(art, profile.species)!, evolutionOf(exp)) : null)
+  const artOf = (exp: number) => (profile ? formArt(creature(art, profile.species)!, formOf('starter', exp)) : null)
   // ステージ・ボスでは記録が終わる（stage が届く）まで出さない。exp が先に進んで進化後の姿が一瞬出るのを防ぐ
   const playerArt = profile && stage !== null ? artOf(stage ? stage.expBefore : profile.exp) : null
 

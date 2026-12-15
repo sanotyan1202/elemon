@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { bossOf, creature, formArt, pickEnemy, type ArtEntry } from '../core/art'
-import { evolutionOf, levelOfExp } from '../core/exp'
+import { formOf, levelOfExp } from '../core/growth'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
 import { BattleArena } from './BattleArena'
@@ -49,7 +49,7 @@ export function TestBattle({ enemy, answers, phase, hits, boss = false }: Props)
   const event = phase === 'feedback' && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
   return (
     <BattleArena
-      player={formArt(creature(art, profile.species)!, evolutionOf(profile.exp))}
+      player={formArt(creature(art, profile.species)!, formOf('starter', profile.exp))}
       level={levelOfExp(profile.exp)}
       enemy={enemy}
       correct={correct}

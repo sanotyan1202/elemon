@@ -1,15 +1,16 @@
-import { expProgress, levelOfExp } from '../core/exp'
+import { growthProgress } from '../core/growth'
 
 export function ExpBar({ exp }: { exp: number }) {
-  const p = expProgress(exp)
+  // 今は最初の3匹の区切りで表示する（Task 4/5 で相棒の種類に切りかえる）
+  const p = growthProgress('starter', exp)
   const percent = Math.round(p.ratio * 100)
   return (
     <div className="exp-bar">
-      <p className="monster-level">Lv.{levelOfExp(exp)}</p>
+      <p className="monster-level">Lv.{p.level}</p>
       <div className="exp-track" role="progressbar" aria-label="しんかまでの けいけんち" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
         <div className="exp-fill" style={{ width: `${percent}%` }} />
       </div>
-      <p className="exp-note">{p.remaining === null ? 'さいごの すがた' : `しんかまで あと ${p.remaining} けいけんち`}</p>
+      <p className="exp-note">{p.toNextForm === null ? 'さいごの すがた' : `しんかまで あと ${p.toNextForm} けいけんち`}</p>
     </div>
   )
 }
