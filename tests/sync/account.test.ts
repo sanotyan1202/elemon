@@ -63,6 +63,44 @@ describe('first login', () => {
     expect(remote.rows('creatures')).toEqual([])
   })
 
+  it('a stale tab: phase user A but the browser session is B — nothing is sent or pulled, rows are kept', async () => {
+    const { store, remote, sync } = setup()
+    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.catchCreature('alice-only', 0, 1)
+    remote.sessionUserId = bob.id // 別のタブで B がログインした
+    expect(await sync.flush({ force: true })).toMatchObject({ ok: false, reason: 'blocked', pending: 1 })
+    expect(await sync.pullAndMerge()).toBe(false)
+    expect(remote.upserts).toEqual([])
+    expect(remote.selects).toEqual([])
+    expect(await store.outboxCount()).toBe(1)
+    expect(sync.retryDelay()).toBe(0)
+  })
+
+  it('the owner is checked again for every batch of a running send', async () => {
+    const { store, remote, sync, session } = setup()
+    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.recordAnswer('q1', '日', 'read', true, 1)
+    await store.catchCreature('x', 0, 1)
+    remote.onUpsert = async () => {
+      remote.onUpsert = undefined
+      session.id = bob.id // 送っている途中でログインしている人が変わった
+    }
+    expect(await sync.flush({ force: true })).toMatchObject({ ok: false, reason: 'blocked', sent: 1, pending: 1 })
+    expect(remote.rows('creatures')).toEqual([])
+  })
+
+  it('unowned leftovers on a device that was used for login are never offered to move', async () => {
+    const { store, account } = setup()
+    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.wipeLocal() // A がログアウトした
+    expect(await store.wasEverLoggedIn()).toBe(true)
+    await store.catchCreature('stale-tab', 0, 1) // 古いタブが書いた残り（送れていない）
+    expect(await account.decide(bob)).toEqual({ kind: 'other-owner', previous: null, pending: 1 })
+    await store.removeOutbox((await store.outboxEntries()).map((e) => e.seq))
+    expect(await account.decide(bob)).toEqual({ kind: 'fresh' })
+    expect(await store.allCreatures()).toEqual([])
+  })
+
   it('masks the email of the previous user', () => {
     expect(maskEmail('abcdef@gmail.com')).toBe('ab***@gmail.com')
     expect(maskEmail('a@x.jp')).toBe('a***@x.jp')

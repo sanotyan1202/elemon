@@ -8,10 +8,11 @@ import { TABLES, type RowOf, type TableName } from './rows'
  * RemoteError でないエラーは temporary とみなす
  */
 export class RemoteError extends Error {
-  readonly kind: 'temporary' | 'permanent'
+  /** blocked: いまのセッションの人が、送ろうとした記録の持ち主とちがう（送らない・読まない。送りなおしもしない） */
+  readonly kind: 'temporary' | 'permanent' | 'blocked'
   /** ログインが切れている（更新もできなかった）。temporary のときだけ意味がある */
   readonly auth: boolean
-  constructor(kind: 'temporary' | 'permanent', message: string, opts: { auth?: boolean } = {}) {
+  constructor(kind: 'temporary' | 'permanent' | 'blocked', message: string, opts: { auth?: boolean } = {}) {
     super(message)
     this.name = 'RemoteError'
     this.kind = kind
@@ -22,11 +23,19 @@ export class RemoteError extends Error {
 const isPermanent = (e: unknown) => e instanceof RemoteError && e.kind === 'permanent'
 
 /** サーバーの差し替え口。本物は supabase-js（user_id を付けて upsert する）、テストはメモリのにせもの */
+export interface RemoteCallOptions {
+  /**
+   * この人の記録として送る・読む。いまのセッションの人がちがえば（別のタブで別の人がログインしたなど）
+   * 送らずに RemoteError('blocked') を投げる。確かめは1回ごとの送信の直前
+   */
+  expectedUserId?: string
+}
+
 export interface Remote {
   /** 主キー（user_id, id）で upsert する。失敗は RemoteError で投げる */
-  upsert<T extends TableName>(table: T, rows: RowOf[T][]): Promise<void>
+  upsert<T extends TableName>(table: T, rows: RowOf[T][], opts?: RemoteCallOptions): Promise<void>
   /** 自分の行をすべて読む（RLS で自分の行だけ） */
-  selectAll<T extends TableName>(table: T): Promise<unknown[]>
+  selectAll<T extends TableName>(table: T, opts?: RemoteCallOptions): Promise<unknown[]>
 }
 
 export interface FlushResult {
@@ -103,14 +112,20 @@ export function createSync(opts: {
 
   const retryDelay = () => backoffDelay(failures, opts.baseDelayMs, opts.maxDelayMs)
 
-  /** 持ち主の確かめ。sessionUserId がなければ（テスト・ログインなし）いつも通す */
-  const ownerCheck = async (allowNoOwner: boolean): Promise<boolean> => {
-    if (!opts.sessionUserId) return true
+  /**
+   * 持ち主の確かめ。送る・読む相手の id を返す（null は止める）。
+   * sessionUserId がなければ（テスト・ログインなし）確かめずに undefined
+   */
+  const expectedUser = async (allowNoOwner: boolean): Promise<string | null | undefined> => {
+    if (!opts.sessionUserId) return undefined
     const me = opts.sessionUserId()
-    if (!me) return false
+    if (!me) return null
     const owner = await store.getOwner()
-    return owner ? owner.id === me : allowNoOwner
+    if (owner) return owner.id === me ? me : null
+    return allowNoOwner ? me : null
   }
+  const ownerCheck = async (allowNoOwner: boolean) => (await expectedUser(allowNoOwner)) !== null
+  const callOpts = (id: string | undefined) => (id === undefined ? undefined : { expectedUserId: id })
 
   async function run(force: boolean): Promise<FlushResult> {
     let sent = 0
@@ -131,7 +146,10 @@ export function createSync(opts: {
       return { ok: false, sent, rejected, pending, reason: 'blocked' }
     }
 
-    const upsert = (entries: OutboxEntry[]) => remote.upsert(entries[0].table, entries.map((e) => e.row) as RowOf[TableName][])
+    // 1回分ごとに持ち主を確かめなおし、その人の記録としてだけ送る（Remote もセッションの人を送る直前に確かめる）
+    let expected: string | undefined
+    const upsert = (entries: OutboxEntry[]) =>
+      remote.upsert(entries[0].table, entries.map((e) => e.row) as RowOf[TableName][], callOpts(expected))
     const done = async (entries: OutboxEntry[]) => {
       await store.removeOutbox(entries.map((e) => e.seq))
       sent += entries.length
@@ -167,10 +185,19 @@ export function createSync(opts: {
       for (let round = 0; round < MAX_ROUNDS; round++) {
         const entries = await store.outboxEntries()
         if (entries.length === 0) break
-        for (const batch of batches(entries)) await sendBatch(batch)
+        for (const batch of batches(entries)) {
+          const who = await expectedUser(false)
+          if (who === null) throw new RemoteError('blocked', 'the local records belong to another user')
+          expected = who
+          await sendBatch(batch)
+        }
       }
     } catch (e) {
       // 送れなかった分（とそのあと）は列に残す
+      if (e instanceof RemoteError && e.kind === 'blocked') {
+        console.warn('sync: not sending; the session user is not the owner of the local records', e)
+        return stopped('blocked')
+      }
       failures++
       nextAttemptAt = now() + retryDelay()
       console.warn('sync: upsert failed; will retry', e)
@@ -204,18 +231,21 @@ export function createSync(opts: {
   async function pullAndMerge(): Promise<boolean> {
     if (!online()) return false
     // ほかの人の記録が入った端末に、この人のサーバーの記録を混ぜない
-    if (!(await ownerCheck(true))) {
+    const who = await expectedUser(true)
+    if (who === null) {
       console.warn('sync: the local records belong to another user; not pulling')
       return false
     }
     // 先に全部読む（途中で失敗したら端末は何も変えない）
     let all: [TableName, unknown[]][]
     try {
-      all = await Promise.all(TABLES.map(async (t) => [t, await remote.selectAll(t)] as [TableName, unknown[]]))
+      all = await Promise.all(TABLES.map(async (t) => [t, await remote.selectAll(t, callOpts(who))] as [TableName, unknown[]]))
     } catch (e) {
       console.warn('sync: pull failed', e)
       return false
     }
+    // 読んでいる間に持ち主・ログインが変わっていたら混ぜない
+    if ((await expectedUser(true)) !== who) return false
     for (const [t, rows] of all) await store.mergeRemote(t, rows)
     await flush({ force: true })
     return true

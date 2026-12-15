@@ -1,5 +1,5 @@
 import { TABLES, keyOf, mergeRow, normalizeRow, type AnyRow, type RowOf, type TableName } from './rows'
-import { RemoteError, type Remote } from './sync'
+import { RemoteError, type Remote, type RemoteCallOptions } from './sync'
 
 /**
  * テスト用のにせのサーバー（1人分）。
@@ -35,8 +35,15 @@ export function createMemoryRemote() {
     seed<T extends TableName>(table: T, rows: RowOf[T][]) {
       for (const r of rows) tables.get(table)!.set(keyOf(table, r), normalizeRow(table, r))
     },
-    async upsert<T extends TableName>(table: T, rows: RowOf[T][]) {
+    /** いまのセッションの人（null なら確かめない）。expectedUserId とちがえば、本物と同じく blocked で止める */
+    sessionUserId: null as string | null,
+    checkSession(what: string, opts?: RemoteCallOptions) {
+      if (opts?.expectedUserId !== undefined && remote.sessionUserId !== null && opts.expectedUserId !== remote.sessionUserId)
+        throw new RemoteError('blocked', `${what}: the session user is not the expected user`)
+    },
+    async upsert<T extends TableName>(table: T, rows: RowOf[T][], opts?: RemoteCallOptions) {
       await remote.onBeforeUpsert?.()
+      remote.checkSession(`upsert ${table}`, opts)
       const kind = failing.get(table)
       if (kind) {
         failing.delete(table)
@@ -52,8 +59,9 @@ export function createMemoryRemote() {
       }
       await remote.onUpsert?.()
     },
-    async selectAll<T extends TableName>(table: T): Promise<unknown[]> {
+    async selectAll<T extends TableName>(table: T, opts?: RemoteCallOptions): Promise<unknown[]> {
       if (remote.failSelect) throw new Error(`select ${table} failed`)
+      remote.checkSession(`select ${table}`, opts)
       remote.selects.push(table)
       return remote.rows(table).map((r) => ({ ...r, user_id: 'me', updated_at: '2026-01-01T00:00:00Z' }))
     },

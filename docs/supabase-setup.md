@@ -13,7 +13,7 @@
 ## 1. Supabase のプロジェクト
 
 1. https://supabase.com でアカウントを作り、New project でプロジェクトを作る（Free プラン）。
-   リージョンは近いところ（Tokyo など）。データベースのパスワードは自分で保管する（アプリには使わない）。
+   リージョンは Northeast Asia (Tokyo)（エレモンのプロジェクトはこれ。プライバシーポリシーにも「東京の サーバー」と書いている）。データベースのパスワードは自分で保管する（アプリには使わない）。
 2. Project Settings → API（または Connect）で次の2つを控える。
    - Project URL（`https://<project-ref>.supabase.co`）
    - Publishable key（`sb_publishable_…`。古い画面では anon public key）

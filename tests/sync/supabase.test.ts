@@ -121,6 +121,30 @@ describe('createSupabaseRemote', () => {
     expect(g.calls.upserts).toHaveLength(0)
   })
 
+  it('refuses (blocked) when the browser session is not the expected user, before any request', async () => {
+    const f = fakeClient() // セッションは u1
+    const remote = createSupabaseRemote(f.client)
+    const err = await remote.upsert('creatures', [{ id: 'x', exp: 1, count: 1, first_caught_at: 1 }], { expectedUserId: 'someone-else' }).catch((e) => e)
+    expect(err).toMatchObject({ kind: 'blocked' })
+    expect(f.calls.upserts).toHaveLength(0)
+    expect(await remote.selectAll('creatures', { expectedUserId: 'someone-else' }).catch((e) => e)).toMatchObject({ kind: 'blocked' })
+    expect(f.calls.ranges).toHaveLength(0)
+    await remote.upsert('creatures', [], { expectedUserId: 'u1' })
+    expect(f.calls.upserts).toHaveLength(1)
+  })
+
+  it('checks the session again before the retry after a refresh', async () => {
+    const f = fakeClient()
+    f.upsertResults.push({ data: null, error: { code: 'PGRST303', message: 'JWT expired' }, status: 401 })
+    f.raw.auth.refreshSession.mockImplementation(async () => {
+      f.setSession({ user: { id: 'u2' } }) // 更新したら別の人のセッションだった
+      return { data: { session: null }, error: null }
+    })
+    const err = await createSupabaseRemote(f.client).upsert('creatures', [], { expectedUserId: 'u1' }).catch((e) => e)
+    expect(err).toMatchObject({ kind: 'blocked' })
+    expect(f.calls.upserts).toHaveLength(1)
+  })
+
   it('selectAll pages through more than 1000 rows', async () => {
     const stats = Array.from({ length: 2345 }, (_, i) => ({ id: `q${i}` }))
     const f = fakeClient({ rows: { question_stats: stats } })

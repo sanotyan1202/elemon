@@ -24,8 +24,8 @@ export type StartDecision =
   | { kind: 'fresh' }
   /** 前の人（別のアカウント）の記録は送り終わっていたので、端末から消した。サーバーの記録で始める */
   | { kind: 'other-wiped'; previous: LocalOwner }
-  /** 前の人の、まだ送れていない記録がある。勝手に消さず・移さず、止める */
-  | { kind: 'other-owner'; previous: LocalOwner; pending: number }
+  /** 前の人の、まだ送れていない記録がある。勝手に消さず・移さず、止める（previous が null ならだれのものか分からない残り） */
+  | { kind: 'other-owner'; previous: LocalOwner | null; pending: number }
 
 export interface Account {
   /**
@@ -69,7 +69,14 @@ export function createAccount({ store, auth, sync }: { store: Store; auth: Auth;
     async decide(user) {
       const owner = await store.getOwner()
       if (owner?.id === user.id) return { kind: 'owner' }
-      if (!owner) return (await store.localPresence()).hasAny ? { kind: 'ask' } : { kind: 'fresh' }
+      if (!owner) {
+        if (!(await store.localPresence()).hasAny) return { kind: 'fresh' }
+        // 「うつす？」はログインを入れる前に遊んだ記録だけ。一度ログインに使われた端末の持ち主のない記録は、
+        // ログアウトのあとに古いタブが書いた残りなので、移さない（送れていなければ確認してから捨てる）
+        if (!(await store.wasEverLoggedIn())) return { kind: 'ask' }
+        const r = await store.wipeLocal({ onlyIfOutboxEmpty: true })
+        return r.wiped ? { kind: 'fresh' } : { kind: 'other-owner', previous: null, pending: r.outbox + r.deadLetters }
+      }
       const r = await store.wipeLocal({ onlyIfOutboxEmpty: true })
       if (r.wiped) return { kind: 'other-wiped', previous: owner }
       return { kind: 'other-owner', previous: owner, pending: r.outbox + r.deadLetters }

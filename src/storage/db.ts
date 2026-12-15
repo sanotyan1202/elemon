@@ -199,10 +199,16 @@ export interface Store {
   deadLetterCount(): Promise<number>
   /** この端末の記録の持ち主（ログインしたユーザーの id）。まだなければ null */
   getOwner(): Promise<LocalOwner | null>
+  /** 持ち主を記録する。あわせて「この端末は一度ログインに使われた」も記録する（消しても残る） */
   setOwner(owner: LocalOwner): Promise<void>
+  /**
+   * この端末で一度でもだれかがログインしたか。wipeLocal・resetAll でも消えない。
+   * 一度使われた端末の「持ち主のない記録」は、ログアウト後に古いタブが書いた残りなので、「うつす？」の対象にしない
+   */
+  wasEverLoggedIn(): Promise<boolean>
 }
 
-type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner'
+type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner' | 'device'
 
 /** profile 表の行の中身（companion・sound の updatedAt は同期の「新しいほう」に使う。古い行には無い） */
 interface ProfileValues {
@@ -210,6 +216,7 @@ interface ProfileValues {
   companion: { id: string; updatedAt?: number }
   sound: SoundSettings & { updatedAt?: number }
   owner: LocalOwner
+  device: { everLoggedIn: boolean }
 }
 
 interface KV<T> {
@@ -269,6 +276,13 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     return out
   }
   const enqueueProfile = async () => enqueue('profiles', profileToRow(await readLocalProfile()))
+
+  /** すべて消す。ただし「この端末は一度ログインに使われた」の印は残す（tx の中で呼ぶ） */
+  const clearKeepingDevice = async () => {
+    const device = await b.profile.get('device')
+    await b.clear()
+    if (device) await b.profile.put('device', device)
+  }
 
   /**
    * monster 行・最初のモンスターの記録・相棒をそろえる（tx の中で呼ぶ）。
@@ -458,7 +472,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
         await enqueueProfile()
       })
     },
-    resetAll: () => b.tx(() => b.clear()),
+    resetAll: () => b.tx(() => clearKeepingDevice()),
     async getStats(ids) {
       const found = await b.stats.bulkGet(ids)
       const map = new Map<string, QuestionStat>()
@@ -493,7 +507,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       b.tx(async () => {
         const [outbox, deadLetters] = await Promise.all([b.outbox.count(), b.deadletter.count()])
         const blocked = opts.onlyIfOutboxEmpty && (outbox > 0 || (deadLetters > 0 && !opts.discardDeadLetters))
-        if (!blocked) await b.clear()
+        if (!blocked) await clearKeepingDevice()
         return { wiped: !blocked, outbox, deadLetters }
       }),
     moveToDeadLetter: (seqs, error) =>
@@ -510,7 +524,13 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       return o && typeof o.id === 'string' ? { id: o.id, email: o.email ?? null } : null
     },
     async setOwner(owner) {
-      await b.tx(() => b.profile.put('owner', { id: owner.id, email: owner.email }))
+      await b.tx(async () => {
+        await b.profile.put('owner', { id: owner.id, email: owner.email })
+        await b.profile.put('device', { everLoggedIn: true })
+      })
+    },
+    async wasEverLoggedIn() {
+      return !!(await b.profile.get('device'))?.everLoggedIn
     },
     async localPresence() {
       const [monster, creatures, stages, stats, tests] = await Promise.all([

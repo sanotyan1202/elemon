@@ -99,12 +99,18 @@ export function createSupabaseRemote(client: SupabaseLike): Remote {
     return id
   }
 
-  /** 1回送る。ログインの期限切れならセッションを更新してもう1回。失敗は RemoteError で投げる */
-  const call = async (what: string, fn: () => PromiseLike<PgResult>): Promise<PgResult> => {
+  /**
+   * 1回送る。ログインの期限切れならセッションを更新してもう1回。失敗は RemoteError で投げる。
+   * 送る直前（送りなおしの前も）に、セッションの人が expected と同じか確かめる（ちがえば blocked）。
+   * 同じブラウザの別のタブで別の人がログインすると、セッションはタブをまたいで変わるため
+   */
+  const call = async (what: string, expected: string | undefined, fn: (uid: string) => PromiseLike<PgResult>): Promise<PgResult> => {
     for (let attempt = 0; ; attempt++) {
+      const uid = await userId()
+      if (expected !== undefined && uid !== expected) throw new RemoteError('blocked', `${what}: the session user is not the expected user`)
       let res: PgResult
       try {
-        res = await fn()
+        res = await fn(uid)
       } catch (e) {
         throw new RemoteError('temporary', `${what}: ${e instanceof Error ? e.message : String(e)}`)
       }
@@ -124,18 +130,21 @@ export function createSupabaseRemote(client: SupabaseLike): Remote {
   }
 
   return {
-    async upsert(table, rows) {
-      // いまのセッションの人の行として送る。端末の記録の持ち主と同じ人かは、送る前に sync が確かめる（sessionUserId）
-      const uid = await userId()
-      const payload = rows.map((r) => ({ ...r, user_id: uid }))
-      await call(`upsert ${table}`, () => client.from(table).upsert(payload, { onConflict: CONFLICT[table] }))
+    async upsert(table, rows, opts = {}) {
+      // セッションの人の行として送る（その人が端末の記録の持ち主＝expectedUserId であることを直前に確かめる）
+      await call(`upsert ${table}`, opts.expectedUserId, (uid) =>
+        client.from(table).upsert(
+          rows.map((r) => ({ ...r, user_id: uid })),
+          { onConflict: CONFLICT[table] },
+        ),
+      )
     },
-    async selectAll(table) {
+    async selectAll(table, opts = {}) {
       // max-rows より多くても全部読めるよう、行がなくなるまでページを進める
       const out: unknown[] = []
       for (;;) {
         const from = out.length
-        const res = await call(`select ${table}`, () =>
+        const res = await call(`select ${table}`, opts.expectedUserId, () =>
           client.from(table).select('*').order(ORDER[table], { ascending: true }).range(from, from + PAGE_SIZE - 1),
         )
         const page = (res.data ?? []) as unknown[]

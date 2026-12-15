@@ -11,12 +11,13 @@ export default function OtherOwner({
   onRelogin,
   onDiscard,
 }: {
-  previous: LocalOwner
+  /** null: だれのものか分からない残り（ログアウトのあとに古いタブが書いたもの） */
+  previous: LocalOwner | null
   pending: number
   onRelogin: () => Promise<void>
   onDiscard: () => void
 }) {
-  const who = maskEmail(previous.email)
+  const who = maskEmail(previous?.email ?? null)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const shownAt = useRef(0)
@@ -26,21 +27,23 @@ export default function OtherOwner({
       <h1>ちょっと まってね</h1>
       <p role="alert">この たんまつには {who} の おくれて いない きろくが あるよ</p>
       <div className="menu">
-        <button
-          type="button"
-          className="btn primary"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true)
-            try {
-              await onRelogin()
-            } finally {
-              setBusy(false)
-            }
-          }}
-        >
-          {who}で ログインしなおす
-        </button>
+        {previous && (
+          <button
+            type="button"
+            className="btn primary"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                await onRelogin()
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            {who}で ログインしなおす
+          </button>
+        )}
         {!confirming ? (
           <button
             type="button"

@@ -163,6 +163,10 @@ describe.each([
     expect((await store.localPresence()).hasAny).toBe(false)
     await store.wipeLocal()
     expect(await store.getOwner()).toBeNull()
+    // 一度ログインに使われた印は、消しても残る
+    expect(await store.wasEverLoggedIn()).toBe(true)
+    await store.resetAll()
+    expect(await store.wasEverLoggedIn()).toBe(true)
   })
 })
 

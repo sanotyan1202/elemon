@@ -19,7 +19,7 @@ export type AccountPhase =
   /** 「この きろくを このアカウントに うつす？」（ログイン前の記録があるとき） */
   | { name: 'ask'; user: AuthUser }
   /** 端末に、別の人のまだ送れていない記録がある */
-  | { name: 'other-owner'; user: AuthUser; previous: LocalOwner; pending: number }
+  | { name: 'other-owner'; user: AuthUser; previous: LocalOwner | null; pending: number }
   | { name: 'pulling'; user: AuthUser }
   | { name: 'pull-failed'; user: AuthUser; choice: MigrateChoice | 'discard-other' }
   | { name: 'ready'; user: AuthUser; pullFirst: boolean }
