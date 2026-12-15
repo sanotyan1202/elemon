@@ -6,7 +6,7 @@ import { seededRng } from '../../src/core/random'
 import { openStore } from '../../src/storage/db'
 import { BattleArena } from '../../src/ui/BattleArena'
 import { grade1Fixture } from '../fixtures'
-import { goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
+import { clearPractice, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
 
 const player = { src: 'art/monsters/seiryu-1.svg', name: 'こりゅう' }
 const enemy = { src: 'art/enemies/g1-01.svg', name: 'おにび' }
@@ -44,16 +44,13 @@ test('the winning hit shows the hit animation instead of the weak blink', () => 
   expect(document.querySelector('.battle__enemy.battle--weak')).toBeNull()
 })
 
-async function startRead(hash = '#/') {
+async function startRead(hash = '#/stages/g1-01/read') {
   window.location.hash = hash
-  const store = await withMonster(await openStore('test-battle-' + Math.random()))
+  const store = await clearPractice(await withMonster(await openStore('test-battle-' + Math.random())))
   const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
   render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7) })} />)
   await settled()
   const user = userEvent.setup()
-  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
-  await user.click(screen.getByRole('link', { name: '1ねん' }))
-  await user.click(screen.getByRole('link', { name: 'よみ' }))
   await goWithCompanion(user)
   await screen.findByText(/もんめ/)
   await screen.findByRole('meter')
@@ -70,9 +67,8 @@ test('plays the attack animation and lowers enemy HP after a correct answer', as
   expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '100')
   await user.click(screen.getByRole('button', { name: targetReading() }))
   expect(document.querySelector('.battle--attack')).not.toBeNull()
-  const now = Number(screen.getByRole('meter').getAttribute('aria-valuenow'))
-  expect(now).toBeGreaterThan(80)
-  expect(now).toBeLessThan(86)
+  // 5問のステージ: 1問で 1/5 へる
+  expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '80')
 })
 
 test('plays the hurt animation after a wrong answer and keeps HP', async () => {

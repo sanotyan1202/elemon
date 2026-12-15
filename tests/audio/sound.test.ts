@@ -159,6 +159,17 @@ test('snap and strokeMiss play short tones', () => {
   }
 })
 
+test('the shiny sound plays and differs from the normal catch sound', () => {
+  const { ctx, oscillators } = makeFakeCtx()
+  const engine = createSoundEngine(() => ctx as unknown as AudioContext)
+  engine.unlock()
+  engine.playSe('shiny')
+  expect(oscillators.length).toBe(SE_TONES.shiny.length)
+  expect(SE_TONES.shiny).not.toEqual(SE_TONES.catchSuccess)
+  // 色ちがいの演出（1.8秒）のうちに鳴りおわる
+  expect(Math.max(...SE_TONES.shiny.map((t) => t.at + t.dur))).toBeLessThan(1.8)
+})
+
 test('the boss song is faster and lower than the battle song', () => {
   const avg = (notes: readonly (readonly [number, number])[]) => {
     const ps = notes.map(([p]) => p).filter((p) => p > 0)

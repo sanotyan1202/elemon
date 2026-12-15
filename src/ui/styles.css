@@ -33,15 +33,10 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .result-list .ng .mark { color: var(--ng); }
 .records { list-style: none; padding: 0; }
 .records li { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.kanji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
-.kanji-cell { font-size: 1.75rem; min-width: 48px; min-height: 56px; padding: 4px; }
 .side-by-side { display: flex; justify-content: center; gap: 12px; margin: 8px 0; }
 .side-by-side figure { margin: 0; flex: 0 1 148px; min-width: 0; text-align: center; }
 .side-by-side figcaption { font-size: 0.9rem; margin-top: 2px; }
 .kanji-answer { font-size: 2.5rem; line-height: 1.2; text-align: center; margin: 0; }
-.kanji-big { font-size: 6rem; line-height: 1.2; text-align: center; margin: 8px 0; }
-.readings { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
-.readings li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 16px; font-size: 1.25rem; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
 .install-guide { background: #e0f2fe; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
 .install-guide p { margin: 0 0 8px; }
@@ -77,6 +72,7 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .stage-cell { position: relative; min-height: 56px; font-size: 1.25rem; padding: 4px; }
 .stage-star { color: #f59e0b; font-size: 1rem; line-height: 1; }
 .boss-btn { margin-top: 8px; font-weight: bold; }
+.practice-cleared { background: #fef3c7; color: #b45309; font-weight: bold; text-align: center; border-radius: 8px; padding: 8px 12px; margin: 0; }
 .boss-locked { background: #f1f5f9; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; }
 .stage-chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; list-style: none; padding: 0; margin: 8px 0 16px; }
 .companion-select h1 { margin-bottom: 8px; }

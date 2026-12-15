@@ -7,7 +7,7 @@ import { seededRng } from '../../src/core/random'
 import type { GradeData } from '../../src/core/types'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
+import { clearPractice, goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
@@ -28,7 +28,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-const newStore = async (): Promise<Store> => withMonster(await openStore('test-stagetest-' + Math.random()))
+const newStore = async (): Promise<Store> => clearPractice(await withMonster(await openStore('test-stagetest-' + Math.random())))
 
 async function open(store: Store, hash: string, data: GradeData = grade1Fixture) {
   window.location.hash = hash
@@ -143,7 +143,7 @@ test('shows stage clear and the exp when the second test reaches 100', async () 
   expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages/g1-01')
 })
 
-test('gives only the exp for correct answers on a second clear', async () => {
+test('gives only 10% of the exp once that test type already had 100 (rounded up)', async () => {
   const store = await newStore()
   await store.recordStageTest('g1-01', 'read', 100, 1)
   await store.recordStageTest('g1-01', 'write', 100, 2)
@@ -152,10 +152,59 @@ test('gives only the exp for correct answers on a second clear', async () => {
   const { user, played } = await open(store, '#/stages/g1-01/read')
   for (let i = 0; i < 5; i++) await answerRead(user, true)
   expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
-  expect(await screen.findByText('＋25 けいけんち')).toBeInTheDocument()
+  // 5問 × 5 = 25 → 10% で 2.5 → 3
+  expect(await screen.findByText('＋3 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
   expect(played).not.toContain('stageClear')
-  expect((await store.getMonster())?.exp).toBe(125)
+  expect((await store.getMonster())?.exp).toBe(103)
+})
+
+test('the run that first gets 100 is full; only the next runs of that type are 10%', async () => {
+  const store = await newStore()
+  const first = await open(store, '#/stages/g1-01/read')
+  for (let i = 0; i < 5; i++) await answerRead(first.user, true)
+  expect(await screen.findByText('＋25 けいけんち')).toBeInTheDocument()
+  expect((await store.getMonster())?.exp).toBe(25)
+  // 同じ種類のもういちど: 10%
+  await first.user.click(screen.getByRole('button', { name: 'もういちど' }))
+  await goWithCompanion(first.user)
+  await screen.findByText('1 / 5 もんめ')
+  for (let i = 0; i < 5; i++) await answerRead(first.user, true)
+  expect(await screen.findByText('＋3 けいけんち')).toBeInTheDocument()
+  await waitFor(async () => expect((await store.getMonster())?.exp).toBe(28))
+})
+
+test('a test that was below 100 before is still full exp', async () => {
+  const store = await newStore()
+  await store.recordStageTest('g1-01', 'read', 80, 1)
+  const { user } = await open(store, '#/stages/g1-01/read')
+  for (let i = 0; i < 4; i++) await answerRead(user, true)
+  await answerRead(user, false)
+  expect(await screen.findByText('＋20 けいけんち')).toBeInTheDocument()
+})
+
+test('opening a stage test URL before clearing the practice goes to the stage detail without starting', async () => {
+  const store = await withMonster(await openStore('test-stagetest-gate-' + Math.random()))
+  await store.recordPractice('g1-01', 3)
+  for (const type of ['read', 'write']) {
+    window.location.hash = `#/stages/g1-01/${type}`
+    const { unmount } = render(<App context={makeTestContext(store, { gradeMap })} />)
+    expect(await screen.findByText('れんしゅうを クリアすると ちょうせん できるよ（4もじ いじょう せいこう）')).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/stages/g1-01')
+    expect(screen.queryByRole('heading', { name: 'だれを つれていく？' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/もんめ/)).not.toBeInTheDocument()
+    unmount()
+  }
+  expect(await store.listTestRecords()).toHaveLength(0)
+})
+
+test('an old practice record that already reaches 80% lets the test start', async () => {
+  const store = await withMonster(await openStore('test-stagetest-old-' + Math.random()))
+  // 今までの記録（ルールが変わる前の練習）
+  await store.recordPractice('g1-01', 4)
+  const { user } = await open(store, '#/stages/g1-01/read')
+  expect(screen.getByText('1 / 5 もんめ')).toBeInTheDocument()
+  await answerRead(user, true)
 })
 
 test('shows level up and evolution from exp before and after', async () => {
@@ -219,17 +268,22 @@ test('tells which test is left when the stage is not cleared yet', async () => {
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
 })
 
-test('grade tests give exp for correct answers but no stage clear', async () => {
+test('the old grade test URLs are gone', async () => {
   const store = await newStore()
-  const { user } = await open(store, '#/test/1/read')
-  for (let i = 0; i < 10; i++) await answerRead(user, true)
-  expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
-  expect(screen.getByText('たおした！')).toBeInTheDocument()
-  expect(await screen.findByText('＋50 けいけんち')).toBeInTheDocument()
-  expect(screen.queryByText(/レベルアップ/)).not.toBeInTheDocument()
-  expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
-  expect(await store.getMonster()).toMatchObject({ exp: 50, maxLearned: 0 })
-  expect((await store.listTestRecords())[0]).toMatchObject({ kind: 'grade' })
+  for (const hash of ['#/test', '#/test/1/read', '#/practice', '#/practice/1/%E4%B8%80']) {
+    window.location.hash = hash
+    const { unmount } = render(<App context={makeTestContext(store, { gradeMap })} />)
+    expect(await screen.findByText('ページが ないよ')).toBeInTheDocument()
+    unmount()
+  }
+})
+
+test('records still show old grade test records', async () => {
+  const store = await newStore()
+  await store.saveTestRecord({ at: 1, grade: 1, type: 'read', score: 7, max: 10, items: [], kind: 'grade' })
+  window.location.hash = '#/records'
+  render(<App context={makeTestContext(store, { gradeMap })} />)
+  expect(await screen.findByText('7/10てん')).toBeInTheDocument()
 })
 
 test('records show stage tests with the stage number', async () => {

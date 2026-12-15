@@ -1,4 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { practiceCleared, practiceNeed } from '../../core/growth'
 import { useApp } from '../AppContext'
 import { useStageProgress } from '../useStages'
 
@@ -29,6 +30,22 @@ export default function StageDetail() {
     )
   }
 
+  const total = stage!.chars.length
+  // 今までの練習の さいこう が 8割以上なら、クリア済み（やり直さなくてよい）
+  const practiceDone = practiceCleared(p?.bestPractice ?? 0, total)
+  const test = (type: 'read' | 'write', label: string, best: number) =>
+    practiceDone ? (
+      <Link className="btn" to={`/stages/${id}/${type}`}>
+        {label}
+        <small>{scoreLine(best)}</small>
+      </Link>
+    ) : (
+      <button type="button" className="btn" disabled>
+        {label}
+        <small>{scoreLine(best)}</small>
+      </button>
+    )
+
   return (
     <main className="screen">
       <Link className="back" to="/stages">ステージへ</Link>
@@ -39,18 +56,17 @@ export default function StageDetail() {
         ))}
       </ul>
       <nav className="menu">
-        <Link className="btn" to={`/stages/${id}/practice`}>
-          れんしゅう
-          <small>さいこう {p?.bestPractice ?? 0}/{stage!.chars.length}</small>
+        <Link className={practiceDone ? 'btn' : 'btn primary'} to={`/stages/${id}/practice`}>
+          れんしゅう{practiceDone ? ' ★' : ''}
+          <small>さいこう {p?.bestPractice ?? 0}/{total}</small>
         </Link>
-        <Link className="btn" to={`/stages/${id}/read`}>
-          よみテスト
-          <small>{scoreLine(p?.bestRead ?? 0)}</small>
-        </Link>
-        <Link className="btn" to={`/stages/${id}/write`}>
-          かきテスト
-          <small>{scoreLine(p?.bestWrite ?? 0)}</small>
-        </Link>
+        {practiceDone ? (
+          <p className="practice-cleared">れんしゅう クリア！ なかまに なりやすさ アップ</p>
+        ) : (
+          <p className="boss-locked">{`れんしゅうを クリアすると ちょうせん できるよ（${practiceNeed(total)}もじ いじょう せいこう）`}</p>
+        )}
+        {test('read', 'よみテスト', p?.bestRead ?? 0)}
+        {test('write', 'かきテスト', p?.bestWrite ?? 0)}
       </nav>
     </main>
   )

@@ -36,7 +36,7 @@ interface Props {
   hits: number
   /** 経験値・クリア・捕まえた結果（記録中は null） */
   report: TestReport | null
-  /** 「もういちど」。なければ がくねんテストの えらびへ */
+  /** 「もういちど」。なければ出さない */
   onRetry?: () => void
   /** 戻り先。なければ ホーム */
   back?: { to: string; label: string }
@@ -106,11 +106,7 @@ export default function TestResult({ state, score: given, saveFailed = false, co
       {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
       {/* 進化や捕まえる演出が高いので、ボタンは その前に置く（360x640 でスクロールなしに見える） */}
       <nav className="menu">
-        {onRetry ? (
-          <button type="button" className="btn" onClick={onRetry}>もういちど</button>
-        ) : (
-          <Link className="btn" to="/test">もういちど</Link>
-        )}
+        {onRetry && <button type="button" className="btn" onClick={onRetry}>もういちど</button>}
         <Link className="btn" to={back?.to ?? '/'}>{back?.label ?? 'ホームへ'}</Link>
       </nav>
       {clearedNow && (

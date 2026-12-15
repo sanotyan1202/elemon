@@ -41,41 +41,6 @@ test('credits the music and pictures as made for this app', async () => {
   ).toBeInTheDocument()
 })
 
-test('available が [1,2] のとき 3〜6年は「じゅんびちゅう」で押せない', async () => {
-  await renderApp({ availableGrades: [1, 2] })
-  await userEvent.click(screen.getByRole('link', { name: 'がくねんテスト' }))
-  expect(screen.getByRole('link', { name: '1ねん' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '2ねん' })).toBeInTheDocument()
-  for (const g of [3, 4, 5, 6]) {
-    const b = screen.getByRole('button', { name: `${g}ねんじゅんびちゅう` })
-    expect(b).toBeDisabled()
-    expect(screen.queryByRole('link', { name: `${g}ねん` })).not.toBeInTheDocument()
-  }
-})
-
-describe('データのない学年のURL', () => {
-  for (const [hash, heading] of [
-    ['#/test/3', 'なんねんせいの テスト？'],
-    ['#/test/3/read', 'なんねんせいの テスト？'],
-    ['#/test/3/write', 'なんねんせいの テスト？'],
-    ['#/practice/3', 'なんねんせいの かんじ？'],
-    ['#/practice/3/%E4%B8%80', 'なんねんせいの かんじ？'],
-  ]) {
-    test(`${hash} は学年えらびに戻る`, async () => {
-      window.location.hash = hash
-      await renderApp({ availableGrades: [1, 2] })
-      expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: '1ねん' })).toBeInTheDocument()
-    })
-  }
-
-  test('データのある学年のURLはそのまま開ける', async () => {
-    window.location.hash = '#/test/1'
-    await renderApp({ availableGrades: [1, 2] })
-    expect(screen.queryByRole('heading', { name: 'なんねんせいの テスト？' })).not.toBeInTheDocument()
-  })
-})
-
 describe('loadAvailableGrades', () => {
   afterEach(() => vi.unstubAllGlobals())
   const stub = (res: () => Promise<unknown>) => vi.stubGlobal('fetch', vi.fn(res))
@@ -91,11 +56,4 @@ describe('loadAvailableGrades', () => {
     stub(async () => ({ ok: true, status: 200, json: async () => ({ available: [1, 2] }) }))
     expect(await loadAvailableGrades()).toEqual([1, 2])
   })
-})
-
-test('全学年そろっていれば全部リンク', async () => {
-  await renderApp()
-  await userEvent.click(screen.getByRole('link', { name: 'じゆうれんしゅう' }))
-  for (const g of [1, 2, 3, 4, 5, 6]) expect(screen.getByRole('link', { name: `${g}ねん` })).toBeInTheDocument()
-  expect(screen.queryByText('じゅんびちゅう')).not.toBeInTheDocument()
 })

@@ -11,6 +11,7 @@ import {
   levelOfExp,
   practiceCleared,
   practiceExp,
+  practiceNeed,
   repeatExp,
   rollCatch,
   rollShiny,
@@ -66,8 +67,6 @@ describe('growth', () => {
     expect(catchChance('boss', 20, 20, { practiceCleared: false })).toBe(0.25)
     expect(catchChance('boss', 20, 20, { practiceCleared: true })).toBe(0.25)
     expect(catchChance('boss', 19, 20, { practiceCleared: false })).toBe(0)
-    expect(catchChance('grade', 5, 10, { practiceCleared: false })).toBe(0)
-    expect(catchChance('grade', 8, 10, { practiceCleared: false })).toBeCloseTo(0.3)
   })
 
   it('practiceCleared needs ceil(chars * 0.8) successes', () => {
@@ -76,6 +75,9 @@ describe('growth', () => {
     expect(practiceCleared(10, 12)).toBe(true)
     expect(practiceCleared(9, 12)).toBe(false)
     expect(practiceCleared(0, 0)).toBe(false)
+    expect(practiceNeed(10)).toBe(8)
+    expect(practiceNeed(12)).toBe(10)
+    expect(practiceNeed(5)).toBe(4)
   })
 
   it('practiceExp = successes * ceil(per-correct / 2)', () => {

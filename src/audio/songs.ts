@@ -244,6 +244,19 @@ export const SE_TONES = {
     { at: 0.42, dur: 0.45, from: 1319, wave: 'square' },
     { at: 0.42, dur: 0.45, from: 988, wave: 'triangle' },
   ],
+  // 色ちがい: きらきら と高く上がって下りる音（ふつうの つかまえた とは ちがう）
+  shiny: [
+    { at: 0, dur: 0.07, from: 1568, wave: 'square' },
+    { at: 0.07, dur: 0.07, from: 2093, wave: 'square' },
+    { at: 0.14, dur: 0.07, from: 2637, wave: 'square' },
+    { at: 0.21, dur: 0.07, from: 3136, wave: 'square' },
+    { at: 0.32, dur: 0.07, from: 2637, wave: 'triangle' },
+    { at: 0.39, dur: 0.07, from: 3136, wave: 'triangle' },
+    { at: 0.46, dur: 0.07, from: 2637, wave: 'triangle' },
+    { at: 0.53, dur: 0.07, from: 3136, wave: 'triangle' },
+    { at: 0.64, dur: 0.6, from: 1319, to: 2637, wave: 'triangle' },
+    { at: 0.64, dur: 0.6, from: 1976, wave: 'square' },
+  ],
   // にげられた: ぽんっ と下がる
   catchFail: [
     { at: 0, dur: 0.08, from: 880, wave: 'square' },

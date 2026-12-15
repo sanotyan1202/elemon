@@ -88,6 +88,42 @@
   pointer-events: none;
 }
 
+/* 色ちがい: にじいろに ひかる */
+.catch--shiny {
+  background: linear-gradient(135deg, #3b1d6e, #1e3a8a 50%, #134e4a);
+  box-shadow: 0 0 0 3px #fde047, 0 0 16px 4px rgba(253, 224, 71, 0.5);
+}
+
+.catch__monster--shiny {
+  position: relative;
+  z-index: 1;
+  animation: catch-shiny-in 0.9s ease-out both;
+}
+
+.catch__sparkle--shiny {
+  width: 140px;
+  height: 140px;
+  background: conic-gradient(from 0deg, #f472b6, #fde047, #4ade80, #38bdf8, #a78bfa, #f472b6);
+  mask: radial-gradient(circle, transparent 30%, #000 32%, transparent 70%);
+  -webkit-mask: radial-gradient(circle, transparent 30%, #000 32%, transparent 70%);
+  animation: catch-shiny-spin 1.8s linear infinite;
+}
+
+.catch__shiny-say {
+  color: #fde047;
+  animation: result-pop 0.6s ease-out both;
+}
+
+@keyframes catch-shiny-in {
+  0% { transform: scale(0.2); filter: brightness(3); opacity: 0; }
+  60% { transform: scale(1.1); filter: brightness(1.8); opacity: 1; }
+  100% { transform: scale(1); filter: none; }
+}
+
+@keyframes catch-shiny-spin {
+  to { transform: rotate(360deg); }
+}
+
 .catch__result {
   animation: result-pop 0.6s ease-out both;
 }
@@ -140,6 +176,8 @@
   .catch-ball--shake,
   .catch__monster--flee,
   .catch__sparkle,
+  .catch__monster--shiny,
+  .catch__shiny-say,
   .catch__result,
   .catch-summary {
     animation: none;

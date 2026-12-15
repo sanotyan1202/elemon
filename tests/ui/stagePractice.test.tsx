@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import type { Se, SoundEngine } from '../../src/audio/sound'
@@ -113,6 +113,88 @@ test('shows the success count with the tier effect at the end and records the be
   expect(played).toContain('practiceResult1')
   expect(document.querySelector('.powerup')).toHaveAttribute('data-level', '1')
   expect((await store.getStageProgress(['g1-02'])).get('g1-02')?.bestPractice).toBe(4)
+})
+
+/** 5字を なぞる。ok の数だけ せいこう */
+async function runPractice(ok: number) {
+  for (let i = 0; i < 5; i++) {
+    await screen.findByText(`${i + 1} / 5 もじめ`)
+    press(i < ok ? 'pad-ok' : 'pad-miss')
+    press(i === 4 ? 'けっかへ' : 'つぎへ')
+  }
+}
+
+test('the first clear (4 of 5) gives the full exp to the companion and says the tests are open', async () => {
+  const store = await newStore()
+  const played = open(store)
+  await settled()
+  await runPractice(4)
+  expect(await screen.findByText('れんしゅう クリア！')).toBeInTheDocument()
+  expect(screen.getByText(/ちょうせん できるよ。なかまに なりやすさ アップ/)).toBeInTheDocument()
+  // 1年: せいこう 4 × ceil(5 / 2)
+  expect(screen.getByText('＋12 けいけんち')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar')).toBeInTheDocument()
+  expect((await store.getMonster())?.exp).toBe(12)
+  await waitFor(() => expect(played).toContain('stageClear'), { timeout: 3000 })
+})
+
+test('practice exp goes to the current companion', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, 1)
+  await store.setCompanion('g1-01')
+  open(store)
+  await settled()
+  await runPractice(2)
+  expect(await screen.findByText('＋6 けいけんち')).toBeInTheDocument()
+  expect((await store.getCreature('g1-01'))?.exp).toBe(6)
+  expect((await store.getMonster())?.exp).toBe(0)
+  expect(screen.queryByText('れんしゅう クリア！')).not.toBeInTheDocument()
+})
+
+test('after the practice is cleared, practice gives 10% (rounded up)', async () => {
+  const store = await newStore()
+  open(store)
+  await settled()
+  await runPractice(4)
+  expect(await screen.findByText('＋12 けいけんち')).toBeInTheDocument()
+  press('もういちど')
+  await runPractice(5)
+  // 5 × 3 = 15 → 10% で 2
+  expect(await screen.findByText('＋2 けいけんち')).toBeInTheDocument()
+  expect(screen.queryByText('れんしゅう クリア！')).not.toBeInTheDocument()
+  await waitFor(async () => expect((await store.getMonster())?.exp).toBe(14))
+})
+
+test('an old best practice of 80% counts as cleared (10% exp, no new clear)', async () => {
+  const store = await newStore()
+  await store.recordPractice('g1-02', 4)
+  open(store)
+  await settled()
+  await runPractice(5)
+  expect(await screen.findByText('＋2 けいけんち')).toBeInTheDocument()
+  expect(screen.queryByText('れんしゅう クリア！')).not.toBeInTheDocument()
+})
+
+test('shows the level up from practice exp', async () => {
+  const store = await newStore()
+  await store.addExp('seiryu', 95)
+  const played = open(store)
+  await settled()
+  await runPractice(3)
+  expect(await screen.findByText('＋9 けいけんち')).toBeInTheDocument()
+  expect(screen.getByText('レベルアップ！ Lv.1 → Lv.2')).toBeInTheDocument()
+  await waitFor(() => expect(played).toContain('levelUp'), { timeout: 3000 })
+})
+
+test('no exp line when nothing succeeded', async () => {
+  const store = await newStore()
+  open(store)
+  await settled()
+  await runPractice(0)
+  expect(await screen.findByText('5もじ中 0もじ せいこう！')).toBeInTheDocument()
+  await new Promise((r) => setTimeout(r, 50))
+  expect(screen.queryByText(/けいけんち/)).not.toBeInTheDocument()
+  expect((await store.getMonster())?.exp).toBe(0)
 })
 
 test('goes back to the stage list for an unknown stage', async () => {

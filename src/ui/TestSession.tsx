@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { makeReadingChoices } from '../core/choices'
 import { judge, type JudgeResult } from '../core/handwriting/judge'
-import { GRADE_TEST_HITS } from '../core/monster'
 import { answerReading } from '../core/reading'
 import { toDisplayParts } from '../core/sentence'
 import type { Point, StrokeSet } from '../core/strokes'
@@ -24,8 +23,6 @@ export interface BackLink {
   label: string
 }
 
-const HOME: BackLink = { to: '/', label: 'ホームへ' }
-
 export function Notice({ back, children }: { back: BackLink; children: string }) {
   return (
     <main className="screen">
@@ -41,7 +38,7 @@ interface LoaderProps {
   grade: Grade
   type: QuestionType
   back: BackLink
-  /** 出題の選び方（なければ がくねんテストの選び方） */
+  /** 出題の選び方（なければ 苦手度の重みつき） */
   pick?: PickFn
   /** 問題がそろったら表示する。書きテストなら strokes もある */
   children: (questions: SessionQuestion[], strokes: StrokeSet | null) => ReactNode
@@ -87,15 +84,13 @@ interface SessionProps {
   questions: SessionQuestion[]
   /** 書きの問題があるときに要る */
   strokes: StrokeSet | null
-  mode?: TestMode
+  mode: TestMode
   /** 敵をたおすのに要る正解数 */
   hits: number
   back: BackLink
-  /** 結果画面の「もういちど」（なければ がくねんテストの えらびへ） */
-  onRetry?: () => void
+  /** 結果画面の「もういちど」 */
+  onRetry: () => void
 }
-
-const GRADE_MODE: TestMode = { kind: 'grade' }
 
 /** テスト1回ぶん: 連れていく子を選ぶ → 戦いの場面・問題 → 結果画面 */
 export function TestSession(props: SessionProps) {
@@ -104,7 +99,7 @@ export function TestSession(props: SessionProps) {
   return <TestRun {...props} companion={companion} />
 }
 
-function TestRun({ grade, type, questions, strokes, mode = GRADE_MODE, hits, back, onRetry, companion }: SessionProps & { companion: Companion }) {
+function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, companion }: SessionProps & { companion: Companion }) {
   const boss = mode.kind === 'boss'
   const enemy = useTestEnemy(grade, boss)
   const { state, answer, next, saveFailed, score, report } = useTestRunner(grade, type, questions, mode, {
@@ -239,16 +234,5 @@ function WriteQuestion({ grade, q, state, strokes, answer, next }: QuestionProps
         <HandwritingPad compact disabled={state.phase !== 'asking'} onSubmit={submit} />
       )}
     </>
-  )
-}
-
-/** がくねんテスト（/test/:grade/read・write）。正解の分の経験値が入る。 */
-export function GradeTest({ grade, type }: { grade: Grade; type: QuestionType }) {
-  return (
-    <TestLoader grade={grade} type={type} back={HOME}>
-      {(questions, strokes) => (
-        <TestSession grade={grade} type={type} questions={questions} strokes={strokes} hits={GRADE_TEST_HITS} back={HOME} />
-      )}
-    </TestLoader>
   )
 }

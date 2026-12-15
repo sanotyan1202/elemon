@@ -14,4 +14,5 @@
 .sp__say.ok { color: var(--ok); }
 .sp__say.ng { color: var(--ng); }
 .sp__next { width: 100%; min-height: 44px; }
+.sp__clear-note { margin: 4px 0 0; font-weight: bold; font-size: 0.9rem; line-height: 1.5; }
 .sp__result { font-size: 1.6rem; font-weight: bold; text-align: center; margin: 24px 0 8px; }

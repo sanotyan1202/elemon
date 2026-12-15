@@ -13,7 +13,7 @@ interface Props {
   enemy: ArtEntry
   /** これまでの正解数 */
   correct: number
-  /** 敵をたおすのに要る正解数（がくねんテストは6、ステージのテストは問題数） */
+  /** 敵をたおすのに要る正解数（ステージのテスト・ボスは問題数） */
   hits: number
   event: BattleEvent
   /** ボス戦（敵を大きく出す） */

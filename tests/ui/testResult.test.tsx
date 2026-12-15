@@ -97,7 +97,7 @@ test('does not show the stage clear when not cleared now', async () => {
 })
 
 test('the buttons come before the stage clear, the exp and the catch scene', async () => {
-  await show(10, 10, { ...cleared(850, 950), catch: { success: true, first: true, count: 1, bonus: 0 } })
+  await show(10, 10, { ...cleared(850, 950), catch: { success: true, first: true, count: 1, bonus: 0, variant: null } })
   const order = ['.menu', '.stage-clear', '.exp-gain', '.evolve', '.catch'].map((s) => document.querySelector(s))
   order.forEach((el) => expect(el).not.toBeNull())
   for (let i = 1; i < order.length; i++) {

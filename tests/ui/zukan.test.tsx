@@ -121,7 +121,7 @@ test('home shows the companion and a picture book button', async () => {
   expect(screen.getByText(nameOf('g1-01'))).toBeInTheDocument()
   expect(screen.getByText('Lv.1')).toBeInTheDocument()
   const names = within(screen.getByRole('navigation')).getAllByRole('link').map((a) => a.textContent)
-  expect(names).toEqual(['ステージ', 'じゆうれんしゅう', 'がくねんテスト', 'ずかん', 'モンスター', 'きろく'])
+  expect(names).toEqual(['ステージ', 'ずかん', 'モンスター', 'きろく'])
   expect(screen.getByRole('link', { name: 'ずかん' })).toHaveAttribute('href', '#/zukan')
 })
 

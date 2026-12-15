@@ -1,16 +1,29 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
+import { creature, formArt, type ArtEntry } from '../core/art'
 import { QUESTIONS_PER_TEST } from '../core/config'
-import { bossBonus, catchChance, CLEAR_BONUS, duplicateBonus, EXP_PER_CORRECT, rollCatch } from '../core/growth'
+import {
+  bossBonus,
+  catchChance,
+  CLEAR_BONUS,
+  duplicateBonus,
+  EXP_PER_CORRECT,
+  practiceCleared,
+  repeatExp,
+  rollCatch,
+  rollShiny,
+} from '../core/growth'
 import { battleOutcome } from '../core/monster'
 import type { Rng } from '../core/random'
-import { percentScoreOf, scoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
+import { findStage } from '../core/stages'
+import { percentScoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
 import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
 import { pickQuestions, type Candidate, type QuestionStat } from '../core/weakness'
+import type { StageProgress } from '../storage/db'
 import { useApp } from './AppContext'
 import { useGradeData } from './useGradeData'
 
-/** がくねんテストか、ステージのテストか、ボス */
-export type TestMode = { kind: 'grade' } | { kind: 'stage'; stageId: string } | { kind: 'boss'; bossId: string }
+/** ステージのテストか、ボス */
+export type TestMode = { kind: 'stage'; stageId: string } | { kind: 'boss'; bossId: string }
 
 export type Growth = { expBefore: number; expAfter: number }
 
@@ -33,6 +46,8 @@ export interface CatchReport {
   count: number
   /** 2回目以降のボーナスの経験値（捕まえた子に入る） */
   bonus: number
+  /** 色ちがいを捕まえたら、その子の絵（結果画面で はじめて見せる）。ふつうなら null */
+  variant: ArtEntry | null
 }
 
 /** テストを終えたあとの結果（答えの書き込みがすべて終わってから1回だけ作る） */
@@ -70,7 +85,11 @@ export function useTestRunner(
   mode: TestMode,
   battle: BattleSetup,
 ): TestRunner {
-  const { store, rng } = useApp()
+  const { store, rng, stages, art } = useApp()
+  const stagesRef = useRef(stages)
+  stagesRef.current = stages
+  const artRef = useRef(art)
+  artRef.current = art
   const [state, dispatch] = useReducer(sessionReducer, questions, startSession)
   const [saveFailed, setSaveFailed] = useState(false)
   const [report, setReport] = useState<TestReport | null>(null)
@@ -82,14 +101,14 @@ export function useTestRunner(
   modeRef.current = mode
   const battleRef = useRef(battle)
   battleRef.current = battle
-  const score = mode.kind === 'grade' ? scoreOf(state) : percentScoreOf(state)
+  const score = percentScoreOf(state)
 
   useEffect(() => {
     if (state.phase !== 'finished' || saved.current) return
     saved.current = true
     const m = modeRef.current
     const b = battleRef.current
-    const { score, max } = m.kind === 'grade' ? scoreOf(state) : percentScoreOf(state)
+    const { score, max } = percentScoreOf(state)
     store
       .saveTestRecord({
         at: Date.now(),
@@ -99,7 +118,7 @@ export function useTestRunner(
         max,
         items: state.answers.map((a) => ({ questionId: a.questionId, char: a.char, correct: a.correct })),
         kind: m.kind,
-        ...(m.kind === 'stage' ? { stageId: m.stageId } : m.kind === 'boss' ? { stageId: m.bossId } : {}),
+        stageId: m.kind === 'stage' ? m.stageId : m.bossId,
       })
       .catch((e) => {
         console.warn('failed to save test record', e)
@@ -110,24 +129,37 @@ export function useTestRunner(
     // すべての答えの書き込みを待ってから、ステージ・ボスの記録 → 経験値 → 捕まえる抽選
     ;(async () => {
       await Promise.allSettled(pending.current)
+      const progressId = m.kind === 'boss' ? m.bossId : m.stageId
+      // 2回目以降かどうか・練習クリアは、この回を記録する前の記録で決める（クリアした回そのものは満額）
+      let before: StageProgress | undefined
+      try {
+        before = (await store.getStageProgress([progressId])).get(progressId)
+      } catch (e) {
+        console.warn('failed to read the stage progress', e)
+      }
+      const repeat =
+        m.kind === 'boss' ? before?.clearedAt != null : ((type === 'read' ? before?.bestRead : before?.bestWrite) ?? 0) >= 100
+      const stage = m.kind === 'stage' ? findStage(stagesRef.current, m.stageId) : null
+      const practiceDone = !!stage && practiceCleared(before?.bestPractice ?? 0, stage.chars.length)
+
       let clearedNow = false
-      if (m.kind !== 'grade') {
-        try {
-          const outcome =
-            m.kind === 'boss'
-              ? await store.recordBoss(m.bossId, correct, total, Date.now())
-              : await store.recordStageTest(m.stageId, type, score, Date.now())
-          clearedNow = outcome.clearedNow
-        } catch (e) {
-          console.warn('failed to record the stage test', e)
-        }
+      try {
+        const outcome =
+          m.kind === 'boss'
+            ? await store.recordBoss(m.bossId, correct, total, Date.now())
+            : await store.recordStageTest(m.stageId, type, score, Date.now())
+        clearedNow = outcome.clearedNow
+      } catch (e) {
+        console.warn('failed to record the stage test', e)
       }
 
-      // 正解の分は逃げられても入る。初クリアならボーナスも
+      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 10%
       const bonus = !clearedNow ? 0 : m.kind === 'boss' ? bossBonus(grade) : CLEAR_BONUS[grade]
+      const base = correct * EXP_PER_CORRECT[grade] + bonus
+      const amount = repeat && base > 0 ? repeatExp(base) : base
       let growth: Growth | null = null
       try {
-        growth = await store.addExp(b.companionId, correct * EXP_PER_CORRECT[grade] + bonus)
+        growth = await store.addExp(b.companionId, amount)
       } catch (e) {
         console.warn('failed to add exp', e)
       }
@@ -135,15 +167,19 @@ export function useTestRunner(
       // 倒したときだけ抽選する
       let caught: CatchReport | null = null
       if (b.enemyId && battleOutcome(correct, b.hits) === 'win') {
-        if (!rollCatch(catchChance(m.kind, correct, total, { practiceCleared: false }), rng)) {
-          caught = { success: false, first: false, count: 0, bonus: 0 }
+        if (!rollCatch(catchChance(m.kind, correct, total, { practiceCleared: practiceDone }), rng)) {
+          caught = { success: false, first: false, count: 0, bonus: 0, variant: null }
         } else {
+          // ボスは さらに 色ちがいの抽選。当たったら色ちがいの子を捕まえる（戦いの間はふつうの色）
+          const shiny = m.kind === 'boss' ? rollShiny(rng) : null
+          const v = shiny ? creature(artRef.current, `${b.enemyId}-${shiny}`) : null
+          const caughtId = v ? v.id : b.enemyId
           try {
-            const r = await store.catchCreature(b.enemyId, duplicateBonus(grade), Date.now())
+            const r = await store.catchCreature(caughtId, duplicateBonus(grade), Date.now())
             const bonusGained = r.expAfter - r.expBefore
-            caught = { success: true, first: r.first, count: r.count, bonus: bonusGained }
+            caught = { success: true, first: r.first, count: r.count, bonus: bonusGained, variant: v ? formArt(v, 1) : null }
             // 連れていった子と同じ子を捕まえたら、ボーナスも成長に入れる（レベル・進化・バーに反映）
-            if (b.enemyId === b.companionId && growth && bonusGained > 0) {
+            if (caughtId === b.companionId && growth && bonusGained > 0) {
               growth = { ...growth, expAfter: growth.expAfter + bonusGained }
             }
           } catch (e) {

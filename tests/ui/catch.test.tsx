@@ -8,14 +8,14 @@ import { parseArtManifest, type ArtManifest } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { artFixture, makeTestContext, settled, withMonster } from './testContext'
+import { artFixture, clearPractice, makeTestContext, settled, withMonster } from './testContext'
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
 /** 捕まえる演出が終わるまで（ゆれる → 結果）待つ */
 const SCENE_WAIT = { timeout: 6000 }
 
-const newStore = async (): Promise<Store> => withMonster(await openStore('test-catch-' + Math.random()))
+const newStore = async (): Promise<Store> => clearPractice(await withMonster(await openStore('test-catch-' + Math.random())))
 
 /** 問題を作るまでは seededRng、force を入れたらその値を返す（捕まえる抽選を決める） */
 function controlledRng() {
@@ -85,13 +85,21 @@ test('exp is given even when the enemy flees', async () => {
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
 })
 
-test('grade tests give exp for each correct answer too', async () => {
+test('the catch chance is 75% once the practice of the stage is cleared', { timeout: 15000 }, async () => {
   const store = await newStore()
-  const { user, roll } = await open(store, '#/test/1/read')
-  roll.force = 0.99
-  for (let i = 0; i < 10; i++) await answerRead(user, i !== 0)
-  expect(await screen.findByText('＋45 けいけんち')).toBeInTheDocument()
-  expect((await store.getCreature('seiryu'))?.exp).toBe(45)
+  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0.7
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  await waitFor(() => expect(summary()).toBe('enemy1を つかまえた！'), SCENE_WAIT)
+  expect(await store.getCreature('g1-01')).toMatchObject({ count: 1 })
+})
+
+test('the enemy runs away at 0.75 or more', { timeout: 15000 }, async () => {
+  const store = await newStore()
+  const { user, roll } = await open(store, '#/stages/g1-01/read')
+  roll.force = 0.75
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  await waitFor(() => expect(summary()).toBe('enemy1は にげていった…'), SCENE_WAIT)
 })
 
 test('catches the defeated enemy when the roll succeeds and registers it in the picture book', { timeout: 15000 }, async () => {

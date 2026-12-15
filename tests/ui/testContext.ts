@@ -64,6 +64,12 @@ export async function withMonster(store: Store, species: Species = 'seiryu'): Pr
   return store
 }
 
+/** ステージの練習をクリアしておく（テストは練習クリアのあとでないと始まらない） */
+export async function clearPractice(store: Store, ids: string[] = ['g1-01', 'g1-02']): Promise<Store> {
+  for (const id of ids) await store.recordPractice(id, 5)
+  return store
+}
+
 /** モンスターの読み込み（よみこみちゅう…）が終わるまで待つ。 */
 export const settled = () =>
   waitFor(() => expect(screen.queryByText('よみこみちゅう…')).not.toBeInTheDocument())

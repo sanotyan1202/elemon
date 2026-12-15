@@ -52,11 +52,10 @@ export default function ChooseMonster() {
               shownAt.current = Date.now()
               setPicked(sp)
             }}
-            aria-label={`${nameOf(sp)} そだつと こうなる`}
+            aria-label={nameOf(sp)}
           >
-            <span className="choose-stage"><MonsterImage art={formArt(creature(art, sp)!, 5)} facing="right" /></span>
-            <small>そだつと こうなる</small>
             <span className="choose-name">{nameOf(sp)}</span>
+            <span className="choose-stage"><MonsterImage art={formArt(creature(art, sp)!, 1)} facing="right" /></span>
           </button>
         ))}
       </div>

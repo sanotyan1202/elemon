@@ -40,8 +40,6 @@ export default function Home() {
       )}
       <nav className="menu">
         <Link className="btn primary stage-main" to="/stages">ステージ</Link>
-        <Link className="btn" to="/practice">じゆうれんしゅう</Link>
-        <Link className="btn" to="/test">がくねんテスト</Link>
         <Link className="btn" to="/zukan">ずかん</Link>
         <Link className="btn" to="/monster">モンスター</Link>
         <Link className="btn" to="/records">きろく</Link>

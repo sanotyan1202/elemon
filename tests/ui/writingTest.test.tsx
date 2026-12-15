@@ -7,7 +7,7 @@ import type { StrokeSet } from '../../src/core/strokes'
 import { questionId, type GradeData } from '../../src/core/types'
 import { openStore } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
+import { clearPractice, goWithCompanion, makeTestContext, settled, strokeFixture, withMonster } from './testContext'
 
 let n = 0
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
@@ -21,7 +21,9 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 async function setup(strokes: StrokeSet = strokeFixture) {
-  const store = await withMonster(await openStore('test-writing-' + n++ + '-' + Math.random()))
+  // ステージ1（一〜五）の かきテスト
+  window.location.hash = '#/stages/g1-01/write'
+  const store = await clearPractice(await withMonster(await openStore('test-writing-' + n++ + '-' + Math.random())))
   render(
     <App
       context={makeTestContext(store, {
@@ -37,9 +39,6 @@ async function setup(strokes: StrokeSet = strokeFixture) {
 }
 
 async function startTest(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
-  await user.click(screen.getByRole('link', { name: '1ねん' }))
-  await user.click(screen.getByRole('link', { name: 'かき' }))
   await goWithCompanion(user)
   await screen.findByText(/もんめ/)
 }
@@ -68,7 +67,7 @@ test('毎問 手本どおり書くと 100てん で type write の記録が1件'
   const { store, user } = await setup()
   await startTest(user)
   expect(screen.getByText('（ ）の かんじを かこう')).toBeInTheDocument()
-  for (let i = 0; i < 10; i++) await answerCorrectly(user)
+  for (let i = 0; i < 5; i++) await answerCorrectly(user)
   expect(await screen.findByText(/100てん \/ 100てん/)).toBeInTheDocument()
   const records = await store.listTestRecords()
   expect(records).toHaveLength(1)
@@ -106,12 +105,12 @@ test('線データに無い字は出題されない', async () => {
   const { user } = await setup(rest)
   await startTest(user)
   const seen: string[] = []
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 4; i++) {
     seen.push(currentExample().char)
     await answerCorrectly(user)
   }
   expect(seen).not.toContain('一')
-  expect(await screen.findByText(/90てん \/ 90てん/)).toBeInTheDocument()
+  expect(await screen.findByText(/100てん \/ 100てん/)).toBeInTheDocument()
 })
 
 test('WritingTest shows the battle above the sentence', async () => {
@@ -123,11 +122,4 @@ test('WritingTest shows the battle above the sentence', async () => {
   expect(battle).not.toBeNull()
   expect(battle.compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '100')
-})
-
-test('TestTypeSelect の かき は /test/1/write へのリンク', async () => {
-  const { user } = await setup()
-  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
-  await user.click(screen.getByRole('link', { name: '1ねん' }))
-  expect(screen.getByRole('link', { name: 'かき' })).toHaveAttribute('href', '#/test/1/write')
 })

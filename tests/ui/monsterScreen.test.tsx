@@ -28,7 +28,7 @@ test('home shows the stage button first and the exp bar instead of learned kanji
   expect(screen.getByText(/しんかまで あと 1000 けいけんち/)).toBeInTheDocument()
   expect(screen.queryByText(/おぼえた かんじ/)).not.toBeInTheDocument()
   const names = within(screen.getByRole('navigation')).getAllByRole('link').map((a) => a.textContent)
-  expect(names).toEqual(['ステージ', 'じゆうれんしゅう', 'がくねんテスト', 'ずかん', 'モンスター', 'きろく'])
+  expect(names).toEqual(['ステージ', 'ずかん', 'モンスター', 'きろく'])
   expect(screen.getByRole('link', { name: 'ステージ' })).toHaveAttribute('href', '#/stages')
   expect(screen.getByRole('link', { name: 'せってい' })).toBeInTheDocument()
 })

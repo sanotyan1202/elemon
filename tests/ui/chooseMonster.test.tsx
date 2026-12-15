@@ -21,14 +21,22 @@ test('redirects to the monster choice before a monster is chosen', async () => {
   expect(await screen.findByText('どの なかまに する？')).toBeInTheDocument()
 })
 
-test('shows the three starters with their final form and asks before deciding', async () => {
+const cards = () => screen.getAllByRole('button').filter((b) => b.classList.contains('choose-card'))
+
+test('shows the three starters in their first form with the name above the art, and asks before deciding', async () => {
   await setup()
   await screen.findByText('どの なかまに する？')
-  expect(screen.getAllByRole('button', { name: /そだつと こうなる/ })).toHaveLength(3)
-  expect(screen.getByRole('img', { name: 'seiryu' })).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: 'byakko' })).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: 'suzaku' })).toBeInTheDocument()
-  await userEvent.click(screen.getAllByRole('button', { name: /そだつと こうなる/ })[1])
+  expect(cards()).toHaveLength(3)
+  for (const sp of ['seiryu', 'byakko', 'suzaku']) {
+    expect(screen.getByRole('img', { name: sp })).toHaveAttribute('src', `art/monsters/${sp}-1.svg`)
+    const card = screen.getByRole('button', { name: sp })
+    const name = card.querySelector('.choose-name')!
+    const img = card.querySelector('img')!
+    expect(name.textContent).toBe(sp)
+    expect(name.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  }
+  expect(screen.queryByText('そだつと こうなる')).not.toBeInTheDocument()
+  await userEvent.click(cards()[1])
   expect(screen.getByText('この こに する？ あとから かえられないよ')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'やめる' }))
   expect(screen.queryByText('この こに する？ あとから かえられないよ')).not.toBeInTheDocument()
@@ -47,7 +55,7 @@ test('card and confirm names come from the art manifest', async () => {
   })
   render(<App context={makeTestContext(store, { art })} />)
   await screen.findByText('どの なかまに する？')
-  const card = screen.getByRole('button', { name: 'アオリュウ そだつと こうなる' })
+  const card = screen.getByRole('button', { name: 'アオリュウ' })
   expect(card).toHaveTextContent('アオリュウ')
   expect(screen.queryByText(/青竜/)).not.toBeInTheDocument()
   await userEvent.click(card)
@@ -57,7 +65,7 @@ test('card and confirm names come from the art manifest', async () => {
 test('a quick double tap on a card does not choose the monster', async () => {
   const store = await setup()
   await screen.findByText('どの なかまに する？')
-  await userEvent.click(screen.getAllByRole('button', { name: /そだつと こうなる/ })[1])
+  await userEvent.click(cards()[1])
   await userEvent.click(screen.getByRole('button', { name: 'きめる' }))
   await new Promise((r) => setTimeout(r, 100))
   expect(await store.getMonster()).toBeNull()
@@ -70,10 +78,10 @@ test('chooses a monster that starts from 0 exp even with existing records', asyn
   await store.recordAnswer('山:write', '山', 'write', true, 11)
   render(<App context={makeTestContext(store, { gradeMap: { 山: 1, 川: 1 } })} />)
   await screen.findByText('どの なかまに する？')
-  await userEvent.click(screen.getAllByRole('button', { name: /そだつと こうなる/ })[2])
+  await userEvent.click(cards()[2])
   await new Promise((r) => setTimeout(r, 450))
   await userEvent.click(screen.getByRole('button', { name: 'きめる' }))
-  expect(await screen.findByRole('link', { name: 'じゆうれんしゅう' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'ステージ' })).toBeInTheDocument()
   const profile = await store.getMonster()
   expect(profile).toMatchObject({ species: 'suzaku', exp: 0 })
 })
@@ -83,5 +91,5 @@ test('opening /choose after choosing goes home', async () => {
   await store.chooseMonster('byakko', 1)
   window.location.hash = '#/choose'
   render(<App context={makeTestContext(store)} />)
-  expect(await screen.findByRole('link', { name: 'じゆうれんしゅう' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'ステージ' })).toBeInTheDocument()
 })

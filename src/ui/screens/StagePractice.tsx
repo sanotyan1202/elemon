@@ -1,11 +1,12 @@
-import { useRef, useState, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { creature, formArt } from '../../core/art'
-import { formOf } from '../../core/growth'
+import { formOf, levelOfExp, practiceCleared, practiceExp, repeatExp } from '../../core/growth'
 import { displayReading } from '../../core/reading'
 import { toDisplayParts } from '../../core/sentence'
 import { findStage, type Stage } from '../../core/stages'
 import { useApp } from '../AppContext'
+import { ExpBar } from '../ExpBar'
 import { PowerUp } from '../PowerUp'
 import { SentenceView } from '../SentenceView'
 import { TracePad, type TracePadProps } from '../TracePad'
@@ -14,12 +15,24 @@ import { useCreatures } from '../useCreatures'
 import { useGradeData } from '../useGradeData'
 import { useMonster } from '../useMonster'
 import { useStrokes } from '../useStrokes'
+import '../battle.css'
 import './StagePractice.css'
 
 export interface StagePracticeProps {
   /** なぞる部品。テストで差しかえる */
   Pad?: ComponentType<TracePadProps>
 }
+
+interface PracticeOutcome {
+  /** この回で はじめて練習をクリアした */
+  clearedNow: boolean
+  /** 連れている子の経験値（入らなかった・入れられなかったら null） */
+  growth: { expBefore: number; expAfter: number } | null
+}
+
+/** 結果の音（練習の結果の音のあと、ms） */
+const PRACTICE_CLEAR_SE_AT = 1200
+const PRACTICE_LEVEL_UP_SE_AT = 2400
 
 /** 結果の段階。0〜3もじ(10もじ中)は1、4〜7は2、8〜10は3 */
 export function tierOf(successes: number, total: number): 1 | 2 | 3 {
@@ -47,7 +60,13 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   const [current, setCurrent] = useState<boolean | null>(null)
   const [burst, setBurst] = useState(0)
   const [finished, setFinished] = useState(false)
+  // 経験値・クリアの結果（記録中は null）
+  const [outcome, setOutcome] = useState<PracticeOutcome | null>(null)
   const recording = useRef(false)
+  const run = useRef(0)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms))
 
   const back = <Link className="back" to={`/stages/${stage.id}`}>ステージへ</Link>
   if (failed) {
@@ -71,6 +90,8 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   const successes = results.filter(Boolean).length
 
   const restart = () => {
+    run.current += 1
+    setOutcome(null)
     setIndex(0)
     setResults([])
     setCurrent(null)
@@ -81,6 +102,10 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
 
   if (finished) {
     const tier = tierOf(successes, total)
+    const growth = outcome?.growth ?? null
+    const gained = growth ? growth.expAfter - growth.expBefore : 0
+    const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
+    const evolved = growth !== null && formOf(c.forms.length, growth.expAfter) > formOf(c.forms.length, growth.expBefore)
     return (
       <main className="screen sp">
         <PowerUp art={entry} level={tier} burst={burst} aura={successes} fullscreen facing={facing} />
@@ -89,6 +114,20 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
           <button type="button" className="btn" onClick={restart}>もういちど</button>
           <Link className="btn primary" to={`/stages/${stage.id}`}>ステージへ</Link>
         </div>
+        {outcome?.clearedNow && (
+          <div className="stage-clear" role="status">
+            <p className="stage-clear__title">れんしゅう クリア！</p>
+            <p className="sp__clear-note">よみテスト・かきテストに ちょうせん できるよ。なかまに なりやすさ アップ！</p>
+          </div>
+        )}
+        {growth && gained > 0 && <p className="exp-gain">{`＋${gained} けいけんち`}</p>}
+        {growth && leveledUp && (
+          <p className="levelup" role="status">
+            {`レベルアップ！ Lv.${levelOfExp(growth.expBefore)} → Lv.${levelOfExp(growth.expAfter)}`}
+          </p>
+        )}
+        {growth && evolved && <p className="levelup">{`${c.name}が しんかした！`}</p>}
+        {growth && <ExpBar exp={growth.expAfter} formCount={c.forms.length} />}
       </main>
     )
   }
@@ -122,7 +161,41 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
     sound.playSe(`practiceResult${tierOf(s, total)}` as 'practiceResult1')
     setBurst((b) => b + 1)
     setFinished(true)
-    store.recordPractice(stage.id, s).catch((e) => console.warn('failed to record practice', e))
+    void record(c.id, s)
+  }
+
+  /** 記録する前の さいこう で「2回目以降」を決める（はじめてクリアした回は満額） */
+  const record = async (companionId: string, s: number) => {
+    const runId = run.current
+    let wasCleared = false
+    try {
+      wasCleared = practiceCleared((await store.getStageProgress([stage.id])).get(stage.id)?.bestPractice ?? 0, total)
+    } catch (e) {
+      console.warn('failed to read the stage progress', e)
+    }
+    try {
+      await store.recordPractice(stage.id, s)
+    } catch (e) {
+      console.warn('failed to record practice', e)
+    }
+    const clearedNow = !wasCleared && practiceCleared(s, total)
+    const full = practiceExp(stage.grade, s)
+    const amount = wasCleared && full > 0 ? repeatExp(full) : full
+    let growth: { expBefore: number; expAfter: number } | null = null
+    if (amount > 0) {
+      try {
+        growth = await store.addExp(companionId, amount)
+      } catch (e) {
+        console.warn('failed to add exp', e)
+      }
+    }
+    // 「もういちど」で次の回が始まっていたら、前の回の結果は出さない
+    if (runId !== run.current) return
+    setOutcome({ clearedNow, growth })
+    if (clearedNow) later(() => sound.playSe('stageClear'), PRACTICE_CLEAR_SE_AT)
+    if (growth && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)) {
+      later(() => sound.playSe('levelUp'), clearedNow ? PRACTICE_LEVEL_UP_SE_AT : PRACTICE_CLEAR_SE_AT)
+    }
   }
 
   const level = current === null ? 0 : current ? 2 : 1

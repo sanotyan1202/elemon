@@ -25,6 +25,8 @@ const art = parseArtManifest({
     starter('suzaku'),
     { id: 'g1-01', name: 'enemy1', kind: 'enemy', grade: 1, forms: ['enemies/g1-01.svg', 'enemies/g1-01-2.svg', 'enemies/g1-01-3.svg'] },
     { id: 'g1-boss', name: 'おにおやぶん', kind: 'boss', grade: 1, forms: ['bosses/g1.svg', 'bosses/g1-2.svg', 'bosses/g1-3.svg'] },
+    { id: 'g1-boss-s1', name: 'おにおやぶん・ひかり', kind: 'boss', grade: 1, variantOf: 'g1-boss', forms: ['bosses/g1-s1.svg'] },
+    { id: 'g1-boss-s2', name: 'おにおやぶん・かげ', kind: 'boss', grade: 1, variantOf: 'g1-boss', forms: ['bosses/g1-s2.svg'] },
   ],
   fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
 })
@@ -55,8 +57,21 @@ async function readyStore(): Promise<Store> {
   return store
 }
 
+/** 問題を作るまでは seededRng、force を入れたらその値を返す（捕まえる・色ちがいの抽選を決める） */
+function controlledRng() {
+  const base = seededRng(7)
+  const c = { force: null as number | null, calls: 0 }
+  const rng = () => {
+    if (c.force === null) return base()
+    c.calls++
+    return c.force
+  }
+  return { rng, c }
+}
+
 async function open(store: Store, hash = '#/stages/g1-boss/boss') {
   window.location.hash = hash
+  const { rng, c: roll } = controlledRng()
   const played: Se[] = []
   const bgm: (Bgm | null)[] = []
   const sound: SoundEngine = {
@@ -72,14 +87,14 @@ async function open(store: Store, hash = '#/stages/g1-boss/boss') {
         loadGrade: async () => grade1Fixture,
         loadStrokes: async () => strokeFixture,
         gradeMap,
-        rng: seededRng(7),
+        rng,
         sound,
         art,
       })}
     />,
   )
   await settled()
-  return { played, bgm, user: userEvent.setup() }
+  return { played, bgm, roll, user: userEvent.setup() }
 }
 
 const targetChar = (): string => {
@@ -182,6 +197,85 @@ test('the boss is locked until every stage of the grade is cleared', async () =>
   await store.recordStageTest('g1-01', 'write', 100, 2)
   await open(store)
   expect(await screen.findByText(/ステージを ぜんぶ クリアすると ちょうせん できるよ（あと \d+こ）/)).toBeInTheDocument()
+})
+
+/** ボスを一度クリアした store（2回目以降の挑戦） */
+async function clearedBossStore(): Promise<Store> {
+  const store = await readyStore()
+  await store.recordBoss('g1-boss', 10, 10, 4)
+  return store
+}
+
+const summary = () => document.querySelector('.catch-summary')?.textContent
+const SCENE_WAIT = { timeout: 9000 }
+
+/** 10問 全部 正解して、捕まえる演出が始まるまで */
+async function winBoss(store: Store, force: number) {
+  const r = await open(store)
+  await goWithCompanion(r.user)
+  await screen.findByText('1 / 10 もんめ')
+  // 戦いの間は ふつうの色のボス
+  expect(document.querySelector('.battle__side--enemy .battle__name')?.textContent).toBe('おにおやぶん')
+  r.roll.force = force
+  for (let i = 0; i < 10; i++) await answer(r.user, true)
+  expect(await screen.findByText('たおした！')).toBeInTheDocument()
+  return r
+}
+
+test('a cleared boss gives only 10% of the exp the second time', async () => {
+  const store = await clearedBossStore()
+  await winBoss(store, 0.99)
+  // 10問 × 5 = 50 → 10% で 5。ボーナスもなし
+  expect(await screen.findByText('＋5 けいけんち')).toBeInTheDocument()
+  expect(screen.queryByText('ボス クリア！')).not.toBeInTheDocument()
+  expect((await store.getMonster())?.exp).toBe(205)
+})
+
+test('a shiny boss (s1) is revealed only on the result after a successful catch', { timeout: 20000 }, async () => {
+  const store = await clearedBossStore()
+  const { played, roll } = await winBoss(store, 0)
+  // 結果が出るまでは ふつうの色。色ちがいの名前も絵も出ない
+  expect(await screen.findByText('おにおやぶんが なかまに なりたそうに こちらを みている…')).toBeInTheDocument()
+  expect(screen.queryByText(/いろが ちがう/)).not.toBeInTheDocument()
+  expect(screen.queryByRole('img', { name: 'おにおやぶん・ひかり' })).not.toBeInTheDocument()
+  expect(document.querySelector('.ending__enemy img')).toHaveAttribute('src', 'art/bosses/g1.svg')
+  await screen.findByText('…あれ？ いろが ちがう！', undefined, SCENE_WAIT)
+  expect(played).toContain('shiny')
+  expect(summary()).toBeUndefined()
+  await waitFor(() => expect(summary()).toBe('いろちがいの おにおやぶんを つかまえた！'), SCENE_WAIT)
+  expect(screen.getByRole('img', { name: 'おにおやぶん・ひかり' })).toHaveAttribute('src', 'art/bosses/g1-s1.svg')
+  expect(screen.getByText('ずかんに とうろく！')).toBeInTheDocument()
+  expect(await store.getCreature('g1-boss-s1')).toMatchObject({ count: 1 })
+  expect(await store.getCreature('g1-boss')).toBeNull()
+  // 捕まえる抽選と 色ちがいの抽選
+  expect(roll.calls).toBe(2)
+})
+
+test('the other shiny (s2) comes with a roll between 5% and 10%', { timeout: 20000 }, async () => {
+  const store = await clearedBossStore()
+  await winBoss(store, 0.07)
+  await waitFor(() => expect(summary()).toBe('いろちがいの おにおやぶんを つかまえた！'), SCENE_WAIT)
+  expect(await store.getCreature('g1-boss-s2')).toMatchObject({ count: 1 })
+  expect(await store.getCreature('g1-boss-s1')).toBeNull()
+})
+
+test('a normal boss catch at 10% or more has no shiny reveal', { timeout: 20000 }, async () => {
+  const store = await clearedBossStore()
+  const { played } = await winBoss(store, 0.2)
+  await waitFor(() => expect(summary()).toBe('おにおやぶんを つかまえた！'), SCENE_WAIT)
+  expect(played).not.toContain('shiny')
+  expect(screen.queryByText(/いろが ちがう/)).not.toBeInTheDocument()
+  expect(await store.getCreature('g1-boss')).toMatchObject({ count: 1 })
+  expect(await store.getCreature('g1-boss-s1')).toBeNull()
+})
+
+test('no shiny roll when the boss catch fails (25%)', { timeout: 20000 }, async () => {
+  const store = await clearedBossStore()
+  const { roll } = await winBoss(store, 0.25)
+  await waitFor(() => expect(summary()).toBe('おにおやぶんは にげていった…'), SCENE_WAIT)
+  expect(roll.calls).toBe(1)
+  expect(await store.getCreature('g1-boss-s1')).toBeNull()
+  expect(await store.getCreature('g1-boss-s2')).toBeNull()
 })
 
 test('records show the boss test', async () => {

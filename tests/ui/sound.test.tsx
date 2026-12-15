@@ -6,7 +6,7 @@ import type { SoundEngine } from '../../src/audio/sound'
 import { seededRng } from '../../src/core/random'
 import { openStore } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
-import { goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
+import { clearPractice, goWithCompanion, makeTestContext, settled, withMonster } from './testContext'
 
 function recorder() {
   const log: string[] = []
@@ -22,9 +22,9 @@ function recorder() {
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
-async function setup() {
-  window.location.hash = '#/'
-  const store = await withMonster(await openStore('test-sound-' + Math.random()))
+async function setup(hash = '#/') {
+  window.location.hash = hash
+  const store = await clearPractice(await withMonster(await openStore('test-sound-' + Math.random())))
   const { log, sound } = recorder()
   render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(7), sound })} />)
   await settled()
@@ -32,10 +32,7 @@ async function setup() {
 }
 
 test('plays correct and attack after a right answer in the reading test', async () => {
-  const { log, user } = await setup()
-  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
-  await user.click(screen.getByRole('link', { name: '1ねん' }))
-  await user.click(screen.getByRole('link', { name: 'よみ' }))
+  const { log, user } = await setup('#/stages/g1-01/read')
   await goWithCompanion(user)
   await screen.findByText(/もんめ/)
   expect(log).toContain('bgm:battle')
@@ -49,10 +46,7 @@ test('plays correct and attack after a right answer in the reading test', async 
 })
 
 test('plays wrong and enemyAttack after a wrong answer', async () => {
-  const { log, user } = await setup()
-  await user.click(screen.getByRole('link', { name: 'がくねんテスト' }))
-  await user.click(screen.getByRole('link', { name: '1ねん' }))
-  await user.click(screen.getByRole('link', { name: 'よみ' }))
+  const { log, user } = await setup('#/stages/g1-01/read')
   await goWithCompanion(user)
   await screen.findByText(/もんめ/)
   const char = document.querySelector('.sentence-target')!.textContent!

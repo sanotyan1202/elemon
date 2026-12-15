@@ -46,13 +46,11 @@ export function growthProgress(
 
 /** つかまえる確率。倒せない（にげられた）ときは 0 */
 export function catchChance(
-  mode: 'stage' | 'boss' | 'grade',
+  mode: 'stage' | 'boss',
   correct: number,
   total: number,
   opts: { practiceCleared: boolean },
 ): number {
-  // 'grade' は Task 2 で がくねんテストごと消える。それまでは旧値のまま
-  if (mode === 'grade') return correct >= 6 ? (correct - 5) * 0.1 : 0
   if (total <= 0 || correct < total) return 0
   if (mode === 'boss') return 0.25
   return opts.practiceCleared ? 0.75 : 0.5
@@ -60,9 +58,12 @@ export function catchChance(
 
 export const rollCatch = (chance: number, rng: Rng): boolean => rng() < chance
 
+/** 練習クリアに要る せいこう数 = ceil(字数 × 0.8)（10字なら8） */
+export const practiceNeed = (charCount: number): number => Math.ceil(charCount * 0.8)
+
 /** 練習クリア = せいこう数 ≥ ceil(字数 × 0.8) */
 export const practiceCleared = (bestPractice: number, charCount: number): boolean =>
-  charCount > 0 && bestPractice >= Math.ceil(charCount * 0.8)
+  charCount > 0 && bestPractice >= practiceNeed(charCount)
 
 /** 練習の経験値 = せいこう数 × ceil(1問正解の経験値 ÷ 2) */
 export const practiceExp = (grade: Grade, successes: number): number =>

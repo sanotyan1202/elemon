@@ -44,16 +44,42 @@ test('opens the boss once every stage is cleared', async () => {
 
 test('stage detail shows the ten kanji and the best scores', async () => {
   const store = await newStore()
+  await store.recordPractice('g1-02', 5)
   await store.recordStageTest('g1-02', 'read', 100, 1)
   await store.recordStageTest('g1-02', 'write', 80, 2)
   window.location.hash = '#/stages/g1-02'
   open(store)
   const chars = within(await screen.findByRole('list', { name: 'このステージの かんじ' })).getAllByRole('listitem')
   expect(chars.map((li) => li.textContent)).toEqual(['六', '七', '八', '九', '十'])
-  expect(screen.getByRole('link', { name: /れんしゅう/ })).toHaveTextContent('さいこう 0/5')
+  expect(screen.getByRole('link', { name: /れんしゅう/ })).toHaveTextContent('さいこう 5/5')
   expect(screen.getByRole('link', { name: /よみテスト/ })).toHaveTextContent('さいこう 100てん ★')
   expect(screen.getByRole('link', { name: /かきテスト/ })).toHaveTextContent('さいこう 80てん')
   expect(screen.getByRole('link', { name: /かきテスト/ })).not.toHaveTextContent('★')
+})
+
+test('before the practice is cleared, the tests cannot be pressed and the detail says how to open them', async () => {
+  const store = await newStore()
+  await store.recordPractice('g1-02', 3)
+  window.location.hash = '#/stages/g1-02'
+  open(store)
+  expect(await screen.findByText('れんしゅうを クリアすると ちょうせん できるよ（4もじ いじょう せいこう）')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /れんしゅう/ })).toHaveAttribute('href', '#/stages/g1-02/practice')
+  expect(screen.getByRole('button', { name: /よみテスト/ })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /かきテスト/ })).toBeDisabled()
+  expect(screen.queryByRole('link', { name: /テスト/ })).not.toBeInTheDocument()
+  expect(screen.queryByText(/れんしゅう クリア！/)).not.toBeInTheDocument()
+})
+
+test('after the practice is cleared (old records count too), the tests open and the bonus is shown', async () => {
+  const store = await newStore()
+  // ルールが変わる前の練習の記録（4/5 = 8割）
+  await store.recordPractice('g1-02', 4)
+  window.location.hash = '#/stages/g1-02'
+  open(store)
+  expect(await screen.findByText('れんしゅう クリア！ なかまに なりやすさ アップ')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /よみテスト/ })).toHaveAttribute('href', '#/stages/g1-02/read')
+  expect(screen.getByRole('link', { name: /かきテスト/ })).toHaveAttribute('href', '#/stages/g1-02/write')
+  expect(screen.queryByText(/クリアすると ちょうせん/)).not.toBeInTheDocument()
 })
 
 test('boss detail has only the challenge button', async () => {

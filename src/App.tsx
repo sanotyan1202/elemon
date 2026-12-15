@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { HashRouter, Link, Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { HashRouter, Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { createSoundEngine } from './audio/sound'
 import { loadArtManifest } from './core/art'
 import { loadAvailableGrades, loadGradeData, loadGradeMap } from './core/data'
@@ -8,25 +8,18 @@ import { loadStages } from './core/stages'
 import { loadStrokes } from './core/strokes'
 import { openStore } from './storage/db'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
-import { parseGrade } from './ui/grade'
 import { useMonster } from './ui/useMonster'
 import BossTest from './ui/screens/BossTest'
 import ChooseMonster from './ui/screens/ChooseMonster'
 import Credits from './ui/screens/Credits'
-import GradeSelect from './ui/screens/GradeSelect'
 import Home from './ui/screens/Home'
 import MonsterScreen from './ui/screens/MonsterScreen'
-import PracticeDetail from './ui/screens/PracticeDetail'
-import PracticeList from './ui/screens/PracticeList'
-import ReadingTest from './ui/screens/ReadingTest'
 import Records from './ui/screens/Records'
 import Settings from './ui/screens/Settings'
 import StageDetail from './ui/screens/StageDetail'
 import StagePractice from './ui/screens/StagePractice'
 import StageList from './ui/screens/StageList'
 import StageTest from './ui/screens/StageTest'
-import TestTypeSelect from './ui/screens/TestTypeSelect'
-import WritingTest from './ui/screens/WritingTest'
 import Zukan from './ui/screens/Zukan'
 import ZukanDetail from './ui/screens/ZukanDetail'
 
@@ -92,14 +85,6 @@ function SoundBridge() {
   return null
 }
 
-/** URL の学年がデータのある学年でなければ、その区分の学年えらびに戻す。 */
-function RequireGrade({ to, children }: { to: string; children: ReactNode }) {
-  const { availableGrades } = useApp()
-  const grade = parseGrade(useParams().grade)
-  if (!grade || !availableGrades.includes(grade)) return <Navigate to={to} replace />
-  return <>{children}</>
-}
-
 /** モンスターをまだ選んでいなければ /choose へ。 */
 function RequireMonster() {
   const { profile } = useMonster()
@@ -150,13 +135,6 @@ export default function App({ context }: { context?: AppContextValue }) {
             <Route path="/monster" element={<MonsterScreen />} />
             <Route path="/zukan" element={<Zukan />} />
             <Route path="/zukan/:id" element={<ZukanDetail />} />
-            <Route path="/test" element={<GradeSelect />} />
-            <Route path="/test/:grade" element={<RequireGrade to="/test"><TestTypeSelect /></RequireGrade>} />
-            <Route path="/test/:grade/read" element={<RequireGrade to="/test"><ReadingTest /></RequireGrade>} />
-            <Route path="/test/:grade/write" element={<RequireGrade to="/test"><WritingTest /></RequireGrade>} />
-            <Route path="/practice" element={<GradeSelect basePath="/practice" title="なんねんせいの かんじ？" />} />
-            <Route path="/practice/:grade" element={<RequireGrade to="/practice"><PracticeList /></RequireGrade>} />
-            <Route path="/practice/:grade/:char" element={<RequireGrade to="/practice"><PracticeDetail /></RequireGrade>} />
             <Route path="/records" element={<Records />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<main className="screen"><p>ページが ないよ</p><Link to="/">ホームへ</Link></main>} />
