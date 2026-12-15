@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { bossOf, enemiesOf, parseArtManifest } from '../../src/core/art'
+import { bossOf, enemiesOf, parseArtManifest, variantsOf } from '../../src/core/art'
 import { SPECIES } from '../../src/core/monster'
 
 const ROOT = 'public/'
@@ -63,7 +63,22 @@ describe('art files', () => {
       }
       expect(boss!.id).toBe(`g${g}-boss`)
     }
-    expect(m.creatures.filter((c) => c.kind !== 'starter')).toHaveLength(44)
+    expect(m.creatures.filter((c) => c.kind !== 'starter' && !c.variantOf)).toHaveLength(44)
+    // いろちがい: 各ボスに s1 / s2、形の数は元と同じ、なまえは ふつうと ちがう
+    for (const g of [1, 2, 3, 4] as const) {
+      const boss = bossOf(m, g)!
+      const vs = variantsOf(m, boss.id)
+      expect(vs.map((v) => v.id), boss.id).toEqual([`${boss.id}-s1`, `${boss.id}-s2`])
+      for (const v of vs) {
+        expect(v.kind).toBe('boss')
+        expect(v.grade).toBe(g)
+        expect(v.forms).toHaveLength(boss.forms.length)
+        expect(v.forms.every((f) => f.endsWith('.webp') && f.includes(`${v.id}-`)), v.id).toBe(true)
+        expect([...v.name].length, v.id).toBeLessThanOrEqual(12)
+        names.push(v.name)
+      }
+    }
+    expect(m.creatures.filter((c) => c.variantOf)).toHaveLength(8)
     expect(new Set(names).size).toBe(names.length)
     expect(new Set(m.creatures.map((c) => c.id)).size).toBe(m.creatures.length)
   })

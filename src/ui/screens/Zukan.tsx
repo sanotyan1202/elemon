@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { bossOf, enemiesOf, formArt, type Creature } from '../../core/art'
+import { bossOf, enemiesOf, formArt, variantsOf, type Creature } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
 import type { Grade } from '../../core/types'
 import { useApp } from '../AppContext'
@@ -23,7 +23,7 @@ export default function Zukan() {
   const expOf = new Map(data.records.map((r) => [r.id, r.exp]))
   const groups = ZUKAN_GRADES.map((grade) => {
     const boss = bossOf(art, grade)
-    return { grade, list: [...enemiesOf(art, grade), ...(boss ? [boss] : [])] }
+    return { grade, list: [...enemiesOf(art, grade), ...(boss ? [boss, ...variantsOf(art, boss.id)] : [])] }
   })
   const all = groups.flatMap((g) => g.list)
   const got = all.filter((c) => expOf.has(c.id)).length

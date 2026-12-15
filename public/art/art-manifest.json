@@ -14,6 +14,8 @@
     { "id": "g1-09", "name": "どんぐりん", "kind": "enemy", "grade": 1, "forms": ["generated/g1-09-1.webp", "generated/g1-09-2.webp", "generated/g1-09-3.webp"] },
     { "id": "g1-10", "name": "ぷくふぐ", "kind": "enemy", "grade": 1, "forms": ["generated/g1-10-1.webp", "generated/g1-10-2.webp"] },
     { "id": "g1-boss", "name": "おにのおやぶん", "kind": "boss", "grade": 1, "forms": ["generated/g1-boss-1.webp", "generated/g1-boss-2.webp"] },
+    { "id": "g1-boss-s1", "name": "おにのおやぶん・ひかり", "kind": "boss", "grade": 1, "variantOf": "g1-boss", "forms": ["generated/g1-boss-s1-1.webp", "generated/g1-boss-s1-2.webp"] },
+    { "id": "g1-boss-s2", "name": "おにのおやぶん・かげ", "kind": "boss", "grade": 1, "variantOf": "g1-boss", "forms": ["generated/g1-boss-s2-1.webp", "generated/g1-boss-s2-2.webp"] },
     { "id": "g2-01", "name": "いたずらぎつね", "kind": "enemy", "grade": 2, "forms": ["generated/g2-01-1.webp", "generated/g2-01-2.webp"] },
     { "id": "g2-02", "name": "とげこうら", "kind": "enemy", "grade": 2, "forms": ["generated/g2-02-1.webp", "generated/g2-02-2.webp"] },
     { "id": "g2-03", "name": "いわこびと", "kind": "enemy", "grade": 2, "forms": ["generated/g2-03-1.webp"] },
@@ -25,6 +27,8 @@
     { "id": "g2-09", "name": "はちのへい", "kind": "enemy", "grade": 2, "forms": ["generated/g2-09-1.webp", "generated/g2-09-2.webp"] },
     { "id": "g2-10", "name": "からかさこぞう", "kind": "enemy", "grade": 2, "forms": ["generated/g2-10-1.webp"] },
     { "id": "g2-boss", "name": "いかずちりゅう", "kind": "boss", "grade": 2, "forms": ["generated/g2-boss-1.webp", "generated/g2-boss-2.webp", "generated/g2-boss-3.webp"] },
+    { "id": "g2-boss-s1", "name": "いかずちりゅう・ひかり", "kind": "boss", "grade": 2, "variantOf": "g2-boss", "forms": ["generated/g2-boss-s1-1.webp", "generated/g2-boss-s1-2.webp", "generated/g2-boss-s1-3.webp"] },
+    { "id": "g2-boss-s2", "name": "いかずちりゅう・かげ", "kind": "boss", "grade": 2, "variantOf": "g2-boss", "forms": ["generated/g2-boss-s2-1.webp", "generated/g2-boss-s2-2.webp", "generated/g2-boss-s2-3.webp"] },
     { "id": "g3-01", "name": "ころころゴーレム", "kind": "enemy", "grade": 3, "forms": ["generated/g3-01-1.webp", "generated/g3-01-2.webp"] },
     { "id": "g3-02", "name": "かみなりだぬき", "kind": "enemy", "grade": 3, "forms": ["generated/g3-02-1.webp", "generated/g3-02-2.webp"] },
     { "id": "g3-03", "name": "ゆきだるまん", "kind": "enemy", "grade": 3, "forms": ["generated/g3-03-1.webp"] },
@@ -36,6 +40,8 @@
     { "id": "g3-09", "name": "すなけむり", "kind": "enemy", "grade": 3, "forms": ["generated/g3-09-1.webp"] },
     { "id": "g3-10", "name": "まよいのかげ", "kind": "enemy", "grade": 3, "forms": ["generated/g3-10-1.webp", "generated/g3-10-2.webp"] },
     { "id": "g3-boss", "name": "ゴーレムキング", "kind": "boss", "grade": 3, "forms": ["generated/g3-boss-1.webp", "generated/g3-boss-2.webp"] },
+    { "id": "g3-boss-s1", "name": "ゴーレムキング・ひかり", "kind": "boss", "grade": 3, "variantOf": "g3-boss", "forms": ["generated/g3-boss-s1-1.webp", "generated/g3-boss-s1-2.webp"] },
+    { "id": "g3-boss-s2", "name": "ゴーレムキング・かげ", "kind": "boss", "grade": 3, "variantOf": "g3-boss", "forms": ["generated/g3-boss-s2-1.webp", "generated/g3-boss-s2-2.webp"] },
     { "id": "g4-01", "name": "ほのおりゅうじん", "kind": "enemy", "grade": 4, "forms": ["generated/g4-01-1.webp", "generated/g4-01-2.webp", "generated/g4-01-3.webp"] },
     { "id": "g4-02", "name": "くろいなずま", "kind": "enemy", "grade": 4, "forms": ["generated/g4-02-1.webp"] },
     { "id": "g4-03", "name": "やみのきし", "kind": "enemy", "grade": 4, "forms": ["generated/g4-03-1.webp", "generated/g4-03-2.webp"] },
@@ -46,7 +52,9 @@
     { "id": "g4-08", "name": "あらしワイバーン", "kind": "enemy", "grade": 4, "forms": ["generated/g4-08-1.webp", "generated/g4-08-2.webp", "generated/g4-08-3.webp"] },
     { "id": "g4-09", "name": "ドクロまじん", "kind": "enemy", "grade": 4, "forms": ["generated/g4-09-1.webp"] },
     { "id": "g4-10", "name": "かげまるおう", "kind": "enemy", "grade": 4, "forms": ["generated/g4-10-1.webp", "generated/g4-10-2.webp", "generated/g4-10-3.webp"] },
-    { "id": "g4-boss", "name": "だいまおうガルド", "kind": "boss", "grade": 4, "forms": ["generated/g4-boss-1.webp", "generated/g4-boss-2.webp", "generated/g4-boss-3.webp"] }
+    { "id": "g4-boss", "name": "だいまおうガルド", "kind": "boss", "grade": 4, "forms": ["generated/g4-boss-1.webp", "generated/g4-boss-2.webp", "generated/g4-boss-3.webp"] },
+    { "id": "g4-boss-s1", "name": "だいまおうガルド・ひかり", "kind": "boss", "grade": 4, "variantOf": "g4-boss", "forms": ["generated/g4-boss-s1-1.webp", "generated/g4-boss-s1-2.webp", "generated/g4-boss-s1-3.webp"] },
+    { "id": "g4-boss-s2", "name": "だいまおうガルド・かげ", "kind": "boss", "grade": 4, "variantOf": "g4-boss", "forms": ["generated/g4-boss-s2-1.webp", "generated/g4-boss-s2-2.webp", "generated/g4-boss-s2-3.webp"] }
   ],
   "fallbackEnemy": { "file": "fallback-enemy.svg", "name": "まもの" }
 }

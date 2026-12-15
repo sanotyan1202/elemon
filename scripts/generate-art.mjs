@@ -135,7 +135,8 @@ export function planJobs(manifest, { exists, only = null, forms = null, limit = 
     const unknown = only.filter((id) => !known.has(id))
     if (unknown.length) throw new Error(`unknown id(s) in --only: ${unknown.join(', ')}`)
   }
-  const picked = creatures.filter((c) => !only || only.includes(c.id))
+  // いろちがい（variantOf）は AI では つくらない（npm run shiny）
+  const picked = creatures.filter((c) => !c.variantOf && (!only || only.includes(c.id)))
   const maxForm = Math.max(0, ...picked.map((c) => formCount(c)))
   const jobs = []
   const skipped = []
@@ -254,6 +255,7 @@ export function promptFor(job, description) {
 const manifestLine = (c) => {
   const parts = [`"id": ${JSON.stringify(c.id)}`, `"name": ${JSON.stringify(c.name)}`, `"kind": ${JSON.stringify(c.kind)}`]
   if (c.grade !== undefined) parts.push(`"grade": ${c.grade}`)
+  if (c.variantOf !== undefined) parts.push(`"variantOf": ${JSON.stringify(c.variantOf)}`)
   parts.push(`"forms": [${c.forms.map((f) => JSON.stringify(f)).join(', ')}]`)
   return `    { ${parts.join(', ')} }`
 }

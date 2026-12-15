@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bossOf, creature, enemiesOf, formArt, parseArtManifest, pickEnemy } from '../../src/core/art'
+import { bossOf, creature, enemiesOf, formArt, parseArtManifest, pickEnemy, variantsOf } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 
 const starter = (id: string) => ({
@@ -110,6 +110,38 @@ describe('art manifest', () => {
     expect(enemiesOf(m, 3)).toEqual([])
     expect(bossOf(m, 1)!.id).toBe('g1-boss')
     expect(bossOf(m, 2)).toBeNull()
+  })
+
+  it('parses variants; bossOf / enemiesOf / pickEnemy never return them', () => {
+    const r = raw()
+    const variant = (id: string) => ({ id, name: id, kind: 'boss', grade: 1, variantOf: 'g1-boss', forms: ['bosses/v.svg'] })
+    // 変種を ボスより 前に置いても bossOf は元のボス
+    r.creatures.splice(3, 0, variant('g1-boss-s1'), variant('g1-boss-s2'))
+    const m = parseArtManifest(r)
+    expect(creature(m, 'g1-boss-s1')!.variantOf).toBe('g1-boss')
+    expect(bossOf(m, 1)!.id).toBe('g1-boss')
+    expect(variantsOf(m, 'g1-boss').map((c) => c.id)).toEqual(['g1-boss-s1', 'g1-boss-s2'])
+    expect(variantsOf(m, 'g1-01')).toEqual([])
+    expect(enemiesOf(m, 1).map((c) => c.id)).toEqual(['g1-01', 'g1-02', 'g1-03'])
+    for (let seed = 0; seed < 30; seed++) expect(pickEnemy(m, 1, seededRng(seed))!.kind).toBe('enemy')
+  })
+
+  it('rejects a variantOf that is not an existing non-variant boss', () => {
+    const bad = (extra: any) => {
+      const r = raw()
+      r.creatures.push({ id: 'v', name: 'v', kind: 'boss', grade: 1, forms: ['a.svg'], ...extra })
+      return () => parseArtManifest(r)
+    }
+    expect(bad({ variantOf: 'nope' })).toThrow()
+    expect(bad({ variantOf: 'g1-01' })).toThrow()
+    expect(bad({ variantOf: 'v' })).toThrow()
+    expect(bad({ variantOf: 'g1-boss', grade: 2 })).toThrow()
+    expect(bad({ variantOf: 'g1-boss' })).not.toThrow()
+    expect(() => {
+      const r = raw()
+      r.creatures[3].variantOf = 'g1-boss'
+      parseArtManifest(r)
+    }).toThrow()
   })
 
   it('pickEnemy picks only enemies of the grade and returns null without any', () => {

@@ -27,16 +27,38 @@ async function open(store: Store, hash: string) {
 
 const nameOf = (id: string) => art.byId.get(id)!.name
 
-test('picture book shows caught creatures and silhouettes for the rest with a count out of 44', async () => {
+test('shiny variants sit right after their boss and count in the total', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-boss-s1', 0, FIRST)
+  await open(store, '#/zukan')
+  expect(await screen.findByText('ずかん 1 / 52')).toBeInTheDocument()
+  const tiles = screen.getAllByRole('listitem').filter((li) => li.classList.contains('zukan-tile--unknown') || li.querySelector('.zukan-tile'))
+  const ids = tiles.map((li) => li.querySelector('a')?.getAttribute('href') ?? '')
+  const i = ids.indexOf('#/zukan/g1-boss-s1')
+  expect(i).toBe(10 + 1)
+  // 元のボス(未捕獲)が先、そのあと s1(捕獲済み)、s2(影)
+  expect(tiles[i - 1]).toHaveClass('zukan-tile--unknown')
+  expect(tiles[i + 1]).toHaveClass('zukan-tile--unknown')
+  await userEvent.setup().click(screen.getByRole('link', { name: new RegExp(nameOf('g1-boss-s1')) }))
+  expect(await screen.findByRole('heading', { name: nameOf('g1-boss-s1') })).toBeInTheDocument()
+})
+
+test('detail of an unseen variant is a silhouette', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/g4-boss-s2')
+  expect(await screen.findByRole('heading', { name: '？？？' })).toBeInTheDocument()
+})
+
+test('picture book shows caught creatures and silhouettes for the rest with a count out of 52', async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, FIRST)
   await store.catchCreature('g2-03', 0, FIRST)
   await open(store, '#/zukan')
-  expect(await screen.findByText('ずかん 2 / 44')).toBeInTheDocument()
+  expect(await screen.findByText('ずかん 2 / 52')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: new RegExp(nameOf('g1-01')) })).toHaveAttribute('href', '#/zukan/g1-01')
   expect(screen.getByRole('link', { name: new RegExp(nameOf('g2-03')) })).toBeInTheDocument()
   const unknown = screen.getAllByRole('img', { name: '？？？' })
-  expect(unknown).toHaveLength(42)
+  expect(unknown).toHaveLength(50)
   expect(unknown[0]).toHaveClass('silhouette')
   expect(screen.getByRole('img', { name: nameOf('g1-01') })).not.toHaveClass('silhouette')
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['1ねん', '2ねん', '3ねん', '4ねん'])
@@ -47,7 +69,7 @@ test('ignores records whose id is not in the manifest', async () => {
   await store.catchCreature('g1-01', 0, FIRST)
   await store.catchCreature('x-unknown', 0, FIRST)
   await open(store, '#/zukan')
-  expect(await screen.findByText('ずかん 1 / 44')).toBeInTheDocument()
+  expect(await screen.findByText('ずかん 1 / 52')).toBeInTheDocument()
 })
 
 test('detail shows level, count, first caught date and the bar', async () => {

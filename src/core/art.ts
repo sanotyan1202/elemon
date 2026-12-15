@@ -17,6 +17,8 @@ export interface Creature {
   grade?: Grade
   /** 各段階の絵の src（art/…）。starter は3つ、enemy / boss は1〜3つ（種類ごとに決まる）。この数がその子の段階の数 */
   forms: string[]
+  /** いろちがい：元のボスの id（戦う相手にはならず、ずかんにだけ のる） */
+  variantOf?: string
 }
 
 export interface ArtManifest {
@@ -63,7 +65,12 @@ function parseCreature(v: any, i: number): Creature {
     fail(`${where}: needs 1 to ${MAX_FORMS} forms`)
   }
   const forms = (v.forms as unknown[]).map((f, j) => parseFile(f, `${where}.forms[${j}]`))
-  return { id: v.id, name: v.name, kind, ...(grade ? { grade } : {}), forms }
+  let variantOf: string | undefined
+  if (v.variantOf !== undefined) {
+    if (kind !== 'boss' || typeof v.variantOf !== 'string' || !v.variantOf) fail(`${where}: variantOf is only for a boss`)
+    variantOf = v.variantOf as string
+  }
+  return { id: v.id, name: v.name, kind, ...(grade ? { grade } : {}), ...(variantOf ? { variantOf } : {}), forms }
 }
 
 export function parseArtManifest(json: unknown): ArtManifest {
@@ -75,6 +82,12 @@ export function parseArtManifest(json: unknown): ArtManifest {
   for (const c of creatures) {
     if (byId.has(c.id)) fail(`duplicate id "${c.id}"`)
     byId.set(c.id, c)
+  }
+  for (const c of creatures) {
+    if (!c.variantOf) continue
+    const base = byId.get(c.variantOf)
+    if (!base || base.kind !== 'boss' || base.variantOf) fail(`"${c.id}": variantOf must be an existing non-variant boss`)
+    if (base!.grade !== c.grade) fail(`"${c.id}": variant grade must match "${c.variantOf}"`)
   }
   for (const s of SPECIES) {
     if (byId.get(s)?.kind !== 'starter') fail(`starter "${s}" required`)
@@ -100,11 +113,17 @@ export function creature(m: ArtManifest, id: string): Creature | null {
 }
 
 export function enemiesOf(m: ArtManifest, grade: Grade): Creature[] {
-  return m.creatures.filter((c) => c.kind === 'enemy' && c.grade === grade)
+  return m.creatures.filter((c) => c.kind === 'enemy' && c.grade === grade && !c.variantOf)
 }
 
+/** 戦うボス（いろちがいは返さない） */
 export function bossOf(m: ArtManifest, grade: Grade): Creature | null {
-  return m.creatures.find((c) => c.kind === 'boss' && c.grade === grade) ?? null
+  return m.creatures.find((c) => c.kind === 'boss' && c.grade === grade && !c.variantOf) ?? null
+}
+
+/** そのボスの いろちがい（manifest の順） */
+export function variantsOf(m: ArtManifest, id: string): Creature[] {
+  return m.creatures.filter((c) => c.variantOf === id)
 }
 
 /** その学年の敵からランダムに1匹。いなければ null */
