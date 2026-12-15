@@ -9,6 +9,7 @@ import { HandwritingPad } from '../HandwritingPad'
 import { HandwritingFeedback } from '../HandwritingFeedback'
 import { SentenceView } from '../SentenceView'
 import { useApp } from '../AppContext'
+import { TestBattle, useTestEnemy } from '../TestBattle'
 import { parseGrade } from '../grade'
 import { useStrokes } from '../useStrokes'
 import { useTestQuestions, useTestRunner } from '../useTestRunner'
@@ -54,6 +55,7 @@ function Loader({ grade, strokes }: { grade: Grade; strokes: StrokeSet }) {
 function Session({ grade, questions, strokes }: { grade: Grade; questions: SessionQuestion[]; strokes: StrokeSet }) {
   const { gradeMap } = useApp()
   const { state, answer, next, saveFailed } = useTestRunner(grade, 'write', questions)
+  const enemy = useTestEnemy(grade)
   const [attempt, setAttempt] = useState<{ index: number; drawn: Point[][]; result: JudgeResult } | null>(null)
 
   if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} />
@@ -71,8 +73,11 @@ function Session({ grade, questions, strokes }: { grade: Grade; questions: Sessi
 
   return (
     <main className="screen">
-      <Link className="back" to="/">ホームへ</Link>
-      <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
+      <div className="test-head">
+        <Link className="back" to="/">ホームへ</Link>
+        <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
+      </div>
+      <TestBattle enemy={enemy} answers={state.answers} phase={state.phase} />
       <SentenceView parts={toDisplayParts(q.example, 'write', grade, gradeMap)} />
       <p>（ ）の かんじを かこう</p>
       {feedback ? (

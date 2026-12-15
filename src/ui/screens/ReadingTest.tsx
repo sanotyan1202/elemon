@@ -6,6 +6,7 @@ import type { SessionQuestion } from '../../core/testSession'
 import { questionId, type Grade } from '../../core/types'
 import { SentenceView } from '../SentenceView'
 import { useApp } from '../AppContext'
+import { TestBattle, useTestEnemy } from '../TestBattle'
 import { parseGrade } from '../grade'
 import { useTestQuestions, useTestRunner } from '../useTestRunner'
 import TestResult from './TestResult'
@@ -47,6 +48,7 @@ function Loader({ grade }: { grade: Grade }) {
 function Session({ grade, questions }: { grade: Grade; questions: SessionQuestion[] }) {
   const { gradeMap } = useApp()
   const { state, answer, next, saveFailed } = useTestRunner(grade, 'read', questions)
+  const enemy = useTestEnemy(grade)
 
   if (state.phase === 'finished') return <TestResult state={state} saveFailed={saveFailed} />
 
@@ -59,8 +61,11 @@ function Session({ grade, questions }: { grade: Grade; questions: SessionQuestio
 
   return (
     <main className="screen">
-      <Link className="back" to="/">ホームへ</Link>
-      <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
+      <div className="test-head">
+        <Link className="back" to="/">ホームへ</Link>
+        <p className="progress">{state.index + 1} / {state.questions.length} もんめ</p>
+      </div>
+      <TestBattle enemy={enemy} answers={state.answers} phase={state.phase} />
       <SentenceView parts={toDisplayParts(q.example, 'read', grade, gradeMap)} />
       <p>この かんじの よみは？</p>
       <div className="choices">

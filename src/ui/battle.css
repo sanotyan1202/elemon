@@ -1,0 +1,201 @@
+/* ホームへ と もんめ を1行にして、縦を節約する */
+.test-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.battle {
+  position: relative;
+  height: 150px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 6px 10px 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(#1b2a5e, #2c3f86 68%, #2f5a45 68%);
+  color: #fff;
+}
+
+.battle__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  width: 44%;
+}
+
+.battle__side--enemy {
+  align-items: flex-end;
+}
+
+.battle__label {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.battle__label--enemy {
+  align-items: flex-end;
+}
+
+.battle__level {
+  font-weight: bold;
+  color: #fde047;
+}
+
+.battle__hp {
+  width: 90px;
+  height: 8px;
+  background: #11182f;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.battle__hp i {
+  display: block;
+  height: 100%;
+  background: #4ade80;
+  transition: width 0.5s ease-out;
+}
+
+.battle__player,
+.battle__enemy {
+  height: 84px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.battle__player {
+  align-self: flex-start;
+}
+
+.battle__enemy {
+  justify-content: flex-end;
+}
+
+.battle__player .monster-image,
+.battle__enemy .monster-image {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.battle__slash {
+  position: absolute;
+  right: 14%;
+  top: 38%;
+  width: 70px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #fff, #fde047, transparent);
+  box-shadow: 0 0 12px 4px #fde047;
+  transform: rotate(-35deg) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  animation: battle-slash 0.45s ease-out 0.15s both;
+}
+
+/* 正解: 自分が前に飛び出して戻る */
+.battle--attack {
+  animation: battle-dash 0.55s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+/* 敵: 白く光って揺れる */
+.battle--hit {
+  animation: battle-hit 0.5s ease-out 0.2s both;
+}
+
+/* 不正解: 敵が飛びかかる */
+.battle--lunge {
+  animation: battle-lunge 0.55s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+/* 自分がよろけて赤くなる */
+.battle--stagger {
+  animation: battle-stagger 0.5s ease-out 0.2s both;
+}
+
+/* HP 0: 点滅 */
+.battle--weak {
+  animation: battle-weak 0.8s ease-in-out infinite;
+}
+
+@keyframes battle-dash {
+  0% { transform: translateX(0) scale(1); }
+  40% { transform: translateX(calc(100% + 40px)) scale(1.12); }
+  55% { transform: translateX(calc(100% + 40px)) scale(1.12); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes battle-hit {
+  0% { transform: translateX(0); filter: brightness(1); }
+  15% { transform: translateX(8px); filter: brightness(4) saturate(0); }
+  35% { transform: translateX(-8px); filter: brightness(2.5) saturate(0.3); }
+  55% { transform: translateX(6px); filter: brightness(1.5); }
+  75% { transform: translateX(-3px); filter: brightness(1); }
+  100% { transform: translateX(0); filter: brightness(1); }
+}
+
+@keyframes battle-slash {
+  0% { transform: rotate(-35deg) scaleX(0); opacity: 0; }
+  30% { transform: rotate(-35deg) scaleX(1.3); opacity: 1; }
+  100% { transform: rotate(-35deg) scaleX(1.6); opacity: 0; }
+}
+
+@keyframes battle-lunge {
+  0% { transform: translateX(0) scale(1); }
+  40% { transform: translateX(calc(-100% - 50px)) scale(1.15); }
+  55% { transform: translateX(calc(-100% - 50px)) scale(1.15); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes battle-stagger {
+  0% { transform: translateX(0) rotate(0); filter: none; }
+  20% { transform: translateX(-10px) rotate(-8deg); filter: sepia(1) saturate(6) hue-rotate(-30deg) brightness(1.1); }
+  45% { transform: translateX(-4px) rotate(4deg); filter: sepia(1) saturate(5) hue-rotate(-30deg); }
+  70% { transform: translateX(-6px) rotate(-3deg); filter: sepia(0.5) saturate(2) hue-rotate(-30deg); }
+  100% { transform: translateX(0) rotate(0); filter: none; }
+}
+
+@keyframes battle-weak {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle--attack,
+  .battle--lunge {
+    animation: none;
+  }
+  .battle__slash {
+    animation: none;
+    opacity: 0;
+  }
+  .battle__hp i {
+    transition: none;
+  }
+  .battle--hit {
+    animation: battle-flash 0.5s ease-out both;
+  }
+  .battle--stagger {
+    animation: battle-tint 0.5s ease-out both;
+  }
+  .battle--weak {
+    animation: none;
+    opacity: 0.5;
+  }
+  @keyframes battle-flash {
+    0% { filter: brightness(3) saturate(0); }
+    100% { filter: none; }
+  }
+  @keyframes battle-tint {
+    0% { filter: sepia(1) saturate(6) hue-rotate(-30deg); }
+    100% { filter: none; }
+  }
+}
