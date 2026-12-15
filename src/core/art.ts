@@ -1,4 +1,4 @@
-import { SPECIES } from './monster'
+import { SPECIES, type Species } from './monster'
 import type { Rng } from './random'
 import type { Grade } from './types'
 
@@ -19,6 +19,10 @@ export interface Creature {
   forms: string[]
   /** いろちがい：元のボスの id（戦う相手にはならず、ずかんにだけ のる） */
   variantOf?: string
+  /** 最初の3匹ごとの とくべつな レアモンスター：その子を えらんだ人の ステージにだけ 出る */
+  exclusiveTo?: Species
+  /** レアとして 出る学年（exclusiveTo と いっしょに つかう）。grade は この いちばん小さい学年 */
+  rareGrades?: Grade[]
   /** ずかんの せつめい（子ども向け、ひらがな中心） */
   description?: string
 }
@@ -83,6 +87,27 @@ function parseCreature(v: any, i: number): Creature {
     if (kind !== 'boss' || typeof v.variantOf !== 'string' || !v.variantOf) fail(`${where}: variantOf is only for a boss`)
     variantOf = v.variantOf as string
   }
+  let exclusiveTo: Species | undefined
+  let rareGrades: Grade[] | undefined
+  if (v.exclusiveTo !== undefined) {
+    if (kind !== 'enemy' || variantOf || !SPECIES.includes(v.exclusiveTo)) {
+      fail(`${where}: exclusiveTo must be a starter id, on a non-variant enemy`)
+    }
+    exclusiveTo = v.exclusiveTo as Species
+    const rg = v.rareGrades
+    if (
+      !Array.isArray(rg) ||
+      rg.length === 0 ||
+      !rg.every((g) => Number.isInteger(g) && g >= 1 && g <= 6) ||
+      new Set(rg).size !== rg.length
+    ) {
+      fail(`${where}: rareGrades must be distinct grades 1-6`)
+    }
+    rareGrades = (rg as Grade[]).slice()
+    if (grade !== Math.min(...rareGrades)) fail(`${where}: grade must be the lowest of rareGrades`)
+  } else if (v.rareGrades !== undefined) {
+    fail(`${where}: rareGrades needs exclusiveTo`)
+  }
   let description: string | undefined
   if (v.description !== undefined) {
     if (typeof v.description !== 'string' || !v.description) fail(`${where}: description must be a non-empty string`)
@@ -94,6 +119,7 @@ function parseCreature(v: any, i: number): Creature {
     kind,
     ...(grade ? { grade } : {}),
     ...(variantOf ? { variantOf } : {}),
+    ...(exclusiveTo ? { exclusiveTo, rareGrades } : {}),
     forms,
     ...(description ? { description } : {}),
   }
@@ -163,13 +189,39 @@ export function creature(m: ArtManifest, id: string): Creature | null {
   return m.byId.get(id) ?? null
 }
 
+/** ふつうの敵（いろちがい・とくべつな レアモンスターは 入らない） */
 export function enemiesOf(m: ArtManifest, grade: Grade): Creature[] {
-  return m.creatures.filter((c) => c.kind === 'enemy' && c.grade === grade && !c.variantOf)
+  return m.creatures.filter((c) => c.kind === 'enemy' && c.grade === grade && !c.variantOf && !c.exclusiveTo)
 }
 
 /** 戦うボス（いろちがいは返さない） */
 export function bossOf(m: ArtManifest, grade: Grade): Creature | null {
-  return m.creatures.find((c) => c.kind === 'boss' && c.grade === grade && !c.variantOf) ?? null
+  return m.creatures.find((c) => c.kind === 'boss' && c.grade === grade && !c.variantOf && !c.exclusiveTo) ?? null
+}
+
+/** ステージで ふつうの敵の かわりに レアモンスターが 出る確率 */
+export const RARE_CHANCE = 0.1
+
+/** その子（最初の3匹）を えらんだ人だけが その学年で 会える レアモンスター。いなければ null */
+export function rareEnemyFor(m: ArtManifest, starter: Species, grade: Grade): Creature | null {
+  return m.creatures.find((c) => c.exclusiveTo === starter && c.rareGrades?.includes(grade)) ?? null
+}
+
+/** ステージの敵（ボスではない）：RARE_CHANCE で レアモンスター（いれば）、それ以外は ふつうの敵（pickEnemy） */
+export function pickStageEnemy(
+  m: ArtManifest,
+  grade: Grade,
+  starter: Species,
+  rng: Rng,
+): { creature: Creature | null; rare: boolean } {
+  const rare = rareEnemyFor(m, starter, grade)
+  if (rare && rng() < RARE_CHANCE) return { creature: rare, rare: true }
+  return { creature: pickEnemy(m, grade, rng), rare: false }
+}
+
+/** ずかんに のせる子（manifest の順）：ほかの子の とくべつな レアモンスターは のせない（いつか こうかんで） */
+export function zukanCreaturesFor(m: ArtManifest, starter: Species): Creature[] {
+  return m.creatures.filter((c) => !c.exclusiveTo || c.exclusiveTo === starter)
 }
 
 /** そのボスの いろちがい（manifest の順） */

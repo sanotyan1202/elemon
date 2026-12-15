@@ -10,6 +10,9 @@ const creatureLine = (c) => {
   const parts = [`"id": ${JSON.stringify(c.id)}`, `"name": ${JSON.stringify(c.name)}`, `"kind": ${JSON.stringify(c.kind)}`]
   if (c.grade !== undefined) parts.push(`"grade": ${c.grade}`)
   if (c.variantOf !== undefined) parts.push(`"variantOf": ${JSON.stringify(c.variantOf)}`)
+  // 最初の3匹ごとの とくべつな レアモンスター
+  if (c.exclusiveTo !== undefined) parts.push(`"exclusiveTo": ${JSON.stringify(c.exclusiveTo)}`)
+  if (c.rareGrades !== undefined) parts.push(`"rareGrades": [${c.rareGrades.map((g) => JSON.stringify(g)).join(', ')}]`)
   parts.push(`"forms": [${c.forms.map((f) => JSON.stringify(f)).join(', ')}]`)
   if (c.description !== undefined) parts.push(`"description": ${JSON.stringify(c.description)}`)
   return `    { ${parts.join(', ')} }`

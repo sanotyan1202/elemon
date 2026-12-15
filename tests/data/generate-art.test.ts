@@ -135,6 +135,19 @@ describe('generate-art prompts', () => {
     expect(buildBasePrompt({ name: 'boss', kind: 'boss', grade: 2 }, 'x', 2)).toMatch(/boss of grade 2/)
     expect(buildBasePrompt({ name: 'boss', kind: 'boss', grade: 2 }, 'x', 2)).toContain('stage 1 of 2')
     expect(buildBasePrompt({ name: 'x', kind: 'enemy', grade: 1 }, 'x', 1)).toMatch(/only 1 stage/)
+    // 最初の3匹の とくべつな レアモンスターは「めずらしい」と つたえる（向きは 敵と同じ 左）
+    const rare = buildBasePrompt({ name: 'r', kind: 'enemy', grade: 3, exclusiveTo: 'seiryu' }, 'x', 2)
+    expect(rare).toMatch(/RARE wild monster/)
+    expect(rare).toContain('facing LEFT')
+    expect(enemy).not.toMatch(/RARE/)
+  })
+
+  it('planJobs passes exclusiveTo through to the jobs', () => {
+    const m = manifest()
+    m.creatures.push({ ...creature('ex-seiryu-1', 'enemy', 1, 2), exclusiveTo: 'seiryu', rareGrades: [1, 2] })
+    const { jobs } = planJobs(m, { exists: has([]), only: ['ex-seiryu-1'] })
+    expect(jobs.map((j) => j.exclusiveTo)).toEqual(['seiryu', 'seiryu'])
+    expect(buildEvolvePrompt(jobs[1], 'd', 2, 2)).toMatch(/RARE wild monster/)
   })
 
   it('higher forms describe the stage and keep identity and facing', () => {
@@ -194,6 +207,22 @@ describe('generate-art manifest', () => {
     expect(text).toContain('{ "id": "b", "name": "B", "kind": "boss", "grade": 1, "forms": ["b-1.webp"], "description": "つよい \\"ボス\\"" }')
     expect(text).toContain('"variantOf": "b", "forms": ["b-s1-1.webp"] }')
     expect(JSON.parse(text)).toEqual(m)
+  })
+
+  it('keeps exclusiveTo and rareGrades (starter-exclusive rares) on the same line, before the forms', () => {
+    const m: RawManifest = {
+      creatures: [
+        { id: 'ex-seiryu-1', name: 'R', kind: 'enemy', grade: 1, exclusiveTo: 'seiryu', rareGrades: [1, 2], forms: ['r-1.webp'], description: 'd' },
+      ],
+      fallbackEnemy: { file: 'f.svg', name: 'f' },
+    }
+    const text = formatManifest(m)
+    expect(text).toContain(
+      '{ "id": "ex-seiryu-1", "name": "R", "kind": "enemy", "grade": 1, "exclusiveTo": "seiryu", "rareGrades": [1, 2], "forms": ["r-1.webp"], "description": "d" }',
+    )
+    expect(JSON.parse(text)).toEqual(m)
+    const updated = JSON.parse(formatManifest(updateManifestForm(m, 'ex-seiryu-1', 1, 'generated/ex-seiryu-1-1.webp')))
+    expect(updated.creatures[0]).toMatchObject({ exclusiveTo: 'seiryu', rareGrades: [1, 2] })
   })
 
   it('keeps areas (one per line), titleBg and unknown top-level keys', () => {

@@ -160,7 +160,16 @@ export function planJobs(manifest, { exists, only = null, forms = null, limit = 
       const total = formCount(c)
       if (form > total) continue
       const target = targetRel(c.id, form)
-      const base = { id: c.id, name: c.name, kind: c.kind, grade: c.grade, form, total, target }
+      const base = {
+        id: c.id,
+        name: c.name,
+        kind: c.kind,
+        grade: c.grade,
+        ...(c.exclusiveTo ? { exclusiveTo: c.exclusiveTo } : {}),
+        form,
+        total,
+        target,
+      }
       if (exists(target)) {
         skipped.push({ ...base, reason: 'exists' })
         continue
@@ -200,6 +209,8 @@ const COMMON_RULES = (facing) => [
 const roleLine = (c) => {
   if (c.kind === 'starter') return 'Role: a partner monster the player starts with (heroic and friendly).'
   if (c.kind === 'boss') return `Role: the boss of grade ${c.grade} of a kids' learning game: big, imposing presence, but still not scary.`
+  if (c.exclusiveTo)
+    return `Role: a RARE wild monster of grade ${c.grade ?? '?'} of a kids' learning game, met only by lucky players: special, cool and a little majestic.`
   return `Role: a wild monster of grade ${c.grade ?? '?'} of a kids' learning game.`
 }
 
