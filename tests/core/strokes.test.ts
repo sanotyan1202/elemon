@@ -29,6 +29,18 @@ describe('parseStrokeSet', () => {
     s['一'].pts[0][0] = [0.1]
     expect(() => parseStrokeSet(s)).toThrow(Error)
   })
+  it('accepts alt orders that are permutations', () => {
+    const s: any = {
+      二: { d: ['M0,0', 'M1,1'], pts: [[[0.1, 0.1]], [[0.2, 0.2]]], alt: [[1, 0]] },
+    }
+    expect(parseStrokeSet(s)['二'].alt).toEqual([[1, 0]])
+  })
+  it('parseStrokeSet rejects an alt that is not a permutation', () => {
+    const base = () => ({ d: ['M0,0', 'M1,1'], pts: [[[0.1, 0.1]], [[0.2, 0.2]]] })
+    for (const alt of [[[0, 0]], [[0]], [[0, 2]], [[0, 1.5]], [0, 1], 'x', [['0', '1']]]) {
+      expect(() => parseStrokeSet({ 二: { ...base(), alt } }), JSON.stringify(alt)).toThrow(Error)
+    }
+  })
 })
 
 type MasterEntry = { char: string; grade: number; strokeCount: number }

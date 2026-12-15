@@ -4,6 +4,8 @@ export type Point = readonly [number, number]
 export interface KanjiStrokes {
   d: string[]
   pts: Point[][]
+  /** 学校で認められる別の書き順（d・pts の番号の並べ替え） */
+  alt?: number[][]
 }
 export type StrokeSet = Record<string, KanjiStrokes>
 
@@ -26,7 +28,21 @@ function parseKanjiStrokes(c: string, v: any): KanjiStrokes {
       if (!ok) fail(`${c}: point must be [x, y] within 0..1`)
     }
   }
+  if (v.alt !== undefined) {
+    if (!Array.isArray(v.alt)) fail(`${c}: alt must be an array`)
+    for (const a of v.alt) if (!isPermutation(a, v.pts.length)) fail(`${c}: alt must be a permutation of the strokes`)
+  }
   return v as KanjiStrokes
+}
+
+function isPermutation(a: unknown, n: number): boolean {
+  if (!Array.isArray(a) || a.length !== n) return false
+  const seen = new Set<number>()
+  for (const i of a) {
+    if (!Number.isInteger(i) || i < 0 || i >= n || seen.has(i)) return false
+    seen.add(i)
+  }
+  return true
 }
 
 export function parseStrokeSet(json: unknown): StrokeSet {

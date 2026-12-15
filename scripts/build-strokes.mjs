@@ -2,6 +2,7 @@
 //   node scripts/build-strokes.mjs <kanjiDir> <grade>
 //   node scripts/build-strokes.mjs <kanjiDir> --chars 一二三 --out some.json
 // KanjiVG content is untrusted: only regex/string operations are applied to it.
+// School stroke-order fixes come from data/source/stroke-order-overrides.json (see STROKE-ORDER.md).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -33,7 +34,42 @@ export function samplePath(d) {
   return pts
 }
 
-function loadChar(dir, ch) {
+const OVERRIDES = 'data/source/stroke-order-overrides.json'
+
+function isPermutation(a, n) {
+  if (!Array.isArray(a) || a.length !== n) return false
+  const seen = new Set()
+  for (const i of a) {
+    if (!Number.isInteger(i) || i < 0 || i >= n || seen.has(i)) return false
+    seen.add(i)
+  }
+  return true
+}
+
+// override: { order?: number[], alt?: number[][], note } — order は KanjiVG の画の番号（0始まり）を
+// 学校の書き順に並べたもの。alt は並べ替え後の番号で書いた、認められる別の書き順。
+export function strokesFromSvg(svg, ch, override) {
+  const d = extractPaths(svg)
+  if (d.length === 0) throw new Error(`${ch}: no stroke paths`)
+  const pts = d.map(samplePath)
+  if (!override) return { d, pts }
+  const n = d.length
+  const out = { d, pts }
+  if (override.order !== undefined) {
+    if (!isPermutation(override.order, n)) throw new Error(`${ch}: override order is not a permutation of ${n} strokes`)
+    out.d = override.order.map((i) => d[i])
+    out.pts = override.order.map((i) => pts[i])
+  }
+  if (override.alt !== undefined) {
+    if (!Array.isArray(override.alt) || !override.alt.every((a) => isPermutation(a, n))) {
+      throw new Error(`${ch}: override alt must be permutations of ${n} strokes`)
+    }
+    out.alt = override.alt
+  }
+  return out
+}
+
+function loadChar(dir, ch, override) {
   const hex = ch.codePointAt(0).toString(16).padStart(5, '0')
   const file = join(dir, `${hex}.svg`)
   let svg
@@ -42,9 +78,7 @@ function loadChar(dir, ch) {
   } catch {
     throw new Error(`${ch}: KanjiVG SVG not found (${file})`)
   }
-  const d = extractPaths(svg)
-  if (d.length === 0) throw new Error(`${ch}: no stroke paths in ${hex}.svg`)
-  return { d, pts: d.map(samplePath) }
+  return strokesFromSvg(svg, ch, override)
 }
 
 export function main(argv) {
@@ -66,10 +100,11 @@ export function main(argv) {
     counts = new Map(master.map((k) => [k.char, k.strokeCount]))
     out = `public/data/strokes-g${grade}.json`
   }
+  const overrides = JSON.parse(readFileSync(OVERRIDES, 'utf8'))
   const result = {}
   const bad = []
   for (const ch of chars) {
-    result[ch] = loadChar(dir, ch)
+    result[ch] = loadChar(dir, ch, Object.hasOwn(overrides, ch) ? overrides[ch] : undefined)
     if (counts && counts.get(ch) !== result[ch].pts.length) {
       bad.push(`${ch}: master ${counts.get(ch)} vs KanjiVG ${result[ch].pts.length}`)
     }
