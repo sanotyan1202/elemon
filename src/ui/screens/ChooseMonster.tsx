@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { creature, formArt } from '../../core/art'
 import { SPECIES, type Species } from '../../core/monster'
 import { useApp } from '../AppContext'
 import { MonsterImage } from '../MonsterImage'
@@ -56,7 +57,7 @@ export default function ChooseMonster() {
             }}
             aria-label={`${LABELS[sp]} そだつと こうなる`}
           >
-            <span className="choose-stage"><MonsterImage art={art.monsters[sp][4]} facing="right" /></span>
+            <span className="choose-stage"><MonsterImage art={formArt(creature(art, sp)!, 5)} facing="right" /></span>
             <small>そだつと こうなる</small>
             <span className="choose-name">{LABELS[sp]}</span>
           </button>

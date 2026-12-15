@@ -1,80 +1,67 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { parseArtManifest } from '../../src/core/art'
+import { bossOf, enemiesOf, parseArtManifest } from '../../src/core/art'
 import { SPECIES } from '../../src/core/monster'
 
 const ROOT = 'public/'
 const manifest = () => parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
 
-const allEntries = () => {
+const allSrcs = () => {
   const m = manifest()
-  return [
-    ...SPECIES.flatMap((s) => m.monsters[s]),
-    ...Object.values(m.enemies).flatMap((list) => list ?? []),
-    ...Object.values(m.bosses).flatMap((b) => (b ? [b] : [])),
-    m.fallbackEnemy,
-  ]
+  return [...m.creatures.flatMap((c) => c.forms), m.fallbackEnemy.src]
 }
 
 describe('art files', () => {
-  it('has 3 species x 5 stages of monsters', () => {
+  it('has the 3 starters with 5 forms', () => {
     const m = manifest()
-    expect(Object.keys(m.monsters).sort()).toEqual([...SPECIES].sort())
-    for (const s of SPECIES) {
-      expect(m.monsters[s]).toHaveLength(5)
-      m.monsters[s].forEach((e, i) => expect(e.src).toBe(`art/monsters/${s}-${i + 1}.svg`))
-    }
+    const starters = m.creatures.filter((c) => c.kind === 'starter')
+    expect(starters.map((c) => c.id).sort()).toEqual([...SPECIES].sort())
+    expect(starters.map((c) => c.name).sort()).toEqual(['すざく', 'せいりゅう', 'びゃっこ'])
+    for (const s of starters) expect(s.forms).toHaveLength(5)
   })
 
-  it('every file in the manifest exists under public/art/', () => {
-    for (const e of allEntries()) {
-      expect(e.src.startsWith('art/')).toBe(true)
-      expect(existsSync(ROOT + e.src), e.src).toBe(true)
-    }
-  })
-
-  it('has 10 enemies each for grades 1 and 2 with unique names', () => {
-    const m = manifest()
-    const names: string[] = []
-    for (const g of [1, 2] as const) {
-      const list = m.enemies[g] ?? []
-      expect(list, `grade ${g}`).toHaveLength(10)
-      list.forEach((e, i) => {
-        expect(e.src).toBe(`art/enemies/g${g}-${String(i + 1).padStart(2, '0')}.svg`)
-        expect(e.name, e.src).toMatch(/^[ぁ-ゖァ-ヺー]{2,8}$/)
-        names.push(e.name)
-      })
-    }
-    expect(new Set(names).size).toBe(20)
-  })
-
-  it('has a boss for grades 1 and 2', () => {
-    const m = manifest()
-    const enemyNames = Object.values(m.enemies).flatMap((list) => (list ?? []).map((e) => e.name))
-    for (const g of [1, 2] as const) {
-      const boss = m.bosses[g]
-      expect(boss, `grade ${g}`).toBeDefined()
-      expect(boss!.src).toBe(`art/bosses/g${g}.svg`)
-      expect(boss!.name).toMatch(/^[ぁ-ゖァ-ヺー]{2,10}$/)
-      expect(enemyNames).not.toContain(boss!.name)
-      const text = readFileSync(ROOT + boss!.src, 'utf8')
-      expect(text).toContain('viewBox="0 0 300 200"')
-    }
-    expect(m.bosses[1]!.name).not.toBe(m.bosses[2]!.name)
-  })
-
-  it('SVGs have a viewBox, no scripts, no event handlers, no external refs, under 40 KB', () => {
-    for (const e of allEntries()) {
-      if (!e.src.endsWith('.svg')) continue
-      const path = ROOT + e.src
+  it('every form file exists and is a safe SVG or PNG', () => {
+    for (const src of allSrcs()) {
+      expect(src.startsWith('art/'), src).toBe(true)
+      const path = ROOT + src
+      expect(existsSync(path), src).toBe(true)
+      expect(/\.(svg|png)$/.test(src), src).toBe(true)
+      expect(statSync(path).size, src).toBeLessThan(40 * 1024)
+      if (!src.endsWith('.svg')) continue
       const text = readFileSync(path, 'utf8')
-      expect(text, e.src).toMatch(/viewBox="/)
-      expect(text, e.src).not.toMatch(/<script/i)
-      expect(text, e.src).not.toMatch(/\son[a-z]+\s*=/i)
+      expect(text, src).toMatch(/viewBox="/)
+      expect(text, src).not.toMatch(/<script/i)
+      expect(text, src).not.toMatch(/\son[a-z]+\s*=/i)
       // SVG ファイルとして表示するには xmlns の宣言が必須。それ以外の http（外部参照）は禁止
-      expect(text, e.src).toContain('xmlns="http://www.w3.org/2000/svg"')
-      expect(text.replace('xmlns="http://www.w3.org/2000/svg"', ''), e.src).not.toMatch(/http/i)
-      expect(statSync(path).size, e.src).toBeLessThan(40 * 1024)
+      expect(text, src).toContain('xmlns="http://www.w3.org/2000/svg"')
+      expect(text.replace('xmlns="http://www.w3.org/2000/svg"', ''), src).not.toMatch(/http/i)
+    }
+  })
+
+  it('has 10 enemies and a boss for grades 1-4 with unique names', () => {
+    const m = manifest()
+    const names: string[] = SPECIES.map((s) => m.byId.get(s)!.name)
+    for (const g of [1, 2, 3, 4] as const) {
+      const list = enemiesOf(m, g)
+      expect(list, `grade ${g}`).toHaveLength(10)
+      const boss = bossOf(m, g)
+      expect(boss, `boss ${g}`).not.toBeNull()
+      for (const c of [...list, boss!]) {
+        expect(c.name, c.id).toMatch(/^[ぁ-ゖァ-ヺー]{2,10}$/)
+        names.push(c.name)
+      }
+      expect(boss!.id).toBe(`g${g}-boss`)
+    }
+    expect(m.creatures.filter((c) => c.kind !== 'starter')).toHaveLength(44)
+    expect(new Set(names).size).toBe(names.length)
+    expect(new Set(m.creatures.map((c) => c.id)).size).toBe(m.creatures.length)
+  })
+
+  it('boss files are 300x200 SVGs', () => {
+    const m = manifest()
+    for (const g of [1, 2, 3, 4] as const) {
+      const text = readFileSync(ROOT + bossOf(m, g)!.forms[0], 'utf8')
+      expect(text).toContain('viewBox="0 0 300 200"')
     }
   })
 })

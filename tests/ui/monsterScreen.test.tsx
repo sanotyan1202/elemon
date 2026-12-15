@@ -19,8 +19,8 @@ async function storeWithExp(species: 'seiryu' | 'byakko' | 'suzaku', exp: number
 test('home shows the stage button first and the exp bar instead of learned kanji', async () => {
   const store = await storeWithExp('byakko', 1400)
   render(<App context={makeTestContext(store)} />)
-  expect(await screen.findByRole('img', { name: 'byakko2' })).toBeInTheDocument()
-  expect(screen.getByText('byakko2')).toBeInTheDocument()
+  expect(await screen.findByRole('img', { name: 'byakko' })).toHaveAttribute('src', expect.stringContaining('byakko-2.svg'))
+  expect(screen.getByText('byakko')).toBeInTheDocument()
   expect(screen.getByText('Lv.15')).toBeInTheDocument()
   expect(screen.getByText(/しんかまで あと 2840 けいけんち/)).toBeInTheDocument()
   expect(screen.queryByText(/おぼえた かんじ/)).not.toBeInTheDocument()
@@ -47,5 +47,5 @@ test('monster screen says it is the last form at stage 5', async () => {
   window.location.hash = '#/monster'
   render(<App context={makeTestContext(store)} />)
   expect(await screen.findByText('さいごの すがた')).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: 'suzaku5' })).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'suzaku' })).toHaveAttribute('src', expect.stringContaining('suzaku-5.svg'))
 })

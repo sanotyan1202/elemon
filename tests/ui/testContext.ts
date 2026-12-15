@@ -25,11 +25,20 @@ export const stagesFixture: GradeStages[] = [
   },
 ]
 
-const stages = (sp: string) => [1, 2, 3, 4, 5].map((n) => ({ file: `monsters/${sp}-${n}.svg`, name: `${sp}${n}` }))
+const starter = (sp: string) => ({
+  id: sp,
+  name: sp,
+  kind: 'starter',
+  forms: [1, 2, 3, 4, 5].map((n) => `monsters/${sp}-${n}.svg`),
+})
 
 export const artFixture: ArtManifest = parseArtManifest({
-  monsters: { seiryu: stages('seiryu'), byakko: stages('byakko'), suzaku: stages('suzaku') },
-  enemies: { '1': [{ file: 'enemies/g1-01.svg', name: 'enemy1' }] },
+  creatures: [
+    starter('seiryu'),
+    starter('byakko'),
+    starter('suzaku'),
+    { id: 'g1-01', name: 'enemy1', kind: 'enemy', grade: 1, forms: ['enemies/g1-01.svg', 'enemies/g1-01-2.svg', 'enemies/g1-01-3.svg'] },
+  ],
   fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
 })
 

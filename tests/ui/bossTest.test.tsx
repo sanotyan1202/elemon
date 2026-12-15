@@ -12,11 +12,20 @@ import { makeTestContext, settled, strokeFixture, withMonster } from './testCont
 
 const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
 
-const stages = (sp: string) => [1, 2, 3, 4, 5].map((n) => ({ file: `monsters/${sp}-${n}.svg`, name: `${sp}${n}` }))
+const starter = (sp: string) => ({
+  id: sp,
+  name: sp,
+  kind: 'starter',
+  forms: [1, 2, 3, 4, 5].map((n) => `monsters/${sp}-${n}.svg`),
+})
 const art = parseArtManifest({
-  monsters: { seiryu: stages('seiryu'), byakko: stages('byakko'), suzaku: stages('suzaku') },
-  enemies: { '1': [{ file: 'enemies/g1-01.svg', name: 'enemy1' }] },
-  bosses: { '1': { file: 'bosses/g1.svg', name: 'おにおやぶん' } },
+  creatures: [
+    starter('seiryu'),
+    starter('byakko'),
+    starter('suzaku'),
+    { id: 'g1-01', name: 'enemy1', kind: 'enemy', grade: 1, forms: ['enemies/g1-01.svg', 'enemies/g1-01-2.svg', 'enemies/g1-01-3.svg'] },
+    { id: 'g1-boss', name: 'おにおやぶん', kind: 'boss', grade: 1, forms: ['bosses/g1.svg', 'bosses/g1-2.svg', 'bosses/g1-3.svg'] },
+  ],
   fallbackEnemy: { file: 'fallback-enemy.svg', name: 'fallback' },
 })
 

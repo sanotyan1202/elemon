@@ -13,7 +13,8 @@
     "strokes": "node scripts/build-strokes.mjs",
     "master": "node scripts/build-master.mjs",
     "check-data": "node scripts/check-data.mjs",
-    "grades": "node scripts/build-grades.mjs"
+    "grades": "node scripts/build-grades.mjs",
+    "placeholders": "node scripts/make-placeholder-art.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

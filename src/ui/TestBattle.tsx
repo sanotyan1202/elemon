@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { bossArt, monsterArtByStage, pickEnemy, type ArtEntry } from '../core/art'
+import { bossOf, creature, formArt, pickEnemy, type ArtEntry } from '../core/art'
 import { evolutionOf, levelOfExp } from '../core/exp'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
@@ -9,7 +9,10 @@ import { useMonster } from './useMonster'
 /** テスト1回ぶんの敵（boss ならその学年のボス）。最初に1度だけ選び、テスト中は変えない。 */
 export function useTestEnemy(grade: Grade, boss = false): ArtEntry {
   const { art, rng } = useApp()
-  const [enemy] = useState(() => (boss ? bossArt(art, grade) : pickEnemy(art, grade, rng)))
+  const [enemy] = useState(() => {
+    const c = boss ? bossOf(art, grade) : pickEnemy(art, grade, rng)
+    return c ? formArt(c, 1) : art.fallbackEnemy
+  })
   return enemy
 }
 
@@ -46,7 +49,7 @@ export function TestBattle({ enemy, answers, phase, hits, boss = false }: Props)
   const event = phase === 'feedback' && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
   return (
     <BattleArena
-      player={monsterArtByStage(art, profile.species, evolutionOf(profile.exp))}
+      player={formArt(creature(art, profile.species)!, evolutionOf(profile.exp))}
       level={levelOfExp(profile.exp)}
       enemy={enemy}
       correct={correct}

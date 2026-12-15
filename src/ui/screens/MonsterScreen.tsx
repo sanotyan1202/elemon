@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { monsterArtByStage } from '../../core/art'
+import { creature, formArt } from '../../core/art'
 import { evolutionOf } from '../../core/exp'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
@@ -16,7 +16,7 @@ export default function MonsterScreen() {
 
   if (!profile || !progress) return <p className="screen">よみこみちゅう…</p>
 
-  const entry = monsterArtByStage(art, profile.species, evolutionOf(profile.exp))
+  const entry = formArt(creature(art, profile.species)!, evolutionOf(profile.exp))
 
   return (
     <main className="screen">

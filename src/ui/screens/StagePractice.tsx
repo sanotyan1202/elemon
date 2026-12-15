@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { monsterArtByStage } from '../../core/art'
+import { creature, formArt } from '../../core/art'
 import { evolutionOf } from '../../core/exp'
 import { displayReading } from '../../core/reading'
 import { toDisplayParts } from '../../core/sentence'
@@ -57,7 +57,7 @@ function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadPro
   }
   if (!profile || !data || loading) return <main className="screen"><p>よみこみちゅう…</p></main>
 
-  const entry = monsterArtByStage(art, profile.species, evolutionOf(profile.exp))
+  const entry = formArt(creature(art, profile.species)!, evolutionOf(profile.exp))
   const total = stage.chars.length
   const successes = results.filter(Boolean).length
 

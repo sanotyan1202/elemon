@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import type { Se } from '../../audio/sound'
-import { monsterArtByStage, type ArtEntry } from '../../core/art'
+import { creature, formArt, type ArtEntry } from '../../core/art'
 import { evolutionOf, levelOfExp } from '../../core/exp'
 import { battleOutcome } from '../../core/monster'
 import { scoreOf, type SessionState } from '../../core/testSession'
@@ -68,7 +68,7 @@ export default function TestResult({ state, score: given, saveFailed = false, en
     // growth は1回だけ変わる（null → 結果）
   }, [growth, leveledUp, evolved, sound])
 
-  const artOf = (exp: number) => (profile ? monsterArtByStage(art, profile.species, evolutionOf(exp)) : null)
+  const artOf = (exp: number) => (profile ? formArt(creature(art, profile.species)!, evolutionOf(exp)) : null)
   // ステージ・ボスでは記録が終わる（stage が届く）まで出さない。exp が先に進んで進化後の姿が一瞬出るのを防ぐ
   const playerArt = profile && stage !== null ? artOf(stage ? stage.expBefore : profile.exp) : null
 

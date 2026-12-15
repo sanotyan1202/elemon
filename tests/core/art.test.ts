@@ -1,84 +1,103 @@
 import { describe, expect, it } from 'vitest'
-import { bossArt, monsterArtByStage, parseArtManifest, pickEnemy } from '../../src/core/art'
+import { bossOf, creature, enemiesOf, formArt, parseArtManifest, pickEnemy } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 
-const stages = (sp: string) => [1, 2, 3, 4, 5].map((n) => ({ file: `monsters/${sp}-${n}.svg`, name: `${sp}${n}` }))
+const starter = (id: string) => ({
+  id,
+  name: id,
+  kind: 'starter',
+  forms: [1, 2, 3, 4, 5].map((n) => `monsters/${id}-${n}.svg`),
+})
+const enemy = (id: string, grade: number) => ({
+  id,
+  name: id,
+  kind: 'enemy',
+  grade,
+  forms: [1, 2, 3].map((n) => `enemies/${id}-${n}.svg`),
+})
 
 const raw = () => ({
-  monsters: { seiryu: stages('seiryu'), byakko: stages('byakko'), suzaku: stages('suzaku') },
-  enemies: {
-    '1': [
-      { file: 'enemies/g1-01.svg', name: 'いち' },
-      { file: 'enemies/g1-02.svg', name: 'に' },
-      { file: 'enemies/g1-03.svg', name: 'さん' },
-    ],
-    '2': [{ file: 'enemies/g2-01.svg', name: 'にねん' }],
-  },
+  creatures: [
+    starter('seiryu'),
+    starter('byakko'),
+    starter('suzaku'),
+    enemy('g1-01', 1),
+    enemy('g1-02', 1),
+    enemy('g1-03', 1),
+    enemy('g2-01', 2),
+    { id: 'g1-boss', name: 'ボス', kind: 'boss', grade: 1, forms: ['bosses/g1-1.svg', 'bosses/g1-2.svg', 'bosses/g1-3.svg'] },
+  ] as any[],
   fallbackEnemy: { file: 'fallback-enemy.svg', name: 'まもの' },
 })
 
 describe('art manifest', () => {
-  it('picks the art for an evolution stage', () => {
+  it('parses creatures with 5 forms for starters and 3 for others', () => {
     const m = parseArtManifest(raw())
-    expect(monsterArtByStage(m, 'seiryu', 1)).toEqual({ src: 'art/monsters/seiryu-1.svg', name: 'seiryu1' })
-    expect(monsterArtByStage(m, 'seiryu', 2)).toEqual({ src: 'art/monsters/seiryu-2.svg', name: 'seiryu2' })
-    expect(monsterArtByStage(m, 'seiryu', 5)).toEqual({ src: 'art/monsters/seiryu-5.svg', name: 'seiryu5' })
-  })
-
-  it('falls back to the fallback enemy for a grade without enemies', () => {
-    const m = parseArtManifest(raw())
-    expect(pickEnemy(m, 3, seededRng(1))).toEqual({ src: 'art/fallback-enemy.svg', name: 'まもの' })
-  })
-
-  it('falls back when the grade has an empty enemy list', () => {
+    expect(m.creatures).toHaveLength(8)
+    expect(creature(m, 'seiryu')!.forms).toHaveLength(5)
+    expect(creature(m, 'seiryu')!.forms[0]).toBe('art/monsters/seiryu-1.svg')
+    expect(creature(m, 'g1-01')!.forms).toHaveLength(3)
+    expect(creature(m, 'g1-01')!.grade).toBe(1)
+    expect(creature(m, 'nope')).toBeNull()
+    expect(m.fallbackEnemy).toEqual({ src: 'art/fallback-enemy.svg', name: 'まもの' })
     const r = raw()
-    r.enemies['2'] = []
-    const m = parseArtManifest(r)
-    expect(pickEnemy(m, 2, seededRng(1)).src).toBe('art/fallback-enemy.svg')
-  })
-
-  it('picks enemies of the test grade only', () => {
-    const m = parseArtManifest(raw())
-    const seen = new Set<string>()
-    for (let seed = 0; seed < 50; seed++) seen.add(pickEnemy(m, 1, seededRng(seed)).src)
-    expect([...seen].sort()).toEqual(['art/enemies/g1-01.svg', 'art/enemies/g1-02.svg', 'art/enemies/g1-03.svg'])
-    expect(pickEnemy(m, 1, () => 0.999999).src).toBe('art/enemies/g1-03.svg')
-    expect(pickEnemy(m, 1, () => 0).src).toBe('art/enemies/g1-01.svg')
-  })
-
-  it('rejects a manifest with fewer than 5 stages', () => {
-    const r = raw()
-    r.monsters.byakko = r.monsters.byakko.slice(0, 4)
+    r.creatures[0].forms = r.creatures[0].forms.slice(0, 3)
     expect(() => parseArtManifest(r)).toThrow()
+    const r2 = raw()
+    r2.creatures[3].forms.push('enemies/extra.svg')
+    expect(() => parseArtManifest(r2)).toThrow()
+  })
+
+  it('rejects duplicate ids and enemies without grade', () => {
+    const dup = raw()
+    dup.creatures[4] = { ...dup.creatures[3] }
+    expect(() => parseArtManifest(dup)).toThrow()
+    const noGrade = raw()
+    delete noGrade.creatures[3].grade
+    expect(() => parseArtManifest(noGrade)).toThrow()
+    const noGradeBoss = raw()
+    delete noGradeBoss.creatures[7].grade
+    expect(() => parseArtManifest(noGradeBoss)).toThrow()
   })
 
   it('rejects malformed manifests', () => {
     expect(() => parseArtManifest(null)).toThrow()
     expect(() => parseArtManifest({ ...raw(), fallbackEnemy: { file: 1, name: 'x' } })).toThrow()
-    expect(() => parseArtManifest({ ...raw(), enemies: { '1': [{ file: 'a.svg' }] } })).toThrow()
-    expect(() => parseArtManifest({ ...raw(), enemies: { '7': [] } })).toThrow()
-    expect(() => parseArtManifest({ ...raw(), monsters: { seiryu: stages('seiryu') } })).toThrow()
+    expect(() => parseArtManifest({ ...raw(), creatures: {} })).toThrow()
+    const abs = raw()
+    abs.creatures[3].forms[0] = '/enemies/a.svg'
+    expect(() => parseArtManifest(abs)).toThrow()
+    const kind = raw()
+    kind.creatures[3].kind = 'pet'
+    expect(() => parseArtManifest(kind)).toThrow()
   })
 
-  it('accepts empty enemy lists', () => {
-    expect(() => parseArtManifest({ ...raw(), enemies: { '1': [], '2': [] } })).not.toThrow()
+  it('formArt clamps the form', () => {
+    const m = parseArtManifest(raw())
+    const c = creature(m, 'seiryu')!
+    expect(formArt(c, 1)).toEqual({ src: 'art/monsters/seiryu-1.svg', name: 'seiryu' })
+    expect(formArt(c, 5).src).toBe('art/monsters/seiryu-5.svg')
+    expect(formArt(c, 0).src).toBe('art/monsters/seiryu-1.svg')
+    expect(formArt(c, 9).src).toBe('art/monsters/seiryu-5.svg')
+    const e = creature(m, 'g1-01')!
+    expect(formArt(e, 5).src).toBe('art/enemies/g1-01-3.svg')
   })
 
-  it('picks the boss of the grade', () => {
-    const m = parseArtManifest({ ...raw(), bosses: { '1': { file: 'bosses/g1.svg', name: 'おにおやぶん' } } })
-    expect(bossArt(m, 1)).toEqual({ src: 'art/bosses/g1.svg', name: 'おにおやぶん' })
+  it('lists enemies and the boss of a grade', () => {
+    const m = parseArtManifest(raw())
+    expect(enemiesOf(m, 1).map((c) => c.id)).toEqual(['g1-01', 'g1-02', 'g1-03'])
+    expect(enemiesOf(m, 3)).toEqual([])
+    expect(bossOf(m, 1)!.id).toBe('g1-boss')
+    expect(bossOf(m, 2)).toBeNull()
   })
 
-  it('bossArt falls back for a grade without a boss', () => {
-    const m = parseArtManifest({ ...raw(), bosses: { '1': { file: 'bosses/g1.svg', name: 'おにおやぶん' } } })
-    expect(bossArt(m, 3)).toEqual({ src: 'art/fallback-enemy.svg', name: 'まもの' })
-    // bosses がない対応表でも読める
-    expect(bossArt(parseArtManifest(raw()), 1).src).toBe('art/fallback-enemy.svg')
-  })
-
-  it('rejects malformed bosses', () => {
-    expect(() => parseArtManifest({ ...raw(), bosses: { '7': { file: 'a.svg', name: 'x' } } })).toThrow()
-    expect(() => parseArtManifest({ ...raw(), bosses: { '1': [{ file: 'a.svg', name: 'x' }] } })).toThrow()
-    expect(() => parseArtManifest({ ...raw(), bosses: { '1': { file: '/a.svg', name: 'x' } } })).toThrow()
+  it('pickEnemy picks only enemies of the grade and returns null without any', () => {
+    const m = parseArtManifest(raw())
+    const seen = new Set<string>()
+    for (let seed = 0; seed < 50; seed++) seen.add(pickEnemy(m, 1, seededRng(seed))!.id)
+    expect([...seen].sort()).toEqual(['g1-01', 'g1-02', 'g1-03'])
+    expect(pickEnemy(m, 1, () => 0.999999)!.id).toBe('g1-03')
+    expect(pickEnemy(m, 1, () => 0)!.id).toBe('g1-01')
+    expect(pickEnemy(m, 3, seededRng(1))).toBeNull()
   })
 })

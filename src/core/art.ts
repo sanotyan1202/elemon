@@ -1,4 +1,3 @@
-import { SPECIES, type Species } from './monster'
 import type { Rng } from './random'
 import type { Grade } from './types'
 
@@ -8,64 +7,73 @@ export interface ArtEntry {
   name: string
 }
 
+export type CreatureKind = 'starter' | 'enemy' | 'boss'
+
+export interface Creature {
+  id: string
+  name: string
+  kind: CreatureKind
+  grade?: Grade
+  /** 各段階の絵の src（art/…）。starter は5つ、enemy / boss は3つ */
+  forms: string[]
+}
+
 export interface ArtManifest {
-  monsters: Record<Species, ArtEntry[]>
-  enemies: Partial<Record<Grade, ArtEntry[]>>
-  /** 学年ごとのボス（ない学年は fallbackEnemy） */
-  bosses: Partial<Record<Grade, ArtEntry>>
+  creatures: Creature[]
+  byId: Map<string, Creature>
   fallbackEnemy: ArtEntry
 }
 
-const STAGES = 5
+const STARTER_FORMS = 5
+const OTHER_FORMS = 3
 const ART_DIR = 'art/'
 
 const fail = (msg: string): never => {
   throw new Error(`Invalid art manifest: ${msg}`)
 }
 
-function parseEntry(v: any, where: string): ArtEntry {
-  if (!v || typeof v !== 'object') return fail(`${where}: not an object`)
-  if (typeof v.file !== 'string' || !v.file || v.file.startsWith('/')) fail(`${where}: file must be a relative path`)
-  if (typeof v.name !== 'string' || !v.name) fail(`${where}: name required`)
-  return { src: ART_DIR + v.file, name: v.name }
+function parseFile(file: unknown, where: string): string {
+  if (typeof file !== 'string' || !file || file.startsWith('/')) return fail(`${where}: file must be a relative path`)
+  return ART_DIR + file
 }
 
-function parseList(v: unknown, where: string): ArtEntry[] {
-  if (!Array.isArray(v)) return fail(`${where}: must be an array`)
-  return v.map((e, i) => parseEntry(e, `${where}[${i}]`))
+function parseEntry(v: any, where: string): ArtEntry {
+  if (!v || typeof v !== 'object') return fail(`${where}: not an object`)
+  if (typeof v.name !== 'string' || !v.name) fail(`${where}: name required`)
+  return { src: parseFile(v.file, where), name: v.name }
+}
+
+function parseCreature(v: any, i: number): Creature {
+  const where = `creatures[${i}]`
+  if (!v || typeof v !== 'object') return fail(`${where}: not an object`)
+  if (typeof v.id !== 'string' || !v.id) fail(`${where}: id required`)
+  if (typeof v.name !== 'string' || !v.name) fail(`${where}: name required`)
+  if (v.kind !== 'starter' && v.kind !== 'enemy' && v.kind !== 'boss') fail(`${where}: bad kind`)
+  const kind = v.kind as CreatureKind
+  let grade: Grade | undefined
+  if (kind !== 'starter') {
+    if (!Number.isInteger(v.grade) || v.grade < 1 || v.grade > 6) fail(`${where}: grade required for ${kind}`)
+    grade = v.grade as Grade
+  }
+  if (!Array.isArray(v.forms)) fail(`${where}: forms must be an array`)
+  const need = kind === 'starter' ? STARTER_FORMS : OTHER_FORMS
+  if (v.forms.length !== need) fail(`${where}: needs ${need} forms`)
+  const forms = (v.forms as unknown[]).map((f, j) => parseFile(f, `${where}.forms[${j}]`))
+  return { id: v.id, name: v.name, kind, ...(grade ? { grade } : {}), forms }
 }
 
 export function parseArtManifest(json: unknown): ArtManifest {
   const v = json as any
   if (!v || typeof v !== 'object') return fail('not an object')
-  if (!v.monsters || typeof v.monsters !== 'object') fail('monsters required')
-  const monsters = {} as Record<Species, ArtEntry[]>
-  for (const s of SPECIES) {
-    const list = parseList(v.monsters[s], `monsters.${s}`)
-    if (list.length !== STAGES) fail(`monsters.${s}: needs ${STAGES} stages`)
-    monsters[s] = list
-  }
-  if (!v.enemies || typeof v.enemies !== 'object') fail('enemies required')
-  const enemies: Partial<Record<Grade, ArtEntry[]>> = {}
-  for (const [key, list] of Object.entries(v.enemies)) {
-    enemies[parseGradeKey(key, 'enemies')] = parseList(list, `enemies.${key}`)
-  }
-  const bosses: Partial<Record<Grade, ArtEntry>> = {}
-  if (v.bosses !== undefined) {
-    if (!v.bosses || typeof v.bosses !== 'object' || Array.isArray(v.bosses)) fail('bosses must be an object')
-    for (const [key, entry] of Object.entries(v.bosses)) {
-      if (Array.isArray(entry)) fail(`bosses.${key}: must be one entry`)
-      bosses[parseGradeKey(key, 'bosses')] = parseEntry(entry, `bosses.${key}`)
-    }
+  if (!Array.isArray(v.creatures)) return fail('creatures required')
+  const creatures: Creature[] = v.creatures.map(parseCreature)
+  const byId = new Map<string, Creature>()
+  for (const c of creatures) {
+    if (byId.has(c.id)) fail(`duplicate id "${c.id}"`)
+    byId.set(c.id, c)
   }
   const fallbackEnemy = parseEntry(v.fallbackEnemy, 'fallbackEnemy')
-  return { monsters, enemies, bosses, fallbackEnemy }
-}
-
-function parseGradeKey(key: string, where: string): Grade {
-  const g = Number(key)
-  if (!Number.isInteger(g) || g < 1 || g > 6) fail(`${where}: bad grade "${key}"`)
-  return g as Grade
+  return { creatures, byId, fallbackEnemy }
 }
 
 export async function loadArtManifest(): Promise<ArtManifest> {
@@ -74,18 +82,27 @@ export async function loadArtManifest(): Promise<ArtManifest> {
   return parseArtManifest(await res.json())
 }
 
-export function monsterArtByStage(m: ArtManifest, species: Species, stage: 1 | 2 | 3 | 4 | 5): ArtEntry {
-  return m.monsters[species][stage - 1]
+/** form は 1 始まり。範囲外は端に丸める */
+export function formArt(c: Creature, form: number): ArtEntry {
+  const i = Math.min(c.forms.length, Math.max(1, Math.floor(form) || 1)) - 1
+  return { src: c.forms[i], name: c.name }
 }
 
-/** その学年の敵からランダムに1つ。いなければ fallbackEnemy */
-export function pickEnemy(m: ArtManifest, grade: Grade, rng: Rng): ArtEntry {
-  const list = m.enemies[grade]
-  if (!list || list.length === 0) return m.fallbackEnemy
+export function creature(m: ArtManifest, id: string): Creature | null {
+  return m.byId.get(id) ?? null
+}
+
+export function enemiesOf(m: ArtManifest, grade: Grade): Creature[] {
+  return m.creatures.filter((c) => c.kind === 'enemy' && c.grade === grade)
+}
+
+export function bossOf(m: ArtManifest, grade: Grade): Creature | null {
+  return m.creatures.find((c) => c.kind === 'boss' && c.grade === grade) ?? null
+}
+
+/** その学年の敵からランダムに1匹。いなければ null */
+export function pickEnemy(m: ArtManifest, grade: Grade, rng: Rng): Creature | null {
+  const list = enemiesOf(m, grade)
+  if (list.length === 0) return null
   return list[Math.min(list.length - 1, Math.floor(rng() * list.length))]
-}
-
-/** その学年のボス。いなければ fallbackEnemy */
-export function bossArt(m: ArtManifest, grade: Grade): ArtEntry {
-  return m.bosses[grade] ?? m.fallbackEnemy
 }

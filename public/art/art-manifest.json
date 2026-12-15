@@ -1,56 +1,52 @@
 {
-  "monsters": {
-    "seiryu": [
-      { "file": "monsters/seiryu-1.svg", "name": "こりゅう" },
-      { "file": "monsters/seiryu-2.svg", "name": "あおりゅう" },
-      { "file": "monsters/seiryu-3.svg", "name": "そうりゅう" },
-      { "file": "monsters/seiryu-4.svg", "name": "せいりゅうおう" },
-      { "file": "monsters/seiryu-5.svg", "name": "せいりゅう" }
-    ],
-    "byakko": [
-      { "file": "monsters/byakko-1.svg", "name": "こびゃっこ" },
-      { "file": "monsters/byakko-2.svg", "name": "しろとら" },
-      { "file": "monsters/byakko-3.svg", "name": "らいこ" },
-      { "file": "monsters/byakko-4.svg", "name": "びゃっこおう" },
-      { "file": "monsters/byakko-5.svg", "name": "びゃっこ" }
-    ],
-    "suzaku": [
-      { "file": "monsters/suzaku-1.svg", "name": "ひなすざく" },
-      { "file": "monsters/suzaku-2.svg", "name": "ひのとり" },
-      { "file": "monsters/suzaku-3.svg", "name": "えんちょう" },
-      { "file": "monsters/suzaku-4.svg", "name": "すざくおう" },
-      { "file": "monsters/suzaku-5.svg", "name": "すざく" }
-    ]
-  },
-  "enemies": {
-    "1": [
-      { "file": "enemies/g1-01.svg", "name": "ぷるりん" },
-      { "file": "enemies/g1-02.svg", "name": "こおに" },
-      { "file": "enemies/g1-03.svg", "name": "ふわおばけ" },
-      { "file": "enemies/g1-04.svg", "name": "きのこっこ" },
-      { "file": "enemies/g1-05.svg", "name": "ちびこうもり" },
-      { "file": "enemies/g1-06.svg", "name": "いもむっし" },
-      { "file": "enemies/g1-07.svg", "name": "でんでんまる" },
-      { "file": "enemies/g1-08.svg", "name": "あめくもり" },
-      { "file": "enemies/g1-09.svg", "name": "どんぐりん" },
-      { "file": "enemies/g1-10.svg", "name": "ぷくふぐ" }
-    ],
-    "2": [
-      { "file": "enemies/g2-01.svg", "name": "いたずらぎつね" },
-      { "file": "enemies/g2-02.svg", "name": "とげこうら" },
-      { "file": "enemies/g2-03.svg", "name": "いわこびと" },
-      { "file": "enemies/g2-04.svg", "name": "あおびだま" },
-      { "file": "enemies/g2-05.svg", "name": "おおがらす" },
-      { "file": "enemies/g2-06.svg", "name": "はさみがに" },
-      { "file": "enemies/g2-07.svg", "name": "つのかぶと" },
-      { "file": "enemies/g2-08.svg", "name": "とぐろへび" },
-      { "file": "enemies/g2-09.svg", "name": "はちのへい" },
-      { "file": "enemies/g2-10.svg", "name": "からかさこぞう" }
-    ]
-  },
-  "bosses": {
-    "1": { "file": "bosses/g1.svg", "name": "おにのおやぶん" },
-    "2": { "file": "bosses/g2.svg", "name": "いかずちりゅう" }
-  },
+  "creatures": [
+    { "id": "seiryu", "name": "せいりゅう", "kind": "starter", "forms": ["monsters/seiryu-1.svg", "monsters/seiryu-2.svg", "monsters/seiryu-3.svg", "monsters/seiryu-4.svg", "monsters/seiryu-5.svg"] },
+    { "id": "byakko", "name": "びゃっこ", "kind": "starter", "forms": ["monsters/byakko-1.svg", "monsters/byakko-2.svg", "monsters/byakko-3.svg", "monsters/byakko-4.svg", "monsters/byakko-5.svg"] },
+    { "id": "suzaku", "name": "すざく", "kind": "starter", "forms": ["monsters/suzaku-1.svg", "monsters/suzaku-2.svg", "monsters/suzaku-3.svg", "monsters/suzaku-4.svg", "monsters/suzaku-5.svg"] },
+    { "id": "g1-01", "name": "ぷるりん", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-01.svg", "placeholder/g1-01-2.svg", "placeholder/g1-01-3.svg"] },
+    { "id": "g1-02", "name": "こおに", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-02.svg", "placeholder/g1-02-2.svg", "placeholder/g1-02-3.svg"] },
+    { "id": "g1-03", "name": "ふわおばけ", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-03.svg", "placeholder/g1-03-2.svg", "placeholder/g1-03-3.svg"] },
+    { "id": "g1-04", "name": "きのこっこ", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-04.svg", "placeholder/g1-04-2.svg", "placeholder/g1-04-3.svg"] },
+    { "id": "g1-05", "name": "ちびこうもり", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-05.svg", "placeholder/g1-05-2.svg", "placeholder/g1-05-3.svg"] },
+    { "id": "g1-06", "name": "いもむっし", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-06.svg", "placeholder/g1-06-2.svg", "placeholder/g1-06-3.svg"] },
+    { "id": "g1-07", "name": "でんでんまる", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-07.svg", "placeholder/g1-07-2.svg", "placeholder/g1-07-3.svg"] },
+    { "id": "g1-08", "name": "あめくもり", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-08.svg", "placeholder/g1-08-2.svg", "placeholder/g1-08-3.svg"] },
+    { "id": "g1-09", "name": "どんぐりん", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-09.svg", "placeholder/g1-09-2.svg", "placeholder/g1-09-3.svg"] },
+    { "id": "g1-10", "name": "ぷくふぐ", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-10.svg", "placeholder/g1-10-2.svg", "placeholder/g1-10-3.svg"] },
+    { "id": "g1-boss", "name": "おにのおやぶん", "kind": "boss", "grade": 1, "forms": ["bosses/g1.svg", "placeholder/g1-boss-2.svg", "placeholder/g1-boss-3.svg"] },
+    { "id": "g2-01", "name": "いたずらぎつね", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-01.svg", "placeholder/g2-01-2.svg", "placeholder/g2-01-3.svg"] },
+    { "id": "g2-02", "name": "とげこうら", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-02.svg", "placeholder/g2-02-2.svg", "placeholder/g2-02-3.svg"] },
+    { "id": "g2-03", "name": "いわこびと", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-03.svg", "placeholder/g2-03-2.svg", "placeholder/g2-03-3.svg"] },
+    { "id": "g2-04", "name": "あおびだま", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-04.svg", "placeholder/g2-04-2.svg", "placeholder/g2-04-3.svg"] },
+    { "id": "g2-05", "name": "おおがらす", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-05.svg", "placeholder/g2-05-2.svg", "placeholder/g2-05-3.svg"] },
+    { "id": "g2-06", "name": "はさみがに", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-06.svg", "placeholder/g2-06-2.svg", "placeholder/g2-06-3.svg"] },
+    { "id": "g2-07", "name": "つのかぶと", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-07.svg", "placeholder/g2-07-2.svg", "placeholder/g2-07-3.svg"] },
+    { "id": "g2-08", "name": "とぐろへび", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-08.svg", "placeholder/g2-08-2.svg", "placeholder/g2-08-3.svg"] },
+    { "id": "g2-09", "name": "はちのへい", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-09.svg", "placeholder/g2-09-2.svg", "placeholder/g2-09-3.svg"] },
+    { "id": "g2-10", "name": "からかさこぞう", "kind": "enemy", "grade": 2, "forms": ["enemies/g2-10.svg", "placeholder/g2-10-2.svg", "placeholder/g2-10-3.svg"] },
+    { "id": "g2-boss", "name": "いかずちりゅう", "kind": "boss", "grade": 2, "forms": ["bosses/g2.svg", "placeholder/g2-boss-2.svg", "placeholder/g2-boss-3.svg"] },
+    { "id": "g3-01", "name": "ころころゴーレム", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-01-1.svg", "placeholder/g3-01-2.svg", "placeholder/g3-01-3.svg"] },
+    { "id": "g3-02", "name": "かみなりだぬき", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-02-1.svg", "placeholder/g3-02-2.svg", "placeholder/g3-02-3.svg"] },
+    { "id": "g3-03", "name": "ゆきだるまん", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-03-1.svg", "placeholder/g3-03-2.svg", "placeholder/g3-03-3.svg"] },
+    { "id": "g3-04", "name": "かぜのこぞう", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-04-1.svg", "placeholder/g3-04-2.svg", "placeholder/g3-04-3.svg"] },
+    { "id": "g3-05", "name": "ほのおとかげ", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-05-1.svg", "placeholder/g3-05-2.svg", "placeholder/g3-05-3.svg"] },
+    { "id": "g3-06", "name": "みずうみへび", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-06-1.svg", "placeholder/g3-06-2.svg", "placeholder/g3-06-3.svg"] },
+    { "id": "g3-07", "name": "くさむらワニ", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-07-1.svg", "placeholder/g3-07-2.svg", "placeholder/g3-07-3.svg"] },
+    { "id": "g3-08", "name": "ひとつめピエロ", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-08-1.svg", "placeholder/g3-08-2.svg", "placeholder/g3-08-3.svg"] },
+    { "id": "g3-09", "name": "すなけむり", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-09-1.svg", "placeholder/g3-09-2.svg", "placeholder/g3-09-3.svg"] },
+    { "id": "g3-10", "name": "まよいのかげ", "kind": "enemy", "grade": 3, "forms": ["placeholder/g3-10-1.svg", "placeholder/g3-10-2.svg", "placeholder/g3-10-3.svg"] },
+    { "id": "g3-boss", "name": "ゴーレムキング", "kind": "boss", "grade": 3, "forms": ["placeholder/g3-boss-1.svg", "placeholder/g3-boss-2.svg", "placeholder/g3-boss-3.svg"] },
+    { "id": "g4-01", "name": "ほのおりゅうじん", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-01-1.svg", "placeholder/g4-01-2.svg", "placeholder/g4-01-3.svg"] },
+    { "id": "g4-02", "name": "くろいなずま", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-02-1.svg", "placeholder/g4-02-2.svg", "placeholder/g4-02-3.svg"] },
+    { "id": "g4-03", "name": "やみのきし", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-03-1.svg", "placeholder/g4-03-2.svg", "placeholder/g4-03-3.svg"] },
+    { "id": "g4-04", "name": "こおりのまじょ", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-04-1.svg", "placeholder/g4-04-2.svg", "placeholder/g4-04-3.svg"] },
+    { "id": "g4-05", "name": "はがねのタイタン", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-05-1.svg", "placeholder/g4-05-2.svg", "placeholder/g4-05-3.svg"] },
+    { "id": "g4-06", "name": "ふぶきおおかみ", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-06-1.svg", "placeholder/g4-06-2.svg", "placeholder/g4-06-3.svg"] },
+    { "id": "g4-07", "name": "ばくれつマグマ", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-07-1.svg", "placeholder/g4-07-2.svg", "placeholder/g4-07-3.svg"] },
+    { "id": "g4-08", "name": "あらしワイバーン", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-08-1.svg", "placeholder/g4-08-2.svg", "placeholder/g4-08-3.svg"] },
+    { "id": "g4-09", "name": "ドクロまじん", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-09-1.svg", "placeholder/g4-09-2.svg", "placeholder/g4-09-3.svg"] },
+    { "id": "g4-10", "name": "かげまるおう", "kind": "enemy", "grade": 4, "forms": ["placeholder/g4-10-1.svg", "placeholder/g4-10-2.svg", "placeholder/g4-10-3.svg"] },
+    { "id": "g4-boss", "name": "だいまおうガルド", "kind": "boss", "grade": 4, "forms": ["placeholder/g4-boss-1.svg", "placeholder/g4-boss-2.svg", "placeholder/g4-boss-3.svg"] }
+  ],
   "fallbackEnemy": { "file": "fallback-enemy.svg", "name": "まもの" }
 }
