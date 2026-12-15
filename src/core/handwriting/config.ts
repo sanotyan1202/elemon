@@ -51,3 +51,15 @@ export const OVERHANG_TEMPLATE_MIN = 0.12
 export const OVERHANG_TEMPLATE_PER_LEN = 0.1
 // 端から別の画までがこれより遠いときは突き抜けを測らない
 export const OVERHANG_RANGE = 0.35
+
+// --- 書き順つきの 1 本判定（trace.ts・Task 4）。手本の上をなぞるので位置はそろえず、その場所で比べる ---
+// 平均のずれ（字の大きさ=1）。子どもの指のぶれ（位置 ±0.03・長さ ±15%・傾き ±8°）が収まる広さ（調整記録は下）
+// 調整記録（2026-12-15・1・2年の全画）: 0.10 で、1 本ずつ崩した正しい画 100%（ぶれを 2 倍にしても 99.6%）、
+// 逆向き（長さ 0.25 以上の画）100% 却下、別の形の未記入の画を先に書いたもの 100% 却下。
+export const TRACE_MEAN_THRESHOLD = 0.1
+// これ未満の手本の画は向きを問わない（点・短い画は始点終点が不確か）。逆向きにすると平均のずれが
+// 画の長さの約半分になるので、しきい値の 2 倍より長い画なら逆向きを見分けられる
+export const TRACE_DIRECTION_MIN_LEN = 0.25
+// 手本の画の長さがこれ以上なのに、なぞった線の長さがこれ未満 → 「ちいさすぎ」（ちょんと触れただけ）
+export const TRACE_TINY_DRAWN = 0.04
+export const TRACE_SHORT_MODEL = 0.1

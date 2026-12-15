@@ -1,0 +1,146 @@
+import { readFileSync } from 'node:fs'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { strokeDistance, strokeLength, resample } from '../../../src/core/handwriting/geometry'
+import { TRACE_DIRECTION_MIN_LEN } from '../../../src/core/handwriting/config'
+import { judgeTraceStroke, nextStrokes } from '../../../src/core/handwriting/trace'
+import { seededRng } from '../../../src/core/random'
+import { parseStrokeSet } from '../../../src/core/strokes'
+import { distortStroke, TRACE_MILD } from '../../handwriting/distortStroke'
+
+// なぞる判定は 1・2年（手本の線データがある学年）
+const set = {
+  ...parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g1.json', 'utf8'))),
+  ...parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g2.json', 'utf8'))),
+}
+const chars = Object.keys(set)
+const pct = (x: number): string => `${(x * 100).toFixed(1)}%`
+
+// 画の形が「次に書いてよい画」と十分ちがう（向きを問わない平均のずれがこれ以上）未記入の画だけを書き間違い役にする
+const DIFFERENT_SHAPE = 0.2
+
+interface Check {
+  pass: boolean
+  msg: string
+}
+
+function worstMsg(per: { c: string; rate: number }[]): string {
+  return [...per]
+    .sort((a, b) => a.rate - b.rate)
+    .slice(0, 6)
+    .map((p) => `${p.c} ${pct(p.rate)}`)
+    .join(', ')
+}
+
+function correctCheck(): Check {
+  const rng = seededRng(20261215)
+  const TRIALS = 8
+  let ok = 0
+  let total = 0
+  const per: { c: string; rate: number }[] = []
+  for (const c of chars) {
+    const m = set[c]
+    let n = 0
+    let t = 0
+    for (let i = 0; i < m.pts.length; i++) {
+      const done = Array.from({ length: i }, (_, k) => k)
+      for (let r = 0; r < TRIALS; r++) {
+        const j = judgeTraceStroke(distortStroke(m.pts[i], TRACE_MILD, rng), m, done)
+        if (j.ok) n++
+        t++
+      }
+    }
+    ok += n
+    total += t
+    per.push({ c, rate: n / t })
+  }
+  const overall = ok / total
+  const min = Math.min(...per.map((p) => p.rate))
+  return {
+    pass: overall >= 0.98 && min >= 0.9,
+    msg: `correct accept: overall ${pct(overall)} (need >= 98%), min ${pct(min)} (need >= 90%); worst: ${worstMsg(per)}`,
+  }
+}
+
+function reversedCheck(): Check {
+  const rng = seededRng(777)
+  const TRIALS = 8
+  let rej = 0
+  let total = 0
+  const bad: string[] = []
+  for (const c of chars) {
+    const m = set[c]
+    for (let i = 0; i < m.pts.length; i++) {
+      if (strokeLength(m.pts[i]) < TRACE_DIRECTION_MIN_LEN) continue
+      const done = Array.from({ length: i }, (_, k) => k)
+      for (let r = 0; r < TRIALS; r++) {
+        const d = distortStroke(m.pts[i], TRACE_MILD, rng).reverse()
+        const j = judgeTraceStroke(d, m, done)
+        if (!j.ok) rej++
+        else if (bad.length < 10) bad.push(`${c}#${i}`)
+        total++
+      }
+    }
+  }
+  return {
+    pass: rej / total >= 0.99,
+    msg: `reversed reject: ${pct(rej / total)} over ${total} (need >= 99%); accepted: ${bad.join(', ')}`,
+  }
+}
+
+function orderCheck(): Check {
+  const rng = seededRng(4321)
+  let rej = 0
+  let total = 0
+  const bad: string[] = []
+  for (const c of chars) {
+    const m = set[c]
+    for (let i = 0; i < m.pts.length; i++) {
+      const done = Array.from({ length: i }, (_, k) => k)
+      const next = nextStrokes(m, done)
+      for (let o = i + 1; o < m.pts.length; o++) {
+        if (next.includes(o)) continue
+        const od = resample(m.pts[o], 16)
+        const differs = next.every((n) => strokeDistance(od, resample(m.pts[n], 16)) >= DIFFERENT_SHAPE)
+        if (!differs) continue
+        const d = distortStroke(m.pts[o], TRACE_MILD, rng)
+        const j = judgeTraceStroke(d, m, done)
+        if (!j.ok) rej++
+        else if (bad.length < 10) bad.push(`${c}:${i}<-${o}`)
+        total++
+      }
+    }
+  }
+  return {
+    pass: total > 500 && rej / total >= 0.99,
+    msg: `out-of-order reject: ${pct(rej / total)} over ${total} (need >= 99%); accepted: ${bad.join(', ')}`,
+  }
+}
+
+describe('trace acceptance (grades 1-2, seeded per-stroke distortions)', () => {
+  const results = new Map<string, Check>()
+  let elapsedMs = 0
+  beforeAll(() => {
+    const t0 = performance.now()
+    results.set('correct', correctCheck())
+    results.set('reversed', reversedCheck())
+    results.set('order', orderCheck())
+    elapsedMs = performance.now() - t0
+    for (const r of results.values()) console.log(r.msg)
+  }, 120_000)
+
+  it('accepts at least 98% of slightly distorted correct strokes (each char >= 90%)', () => {
+    const r = results.get('correct')!
+    expect(r.pass, r.msg).toBe(true)
+  })
+  it('rejects at least 99% of reversed strokes (not-short strokes only)', () => {
+    const r = results.get('reversed')!
+    expect(r.pass, r.msg).toBe(true)
+  })
+  it('rejects at least 99% of strokes drawn out of order', () => {
+    const r = results.get('order')!
+    expect(r.pass, r.msg).toBe(true)
+  })
+  it('finishes within 60 seconds', () => {
+    expect(elapsedMs, `took ${Math.round(elapsedMs)} ms`).toBeLessThanOrEqual(60_000)
+  })
+})
