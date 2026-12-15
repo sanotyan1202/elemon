@@ -1,0 +1,155 @@
+import { useRef, useState, type ComponentType } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { monsterArtByStage } from '../../core/art'
+import { evolutionOf } from '../../core/exp'
+import { displayReading } from '../../core/reading'
+import { toDisplayParts } from '../../core/sentence'
+import { findStage, type Stage } from '../../core/stages'
+import { useApp } from '../AppContext'
+import { PowerUp } from '../PowerUp'
+import { SentenceView } from '../SentenceView'
+import { TracePad, type TracePadProps } from '../TracePad'
+import { useGradeData } from '../useGradeData'
+import { useMonster } from '../useMonster'
+import { useStrokes } from '../useStrokes'
+import './StagePractice.css'
+
+export interface StagePracticeProps {
+  /** なぞる部品。テストで差しかえる */
+  Pad?: ComponentType<TracePadProps>
+}
+
+/** 結果の段階。0〜3もじ(10もじ中)は1、4〜7は2、8〜10は3 */
+export function tierOf(successes: number, total: number): 1 | 2 | 3 {
+  const r = total > 0 ? successes / total : 0
+  return r >= 0.8 ? 3 : r > 0.3 ? 2 : 1
+}
+
+export default function StagePractice({ Pad = TracePad }: StagePracticeProps) {
+  const { stages } = useApp()
+  const id = useParams().id ?? ''
+  const stage = findStage(stages, id)
+  if (!stage) return <Navigate to="/stages" replace />
+  return <Practice stage={stage} Pad={Pad} />
+}
+
+function Practice({ stage, Pad }: { stage: Stage; Pad: ComponentType<TracePadProps> }) {
+  const { art, store, sound, gradeMap } = useApp()
+  const { profile } = useMonster()
+  const { data, failed } = useGradeData(stage.grade)
+  const { strokes, loading } = useStrokes(stage.grade)
+  const [index, setIndex] = useState(0)
+  const [results, setResults] = useState<boolean[]>([])
+  // 今の字をなぞり終えたあとの結果（null ならまだ）
+  const [current, setCurrent] = useState<boolean | null>(null)
+  const [burst, setBurst] = useState(0)
+  const [finished, setFinished] = useState(false)
+  const recording = useRef(false)
+
+  const back = <Link className="back" to={`/stages/${stage.id}`}>ステージへ</Link>
+  if (failed) {
+    return (
+      <main className="screen">
+        {back}
+        <p className="notice">かんじを よみこめなかったよ</p>
+      </main>
+    )
+  }
+  if (!profile || !data || loading) return <main className="screen"><p>よみこみちゅう…</p></main>
+
+  const entry = monsterArtByStage(art, profile.species, evolutionOf(profile.exp))
+  const total = stage.chars.length
+  const successes = results.filter(Boolean).length
+
+  const restart = () => {
+    setIndex(0)
+    setResults([])
+    setCurrent(null)
+    setFinished(false)
+    setBurst((b) => b + 1)
+    recording.current = false
+  }
+
+  if (finished) {
+    const tier = tierOf(successes, total)
+    return (
+      <main className="screen sp">
+        <PowerUp art={entry} level={tier} burst={burst} aura={successes} fullscreen />
+        <p className="sp__result" role="status">{`${total}もじ中 ${successes}もじ せいこう！`}</p>
+        <div className="pager">
+          <button type="button" className="btn" onClick={restart}>もういちど</button>
+          <Link className="btn primary" to={`/stages/${stage.id}`}>ステージへ</Link>
+        </div>
+      </main>
+    )
+  }
+
+  const char = stage.chars[index]
+  const kanji = data.kanji.find((k) => k.char === char)
+  const example = data.examples.find((ex) => ex.char === char)
+  const model = strokes?.[char]
+  const isLast = index === total - 1
+
+  const done = (r: { mistakes: number; assisted: boolean }) => {
+    // 「もういちど」でなぞりなおしても、はじめの結果のまま
+    if (current !== null) return
+    const ok = r.mistakes === 0 && !r.assisted
+    setCurrent(ok)
+    setBurst((b) => b + 1)
+    sound.playSe('powerUp')
+  }
+
+  const next = () => {
+    const all = [...results, current === true]
+    setResults(all)
+    setCurrent(null)
+    if (!isLast) {
+      setIndex(index + 1)
+      return
+    }
+    if (recording.current) return
+    recording.current = true
+    const s = all.filter(Boolean).length
+    sound.playSe(`practiceResult${tierOf(s, total)}` as 'practiceResult1')
+    setBurst((b) => b + 1)
+    setFinished(true)
+    store.recordPractice(stage.id, s).catch((e) => console.warn('failed to record practice', e))
+  }
+
+  const level = current === null ? 0 : current ? 2 : 1
+
+  return (
+    <main className="screen sp">
+      {back}
+      <PowerUp art={entry} level={level} burst={burst} aura={successes + (current ? 1 : 0)} />
+      <div className="sp__head">
+        <span>{`${index + 1} / ${total} もじめ`}</span>
+        <span>{`せいこう ${successes + (current ? 1 : 0)}`}</span>
+      </div>
+      <div className="sp__kanji">
+        <p className="sp__char" aria-label={`かんじ ${char}`}>{char}</p>
+        <div className="sp__info">
+          <p className="sp__reading">
+            {kanji ? [...kanji.readings, ...(kanji.extraReadings ?? [])].map(displayReading).join('・') : ''}
+          </p>
+          {example && <SentenceView parts={toDisplayParts(example, 'read', stage.grade, gradeMap)} />}
+        </div>
+      </div>
+      {model ? (
+        <Pad key={index} model={model} onDone={done} />
+      ) : (
+        <p className="notice">かきかたの てほんが ないよ</p>
+      )}
+      {current !== null && (
+        <p className={current ? 'sp__say ok' : 'sp__say ng'} role="status">
+          {current ? 'せいこう！ パワーアップ！' : 'おしい！ つぎは できるよ'}
+        </p>
+      )}
+      {(current !== null || !model) && (
+        <button type="button" className="btn primary sp__next" onClick={next}>
+          {isLast ? 'けっかへ' : 'つぎへ'}
+        </button>
+      )}
+    </main>
+  )
+}

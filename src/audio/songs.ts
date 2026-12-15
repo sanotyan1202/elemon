@@ -175,4 +175,32 @@ export const SE_TONES = {
     { at: 0, dur: 0.1, from: 175, to: 160, wave: 'triangle' },
     { at: 0.12, dur: 0.14, from: 160, to: 140, wave: 'triangle' },
   ],
+  // パワーアップ: 下から上へ、きらっと
+  powerUp: [
+    { at: 0, dur: 0.25, from: 392, to: 988, wave: 'triangle' },
+    { at: 0.25, dur: 0.12, from: 1319, wave: 'square' },
+    { at: 0.37, dur: 0.2, from: 1760, wave: 'triangle' },
+  ],
+  // 練習の結果: 1 は小さく、3 がいちばん はなやか
+  practiceResult1: [
+    { at: 0, dur: 0.15, from: 523, wave: 'triangle' },
+    { at: 0.15, dur: 0.3, from: 659, wave: 'triangle' },
+  ],
+  practiceResult2: [
+    { at: 0, dur: 0.12, from: 523, wave: 'square' },
+    { at: 0.12, dur: 0.12, from: 659, wave: 'square' },
+    { at: 0.24, dur: 0.12, from: 784, wave: 'square' },
+    { at: 0.36, dur: 0.35, from: 1047, wave: 'square' },
+  ],
+  practiceResult3: [
+    { at: 0, dur: 0.12, from: 523, wave: 'square' },
+    { at: 0.12, dur: 0.12, from: 659, wave: 'square' },
+    { at: 0.24, dur: 0.12, from: 784, wave: 'square' },
+    { at: 0.36, dur: 0.12, from: 1047, wave: 'square' },
+    { at: 0.48, dur: 0.12, from: 784, wave: 'triangle' },
+    { at: 0.6, dur: 0.12, from: 1047, wave: 'square' },
+    { at: 0.72, dur: 0.12, from: 1319, wave: 'square' },
+    { at: 0.84, dur: 0.5, from: 1568, wave: 'square' },
+    { at: 0.84, dur: 0.5, from: 1047, wave: 'triangle' },
+  ],
 } as const satisfies Record<string, readonly Tone[]>

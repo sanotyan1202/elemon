@@ -1,0 +1,130 @@
+.powerup {
+  position: relative;
+  height: 100px;
+  background: #0d1022;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  --glow: 250, 204, 21;
+}
+
+.powerup .monster-image {
+  position: relative;
+  z-index: 2;
+  height: 84px;
+  width: auto;
+  max-width: none;
+}
+
+.powerup__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(70px * var(--aura, 1));
+  height: calc(70px * var(--aura, 1));
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(var(--glow), 0.5), rgba(var(--glow), 0) 70%);
+  opacity: 0.35;
+}
+
+.powerup--l1 .powerup__glow { opacity: 0.6; }
+.powerup--l2 .powerup__glow { opacity: 0.9; animation: powerup-pulse 0.9s ease-out; }
+.powerup--l3 .powerup__glow { opacity: 1; width: 150px; height: 150px; animation: powerup-pulse 1.2s ease-out; }
+.powerup--l2 .monster-image { animation: powerup-bright 0.9s ease-out; }
+.powerup--l3 .monster-image { animation: powerup-bright 1.2s ease-out; }
+.powerup--l3 { --glow: 255, 140, 40; }
+
+.powerup__fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.powerup__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border: 3px solid rgba(var(--glow), 0.9);
+  border-radius: 50%;
+  opacity: 0;
+  animation: powerup-ring 0.9s ease-out;
+}
+
+.powerup__ring--late { animation-delay: 0.25s; }
+.powerup--l1 .powerup__ring { border-color: rgba(147, 197, 253, 0.8); animation-duration: 0.7s; }
+.powerup--l3 .powerup__ring { animation-duration: 1.2s; }
+
+.powerup__spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: #fff7c2;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: powerup-spark 0.9s ease-out;
+}
+
+.powerup--l1 .powerup__spark { width: 6px; height: 6px; }
+.powerup--l3 .powerup__spark { width: 12px; height: 12px; animation-duration: 1.3s; }
+
+.powerup__flash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 244, 180, 0.95), rgba(255, 200, 80, 0.5) 60%, rgba(255, 200, 80, 0));
+  opacity: 0;
+  animation: powerup-flash 1.4s ease-out;
+}
+
+@keyframes powerup-pulse {
+  0% { transform: translate(-50%, -50%) scale(0.5); }
+  60% { transform: translate(-50%, -50%) scale(1.35); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes powerup-bright {
+  0% { filter: brightness(2.2) saturate(1.4); }
+  100% { filter: brightness(1) saturate(1); }
+}
+
+@keyframes powerup-ring {
+  0% { opacity: 0.9; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+@keyframes powerup-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-18px) scale(0.6); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-52px) scale(1.2); }
+}
+
+@keyframes powerup-flash {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* うごきを へらす設定: 動かさず、色のかわりめだけ */
+@media (prefers-reduced-motion: reduce) {
+  .powerup__glow,
+  .powerup .monster-image,
+  .powerup__ring,
+  .powerup__spark,
+  .powerup__flash {
+    animation: none;
+  }
+  .powerup__ring,
+  .powerup__spark { opacity: 0; }
+  .powerup--l2 .monster-image,
+  .powerup--l3 .monster-image { filter: brightness(1.3); }
+  .powerup--l3 .powerup__flash { opacity: 0.35; }
+}
