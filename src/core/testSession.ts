@@ -1,10 +1,12 @@
-import type { Example } from './types'
+import type { Example, QuestionType } from './types'
 
 /** 書きテストでは choices は空（計画2） */
 export interface SessionQuestion {
   questionId: string
   example: Example
   choices: string[]
+  /** 読み・書きのどちらか。なければテストの種類（読み/書きを混ぜるテスト用） */
+  type?: QuestionType
 }
 export type Phase = 'asking' | 'feedback' | 'finished'
 export interface SessionAnswer {
@@ -46,4 +48,13 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
 /** 正解数×10 / 問題数×10 */
 export function scoreOf(s: SessionState): { score: number; max: number } {
   return { score: s.answers.filter((x) => x.correct).length * 10, max: s.questions.length * 10 }
+}
+
+/** 100点満点（ステージのテスト。字数が10でなくても、全問正解のときだけ100点） */
+export function percentScoreOf(s: SessionState): { score: number; max: number } {
+  const n = s.questions.length
+  const correct = s.answers.filter((x) => x.correct).length
+  if (n === 0) return { score: 0, max: 100 }
+  const score = correct === n ? 100 : Math.min(99, Math.round((correct * 100) / n))
+  return { score, max: 100 }
 }

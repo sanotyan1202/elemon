@@ -11,11 +11,13 @@ interface Props {
   enemy: ArtEntry
   /** これまでの正解数 */
   correct: number
+  /** 敵をたおすのに要る正解数（がくねんテストは6、ステージのテストは問題数） */
+  hits: number
   event: BattleEvent
 }
 
-export function BattleArena({ player, level, enemy, correct, event }: Props) {
-  const hp = enemyHp(correct)
+export function BattleArena({ player, level, enemy, correct, hits, event }: Props) {
+  const hp = enemyHp(correct, hits)
   const attack = event?.kind === 'attack'
   const hurt = event?.kind === 'hurt'
   const playerClass = ['battle__player', attack ? 'battle--attack' : '', hurt ? 'battle--stagger' : ''].filter(Boolean).join(' ')
@@ -23,7 +25,7 @@ export function BattleArena({ player, level, enemy, correct, event }: Props) {
     'battle__enemy',
     attack ? 'battle--hit' : '',
     hurt ? 'battle--lunge' : '',
-    hp <= 0 && !attack ?'battle--weak' : '',
+    hp <= 0 && !attack ? 'battle--weak' : '',
   ]
     .filter(Boolean)
     .join(' ')

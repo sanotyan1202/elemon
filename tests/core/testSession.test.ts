@@ -5,6 +5,7 @@ import {
   startSession,
   sessionReducer,
   scoreOf,
+  percentScoreOf,
   type SessionQuestion,
 } from '../../src/core/testSession'
 
@@ -60,5 +61,21 @@ describe('testSession', () => {
     s = sessionReducer(s, { type: 'next' })
     expect(sessionReducer(s, { type: 'next' })).toBe(s)
     expect(sessionReducer(s, { type: 'answer', given: 'x', correct: true })).toBe(s)
+  })
+
+  it('percentScoreOf is out of 100 and gives 100 only when all are correct', () => {
+    const run = (results: boolean[]) => {
+      const examples = Array.from({ length: results.length }, (_, i) => grade1Fixture.examples[i % 10])
+      let s = startSession(toQuestions(examples))
+      for (const correct of results) {
+        s = sessionReducer(s, { type: 'answer', given: 'x', correct })
+        s = sessionReducer(s, { type: 'next' })
+      }
+      return percentScoreOf(s)
+    }
+    expect(run([true, true, true])).toEqual({ score: 100, max: 100 })
+    expect(run([true, false, true])).toEqual({ score: 67, max: 100 })
+    expect(run([...Array(12).fill(true), false])).toEqual({ score: 92, max: 100 })
+    expect(run([...Array(199).fill(true), false]).score).toBe(99)
   })
 })

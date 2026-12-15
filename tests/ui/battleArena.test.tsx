@@ -12,7 +12,7 @@ const player = { src: 'art/monsters/seiryu-1.svg', name: 'こりゅう' }
 const enemy = { src: 'art/enemies/g1-01.svg', name: 'おにび' }
 
 test('shows the player on the left with level and the enemy with a full HP bar', () => {
-  render(<BattleArena player={player} level={3} enemy={enemy} correct={0} event={null} />)
+  render(<BattleArena player={player} level={3} enemy={enemy} correct={0} hits={6} event={null} />)
   expect(screen.getByText('こりゅう')).toBeInTheDocument()
   expect(screen.getByText('Lv.3')).toBeInTheDocument()
   expect(screen.getByText('おにび')).toBeInTheDocument()
@@ -22,24 +22,24 @@ test('shows the player on the left with level and the enemy with a full HP bar',
 
 test('attack event animates the player and the enemy; hurt event does the opposite', () => {
   const { rerender } = render(
-    <BattleArena player={player} level={1} enemy={enemy} correct={1} event={{ kind: 'attack', seq: 0 }} />,
+    <BattleArena player={player} level={1} enemy={enemy} correct={1} hits={6} event={{ kind: 'attack', seq: 0 }} />,
   )
   expect(document.querySelector('.battle__player.battle--attack')).not.toBeNull()
   expect(document.querySelector('.battle__enemy.battle--hit')).not.toBeNull()
-  rerender(<BattleArena player={player} level={1} enemy={enemy} correct={1} event={{ kind: 'hurt', seq: 1 }} />)
+  rerender(<BattleArena player={player} level={1} enemy={enemy} correct={1} hits={6} event={{ kind: 'hurt', seq: 1 }} />)
   expect(document.querySelector('.battle__enemy.battle--lunge')).not.toBeNull()
   expect(document.querySelector('.battle__player.battle--stagger')).not.toBeNull()
   expect(document.querySelector('.battle--attack')).toBeNull()
 })
 
 test('enemy blinks when HP reaches 0', () => {
-  render(<BattleArena player={player} level={1} enemy={enemy} correct={6} event={null} />)
+  render(<BattleArena player={player} level={1} enemy={enemy} correct={6} hits={6} event={null} />)
   expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '0')
   expect(document.querySelector('.battle__enemy.battle--weak')).not.toBeNull()
 })
 
 test('the winning hit shows the hit animation instead of the weak blink', () => {
-  render(<BattleArena player={player} level={1} enemy={enemy} correct={6} event={{ kind: 'attack', seq: 0 }} />)
+  render(<BattleArena player={player} level={1} enemy={enemy} correct={6} hits={6} event={{ kind: 'attack', seq: 0 }} />)
   expect(document.querySelector('.battle__enemy.battle--hit')).not.toBeNull()
   expect(document.querySelector('.battle__enemy.battle--weak')).toBeNull()
 })

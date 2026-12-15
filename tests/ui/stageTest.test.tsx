@@ -1,0 +1,214 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import App from '../../src/App'
+import type { Se, SoundEngine } from '../../src/audio/sound'
+import { seededRng } from '../../src/core/random'
+import type { GradeData } from '../../src/core/types'
+import { openStore, type Store } from '../../src/storage/db'
+import { grade1Fixture } from '../fixtures'
+import { makeTestContext, settled, strokeFixture, withMonster } from './testContext'
+
+const gradeMap = Object.fromEntries(grade1Fixture.kanji.map((k) => [k.char, 1 as const]))
+
+/** 字ごとに例文を2つ（2つ目は「〜を かく」）にしたデータ */
+const doubled: GradeData = {
+  ...grade1Fixture,
+  examples: grade1Fixture.examples.flatMap((ex) => [
+    ex,
+    { ...ex, id: `${ex.id}b`, segments: [ex.segments[0], { t: 'をかく' }] },
+  ]),
+}
+
+beforeEach(() => {
+  window.location.hash = '#/'
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+    () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect,
+  )
+})
+afterEach(() => vi.restoreAllMocks())
+
+const newStore = async (): Promise<Store> => withMonster(await openStore('test-stagetest-' + Math.random()))
+
+async function open(store: Store, hash: string, data: GradeData = grade1Fixture) {
+  window.location.hash = hash
+  const played: Se[] = []
+  const sound: SoundEngine = {
+    unlock() {},
+    playBgm() {},
+    playSe: (s) => played.push(s),
+    apply() {},
+    setPaused() {},
+  }
+  render(
+    <App
+      context={makeTestContext(store, {
+        loadGrade: async () => data,
+        loadStrokes: async () => strokeFixture,
+        gradeMap,
+        rng: seededRng(5),
+        sound,
+      })}
+    />,
+  )
+  await settled()
+  await screen.findByText(/もんめ/)
+  return { played, user: userEvent.setup() }
+}
+
+const targetChar = (): string => {
+  const target = document.querySelector('.sentence-target')
+  if (target) return target.textContent!
+  const blank = document.querySelector('.sentence-blank')!.textContent!
+  return grade1Fixture.examples.find((e) => `（${e.targetReading}）` === blank)!.char
+}
+
+async function answerRead(user: ReturnType<typeof userEvent.setup>, correct: boolean) {
+  const reading = grade1Fixture.examples.find((e) => e.char === targetChar())!.targetReading
+  const btn = correct
+    ? screen.getByRole('button', { name: reading })
+    : screen.getAllByRole('button').find((b) => b.className.includes('choice') && b.textContent !== reading)!
+  await user.click(btn)
+  await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+}
+
+const area = () => screen.getByRole('img', { name: 'かく ところ' })
+const drawStroke = (pts: readonly (readonly [number, number])[]) => {
+  const at = (p: readonly [number, number]) => ({ pointerId: 1, clientX: p[0] * 100, clientY: p[1] * 100 })
+  fireEvent.pointerDown(area(), at(pts[0]))
+  pts.slice(1, -1).forEach((p) => fireEvent.pointerMove(area(), at(p)))
+  fireEvent.pointerUp(area(), at(pts[pts.length - 1]))
+}
+
+async function answerWrite(user: ReturnType<typeof userEvent.setup>) {
+  strokeFixture[targetChar()].pts.forEach((s) => drawStroke(s))
+  await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+  await user.click(await screen.findByRole('button', { name: 'つぎへ' }))
+}
+
+/** 経験値を入れておく（ボスの記録を使う） */
+const seedExp = (store: Store, exp: number) => store.recordBoss('seed', 1, 1, exp, 1)
+
+test('asks each kanji of the stage exactly once', async () => {
+  const store = await newStore()
+  const { user } = await open(store, '#/stages/g1-01/read', doubled)
+  expect(screen.getByText('1 / 5 もんめ')).toBeInTheDocument()
+  const seen: string[] = []
+  for (let i = 0; i < 5; i++) {
+    seen.push(targetChar())
+    await answerRead(user, true)
+  }
+  expect([...seen].sort()).toEqual(['一', '二', '三', '四', '五'].sort())
+  expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
+  const records = await store.listTestRecords()
+  expect(records).toHaveLength(1)
+  expect(records[0]).toMatchObject({ kind: 'stage', stageId: 'g1-01', grade: 1, type: 'read', score: 100, max: 100 })
+  expect(records[0].items).toHaveLength(5)
+})
+
+test('enemy HP has as many hits as questions and is defeated only with all correct', async () => {
+  const store = await newStore()
+  const { user } = await open(store, '#/stages/g1-01/read')
+  expect(await screen.findByRole('meter')).toHaveAttribute('aria-valuenow', '100')
+  await answerRead(user, true)
+  expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '80')
+  for (let i = 0; i < 3; i++) await answerRead(user, true)
+  await answerRead(user, false)
+  expect(await screen.findByText('にげられた…')).toBeInTheDocument()
+  expect(screen.getByText('80てん / 100てん')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'もういちど' }))
+  await screen.findByText('1 / 5 もんめ')
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  expect(await screen.findByText('たおした！')).toBeInTheDocument()
+})
+
+test('shows stage clear and the exp when the second test reaches 100', async () => {
+  const store = await newStore()
+  await store.recordStageTest('g1-01', 'read', 100, 100, 1)
+  const { user, played } = await open(store, '#/stages/g1-01/write')
+  for (let i = 0; i < 5; i++) await answerWrite(user)
+  expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
+  expect(screen.getByText('＋100 けいけんち')).toBeInTheDocument()
+  await waitFor(() => expect(played).toContain('stageClear'))
+  expect(screen.getByRole('progressbar')).toBeInTheDocument()
+  expect((await store.getMonster())?.exp).toBe(100)
+  expect((await store.getStageProgress(['g1-01'])).get('g1-01')?.clearedAt).not.toBeNull()
+  expect(screen.getByRole('link', { name: 'ステージへ' })).toHaveAttribute('href', '#/stages/g1-01')
+})
+
+test('does not give exp again on a second clear', async () => {
+  const store = await newStore()
+  await store.recordStageTest('g1-01', 'read', 100, 100, 1)
+  await store.recordStageTest('g1-01', 'write', 100, 100, 2)
+  expect((await store.getMonster())?.exp).toBe(100)
+  const { user, played } = await open(store, '#/stages/g1-01/read')
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
+  await new Promise((r) => setTimeout(r, 50))
+  expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
+  expect(played).not.toContain('stageClear')
+  expect((await store.getMonster())?.exp).toBe(100)
+})
+
+test('shows level up and evolution from exp before and after', async () => {
+  const store = await newStore()
+  await seedExp(store, 1250)
+  await store.recordStageTest('g1-01', 'write', 100, 100, 1)
+  const { user, played } = await open(store, '#/stages/g1-01/read')
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  expect(await screen.findByText('ステージクリア！')).toBeInTheDocument()
+  expect(screen.getByText('レベルアップ！ Lv.13 → Lv.14')).toBeInTheDocument()
+  expect(screen.getByText('seiryu2に しんかした！')).toBeInTheDocument()
+  await waitFor(() => expect(played).toEqual(expect.arrayContaining(['stageClear', 'levelUp', 'evolve'])), { timeout: 4000 })
+  // ステージクリア → レベルアップ → 進化 の順
+  expect(played.filter((s) => ['stageClear', 'levelUp', 'evolve'].includes(s))).toEqual(['stageClear', 'levelUp', 'evolve'])
+  expect((await store.getMonster())?.exp).toBe(1350)
+})
+
+test('records the stage test only after every answer is written', async () => {
+  const real = await newStore()
+  const answeredAtRecord: number[] = []
+  const slow: Store = {
+    ...real,
+    recordAnswer: (...args) => new Promise((resolve) => setTimeout(() => resolve(real.recordAnswer(...args)), 50)),
+    recordStageTest: async (...args) => {
+      answeredAtRecord.push((await real.allStats()).length)
+      return real.recordStageTest(...args)
+    },
+  }
+  const { user } = await open(slow, '#/stages/g1-01/read')
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
+  await waitFor(() => expect(answeredAtRecord).toEqual([5]))
+})
+
+test('tells which test is left when the stage is not cleared yet', async () => {
+  const store = await newStore()
+  const { user } = await open(store, '#/stages/g1-01/read')
+  for (let i = 0; i < 5; i++) await answerRead(user, true)
+  expect(await screen.findByText('つぎは かきテストで 100てんを とろう')).toBeInTheDocument()
+  expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
+})
+
+test('grade tests no longer change the level', async () => {
+  const store = await newStore()
+  const { user } = await open(store, '#/test/1/read')
+  for (let i = 0; i < 10; i++) await answerRead(user, true)
+  expect(await screen.findByText('100てん / 100てん')).toBeInTheDocument()
+  expect(screen.getByText('たおした！')).toBeInTheDocument()
+  await new Promise((r) => setTimeout(r, 50))
+  expect(screen.queryByText(/レベルアップ/)).not.toBeInTheDocument()
+  expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
+  expect(await store.getMonster()).toMatchObject({ exp: 0, maxLearned: 0 })
+  expect((await store.listTestRecords())[0]).toMatchObject({ kind: 'grade' })
+})
+
+test('records show stage tests with the stage number', async () => {
+  const store = await newStore()
+  await store.saveTestRecord({ at: 1, grade: 1, type: 'read', score: 100, max: 100, items: [], kind: 'stage', stageId: 'g1-02' })
+  window.location.hash = '#/records'
+  render(<App context={makeTestContext(store, { gradeMap })} />)
+  await waitFor(() => expect(screen.getByText('1ねん ステージ2 よみ')).toBeInTheDocument())
+  expect(screen.getByText('100てん')).toBeInTheDocument()
+})

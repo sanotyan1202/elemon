@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { learnedChars, SPECIES, type Species } from '../../core/monster'
+import { SPECIES, type Species } from '../../core/monster'
 import { useApp } from '../AppContext'
 import { MonsterImage } from '../MonsterImage'
 import { useMonster } from '../useMonster'
@@ -32,8 +32,8 @@ export default function ChooseMonster() {
     setBusy(true)
     setFailed(false)
     try {
-      const maxLearned = learnedChars(await store.allStats()).size
-      await store.chooseMonster(species, maxLearned, Date.now())
+      // 経験値は 0 から。maxLearned（計画4）はもう使わないので 0
+      await store.chooseMonster(species, 0, Date.now())
       navigate('/', { replace: true })
     } catch {
       setFailed(true)

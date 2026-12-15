@@ -144,15 +144,6 @@ describe.each([
     expect(await store.getMonster()).toMatchObject({ species: 'byakko', maxLearned: 12, chosenAt: 1 })
   })
 
-  it('raises maxLearned but never lowers it', async () => {
-    const store = await make()
-    expect(await store.raiseMaxLearned(10)).toEqual({ before: 0, after: 0 })
-    await store.chooseMonster('seiryu', 12, 1)
-    expect(await store.raiseMaxLearned(30)).toEqual({ before: 12, after: 30 })
-    expect(await store.raiseMaxLearned(5)).toEqual({ before: 30, after: 30 })
-    expect((await store.getMonster())?.maxLearned).toBe(30)
-  })
-
   it('stores sound settings with defaults and clamps volume', async () => {
     const store = await make()
     expect(await store.getSound()).toEqual(DEFAULT_SOUND)

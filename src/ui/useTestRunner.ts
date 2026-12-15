@@ -1,11 +1,26 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { QUESTIONS_PER_TEST } from '../core/config'
-import { learnedChars } from '../core/monster'
-import { scoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
+import { STAGE_EXP } from '../core/exp'
+import type { Rng } from '../core/random'
+import { percentScoreOf, scoreOf, sessionReducer, startSession, type SessionQuestion, type SessionState } from '../core/testSession'
 import { questionId, type Example, type Grade, type GradeData, type QuestionType } from '../core/types'
-import { pickQuestions } from '../core/weakness'
+import { pickQuestions, type Candidate, type QuestionStat } from '../core/weakness'
 import { useApp } from './AppContext'
 import { useGradeData } from './useGradeData'
+
+/** がくねんテスト（経験値なし）か、ステージのテスト */
+export type TestMode = { kind: 'grade' } | { kind: 'stage'; stageId: string }
+
+export type Growth = { expBefore: number; expAfter: number }
+
+/** ステージのテストを終えたあとの結果 */
+export interface StageReport extends Growth {
+  id: string
+  /** このテストで初めてクリアした */
+  clearedNow: boolean
+  /** まだ100点になっていないテスト（クリア済みなら null） */
+  missing: QuestionType | null
+}
 
 export interface TestRunner {
   state: SessionState
@@ -14,25 +29,31 @@ export interface TestRunner {
   next(): void
   /** テスト記録の保存に失敗したら true */
   saveFailed: boolean
-  /** 覚えた数の最大値の変化。まだ（または失敗）なら null */
-  growth: Growth | null
+  /** 点数（ステージのテストは100点満点） */
+  score: { score: number; max: number }
+  /** ステージのテストの結果。まだ（または失敗・がくねんテスト）なら null */
+  stage: StageReport | null
 }
 
-export type Growth = { before: number; after: number }
+export const questionType = (q: SessionQuestion, testType: QuestionType): QuestionType => q.type ?? testType
 
-export function useTestRunner(grade: Grade, type: QuestionType, questions: SessionQuestion[]): TestRunner {
+export function useTestRunner(grade: Grade, type: QuestionType, questions: SessionQuestion[], mode: TestMode = { kind: 'grade' }): TestRunner {
   const { store } = useApp()
   const [state, dispatch] = useReducer(sessionReducer, questions, startSession)
   const [saveFailed, setSaveFailed] = useState(false)
+  const [stage, setStage] = useState<StageReport | null>(null)
   const answeredIndex = useRef(-1)
   const saved = useRef(false)
   const pending = useRef<Promise<unknown>[]>([])
-  const [growth, setGrowth] = useState<Growth | null>(null)
+  const modeRef = useRef(mode)
+  modeRef.current = mode
+  const score = mode.kind === 'stage' ? percentScoreOf(state) : scoreOf(state)
 
   useEffect(() => {
     if (state.phase !== 'finished' || saved.current) return
     saved.current = true
-    const { score, max } = scoreOf(state)
+    const m = modeRef.current
+    const { score, max } = m.kind === 'stage' ? percentScoreOf(state) : scoreOf(state)
     store
       .saveTestRecord({
         at: Date.now(),
@@ -41,17 +62,24 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
         score,
         max,
         items: state.answers.map((a) => ({ questionId: a.questionId, char: a.char, correct: a.correct })),
+        kind: m.kind,
+        ...(m.kind === 'stage' ? { stageId: m.stageId } : {}),
       })
       .catch((e) => {
         console.warn('failed to save test record', e)
         setSaveFailed(true)
       })
-    // すべての答えの書き込みを待ってから、覚えた数の最大値を上げる
+    if (m.kind !== 'stage') return
+    // すべての答えの書き込みを待ってから、ステージの記録と経験値を更新する
     ;(async () => {
       await Promise.allSettled(pending.current)
-      const learned = learnedChars(await store.allStats())
-      setGrowth(await store.raiseMaxLearned(learned.size))
-    })().catch((e) => console.warn('failed to update monster growth', e))
+      const outcome = await store.recordStageTest(m.stageId, type, score, STAGE_EXP[grade], Date.now())
+      const p = (await store.getStageProgress([m.stageId])).get(m.stageId)
+      const other: QuestionType = type === 'read' ? 'write' : 'read'
+      const otherBest = (other === 'read' ? p?.bestRead : p?.bestWrite) ?? 0
+      const missing = p?.clearedAt != null ? null : score < 100 ? type : otherBest < 100 ? other : null
+      setStage({ id: m.stageId, ...outcome, missing })
+    })().catch((e) => console.warn('failed to record the stage test', e))
   }, [state, store, grade, type])
 
   const answer = (given: string, correct: boolean) => {
@@ -60,7 +88,7 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
     const q = state.questions[state.index]
     pending.current.push(
       store
-        .recordAnswer(q.questionId, q.example.char, type, correct, Date.now())
+        .recordAnswer(q.questionId, q.example.char, questionType(q, type), correct, Date.now())
         .catch((e) => console.warn('failed to record answer', e)),
     )
     dispatch({ type: 'answer', given, correct })
@@ -68,19 +96,25 @@ export function useTestRunner(grade: Grade, type: QuestionType, questions: Sessi
 
   const next = () => dispatch({ type: 'next' })
 
-  return { state, answer, next, saveFailed, growth }
+  return { state, answer, next, saveFailed, score, stage }
 }
 
+/** 候補から出題を選ぶ関数。既定は苦手度の重みつきで QUESTIONS_PER_TEST 問 */
+export type PickFn = (cands: Candidate[], stats: Map<string, QuestionStat>, rng: Rng) => Candidate[]
+
+const defaultPick: PickFn = (cands, stats, rng) => pickQuestions(cands, stats, QUESTIONS_PER_TEST, rng)
+
 /**
- * 出題を作る。include が false の例文は pickQuestions の前に候補から外す。
+ * 出題を作る。include が false の例文は pick の前に候補から外す。
  * build は選ばれた例文にだけ走り、null を返したらその問題は落とす（フォールバック）。
- * include / build はインラインで渡されてよい（最新のものを ref で持ち、再出題はしない）。
+ * include / build / pick はインラインで渡されてよい（最新のものを ref で持ち、再出題はしない）。
  */
 export function useTestQuestions(
   grade: Grade,
   type: QuestionType,
   build: (ex: Example, data: GradeData) => SessionQuestion | null,
   include?: (ex: Example, data: GradeData) => boolean,
+  pick: PickFn = defaultPick,
 ): { questions: SessionQuestion[] | null; failed: boolean } {
   const { store, rng } = useApp()
   const { data, failed: loadFailed } = useGradeData(grade)
@@ -94,6 +128,8 @@ export function useTestQuestions(
   buildRef.current = build
   const includeRef = useRef(include)
   includeRef.current = include
+  const pickRef = useRef(pick)
+  pickRef.current = pick
 
   useEffect(() => {
     if (!data) return
@@ -109,7 +145,7 @@ export function useTestQuestions(
           return { id, char: ex.char }
         })
       const stats = await store.getStats(cands.map((c) => c.id))
-      const picked = pickQuestions(cands, stats, QUESTIONS_PER_TEST, rng)
+      const picked = pickRef.current(cands, stats, rng)
       const qs = picked.flatMap((c) => {
         const q = buildRef.current(examples.get(c.id)!, data)
         return q ? [q] : []

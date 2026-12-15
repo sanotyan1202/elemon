@@ -17,6 +17,7 @@ export interface TestRecord {
 
 export interface MonsterProfile {
   species: Species
+  /** 計画4の「覚えた漢字の数」。もう使わない（古い行との互換のため残す） */
   maxLearned: number
   chosenAt: number
   /** 経験値。古い行（なし）は 0 として読む */
@@ -58,8 +59,6 @@ export interface Store {
   getMonster(): Promise<MonsterProfile | null>
   /** すでに選んでいたら上書きせず既存を返す */
   chooseMonster(species: Species, maxLearned: number, now: number): Promise<MonsterProfile>
-  /** after = max(before, n)。モンスターがなければ何もしない */
-  raiseMaxLearned(n: number): Promise<{ before: number; after: number }>
   getSound(): Promise<SoundSettings>
   saveSound(s: SoundSettings): Promise<void>
   /** 答え・テスト記録・モンスター・設定をすべて消す */
@@ -154,15 +153,6 @@ function createStore(backend: Backend, available: boolean): Store {
         const p = cur ?? emptyProgress(id)
         return { stage: { ...p, bestPractice: Math.max(p.bestPractice, successes) }, result: undefined }
       })
-    },
-    async raiseMaxLearned(n) {
-      let before = 0
-      const m = await backend.updateProfile<MonsterProfile>('monster', (cur) => {
-        if (!cur) return undefined
-        before = cur.maxLearned
-        return { ...cur, maxLearned: Math.max(cur.maxLearned, n) }
-      })
-      return { before, after: m?.maxLearned ?? 0 }
     },
     async getSound() {
       const s = await backend.updateProfile<SoundSettings>('sound', (cur) => cur)

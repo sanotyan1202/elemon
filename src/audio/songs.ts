@@ -203,4 +203,16 @@ export const SE_TONES = {
     { at: 0.84, dur: 0.5, from: 1568, wave: 'square' },
     { at: 0.84, dur: 0.5, from: 1047, wave: 'triangle' },
   ],
+  // ステージクリア: ファンファーレ（ソ・ソ・ソ・ド〜、さいごに和音）
+  stageClear: [
+    { at: 0, dur: 0.1, from: 784, wave: 'square' },
+    { at: 0.12, dur: 0.1, from: 784, wave: 'square' },
+    { at: 0.24, dur: 0.1, from: 784, wave: 'square' },
+    { at: 0.36, dur: 0.3, from: 1047, wave: 'square' },
+    { at: 0.7, dur: 0.12, from: 932, wave: 'square' },
+    { at: 0.84, dur: 0.12, from: 1047, wave: 'square' },
+    { at: 0.98, dur: 0.6, from: 1319, wave: 'square' },
+    { at: 0.98, dur: 0.6, from: 1047, wave: 'triangle' },
+    { at: 0.98, dur: 0.6, from: 784, wave: 'triangle' },
+  ],
 } as const satisfies Record<string, readonly Tone[]>

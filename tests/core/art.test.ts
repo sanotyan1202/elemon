@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monsterArt, parseArtManifest, pickEnemy } from '../../src/core/art'
+import { monsterArtByStage, parseArtManifest, pickEnemy } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 
 const stages = (sp: string) => [1, 2, 3, 4, 5].map((n) => ({ file: `monsters/${sp}-${n}.svg`, name: `${sp}${n}` }))
@@ -18,11 +18,11 @@ const raw = () => ({
 })
 
 describe('art manifest', () => {
-  it('picks the art for the stage of maxLearned', () => {
+  it('picks the art for an evolution stage', () => {
     const m = parseArtManifest(raw())
-    expect(monsterArt(m, 'seiryu', 79)).toEqual({ src: 'art/monsters/seiryu-1.svg', name: 'seiryu1' })
-    expect(monsterArt(m, 'seiryu', 80)).toEqual({ src: 'art/monsters/seiryu-2.svg', name: 'seiryu2' })
-    expect(monsterArt(m, 'seiryu', 700)).toEqual({ src: 'art/monsters/seiryu-5.svg', name: 'seiryu5' })
+    expect(monsterArtByStage(m, 'seiryu', 1)).toEqual({ src: 'art/monsters/seiryu-1.svg', name: 'seiryu1' })
+    expect(monsterArtByStage(m, 'seiryu', 2)).toEqual({ src: 'art/monsters/seiryu-2.svg', name: 'seiryu2' })
+    expect(monsterArtByStage(m, 'seiryu', 5)).toEqual({ src: 'art/monsters/seiryu-5.svg', name: 'seiryu5' })
   })
 
   it('falls back to the fallback enemy for a grade without enemies', () => {

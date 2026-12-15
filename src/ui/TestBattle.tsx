@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { monsterArt, pickEnemy, type ArtEntry } from '../core/art'
-import { levelOf } from '../core/monster'
+import { monsterArtByStage, pickEnemy, type ArtEntry } from '../core/art'
+import { evolutionOf, levelOfExp } from '../core/exp'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
 import { BattleArena } from './BattleArena'
@@ -20,13 +20,14 @@ interface Props {
   enemy: ArtEntry
   answers: readonly { correct: boolean }[]
   phase: 'asking' | 'feedback' | 'finished'
+  /** 敵をたおすのに要る正解数 */
+  hits: number
 }
 
 /** テスト画面の上に出す戦いの場面。答えた直後（feedback）だけ動く。 */
-export function TestBattle({ enemy, answers, phase }: Props) {
-  const { art } = useApp()
+export function TestBattle({ enemy, answers, phase, hits }: Props) {
+  const { art, sound } = useApp()
   const { profile } = useMonster()
-  const { sound } = useApp()
   const last = answers[answers.length - 1]
   const answerSeq = phase === 'feedback' && last ? answers.length : 0
   const lastCorrect = last?.correct ?? false
@@ -43,10 +44,11 @@ export function TestBattle({ enemy, answers, phase }: Props) {
   const event = phase === 'feedback' && last ? { kind: last.correct ? ('attack' as const) : ('hurt' as const), seq: answers.length } : null
   return (
     <BattleArena
-      player={monsterArt(art, profile.species, profile.maxLearned)}
-      level={levelOf(profile.maxLearned)}
+      player={monsterArtByStage(art, profile.species, evolutionOf(profile.exp))}
+      level={levelOfExp(profile.exp)}
       enemy={enemy}
       correct={correct}
+      hits={hits}
       event={event}
     />
   )

@@ -179,26 +179,26 @@ test('記録の保存に失敗したら 結果画面に のこせなかったよ
   expect(await screen.findByText('きろくを のこせなかったよ')).toBeInTheDocument()
 })
 
-test('counts the last answer before raising maxLearned', async () => {
+test('grade tests do not touch stage progress or exp', async () => {
   window.location.hash = '#/'
-  const real = await withMonster(await openStore('test-growth-' + Math.random()))
-  for (const ex of tinyFixture.examples) await real.recordAnswer(questionId(ex.id, 'write'), ex.char, 'write', true, Date.now())
-  const raised: number[] = []
-  const slow: Store = {
+  const real = await withMonster(await openStore('test-noexp-' + Math.random()))
+  const stageCalls: string[] = []
+  const spy: Store = {
     ...real,
-    recordAnswer: (...args) => new Promise((resolve) => setTimeout(() => resolve(real.recordAnswer(...args)), 50)),
-    raiseMaxLearned: (n) => {
-      raised.push(n)
-      return real.raiseMaxLearned(n)
+    recordStageTest: (id, ...rest) => {
+      stageCalls.push(id)
+      return real.recordStageTest(id, ...rest)
     },
   }
   const user = userEvent.setup()
-  render(<App context={makeTestContext(slow, { loadGrade: async () => tinyFixture, gradeMap, rng: seededRng(3) })} />)
+  render(<App context={makeTestContext(spy, { loadGrade: async () => tinyFixture, gradeMap, rng: seededRng(3) })} />)
   await settled()
   await startTest(user)
   for (let i = 0; i < 3; i++) await answerCorrectly(user, tinyFixture)
   expect(await screen.findByText('30てん / 30てん')).toBeInTheDocument()
-  await waitFor(() => expect(raised).toEqual([3]))
+  await new Promise((r) => setTimeout(r, 50))
+  expect(stageCalls).toEqual([])
+  expect((await real.getMonster())?.exp).toBe(0)
 })
 
 test('記録画面に保存済みの記録が出る / 無ければメッセージ', async () => {

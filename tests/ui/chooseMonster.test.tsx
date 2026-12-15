@@ -44,7 +44,7 @@ test('a quick double tap on a card does not choose the monster', async () => {
   expect(screen.getByText('この こに する？ あとから かえられないよ')).toBeInTheDocument()
 })
 
-test('chooses a monster with maxLearned counted from existing records', async () => {
+test('chooses a monster that starts from 0 exp even with existing records', async () => {
   const store = await openStore('test-choose-' + Math.random())
   await store.recordAnswer('山:read', '山', 'read', true, 10)
   await store.recordAnswer('山:write', '山', 'write', true, 11)
@@ -55,7 +55,7 @@ test('chooses a monster with maxLearned counted from existing records', async ()
   await userEvent.click(screen.getByRole('button', { name: 'きめる' }))
   expect(await screen.findByRole('link', { name: 'じゆうれんしゅう' })).toBeInTheDocument()
   const profile = await store.getMonster()
-  expect(profile).toMatchObject({ species: 'suzaku', maxLearned: 1 })
+  expect(profile).toMatchObject({ species: 'suzaku', exp: 0 })
 })
 
 test('opening /choose after choosing goes home', async () => {

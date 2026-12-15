@@ -1,17 +1,8 @@
 import type { Example, KanjiEntry } from './types'
-import type { Rng } from './random'
+import { shuffle, type Rng } from './random'
 import { answerReading, plainReading } from './reading'
 
 const FILLERS = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ']
-
-function shuffle<T>(arr: T[], rng: Rng): T[] {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 
 /** 読みの4択。長さ4・重複なし・正解をちょうど1つ含み、順番はシャッフル。 */
 export function makeReadingChoices(ex: Example, sameGrade: KanjiEntry[], rng: Rng): string[] {

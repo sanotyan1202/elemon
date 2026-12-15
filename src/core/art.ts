@@ -1,4 +1,4 @@
-import { SPECIES, stageOf, type Species } from './monster'
+import { SPECIES, type Species } from './monster'
 import type { Rng } from './random'
 import type { Grade } from './types'
 
@@ -58,10 +58,6 @@ export async function loadArtManifest(): Promise<ArtManifest> {
   const res = await fetch(`${ART_DIR}art-manifest.json`)
   if (!res.ok) throw new Error(`Failed to load art manifest: ${res.status}`)
   return parseArtManifest(await res.json())
-}
-
-export function monsterArt(m: ArtManifest, species: Species, maxLearned: number): ArtEntry {
-  return m.monsters[species][stageOf(maxLearned) - 1]
 }
 
 export function monsterArtByStage(m: ArtManifest, species: Species, stage: 1 | 2 | 3 | 4 | 5): ArtEntry {

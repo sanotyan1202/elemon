@@ -23,6 +23,7 @@ import Settings from './ui/screens/Settings'
 import StageDetail from './ui/screens/StageDetail'
 import StagePractice from './ui/screens/StagePractice'
 import StageList from './ui/screens/StageList'
+import StageTest from './ui/screens/StageTest'
 import TestTypeSelect from './ui/screens/TestTypeSelect'
 import WritingTest from './ui/screens/WritingTest'
 
@@ -140,6 +141,8 @@ export default function App({ context }: { context?: AppContextValue }) {
             <Route path="/stages" element={<StageList />} />
             <Route path="/stages/:id" element={<StageDetail />} />
             <Route path="/stages/:id/practice" element={<StagePractice />} />
+            <Route path="/stages/:id/read" element={<StageTest type="read" />} />
+            <Route path="/stages/:id/write" element={<StageTest type="write" />} />
             <Route path="/monster" element={<MonsterScreen />} />
             <Route path="/test" element={<GradeSelect />} />
             <Route path="/test/:grade" element={<RequireGrade to="/test"><TestTypeSelect /></RequireGrade>} />

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { applyAnswer, emptyStat, pickQuestions, weightOf, type Candidate, type QuestionStat } from '../../src/core/weakness'
+import { applyAnswer, emptyStat, pickOnePerChar, pickQuestions, weightOf, type Candidate, type QuestionStat } from '../../src/core/weakness'
 import { seededRng } from '../../src/core/random'
 
 describe('applyAnswer', () => {
@@ -53,5 +53,28 @@ describe('pickQuestions', () => {
     const ratio = a / 2000
     expect(ratio).toBeGreaterThan(0.45)
     expect(ratio).toBeLessThan(0.65)
+  })
+})
+
+describe('pickOnePerChar', () => {
+  const cands: Candidate[] = 'ABCDE'.split('').flatMap((c) => [
+    { id: `${c}1`, char: c },
+    { id: `${c}2`, char: c },
+  ])
+  it('picks exactly one candidate per char and skips chars without candidates', () => {
+    const r = pickOnePerChar(cands, new Map(), ['A', 'B', 'C', 'D', 'E', 'Z'], seededRng(3))
+    expect(r.map((c) => c.char).sort()).toEqual(['A', 'B', 'C', 'D', 'E'])
+  })
+  it('shuffles the order of the chars', () => {
+    const orders = new Set<string>()
+    for (let seed = 0; seed < 20; seed++) orders.add(pickOnePerChar(cands, new Map(), 'ABCDE'.split(''), seededRng(seed)).map((c) => c.char).join(''))
+    expect(orders.size).toBeGreaterThan(5)
+  })
+  it('favors the weak example of a char', () => {
+    const stats = new Map<string, QuestionStat>([['A2', { ...emptyStat('A2', 'A', 'read'), weakness: 3 }]])
+    const rng = seededRng(9)
+    let weak = 0
+    for (let i = 0; i < 1000; i++) if (pickOnePerChar(cands, stats, ['A'], rng)[0].id === 'A2') weak++
+    expect(weak / 1000).toBeGreaterThan(0.6)
   })
 })

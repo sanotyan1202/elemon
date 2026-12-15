@@ -1,48 +1,73 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { monsterArt, type ArtEntry } from '../../core/art'
-import { battleOutcome, levelOf, stageOf } from '../../core/monster'
-import type { SessionState } from '../../core/testSession'
-import { scoreOf } from '../../core/testSession'
+import type { Se } from '../../audio/sound'
+import { monsterArtByStage, type ArtEntry } from '../../core/art'
+import { evolutionOf, levelOfExp } from '../../core/exp'
+import { battleOutcome } from '../../core/monster'
+import { scoreOf, type SessionState } from '../../core/testSession'
 import { useApp } from '../AppContext'
+import { ExpBar } from '../ExpBar'
 import { MonsterImage } from '../MonsterImage'
 import { useMonster } from '../useMonster'
 import { useBgm } from '../useSound'
-import type { Growth } from '../useTestRunner'
+import type { StageReport } from '../useTestRunner'
 import '../battle.css'
+
+export type { StageReport }
+
+/** たおした音のあと、ステージクリア → レベルアップ → 進化 の順に鳴らす（ms） */
+const CLEAR_SE_AT = 800
+const LEVEL_UP_SE_AT = 2000
+const EVOLVE_SE_AT = 2800
 
 interface Props {
   state: SessionState
+  /** なければ scoreOf(state) */
+  score?: { score: number; max: number }
   saveFailed?: boolean
   enemy: ArtEntry
-  growth: Growth | null
+  /** 敵をたおすのに要る正解数 */
+  hits: number
+  /** ステージのテストの結果（ステージのテストでまだ記録中なら null、がくねんテストなら undefined） */
+  stage?: StageReport | null
+  /** 「もういちど」。なければ がくねんテストの えらびへ */
+  onRetry?: () => void
+  /** 戻り先。なければ ホーム */
+  back?: { to: string; label: string }
 }
 
-export default function TestResult({ state, saveFailed = false, enemy, growth }: Props) {
+const testName = (t: 'read' | 'write') => (t === 'read' ? 'よみテスト' : 'かきテスト')
+
+export default function TestResult({ state, score: given, saveFailed = false, enemy, hits, stage, onRetry, back }: Props) {
   const { art, sound } = useApp()
   const { profile } = useMonster()
-  const { score, max } = scoreOf(state)
-  const outcome = battleOutcome(state.answers.filter((a) => a.correct).length)
-  const leveledUp = growth !== null && levelOf(growth.after) > levelOf(growth.before)
-  const evolved = growth !== null && stageOf(growth.after) > stageOf(growth.before)
+  const { score, max } = given ?? scoreOf(state)
+  const outcome = battleOutcome(state.answers.filter((a) => a.correct).length, hits)
+  const growth = stage?.clearedNow ? stage : null
+  const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
+  const evolved = growth !== null && evolutionOf(growth.expAfter) > evolutionOf(growth.expBefore)
   useBgm(outcome === 'win' ? 'win' : null)
-  const played = useRef({ defeat: false, levelUp: false, evolve: false })
+
+  const defeatPlayed = useRef(false)
   useEffect(() => {
-    const p = played.current
-    if (outcome === 'win' && !p.defeat) {
-      p.defeat = true
+    if (outcome === 'win' && !defeatPlayed.current) {
+      defeatPlayed.current = true
       sound.playSe('defeat')
     }
-    if (leveledUp && !p.levelUp) {
-      p.levelUp = true
-      sound.playSe('levelUp')
-    }
-    if (evolved && !p.evolve) {
-      p.evolve = true
-      sound.playSe('evolve')
-    }
-  }, [outcome, leveledUp, evolved, sound])
-  const playerArt = profile ? monsterArt(art, profile.species, growth?.before ?? profile.maxLearned) : null
+  }, [outcome, sound])
+
+  useEffect(() => {
+    if (!growth) return
+    const seq: [Se, number][] = [['stageClear', CLEAR_SE_AT]]
+    if (leveledUp) seq.push(['levelUp', LEVEL_UP_SE_AT])
+    if (evolved) seq.push(['evolve', EVOLVE_SE_AT])
+    const timers = seq.map(([se, at]) => setTimeout(() => sound.playSe(se), at))
+    return () => timers.forEach(clearTimeout)
+    // growth は1回だけ変わる（null → 結果）
+  }, [growth, leveledUp, evolved, sound])
+
+  const artOf = (exp: number) => (profile ? monsterArtByStage(art, profile.species, evolutionOf(exp)) : null)
+  const playerArt = profile ? artOf(stage ? stage.expBefore : profile.exp) : null
 
   return (
     <main className="screen">
@@ -56,24 +81,34 @@ export default function TestResult({ state, saveFailed = false, enemy, growth }:
       </div>
       <p className="score">{score}てん / {max}てん</p>
       {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
-      {leveledUp && (
+      {growth && (
+        <div className="stage-clear" role="status">
+          <p className="stage-clear__title">ステージクリア！</p>
+          <p className="stage-clear__exp">{`＋${growth.expAfter - growth.expBefore} けいけんち`}</p>
+        </div>
+      )}
+      {stage && !stage.clearedNow && stage.missing && (
+        <p className="stage-hint">{`つぎは ${testName(stage.missing)}で 100てんを とろう`}</p>
+      )}
+      {growth && leveledUp && (
         <p className="levelup" role="status">
-          {`レベルアップ！ Lv.${levelOf(growth.before)} → Lv.${levelOf(growth.after)}`}
+          {`レベルアップ！ Lv.${levelOfExp(growth.expBefore)} → Lv.${levelOfExp(growth.expAfter)}`}
         </p>
       )}
-      {evolved && profile && (
+      {growth && evolved && profile && (
         <div className="evolve" role="status">
           <div className="evolve__art">
             <span className="evolve__old">
-              <MonsterImage art={monsterArt(art, profile.species, growth.before)} facing="right" />
+              <MonsterImage art={artOf(growth.expBefore)!} facing="right" />
             </span>
             <span className="evolve__new">
-              <MonsterImage art={monsterArt(art, profile.species, growth.after)} facing="right" />
+              <MonsterImage art={artOf(growth.expAfter)!} facing="right" />
             </span>
           </div>
-          <p className="evolve__text">{`${monsterArt(art, profile.species, growth.after).name}に しんかした！`}</p>
+          <p className="evolve__text">{`${artOf(growth.expAfter)!.name}に しんかした！`}</p>
         </div>
       )}
+      {growth && <ExpBar exp={growth.expAfter} />}
       <ol className="result-list">
         {state.answers.map((a) => (
           <li key={a.questionId} className={a.correct ? 'ok' : 'ng'}>
@@ -82,8 +117,12 @@ export default function TestResult({ state, saveFailed = false, enemy, growth }:
         ))}
       </ol>
       <nav className="menu">
-        <Link className="btn" to="/test">もういちど</Link>
-        <Link className="btn" to="/">ホームへ</Link>
+        {onRetry ? (
+          <button type="button" className="btn" onClick={onRetry}>もういちど</button>
+        ) : (
+          <Link className="btn" to="/test">もういちど</Link>
+        )}
+        <Link className="btn" to={back?.to ?? '/'}>{back?.label ?? 'ホームへ'}</Link>
       </nav>
     </main>
   )

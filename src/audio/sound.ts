@@ -2,7 +2,7 @@ import { DEFAULT_SOUND, type SoundSettings } from '../storage/db'
 import { SE_TONES, SONGS, type Song, type Tone } from './songs'
 
 export type Bgm = 'home' | 'battle' | 'win'
-export type Se = 'correct' | 'wrong' | 'attack' | 'enemyAttack' | 'defeat' | 'levelUp' | 'evolve' | 'tap' | 'snap' | 'strokeMiss' | 'powerUp' | 'practiceResult1' | 'practiceResult2' | 'practiceResult3'
+export type Se = 'correct' | 'wrong' | 'attack' | 'enemyAttack' | 'defeat' | 'levelUp' | 'evolve' | 'tap' | 'snap' | 'strokeMiss' | 'powerUp' | 'practiceResult1' | 'practiceResult2' | 'practiceResult3' | 'stageClear'
 
 export interface SoundEngine {
   /** 最初のタップで呼ぶ。AudioContext を作り/再開し、頼まれていた BGM を流す */

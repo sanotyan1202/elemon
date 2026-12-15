@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { findStage, type GradeStages } from '../../core/stages'
+import type { QuestionType } from '../../core/types'
 import type { TestRecord } from '../../storage/db'
 import { useApp } from '../AppContext'
 
@@ -11,8 +13,18 @@ export function formatAt(at: number): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+const typeName = (t: QuestionType) => (t === 'read' ? 'よみ' : 'かき')
+
+/** ステージの番号（1から）。データにないステージは id の末尾の数字 */
+function stageNumber(stages: GradeStages[], id: string): number | string {
+  const s = findStage(stages, id)
+  if (s) return s.index + 1
+  const m = /(\d+)$/.exec(id)
+  return m ? Number(m[1]) : id
+}
+
 export default function Records() {
-  const { store } = useApp()
+  const { store, stages } = useApp()
   const [records, setRecords] = useState<TestRecord[] | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -43,14 +55,22 @@ export default function Records() {
         <p>まだ きろくが ないよ</p>
       ) : (
         <ul className="records">
-          {records.map((r) => (
-            <li key={r.id}>
-              <span>{formatAt(r.at)}</span>
-              <span>{r.grade}ねん</span>
-              <span>{r.type === 'read' ? 'よみ' : 'かき'}</span>
-              <strong>{r.score}/{r.max}てん</strong>
-            </li>
-          ))}
+          {records.map((r) =>
+            r.kind === 'stage' && r.stageId ? (
+              <li key={r.id}>
+                <span>{formatAt(r.at)}</span>
+                <span>{`${r.grade}ねん ステージ${stageNumber(stages, r.stageId)} ${typeName(r.type)}`}</span>
+                <strong>{r.score}てん</strong>
+              </li>
+            ) : (
+              <li key={r.id}>
+                <span>{formatAt(r.at)}</span>
+                <span>{r.grade}ねん</span>
+                <span>{typeName(r.type)}</span>
+                <strong>{r.score}/{r.max}てん</strong>
+              </li>
+            ),
+          )}
         </ul>
       )}
     </main>

@@ -1,5 +1,5 @@
 import { WEAKNESS_RIGHT, WEAKNESS_WRONG, WEIGHT_FACTOR } from './config'
-import type { Rng } from './random'
+import { shuffle, type Rng } from './random'
 import type { QuestionType } from './types'
 
 export interface QuestionStat {
@@ -58,4 +58,18 @@ export function pickQuestions(
     pool = pool.filter((c) => c.char !== chosen.char)
   }
   return picked
+}
+
+/**
+ * chars の字ごとに候補を1つ（苦手度の重みつき）選び、字の順をシャッフルする。
+ * 候補のない字はとばす。
+ */
+export function pickOnePerChar(
+  cands: Candidate[],
+  stats: Map<string, QuestionStat>,
+  chars: readonly string[],
+  rng: Rng,
+): Candidate[] {
+  const picked = [...new Set(chars)].flatMap((char) => pickQuestions(cands.filter((c) => c.char === char), stats, 1, rng))
+  return shuffle(picked, rng)
 }
