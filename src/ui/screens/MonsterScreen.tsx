@@ -1,31 +1,56 @@
 import { Link } from 'react-router-dom'
-import { creature, formArt } from '../../core/art'
-import { formOf } from '../../core/growth'
+import { creature, formArt, type Creature } from '../../core/art'
+import { formOf, levelOfExp } from '../../core/growth'
 import { useApp } from '../AppContext'
-import { ExpBar } from '../ExpBar'
 import { MonsterImage } from '../MonsterImage'
-import { useMonster } from '../useMonster'
+import { useCreatures } from '../useCreatures'
 import { useBgm } from '../useSound'
 import { isCleared, useStageProgress } from '../useStages'
+import { companionFacing } from './CompanionSelect'
+
+/** 最初の1匹が先頭、あとは学年・id の順 */
+const order = (a: Creature, b: Creature) =>
+  Number(b.kind === 'starter') - Number(a.kind === 'starter') ||
+  (a.grade ?? 0) - (b.grade ?? 0) ||
+  (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 
 export default function MonsterScreen() {
   const { art, stages, availableGrades } = useApp()
-  const { profile } = useMonster()
+  const data = useCreatures()
   const progress = useStageProgress()
   useBgm('home')
 
-  if (!profile || !progress) return <p className="screen">よみこみちゅう…</p>
+  if (!data || !progress) return <p className="screen">よみこみちゅう…</p>
 
-  const entry = formArt(creature(art, profile.species)!, formOf('starter', profile.exp))
+  // 対応表にない id の記録は出さない
+  const list = data.records
+    .flatMap((r) => {
+      const c = creature(art, r.id)
+      return c ? [{ c, exp: r.exp }] : []
+    })
+    .sort((a, b) => order(a.c, b.c))
 
   return (
     <main className="screen">
       <Link className="back" to="/">ホームへ</Link>
-      <div className="monster-stage">
-        <MonsterImage art={entry} facing="right" className="monster-hero" />
-      </div>
-      <h1>{entry.name}</h1>
-      <ExpBar exp={profile.exp} />
+      <h1>モンスター</h1>
+      <ul className="zukan-grid">
+        {list.map(({ c, exp }) => {
+          const now = formArt(c, formOf(c.kind, exp))
+          const level = levelOfExp(exp)
+          return (
+            <li key={c.id}>
+              <Link className="zukan-tile" to={`/zukan/${c.id}`} aria-label={`${c.name} Lv.${level}`}>
+                <span className="zukan-art">
+                  <MonsterImage art={now} facing={companionFacing(c, now)} />
+                </span>
+                <span className="companion-tile__name">{c.name}</span>
+                <span className="companion-tile__level">Lv.{level}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
       <h2>がくねんごとの ステージ</h2>
       <ul className="records">
         {stages

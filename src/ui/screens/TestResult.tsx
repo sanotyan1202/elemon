@@ -81,7 +81,7 @@ export default function TestResult({ state, score: given, saveFailed = false, co
   }, [hasReport, clearedNow, leveledUp, evolved, sound])
 
   const artOf = (exp: number) => companionArt(companion, exp)
-  const facing = companionFacing(companion.creature)
+  const facingOf = (exp: number) => companionFacing(companion.creature, artOf(exp))
   const startExp = growth ? growth.expBefore : companion.exp
 
   return (
@@ -89,7 +89,7 @@ export default function TestResult({ state, score: given, saveFailed = false, co
       <h1>けっか</h1>
       <div className={`ending ending--${outcome}${boss ? ' ending--boss' : ''}`}>
         <div className="ending__player">
-          <MonsterImage art={artOf(startExp)} facing={facing} />
+          <MonsterImage art={artOf(startExp)} facing={facingOf(startExp)} />
         </div>
         <div className="ending__enemy">
           <MonsterImage art={enemy} facing="right" />
@@ -129,10 +129,10 @@ export default function TestResult({ state, score: given, saveFailed = false, co
         <div className="evolve" role="status">
           <div className="evolve__art">
             <span className="evolve__old">
-              <MonsterImage art={artOf(growth.expBefore)} facing={facing} />
+              <MonsterImage art={artOf(growth.expBefore)} facing={facingOf(growth.expBefore)} />
             </span>
             <span className="evolve__new">
-              <MonsterImage art={artOf(growth.expAfter)} facing={facing} />
+              <MonsterImage art={artOf(growth.expAfter)} facing={facingOf(growth.expAfter)} />
             </span>
           </div>
           <p className="evolve__text">{`${companion.creature.name}が しんかした！`}</p>

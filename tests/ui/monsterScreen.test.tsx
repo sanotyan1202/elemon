@@ -28,7 +28,7 @@ test('home shows the stage button first and the exp bar instead of learned kanji
   expect(screen.getByText(/しんかまで あと 1000 けいけんち/)).toBeInTheDocument()
   expect(screen.queryByText(/おぼえた かんじ/)).not.toBeInTheDocument()
   const names = within(screen.getByRole('navigation')).getAllByRole('link').map((a) => a.textContent)
-  expect(names).toEqual(['ステージ', 'じゆうれんしゅう', 'がくねんテスト', 'モンスター', 'きろく'])
+  expect(names).toEqual(['ステージ', 'じゆうれんしゅう', 'がくねんテスト', 'ずかん', 'モンスター', 'きろく'])
   expect(screen.getByRole('link', { name: 'ステージ' })).toHaveAttribute('href', '#/stages')
   expect(screen.getByRole('link', { name: 'せってい' })).toBeInTheDocument()
 })
@@ -42,12 +42,11 @@ test('monster screen shows stars per grade', async () => {
   expect(screen.getByText('ボス まだ')).toBeInTheDocument()
   expect(screen.queryByText(/2ねん/)).not.toBeInTheDocument()
   expect(screen.getByText('Lv.2')).toBeInTheDocument()
-  expect(screen.getByText(/しんかまで あと 800 けいけんち/)).toBeInTheDocument()
 })
 
-test('monster screen says it is the last form at stage 5', async () => {
+test('starter detail says it is the last form at stage 5', async () => {
   const store = await storeWithExp('suzaku', 21000)
-  window.location.hash = '#/monster'
+  window.location.hash = '#/zukan/suzaku'
   render(<App context={makeTestContext(store)} />)
   expect(await screen.findByText('さいごの すがた')).toBeInTheDocument()
   expect(screen.getByRole('img', { name: 'suzaku' })).toHaveAttribute('src', expect.stringContaining('suzaku-5.svg'))

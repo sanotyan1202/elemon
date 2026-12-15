@@ -27,6 +27,8 @@ import StageList from './ui/screens/StageList'
 import StageTest from './ui/screens/StageTest'
 import TestTypeSelect from './ui/screens/TestTypeSelect'
 import WritingTest from './ui/screens/WritingTest'
+import Zukan from './ui/screens/Zukan'
+import ZukanDetail from './ui/screens/ZukanDetail'
 
 async function buildContext(): Promise<AppContextValue> {
   const [store, gradeMap, availableGrades, art, stages] = await Promise.all([
@@ -146,6 +148,8 @@ export default function App({ context }: { context?: AppContextValue }) {
             <Route path="/stages/:id/write" element={<StageTest type="write" />} />
             <Route path="/stages/:id/boss" element={<BossTest />} />
             <Route path="/monster" element={<MonsterScreen />} />
+            <Route path="/zukan" element={<Zukan />} />
+            <Route path="/zukan/:id" element={<ZukanDetail />} />
             <Route path="/test" element={<GradeSelect />} />
             <Route path="/test/:grade" element={<RequireGrade to="/test"><TestTypeSelect /></RequireGrade>} />
             <Route path="/test/:grade/read" element={<RequireGrade to="/test"><ReadingTest /></RequireGrade>} />

@@ -1,0 +1,113 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, expect, test } from 'vitest'
+import App from '../../src/App'
+import { parseArtManifest, type ArtManifest, type Creature } from '../../src/core/art'
+import { openStore, type Store } from '../../src/storage/db'
+import { companionFacing } from '../../src/ui/screens/CompanionSelect'
+import manifestJson from '../../public/art/art-manifest.json'
+import { makeTestContext, settled, withMonster } from './testContext'
+
+const art: ArtManifest = parseArtManifest(manifestJson)
+const FIRST = new Date(2026, 11, 16, 12).getTime()
+
+beforeEach(() => {
+  window.location.hash = '#/'
+})
+
+async function newStore(): Promise<Store> {
+  return withMonster(await openStore('test-zukan-' + Math.random()), 'seiryu')
+}
+
+async function open(store: Store, hash: string) {
+  window.location.hash = hash
+  render(<App context={makeTestContext(store, { art })} />)
+  await settled()
+}
+
+const nameOf = (id: string) => art.byId.get(id)!.name
+
+test('picture book shows caught creatures and silhouettes for the rest with a count out of 44', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, FIRST)
+  await store.catchCreature('g2-03', 0, FIRST)
+  await open(store, '#/zukan')
+  expect(await screen.findByText('ずかん 2 / 44')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: new RegExp(nameOf('g1-01')) })).toHaveAttribute('href', '#/zukan/g1-01')
+  expect(screen.getByRole('link', { name: new RegExp(nameOf('g2-03')) })).toBeInTheDocument()
+  const unknown = screen.getAllByRole('img', { name: '？？？' })
+  expect(unknown).toHaveLength(42)
+  expect(unknown[0]).toHaveClass('silhouette')
+  expect(screen.getByRole('img', { name: nameOf('g1-01') })).not.toHaveClass('silhouette')
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['1ねん', '2ねん', '3ねん', '4ねん'])
+})
+
+test('ignores records whose id is not in the manifest', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, FIRST)
+  await store.catchCreature('x-unknown', 0, FIRST)
+  await open(store, '#/zukan')
+  expect(await screen.findByText('ずかん 1 / 44')).toBeInTheDocument()
+})
+
+test('detail shows level, count, first caught date and the bar', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, FIRST)
+  await store.catchCreature('g1-01', 0, FIRST + 86400000)
+  await store.addExp('g1-01', 1400)
+  await open(store, '#/zukan/g1-01')
+  const first = (await screen.findAllByRole('img', { name: nameOf('g1-01') }))[0]
+  expect(first).toHaveAttribute('src', expect.stringContaining('placeholder/g1-01-2.svg'))
+  expect(screen.getByRole('heading', { name: nameOf('g1-01') })).toBeInTheDocument()
+  expect(screen.getByText(/Lv\.\d+/)).toBeInTheDocument()
+  expect(screen.getByText(/つかまえた かず：2/)).toBeInTheDocument()
+  expect(screen.getByText(/はじめて つかまえた ひ：2026ねん12がつ16にち/)).toBeInTheDocument()
+  expect(screen.getByRole('progressbar')).toBeInTheDocument()
+})
+
+test('detail of a creature not caught yet is a silhouette', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/g1-02')
+  expect(await screen.findByRole('heading', { name: '？？？' })).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: '？？？' })).toHaveClass('silhouette')
+})
+
+test('detail of the starter works too', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/seiryu')
+  expect(await screen.findByRole('heading', { name: nameOf('seiryu') })).toBeInTheDocument()
+  expect(screen.getByText('Lv.1')).toBeInTheDocument()
+})
+
+test('home shows the companion and a picture book button', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, FIRST)
+  await store.setCompanion('g1-01')
+  await open(store, '#/')
+  expect(await screen.findByRole('img', { name: nameOf('g1-01') })).toBeInTheDocument()
+  expect(screen.getByText(nameOf('g1-01'))).toBeInTheDocument()
+  expect(screen.getByText('Lv.1')).toBeInTheDocument()
+  const names = within(screen.getByRole('navigation')).getAllByRole('link').map((a) => a.textContent)
+  expect(names).toEqual(['ステージ', 'じゆうれんしゅう', 'がくねんテスト', 'ずかん', 'モンスター', 'きろく'])
+  expect(screen.getByRole('link', { name: 'ずかん' })).toHaveAttribute('href', '#/zukan')
+})
+
+test('monster screen lists the starter and caught creatures and links to the detail', async () => {
+  const store = await newStore()
+  await store.catchCreature('g3-04', 0, FIRST)
+  await open(store, '#/monster')
+  const starter = await screen.findByRole('link', { name: new RegExp(nameOf('seiryu')) })
+  expect(starter).toHaveAttribute('href', '#/zukan/seiryu')
+  const caught = screen.getByRole('link', { name: new RegExp(nameOf('g3-04')) })
+  expect(caught).toHaveTextContent('Lv.1')
+  await userEvent.setup().click(caught)
+  expect(await screen.findByRole('heading', { name: nameOf('g3-04') })).toBeInTheDocument()
+})
+
+test('companionFacing flips caught art to face right, but never mirrors placeholder text', () => {
+  const enemy: Creature = art.byId.get('g1-01')!
+  const starter: Creature = art.byId.get('seiryu')!
+  expect(companionFacing(enemy, { src: 'art/enemies/g1-01.svg', name: 'x' })).toBe('left')
+  expect(companionFacing(enemy, { src: 'art/placeholder/g1-01-2.svg', name: 'x' })).toBe('right')
+  expect(companionFacing(starter, { src: 'art/monsters/seiryu-1.svg', name: 'x' })).toBe('right')
+})

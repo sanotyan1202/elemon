@@ -1,7 +1,7 @@
 import type { CreatureKind } from '../core/art'
 import { growthProgress } from '../core/growth'
 
-export function ExpBar({ exp, kind = 'starter' }: { exp: number; kind?: CreatureKind }) {
+export function ExpBar({ exp, kind }: { exp: number; kind: CreatureKind }) {
   const p = growthProgress(kind, exp)
   const percent = Math.round(p.ratio * 100)
   return (

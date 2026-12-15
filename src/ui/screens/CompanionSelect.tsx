@@ -15,8 +15,12 @@ export interface Companion {
 /** 今のすがたの絵 */
 export const companionArt = (c: Companion, exp = c.exp): ArtEntry => formArt(c.creature, formOf(c.creature.kind, exp))
 
-/** 敵・ボスの絵は左向きに描いてあるので、連れていくときは反転して右を向かせる */
-export const companionFacing = (c: Creature): 'right' | 'left' => (c.kind === 'starter' ? 'right' : 'left')
+/**
+ * 敵・ボスの絵は左向きに描いてあるので、連れていくときは反転して右を向かせる。
+ * 仮の絵（art/placeholder/）は文字が入っているので、反転すると鏡文字になる。反転しない。
+ */
+export const companionFacing = (c: Creature, art: ArtEntry): 'right' | 'left' =>
+  c.kind === 'starter' || art.src.startsWith('art/placeholder/') ? 'right' : 'left'
 
 /** 最初の1匹が先頭、あとは学年・id の順 */
 const order = (a: Companion, b: Companion) =>
@@ -112,7 +116,7 @@ export function CompanionSelect({ back, onStart }: Props) {
               aria-label={`${c.creature.name} Lv.${level}`}
               onClick={() => setChoices({ list, selected: c.creature.id })}
             >
-              <MonsterImage art={companionArt(c)} facing={companionFacing(c.creature)} />
+              <MonsterImage art={companionArt(c)} facing={companionFacing(c.creature, companionArt(c))} />
               <span className="companion-tile__name">{c.creature.name}</span>
               <span className="companion-tile__level">Lv.{level}</span>
             </button>

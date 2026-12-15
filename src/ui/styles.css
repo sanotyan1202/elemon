@@ -90,6 +90,23 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .companion-tile__name { font-size: 0.85rem; font-weight: bold; overflow-wrap: anywhere; line-height: 1.2; }
 .companion-tile__level { font-size: 0.8rem; color: var(--accent); font-weight: bold; }
 .companion-tile--on { border-color: #f59e0b; background: #fef3c7; box-shadow: 0 0 0 2px #f59e0b; }
+.zukan-count { font-weight: bold; margin: 0 0 4px; }
+.zukan h2 { font-size: 1.125rem; margin: 12px 0 6px; }
+.zukan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0 0 8px; }
+.zukan-grid > li { min-width: 0; display: flex; }
+.zukan-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-width: 0;
+  padding: 6px 4px; border: 3px solid var(--line); border-radius: 12px; background: #fff;
+  color: inherit; text-decoration: none; touch-action: manipulation;
+}
+.zukan-art { display: block; width: 100%; background: #cbd5e1; border-radius: 8px; }
+.zukan-tile .monster-image { width: 100%; height: 64px; object-fit: contain; }
+.zukan-tile--unknown { background: #f1f5f9; }
+.zukan-tile--unknown .companion-tile__name { color: #64748b; }
+.silhouette { filter: brightness(0); opacity: 0.7; }
+.zukan-stage { background: #cbd5e1; }
+.zukan-facts { list-style: none; padding: 0; margin: 8px 0; }
+.zukan-facts li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .companion-go { position: sticky; bottom: 0; padding: 8px 0 12px; background: #f8fafc; }
 .companion-go .btn { width: 100%; }
 .stage-chars li { background: #fff; border: 2px solid var(--line); border-radius: 12px; text-align: center; font-size: 2rem; line-height: 1.5; }

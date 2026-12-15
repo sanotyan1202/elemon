@@ -55,7 +55,7 @@ export function TestBattle({ companion, enemy, answers, phase, hits, boss = fals
   return (
     <BattleArena
       player={companionArt(companion)}
-      playerFacing={companionFacing(companion.creature)}
+      playerFacing={companionFacing(companion.creature, companionArt(companion))}
       level={levelOfExp(companion.exp)}
       enemy={enemy}
       correct={correct}
