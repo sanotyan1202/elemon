@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>モンスター一覧</title>
+<style>
+  :root { --bg: #0d1022; --card: #161b3a; --line: #2b3561; --text: #e5e7eb; --sub: #9ca3af; --accent: #fde047 }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', sans-serif }
+  h1 { font-size: 20px; margin: 4px 0 4px }
+  p.lead { color: var(--sub); font-size: 13px; margin: 0 0 16px }
+  h2 { font-size: 17px; margin: 18px 0 8px }
+  .row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center }
+  .stage { background: radial-gradient(ellipse at 50% 85%, #2b3561 0%, #0d1022 72%); border-radius: 8px; aspect-ratio: 3 / 2; display: flex; align-items: center; justify-content: center }
+  .stage img { width: 100%; height: auto; display: block }
+  .name { font-weight: 700; font-size: 16px; margin-top: 6px }
+  .when { color: var(--sub); font-size: 12px; margin-top: 2px }
+  .when b { color: var(--accent) }
+  .flat .stage { background: #0d1022 }
+  @media (max-width: 700px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+</style>
+</head>
+<body>
+<h1>モンスターの すがた（3しゅるい × 5だんかい）</h1>
+<p class="lead">おぼえた漢字の数（いちばん多かったときの数）で、すがたが かわります。絵は public/art/monsters/ の SVG です。右むき・背景はとうめい。</p>
+<main id="list"></main>
+<h2>てきが いないときの かわり（fallback-enemy.svg・左むき）</h2>
+<div class="row"><div class="card"><div class="stage"><img src="../../../../public/art/fallback-enemy.svg" alt="まもの"></div><div class="name">まもの</div></div></div>
+<script>
+  const species = [
+    ['seiryu', '青竜（せいりゅう）', ['こりゅう', 'あおりゅう', 'そうりゅう', 'せいりゅうおう', 'せいりゅう']],
+    ['byakko', '白虎（びゃっこ）', ['こびゃっこ', 'しろとら', 'らいこ', 'びゃっこおう', 'びゃっこ']],
+    ['suzaku', '朱雀（すざく）', ['ひなすざく', 'ひのとり', 'えんちょう', 'すざくおう', 'すざく']],
+  ]
+  const thresholds = [0, 80, 240, 440, 700]
+  const list = document.getElementById('list')
+  for (const [id, title, names] of species) {
+    const h = document.createElement('h2')
+    h.textContent = title
+    list.appendChild(h)
+    const row = document.createElement('div')
+    row.className = 'row'
+    names.forEach((name, i) => {
+      const card = document.createElement('div')
+      card.className = 'card'
+      const when = i === 0 ? 'さいしょの すがた（0字〜）' : `<b>${thresholds[i]}字</b>で この すがた`
+      card.innerHTML = `<div class="stage"><img src="../../../../public/art/monsters/${id}-${i + 1}.svg" alt="${name}"></div>` +
+        `<div class="name">${i + 1}. ${name}</div><div class="when">${when}</div>`
+      row.appendChild(card)
+    })
+    list.appendChild(row)
+  }
+</script>
+</body>
+</html>

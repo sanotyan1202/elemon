@@ -1,0 +1,30 @@
+{
+  "monsters": {
+    "seiryu": [
+      { "file": "monsters/seiryu-1.svg", "name": "こりゅう" },
+      { "file": "monsters/seiryu-2.svg", "name": "あおりゅう" },
+      { "file": "monsters/seiryu-3.svg", "name": "そうりゅう" },
+      { "file": "monsters/seiryu-4.svg", "name": "せいりゅうおう" },
+      { "file": "monsters/seiryu-5.svg", "name": "せいりゅう" }
+    ],
+    "byakko": [
+      { "file": "monsters/byakko-1.svg", "name": "こびゃっこ" },
+      { "file": "monsters/byakko-2.svg", "name": "しろとら" },
+      { "file": "monsters/byakko-3.svg", "name": "らいこ" },
+      { "file": "monsters/byakko-4.svg", "name": "びゃっこおう" },
+      { "file": "monsters/byakko-5.svg", "name": "びゃっこ" }
+    ],
+    "suzaku": [
+      { "file": "monsters/suzaku-1.svg", "name": "ひなすざく" },
+      { "file": "monsters/suzaku-2.svg", "name": "ひのとり" },
+      { "file": "monsters/suzaku-3.svg", "name": "えんちょう" },
+      { "file": "monsters/suzaku-4.svg", "name": "すざくおう" },
+      { "file": "monsters/suzaku-5.svg", "name": "すざく" }
+    ]
+  },
+  "enemies": {
+    "1": [],
+    "2": []
+  },
+  "fallbackEnemy": { "file": "fallback-enemy.svg", "name": "まもの" }
+}

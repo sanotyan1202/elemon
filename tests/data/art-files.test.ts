@@ -1,0 +1,49 @@
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { parseArtManifest } from '../../src/core/art'
+import { SPECIES } from '../../src/core/monster'
+
+const ROOT = 'public/'
+const manifest = () => parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
+
+const allEntries = () => {
+  const m = manifest()
+  return [
+    ...SPECIES.flatMap((s) => m.monsters[s]),
+    ...Object.values(m.enemies).flatMap((list) => list ?? []),
+    m.fallbackEnemy,
+  ]
+}
+
+describe('art files', () => {
+  it('has 3 species x 5 stages of monsters', () => {
+    const m = manifest()
+    expect(Object.keys(m.monsters).sort()).toEqual([...SPECIES].sort())
+    for (const s of SPECIES) {
+      expect(m.monsters[s]).toHaveLength(5)
+      m.monsters[s].forEach((e, i) => expect(e.src).toBe(`art/monsters/${s}-${i + 1}.svg`))
+    }
+  })
+
+  it('every file in the manifest exists under public/art/', () => {
+    for (const e of allEntries()) {
+      expect(e.src.startsWith('art/')).toBe(true)
+      expect(existsSync(ROOT + e.src), e.src).toBe(true)
+    }
+  })
+
+  it('SVGs have a viewBox, no scripts, no event handlers, no external refs, under 40 KB', () => {
+    for (const e of allEntries()) {
+      if (!e.src.endsWith('.svg')) continue
+      const path = ROOT + e.src
+      const text = readFileSync(path, 'utf8')
+      expect(text, e.src).toMatch(/viewBox="/)
+      expect(text, e.src).not.toMatch(/<script/i)
+      expect(text, e.src).not.toMatch(/\son[a-z]+\s*=/i)
+      // SVG ファイルとして表示するには xmlns の宣言が必須。それ以外の http（外部参照）は禁止
+      expect(text, e.src).toContain('xmlns="http://www.w3.org/2000/svg"')
+      expect(text.replace('xmlns="http://www.w3.org/2000/svg"', ''), e.src).not.toMatch(/http/i)
+      expect(statSync(path).size, e.src).toBeLessThan(40 * 1024)
+    }
+  })
+})

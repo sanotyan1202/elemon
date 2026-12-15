@@ -45,3 +45,5 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .credits-link { text-align: center; font-size: 0.875rem; margin-top: 24px; }
 .credits h2 { font-size: 1.125rem; }
 .credits { line-height: 1.7; overflow-wrap: anywhere; }
+.monster-image { display: block; max-width: 100%; height: auto; }
+.monster-image.flip { transform: scaleX(-1); }

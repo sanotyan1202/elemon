@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- そうりゅう（3段階目）。右向き -->
+  <defs>
+    <linearGradient id="sb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(9.6,11.3) scale(0.94)">
+  <!-- body -->
+  <path d="M44 146 C78 184 106 120 142 138 C176 154 186 96 214 96" stroke="#67e8f9" stroke-width="30" fill="none" stroke-dasharray="3 7" transform="translate(0,-4)"/>
+  <path d="M44 146 C78 184 106 120 142 138 C176 154 186 96 214 96" stroke="#0b1430" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <path d="M44 146 C78 184 106 120 142 138 C176 154 186 96 214 96" stroke="url(#sb)" stroke-width="19" fill="none" stroke-linecap="round"/>
+  <path d="M46 152 C80 190 108 126 144 144 C178 160 188 102 212 104" stroke="#fde68a" stroke-width="5" fill="none" stroke-dasharray="6 3" opacity=".9"/>
+  <path d="M44 142 C78 180 106 116 142 134 C176 150 186 92 214 92" stroke="#93c5fd" stroke-width="3" fill="none" stroke-dasharray="2 6" opacity=".8"/>
+  <!-- tail tuft -->
+  <path d="M46 146 C32 132 26 138 22 126 C26 146 24 156 18 164 C32 158 40 158 48 152Z" fill="#a5f3fc" stroke="#0b1430" stroke-width="2"/>
+  <!-- legs -->
+  <path d="M80 156 L72 180 L86 180 L93 155Z" fill="url(#sb)" stroke="#0b1430" stroke-width="2"/>
+  <path d="M72 180 l-6 3 M78 181 l-2 6 M85 180 l2 6" stroke="#fde68a" stroke-width="2"/>
+  <path d="M172 130 L180 156 L194 154 L184 126Z" fill="url(#sb)" stroke="#0b1430" stroke-width="2"/>
+  <path d="M181 156 l-2 6 M188 156 l2 6 M194 154 l6 4" stroke="#fde68a" stroke-width="2"/>
+  <!-- head -->
+  <g transform="translate(17.1,15) scale(0.92)">
+    <path d="M214 72 C200 66 192 74 186 68 C192 84 184 92 176 96 C192 100 204 96 214 104Z" fill="#e0f2fe" stroke="#0b1430" stroke-width="2"/>
+    <path d="M226 74 L218 54 L210 49" stroke="#fbbf24" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M236 72 L233 50 L239 42" stroke="#fbbf24" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M210 84 C220 70 246 68 262 76 L286 82 C292 86 290 93 282 94 L264 95 L282 103 C276 110 262 110 250 104 C236 108 218 104 210 96Z" fill="url(#sh)" stroke="#0b1430" stroke-width="3"/>
+    <path d="M264 95 L250 98" stroke="#0b1430" stroke-width="2"/>
+    <path d="M266 97 l2 5 M272 98 l1 5" stroke="#fff" stroke-width="2"/>
+    <path d="M242 78 L256 77 L248 83Z" fill="#fde047"/>
+    <circle cx="250" cy="80" r="1.5" fill="#0b1430"/>
+    <path d="M282 88 C292 92 296 104 292 116" stroke="#e0f2fe" stroke-width="2" fill="none"/>
+    <path d="M280 84 C290 78 294 70 292 60" stroke="#e0f2fe" stroke-width="2" fill="none"/>
+  </g>
+  </g>
+</svg>

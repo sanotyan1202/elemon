@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- らいこ（3段階目）雷をまといはじめた虎。キバをむく。右向き -->
+  <defs>
+    <linearGradient id="tw3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/><stop offset=".6" stop-color="#cbd5e1"/><stop offset="1" stop-color="#7c8aa5"/>
+    </linearGradient>
+    <radialGradient id="aura3" cx=".55" cy=".55" r=".55">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity=".18"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(0,3) scale(0.9677)">
+    <ellipse cx="180" cy="125" rx="140" ry="75" fill="url(#aura3)"/>
+    <g stroke="#7dd3fc" stroke-width="2.5" fill="none" stroke-linejoin="bevel">
+      <path d="M282 30 L272 48 L282 50 L268 70"/>
+    </g>
+    <g transform="translate(23,19) scale(0.9)">
+      <path d="M66 120 C40 104 28 80 14 74 C30 74 40 86 50 96 C58 104 66 108 74 110Z" fill="url(#tw3)" stroke="#0b1022" stroke-width="2.5"/>
+      <path d="M14 74 L4 66 L18 70 L10 60 L24 72Z" fill="#0b1022"/>
+      <path d="M34 84 L40 92 M48 94 L52 104" stroke="#0b1022" stroke-width="3"/>
+      <path d="M108 150 L92 190 L112 190 L126 156Z" fill="#64748b" stroke="#0b1022" stroke-width="2"/>
+      <path d="M206 144 L216 188 L234 188 L222 142Z" fill="#64748b" stroke="#0b1022" stroke-width="2"/>
+      <path d="M58 128 C66 106 110 96 150 98 C176 86 204 82 226 96 C240 112 238 136 220 148 L200 156 C170 164 120 164 94 160 C72 156 58 146 58 128Z" fill="url(#tw3)" stroke="#0b1022" stroke-width="3"/>
+      <path d="M196 104 C206 118 206 134 198 148" stroke="#94a3b8" stroke-width="2" fill="none"/>
+      <path d="M90 116 C100 130 98 144 92 156" stroke="#94a3b8" stroke-width="2" fill="none"/>
+      <g fill="#0b1022">
+        <path d="M112 100 L122 99 L112 124 L106 132Z"/><path d="M134 98 L144 98 L134 120 L130 128Z"/>
+        <path d="M158 94 L168 90 L160 114 L154 122Z"/><path d="M182 88 L192 86 L184 108 L178 116Z"/>
+        <path d="M80 112 L88 110 L80 130 L76 136Z"/>
+        <path d="M120 160 L126 146 L132 160Z"/><path d="M150 162 L156 148 L162 162Z"/>
+      </g>
+      <path d="M70 136 C64 150 72 166 82 172 L78 190 L102 190 L100 168 C108 156 104 140 94 132Z" fill="url(#tw3)" stroke="#0b1022" stroke-width="3"/>
+      <path d="M78 190 l-5 4 M86 190 l-2 5 M94 190 l1 5" stroke="#e2e8f0" stroke-width="2"/>
+      <path d="M200 140 L206 188 L228 188 L222 140Z" fill="url(#tw3)" stroke="#0b1022" stroke-width="3"/>
+      <path d="M206 160 L214 156 M206 172 L216 170" stroke="#0b1022" stroke-width="3"/>
+      <path d="M226 188 l4 4 M220 188 l2 5 M213 188 l0 5" stroke="#e2e8f0" stroke-width="2"/>
+      <g transform="translate(240,110) scale(1.04) translate(-240,-110)">
+        <path d="M242 82 L214 88 L228 96 L202 102 L224 110 L204 120 L228 122 L214 134 L240 130 L250 120Z" fill="url(#tw3)" stroke="#0b1022" stroke-width="2.5" stroke-linejoin="miter"/>
+        <g fill="#0b1022"><path d="M222 100 L232 98 L230 104Z"/><path d="M220 116 L232 114 L230 120Z"/></g>
+        <path d="M240 82 L230 60 L256 76Z" fill="url(#tw3)" stroke="#0b1022" stroke-width="2.5"/>
+        <path d="M240 78 L234 66 L250 76Z" fill="#0b1022"/>
+        <path d="M300 99 L250 109 L292 121 L298 110Z" fill="#7f1d1d"/>
+        <path d="M290 108 L260 111 L284 116Z" fill="#b91c1c"/>
+        <path d="M226 96 C228 80 246 70 266 74 L298 86 C306 90 305 99 298 102 L252 110 L288 118 C286 128 272 134 256 132 C240 130 228 122 226 110Z" fill="url(#tw3)" stroke="#0b1022" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M282 104.5 L285.5 115 L289 103.5Z M266 107.5 L269 115 L272 106.5Z" fill="#fff" stroke="#0b1022" stroke-width="1.5"/>
+        <path d="M275 116 L279 107 L283 117Z M262 113 L265 106 L268 114Z" fill="#fff" stroke="#0b1022" stroke-width="1.5"/>
+        <path d="M240 120 C250 128 266 130 280 126" stroke="#94a3b8" stroke-width="2" fill="none"/>
+        <path d="M297 86 L305 90 L300 95 L292 90Z" fill="#0b1022"/>
+        <path d="M296 95 C292 98 288 100 284 100" stroke="#0b1022" stroke-width="1.5" fill="none"/>
+        <g fill="#0b1022">
+          <path d="M246 78 L255 76 L250 89Z"/><path d="M234 90 L248 95 L234 99Z"/><path d="M232 104 L246 106 L234 110Z"/>
+          <path d="M262 76 L270 78 L264 82Z"/>
+        </g>
+        <path d="M254 82 L280 84" stroke="#0b1022" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M258 88 L276 86 L265 92Z" fill="#22d3ee" stroke="#a5f3fc" stroke-width="1"/>
+        <path d="M268 87 L270 90" stroke="#0b1022" stroke-width="1.5"/>
+      </g>
+    </g>
+  </g>
+</svg>

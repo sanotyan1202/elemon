@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- あおりゅう（2段階目）若い竜。右向き -->
+  <defs>
+    <linearGradient id="sb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(21,22.6) scale(0.88)">
+  <!-- body -->
+  <path d="M66 150 C92 180 122 132 150 144 C174 154 186 118 204 112" stroke="#67e8f9" stroke-width="29" fill="none" stroke-dasharray="3 7" transform="translate(0,-4)"/>
+  <path d="M66 150 C92 180 122 132 150 144 C174 154 186 118 204 112" stroke="#0b1430" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <path d="M66 150 C92 180 122 132 150 144 C174 154 186 118 204 112" stroke="url(#sb)" stroke-width="19" fill="none" stroke-linecap="round"/>
+  <path d="M68 156 C94 186 124 138 152 150 C176 160 188 124 204 118" stroke="#fde68a" stroke-width="4.5" fill="none" stroke-dasharray="6 3" opacity=".9"/>
+  <path d="M66 146 C92 176 122 128 150 140 C174 150 186 114 204 108" stroke="#93c5fd" stroke-width="3" fill="none" stroke-dasharray="2 6" opacity=".8"/>
+  <!-- tail tuft -->
+  <path d="M68 148 C54 136 48 140 42 130 C46 146 44 156 38 164 C52 160 60 158 70 154Z" fill="#a5f3fc" stroke="#0b1430" stroke-width="2"/>
+  <!-- legs -->
+  <path d="M88 162 L82 182 L96 182 L101 160Z" fill="url(#sb)" stroke="#0b1430" stroke-width="2"/>
+  <path d="M82 182 l-5 3 M88 183 l-2 5 M95 182 l2 5" stroke="#fde68a" stroke-width="2"/>
+  <path d="M174 138 L178 162 L192 160 L184 132Z" fill="url(#sb)" stroke="#0b1430" stroke-width="2"/>
+  <path d="M179 162 l-2 5 M185 162 l2 5 M191 160 l5 4" stroke="#fde68a" stroke-width="2"/>
+  <!-- head -->
+  <g transform="translate(23.8,37.2) scale(0.85)">
+    <path d="M214 74 C202 70 196 76 190 72 C195 84 188 90 182 94 C194 98 204 94 214 102Z" fill="#e0f2fe" stroke="#0b1430" stroke-width="2"/>
+    <path d="M224 70 L216 52 L210 47" stroke="#fbbf24" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M236 67 L234 48 L239 41" stroke="#fbbf24" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M208 86 C214 66 244 62 258 72 L274 80 C282 84 281 94 272 96 L258 98 C246 106 222 106 210 98Z" fill="url(#sh)" stroke="#0b1430" stroke-width="3"/>
+    <path d="M272 93 L252 96" stroke="#0b1430" stroke-width="2"/>
+    <path d="M262 95 L264 101 L266.5 94.6Z" fill="#fff"/>
+    <circle cx="272" cy="84" r="1.5" fill="#0b1430"/>
+    <path d="M238 76 L256 75 L246 84Z" fill="#fde047"/>
+    <circle cx="247" cy="78.5" r="1.8" fill="#0b1430"/>
+    <path d="M235 71 L257 73" stroke="#0b1430" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M274 86 C286 90 290 100 286 112" stroke="#e0f2fe" stroke-width="2" fill="none"/>
+    <path d="M272 80 C282 74 286 68 284 58" stroke="#e0f2fe" stroke-width="2" fill="none"/>
+  </g>
+  </g>
+</svg>
