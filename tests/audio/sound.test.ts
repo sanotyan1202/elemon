@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { createSoundEngine } from '../../src/audio/sound'
-import { SONGS } from '../../src/audio/songs'
+import { SE_TONES, SONGS } from '../../src/audio/songs'
 
 function makeParam(value = 1) {
   return {
@@ -143,6 +143,20 @@ test('applies the volume to the master gain', () => {
   expect(after.some((v, i) => v > before[i])).toBe(true)
   engine.apply({ bgmOn: true, seOn: true, bgmVolume: 0, seVolume: 0 })
   expect(gains.slice(0, 2).every((g) => g.gain.value === 0)).toBe(true)
+})
+
+test('snap and strokeMiss play short tones', () => {
+  const { ctx, oscillators } = makeFakeCtx()
+  const engine = createSoundEngine(() => ctx as unknown as AudioContext)
+  engine.unlock()
+  engine.playSe('snap')
+  const afterSnap = oscillators.length
+  expect(afterSnap).toBeGreaterThan(0)
+  engine.playSe('strokeMiss')
+  expect(oscillators.length).toBeGreaterThan(afterSnap)
+  for (const tones of [SE_TONES.snap, SE_TONES.strokeMiss]) {
+    expect(Math.max(...tones.map((t) => t.at + t.dur))).toBeLessThan(0.4)
+  }
 })
 
 test('every part of a song has the same length', () => {

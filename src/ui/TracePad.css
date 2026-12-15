@@ -1,0 +1,77 @@
+.tp__model {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.tp__guide {
+  stroke: #000;
+  stroke-opacity: 0.14;
+  stroke-width: 3;
+}
+
+/* つぎに書く線: 光らせる */
+.tp__next {
+  stroke: #f59e0b;
+  stroke-opacity: 0.85;
+  stroke-width: 4.5;
+  animation: tp-glow 1.1s ease-in-out infinite alternate;
+}
+
+.tp__done,
+.tp__snap {
+  fill: none;
+  stroke: #1d4ed8;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.tp__snap {
+  stroke-width: 0.037;
+}
+
+.tp__start circle {
+  fill: #ef4444;
+}
+
+.tp__start path {
+  fill: #ef4444;
+}
+
+.tp__miss {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 0.045;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  animation: tp-fade 0.4s ease-out forwards;
+}
+
+.tp__buttons {
+  width: min(100%, 300px);
+}
+
+.tp__buttons .btn {
+  width: 100%;
+}
+
+@keyframes tp-glow {
+  from { stroke-opacity: 0.55; }
+  to { stroke-opacity: 1; }
+}
+
+@keyframes tp-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp__next,
+  .tp__miss {
+    animation: none;
+  }
+}

@@ -165,4 +165,14 @@ export const SE_TONES = {
     { at: 0.6, dur: 0.2, from: 1047, wave: 'square' },
   ],
   tap: [{ at: 0, dur: 0.06, from: 660, wave: 'square' }],
+  // なぞった線が手本に ぴたっと はまる、短く明るい音
+  snap: [
+    { at: 0, dur: 0.05, from: 1175, wave: 'square' },
+    { at: 0.05, dur: 0.1, from: 1760, wave: 'triangle' },
+  ],
+  // ぶぶ: やわらかい（三角波で低めに2回）
+  strokeMiss: [
+    { at: 0, dur: 0.1, from: 175, to: 160, wave: 'triangle' },
+    { at: 0.12, dur: 0.14, from: 160, to: 140, wave: 'triangle' },
+  ],
 } as const satisfies Record<string, readonly Tone[]>

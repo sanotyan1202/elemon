@@ -9,6 +9,7 @@ import { useApp } from '../AppContext'
 import { parseGrade } from '../grade'
 import { HandwritingPad } from '../HandwritingPad'
 import { HandwritingFeedback } from '../HandwritingFeedback'
+import { TracePad, type TraceReport } from '../TracePad'
 import { SentenceView } from '../SentenceView'
 import { useGradeData } from '../useGradeData'
 import { useStrokes } from '../useStrokes'
@@ -25,6 +26,17 @@ function Tracing({ grade, char }: { grade: Grade; char: string }) {
   const [withGuide, setWithGuide] = useState(true)
   const [round, setRound] = useState(0)
   const [attempt, setAttempt] = useState<{ drawn: Point[][]; result: JudgeResult } | null>(null)
+  const [traced, setTraced] = useState<TraceReport | null>(null)
+  const retry = () => {
+    setTraced(null)
+    setRound((r) => r + 1)
+  }
+  const choose = (guided: boolean) => {
+    setWithGuide(guided)
+    setAttempt(null)
+    setTraced(null)
+    setRound((r) => r + 1)
+  }
 
   if (loading) return <p>よみこみちゅう…</p>
   const model = strokes?.[char]
@@ -33,14 +45,23 @@ function Tracing({ grade, char }: { grade: Grade; char: string }) {
   return (
     <div className="tracing">
       <div className="pager">
-        <button type="button" className="btn" aria-pressed={withGuide} onClick={() => setWithGuide(true)}>
+        <button type="button" className="btn" aria-pressed={withGuide} onClick={() => choose(true)}>
           てほん あり
         </button>
-        <button type="button" className="btn" aria-pressed={!withGuide} onClick={() => setWithGuide(false)}>
+        <button type="button" className="btn" aria-pressed={!withGuide} onClick={() => choose(false)}>
           てほん なし
         </button>
       </div>
-      {attempt ? (
+      {withGuide ? (
+        <div className="tracing__guided">
+          <TracePad key={round} model={model} onDone={setTraced} onRetry={retry} />
+          {traced && (
+            <p className={traced.mistakes === 0 && !traced.assisted ? 'feedback ok' : 'feedback ng'} role="status">
+              {traced.mistakes === 0 && !traced.assisted ? '〇 できた！' : '✕ まちがいが あったよ'}
+            </p>
+          )}
+        </div>
+      ) : attempt ? (
         <HandwritingFeedback
           result={attempt.result}
           okText="〇 できた！"
@@ -62,7 +83,6 @@ function Tracing({ grade, char }: { grade: Grade; char: string }) {
       ) : (
         <HandwritingPad
           key={round}
-          guide={withGuide ? model.d : undefined}
           onSubmit={(drawn) => setAttempt({ drawn, result: judge(drawn, model.pts) })}
         />
       )}

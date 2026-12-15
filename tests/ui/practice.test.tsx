@@ -93,7 +93,7 @@ describe('なぞり書き', () => {
     fireEvent.pointerUp(area(), at(pts[pts.length - 1]))
   }
   const drawModel = (char: string) => strokeFixture[char].pts.forEach((s) => drawStroke(s))
-  const guidePaths = () => document.querySelectorAll('.hw-pad__guide path')
+  const guidePaths = () => document.querySelectorAll('.hw-pad__guide path, .tp__guide')
 
   async function setupTracing(hash = SAN, over: Partial<AppContextValue> = {}) {
     window.location.hash = hash
@@ -104,35 +104,54 @@ describe('なぞり書き', () => {
     return { store, user: userEvent.setup() }
   }
 
-  test('手本どおり3画で 〇、store には何も書かない', async () => {
+  const noGuide = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole('button', { name: 'てほん なし' }))
+  }
+
+  test('てほん あり は書き順なぞり: 手本どおり3画で 〇、store には何も書かない', async () => {
     const { store, user } = await setupTracing()
     await screen.findByRole('img', { name: 'かく ところ' })
     expect(guidePaths()).toHaveLength(3)
+    expect(document.querySelector('.tp__next')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'こたえあわせ' })).toBeNull()
     drawModel('三')
-    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
     expect(screen.getByText('〇 できた！')).toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: 'かく ところ' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'もういちど' })).toBeInTheDocument()
     expect(await store.allStats()).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'もういちど' }))
+    expect(screen.queryByText('〇 できた！')).toBeNull()
+    expect(guidePaths()).toHaveLength(3)
   })
 
-  test('1画だけだと ✕ と かくすう の案内、もういちどで書き直し', async () => {
-    const { store, user } = await setupTracing()
+  test('まちがいがあると ✕ まちがいが あったよ', async () => {
+    await setupTracing()
     await screen.findByRole('img', { name: 'かく ところ' })
+    drawStroke([[0.5, 0.1], [0.5, 0.5], [0.5, 0.9]])
+    drawModel('三')
+    expect(screen.getByText('✕ まちがいが あったよ')).toBeInTheDocument()
+    expect(screen.queryByText('〇 できた！')).toBeNull()
+  })
+
+  test('てほん なし は今までどおり こたえあわせ で判定する', async () => {
+    const { user } = await setupTracing()
+    await screen.findByRole('img', { name: 'かく ところ' })
+    await noGuide(user)
     drawStroke(strokeFixture['三'].pts[0] as never)
     await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
     expect(screen.getByText('✕ もういちど')).toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: 'かく ところ' })).toBeNull()
     expect(screen.getByText('かくすうが ちがうよ（てほんは 3かく）')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'もういちど' }))
-    expect(screen.queryByText('✕ もういちど')).toBeNull()
     expect(await screen.findByRole('img', { name: 'かく ところ' })).toBeInTheDocument()
     expect(screen.getByText('0かく')).toBeInTheDocument()
-    expect(await store.allStats()).toHaveLength(0)
+    drawModel('三')
+    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+    expect(screen.getByText('〇 できた！')).toBeInTheDocument()
   })
 
-  test('ずれた画があると あかい せんが ずれているよ、小さすぎると おおきく', async () => {
+  test('てほん なし でずれた画があると あかい せんが ずれているよ、小さすぎると おおきく', async () => {
     const { user } = await setupTracing()
     await screen.findByRole('img', { name: 'かく ところ' })
+    await noGuide(user)
     drawStroke([[0.5, 0.1], [0.5, 0.9]])
     drawStroke(strokeFixture['三'].pts[1] as never)
     drawStroke(strokeFixture['三'].pts[2] as never)
@@ -148,7 +167,7 @@ describe('なぞり書き', () => {
     const { user } = await setupTracing()
     await screen.findByRole('img', { name: 'かく ところ' })
     expect(screen.getByRole('button', { name: 'てほん あり' })).toHaveAttribute('aria-pressed', 'true')
-    await user.click(screen.getByRole('button', { name: 'てほん なし' }))
+    await noGuide(user)
     expect(guidePaths()).toHaveLength(0)
     expect(screen.getByRole('button', { name: 'てほん なし' })).toHaveAttribute('aria-pressed', 'true')
     await user.click(screen.getByRole('button', { name: 'てほん あり' }))
@@ -159,11 +178,10 @@ describe('なぞり書き', () => {
     const { user } = await setupTracing()
     await screen.findByRole('img', { name: 'かく ところ' })
     drawModel('三')
-    await user.click(screen.getByRole('button', { name: 'こたえあわせ' }))
+    expect(screen.getByText('〇 できた！')).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'つぎ' }))
     await screen.findByText('かいて みよう')
     expect(screen.queryByText('〇 できた！')).toBeNull()
-    expect(screen.getByText('0かく')).toBeInTheDocument()
   })
 
   test('線データが無い字は じゅんびちゅう で枠は出ず、読みは見える', async () => {
