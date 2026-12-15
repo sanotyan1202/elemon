@@ -56,6 +56,23 @@ describe('judgeTraceStroke', () => {
     expect(judgeTraceStroke(san.pts[2], fake, [])).toEqual({ ok: false, reason: 'order' })
   })
 
+  it('checks direction of short-ish strokes (考 5th stroke runs right to left)', () => {
+    const g2 = parseStrokeSet(JSON.parse(readFileSync('public/data/strokes-g2.json', 'utf8')))
+    const kou = g2['考'] ?? set['考']
+    const done = [0, 1, 2, 3]
+    expect(judgeTraceStroke(kou.pts[4], kou, done)).toEqual({ ok: true, stroke: 4 })
+    expect(judgeTraceStroke([...kou.pts[4]].reverse(), kou, done)).toEqual({ ok: false, reason: 'direction' })
+  })
+
+  it('accepts a long stroke that stops or overshoots a little, reports short when it stops far short', () => {
+    const a = ichi.pts[0]
+    const part = (f: number): Point[] => a.filter((_, i) => i <= Math.round(f * (a.length - 1)))
+    expect(judgeTraceStroke(part(0.85), ichi, [])).toEqual({ ok: true, stroke: 0 })
+    expect(judgeTraceStroke(part(0.4), ichi, [])).toEqual({ ok: false, reason: 'short' })
+    const over: Point[] = [...a, [a[a.length - 1][0] + 0.1, a[a.length - 1][1]]]
+    expect(judgeTraceStroke(over, ichi, [])).toEqual({ ok: true, stroke: 0 })
+  })
+
   it('does not report direction for very short strokes', () => {
     const dot: KanjiStrokes = { d: [''], pts: [[[0.5, 0.5], [0.52, 0.53], [0.54, 0.56]]] }
     const r = judgeTraceStroke([[0.54, 0.56], [0.52, 0.53], [0.5, 0.5]], dot, [])
