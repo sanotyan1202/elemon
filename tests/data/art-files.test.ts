@@ -18,7 +18,7 @@ describe('art files', () => {
       expect(c.forms.length, c.id).toBeGreaterThanOrEqual(1)
       expect(c.forms.length, c.id).toBeLessThanOrEqual(3)
     }
-    for (const g of [1, 2, 3, 4] as const) {
+    for (const g of [1, 2, 3, 4, 5, 6] as const) {
       const counts = new Set(enemiesOf(m, g).map((c) => c.forms.length))
       expect(counts.size, `grade ${g}`).toBe(3)
       expect(bossOf(m, g)!.forms.length, `boss ${g}`).toBeGreaterThanOrEqual(2)
@@ -47,10 +47,10 @@ describe('art files', () => {
     }
   })
 
-  it('has 10 enemies and a boss for grades 1-4, 3 rares per starter, with unique names', () => {
+  it('has 10 enemies and a boss for grades 1-6, 3 rares per starter, with unique names', () => {
     const m = manifest()
     const names: string[] = SPECIES.map((s) => m.byId.get(s)!.name)
-    for (const g of [1, 2, 3, 4] as const) {
+    for (const g of [1, 2, 3, 4, 5, 6] as const) {
       const list = enemiesOf(m, g)
       expect(list, `grade ${g}`).toHaveLength(10)
       const boss = bossOf(m, g)
@@ -63,7 +63,7 @@ describe('art files', () => {
       }
       expect(boss!.id).toBe(`g${g}-boss`)
     }
-    expect(m.creatures.filter((c) => c.kind !== 'starter' && !c.variantOf && !c.exclusiveTo)).toHaveLength(44)
+    expect(m.creatures.filter((c) => c.kind !== 'starter' && !c.variantOf && !c.exclusiveTo)).toHaveLength(66)
     // 最初の3匹ごとの とくべつな レアモンスター: 3びきずつ（1〜2年・3年・4年）
     for (const s of SPECIES) {
       const list = m.creatures.filter((c) => c.exclusiveTo === s)
@@ -78,7 +78,7 @@ describe('art files', () => {
       }
     }
     // いろちがい: 各ボスに s1 / s2、形の数は元と同じ、なまえは ふつうと ちがう
-    for (const g of [1, 2, 3, 4] as const) {
+    for (const g of [1, 2, 3, 4, 5, 6] as const) {
       const boss = bossOf(m, g)!
       const vs = variantsOf(m, boss.id)
       expect(vs.map((v) => v.id), boss.id).toEqual([`${boss.id}-s1`, `${boss.id}-s2`])
@@ -91,7 +91,7 @@ describe('art files', () => {
         names.push(v.name)
       }
     }
-    expect(m.creatures.filter((c) => c.variantOf)).toHaveLength(8)
+    expect(m.creatures.filter((c) => c.variantOf)).toHaveLength(12)
     expect(new Set(names).size).toBe(names.length)
     expect(new Set(m.creatures.map((c) => c.id)).size).toBe(m.creatures.length)
   })
@@ -116,7 +116,7 @@ describe('art files', () => {
 
   it('boss SVG files are 300x200 (PNG and other replacements are skipped)', () => {
     const m = manifest()
-    for (const g of [1, 2, 3, 4] as const) {
+    for (const g of [1, 2, 3, 4, 5, 6] as const) {
       const src = bossOf(m, g)!.forms[0]
       if (!src.endsWith('.svg')) continue
       expect(readFileSync(ROOT + src, 'utf8'), src).toContain('viewBox="0 0 300 200"')
