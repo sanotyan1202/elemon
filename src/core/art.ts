@@ -299,6 +299,15 @@ export function stageEnemyPool(m: ArtManifest, grade: Grade, stageIndex: number,
   return battlePool(enemiesOf(m, grade), stageIndex, stageCount, type)
 }
 
+/** よみと かきが まざった ステージの バトルで 出る敵: よみ用・かき用を あわせたもの（重なりなし、よみ用が 先） */
+export function stageMixedEnemyPool(m: ArtManifest, grade: Grade, stageIndex: number, stageCount: number): Creature[] {
+  const all = [
+    ...stageEnemyPool(m, grade, stageIndex, stageCount, 'read'),
+    ...stageEnemyPool(m, grade, stageIndex, stageCount, 'write'),
+  ]
+  return all.filter((c, i) => all.findIndex((x) => x.id === c.id) === i)
+}
+
 /** ずかんに のせる子（manifest の順）：ほかの子の とくべつな レアモンスターは のせない（いつか こうかんで） */
 export function zukanCreaturesFor(m: ArtManifest, starter: Species): Creature[] {
   return m.creatures.filter((c) => !c.exclusiveTo || c.exclusiveTo === starter)

@@ -259,17 +259,29 @@ describe.each([
     expect((await store.getMonster())?.exp).toBe(0)
   })
 
-  it('records the best practice successes', async () => {
+  it('a mixed battle win sets both bests to 100 and clears the stage once; a loss clears nothing', async () => {
     const store = await make()
-    await store.recordPractice('s1', 3)
-    await store.recordPractice('s1', 2)
-    await store.recordPractice('s1', 5)
-    expect((await store.allStageProgress()).find((p) => p.id === 's1')?.bestPractice).toBe(5)
+    expect(await store.recordStageBattle('s1', 0, 1)).toEqual({ clearedNow: false })
+    expect((await store.getStageProgress(['s1'])).get('s1')).toMatchObject({ bestRead: 0, bestWrite: 0, clearedAt: null })
+    expect(await store.recordStageBattle('s1', 100, 2)).toEqual({ clearedNow: true })
+    expect(await store.recordStageBattle('s1', 0, 3)).toEqual({ clearedNow: false })
+    expect((await store.getStageProgress(['s1'])).get('s1')).toMatchObject({ bestRead: 100, bestWrite: 100, bestPractice: 0, clearedAt: 2 })
+  })
+
+  it('a stage with only the old reading battle won is cleared by a mixed battle win; an old clear stays', async () => {
+    const store = await make()
+    await store.recordStageTest('s1', 'read', 100, 1)
+    expect((await store.getStageProgress(['s1'])).get('s1')?.clearedAt).toBeNull()
+    expect(await store.recordStageBattle('s1', 100, 2)).toEqual({ clearedNow: true })
+    await store.recordStageTest('s2', 'read', 100, 1)
+    await store.recordStageTest('s2', 'write', 100, 2)
+    expect(await store.recordStageBattle('s2', 0, 3)).toEqual({ clearedNow: false })
+    expect((await store.getStageProgress(['s2'])).get('s2')?.clearedAt).toBe(2)
   })
 
   it('resetAll clears stage progress', async () => {
     const store = await make()
-    await store.recordPractice('s1', 3)
+    await store.recordStageBattle('s1', 0, 3)
     await store.resetAll()
     expect(await store.allStageProgress()).toEqual([])
   })

@@ -15,10 +15,12 @@ import {
   RARE_CHANCE,
   rareEnemyFor,
   stageEnemyPool,
+  stageMixedEnemyPool,
   variantsOf,
   zukanCreaturesFor,
 } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
+import manifestJson from '../../public/art/art-manifest.json'
 
 const starter = (id: string) => ({
   id,
@@ -408,6 +410,32 @@ describe('art manifest', () => {
       const seen = new Set<string>()
       for (let seed = 0; seed < 40; seed++) seen.add(pickStageEnemy(m, 1, 'suzaku', seededRng(seed), pool).creature!.id)
       expect([...seen].sort()).toEqual(pool.map((c) => c.id).sort())
+    })
+
+    it('the mixed stage battle pool is the union of the reading and writing pools, without duplicates', () => {
+      const ids = (cs: { id: string }[]) => cs.map((c) => c.id)
+      // 学年の 敵が 10 種類（本物の 対応表）: よみ用と かき用は 重ならないので 4〜6 匹
+      const real = parseArtManifest(manifestJson)
+      for (let s = 0; s < 8; s++) {
+        const read = ids(stageEnemyPool(real, 1, s, 8, 'read'))
+        const write = ids(stageEnemyPool(real, 1, s, 8, 'write'))
+        const mixed = ids(stageMixedEnemyPool(real, 1, s, 8))
+        expect(mixed).toEqual([...read, ...write])
+        expect(mixed.length).toBeGreaterThanOrEqual(4)
+      }
+      // 敵が 少なくて 重なるときは 1回だけ
+      const m = parseArtManifest(raw())
+      const read = ids(stageEnemyPool(m, 1, 0, 2, 'read'))
+      const write = ids(stageEnemyPool(m, 1, 0, 2, 'write'))
+      const mixed = ids(stageMixedEnemyPool(m, 1, 0, 2))
+      expect(new Set(mixed).size).toBe(mixed.length)
+      expect([...mixed].sort()).toEqual([...new Set([...read, ...write])].sort())
+      // バトルの 敵は その中から（レアは 10%）
+      const pool = stageMixedEnemyPool(real, 1, 0, 8)
+      const seen = new Set<string>()
+      for (let seed = 0; seed < 200; seed++) seen.add(pickStageEnemy(real, 1, 'suzaku', seededRng(seed), pool).creature!.id)
+      const rare = rareEnemyFor(real, 'suzaku', 1)
+      expect([...seen].filter((id) => id !== rare?.id).sort()).toEqual(ids(pool).sort())
     })
   })
 

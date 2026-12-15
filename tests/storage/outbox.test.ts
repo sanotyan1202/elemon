@@ -65,10 +65,11 @@ describe.each([
     await store.recordStageTest('s1', 'read', 100, 1)
     await store.recordStageTest('s1', 'write', 100, 2)
     await store.recordBoss('b1', 3, 10, 3)
-    await store.recordPractice('s1', 4)
+    await store.recordStageBattle('s3', 100, 4)
     const entries = await store.outboxEntries()
-    expect(entries.map((e) => e.key).sort()).toEqual(['b1', 's1'])
-    expect(entries.find((e) => e.key === 's1')?.row).toMatchObject({ best_read: 100, best_write: 100, best_practice: 4, cleared_at: 2 })
+    expect(entries.map((e) => e.key).sort()).toEqual(['b1', 's1', 's3'])
+    expect(entries.find((e) => e.key === 's1')?.row).toMatchObject({ best_read: 100, best_write: 100, best_practice: 0, cleared_at: 2 })
+    expect(entries.find((e) => e.key === 's3')?.row).toMatchObject({ best_read: 100, best_write: 100, cleared_at: 4 })
   })
 
   it('enqueues the single profile row when the starter, companion or sound changes, not on reads', async () => {
@@ -115,7 +116,7 @@ describe.each([
     await store.chooseMonster('suzaku', 1)
     await store.recordAnswer('q1', '日', 'read', true, 1)
     await store.saveTestRecord(rec(1))
-    await store.recordPractice('s1', 1)
+    await store.recordStageBattle('s1', 0, 1)
     expect(await store.localPresence()).toEqual({ hasAny: true, monster: true, creatures: 1, stages: 1, stats: 1, tests: 1 })
     await store.wipeLocal()
     expect(await store.localPresence()).toEqual({ hasAny: false, monster: false, creatures: 0, stages: 0, stats: 0, tests: 0 })

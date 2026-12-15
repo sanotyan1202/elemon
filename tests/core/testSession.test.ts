@@ -5,6 +5,7 @@ import {
   startSession,
   sessionReducer,
   MAX_BATTLE_QUESTIONS,
+  mixReadWrite,
   type SessionQuestion,
   type SessionState,
 } from '../../src/core/testSession'
@@ -337,6 +338,75 @@ describe('stage battle (until the enemy is defeated)', () => {
     it('practice index guard: practiced is ignored outside practice', () => {
       const s = startSession(ten(), 3, { hitsToWin: 8, practiceOnMiss: true })
       expect(sessionReducer(s, { type: 'practiced', clean: true })).toBe(s)
+    })
+    it('in a mixed battle only a wrong writing question brings the practice (a wrong reading question does not)', () => {
+      const ex = grade1Fixture.examples
+      const q = (i: number, type: 'read' | 'write'): SessionQuestion => ({
+        questionId: questionId(ex[i].id, type),
+        example: ex[i],
+        choices: [],
+        type,
+      })
+      let s = startSession(mixReadWrite([q(0, 'read'), q(1, 'read')], [q(0, 'write'), q(1, 'write')], true), 4, {
+        hitsToWin: 8,
+        practiceOnMiss: true,
+      })
+      expect(s.questions[0].type).toBe('read')
+      s = sessionReducer(s, { type: 'answer', given: 'x', correct: false })
+      s = sessionReducer(s, { type: 'next' })
+      expect(s).toMatchObject({ phase: 'asking', index: 1 })
+      expect(s.questions[1].type).toBe('write')
+      s = sessionReducer(s, { type: 'answer', given: '', correct: false })
+      s = sessionReducer(s, { type: 'next' })
+      expect(s).toMatchObject({ phase: 'practice', index: 1, damage: 4 })
+      s = sessionReducer(s, { type: 'practiced', clean: true })
+      expect(s).toMatchObject({ phase: 'asking', index: 2, damage: 3, heals: 1 })
+    })
+  })
+
+  describe('mixReadWrite (the order of a mixed stage battle)', () => {
+    const ex = grade1Fixture.examples.slice(0, 10)
+    const q = (i: number, type: 'read' | 'write'): SessionQuestion => ({
+      questionId: questionId(ex[i].id, type),
+      example: ex[i],
+      choices: [],
+      type,
+    })
+    const reads = ex.map((_, i) => q(i, 'read'))
+    const writes = ex.map((_, i) => q(i, 'write'))
+
+    it('has every question once, half reading and half writing, alternating', () => {
+      for (const readFirst of [true, false]) {
+        const mixed = mixReadWrite(reads, writes, readFirst)
+        expect(mixed).toHaveLength(20)
+        expect(new Set(mixed.map((x) => x.questionId)).size).toBe(20)
+        expect(mixed[0].type).toBe(readFirst ? 'read' : 'write')
+        mixed.forEach((x, i) => i > 0 && expect(x.type).not.toBe(mixed[i - 1].type))
+      }
+    })
+
+    it('keeps the reading and writing of one kanji far apart', () => {
+      const mixed = mixReadWrite(reads, writes, true)
+      const pos = (id: string) => mixed.findIndex((x) => x.questionId === id)
+      ex.forEach((_, i) => {
+        expect(Math.abs(pos(q(i, 'read').questionId) - pos(q(i, 'write').questionId))).toBeGreaterThanOrEqual(9)
+      })
+      // 字も つづかない
+      mixed.forEach((x, i) => i > 0 && expect(x.example.char).not.toBe(mixed[i - 1].example.char))
+    })
+
+    it('puts the rest at the end when one side is shorter (kanji without stroke data)', () => {
+      const mixed = mixReadWrite(reads.slice(0, 3), writes.slice(0, 1), true)
+      expect(mixed.map((x) => x.type)).toEqual(['read', 'write', 'read', 'read'])
+      expect(mixReadWrite([], [], true)).toEqual([])
+    })
+
+    it('a mixed battle runs until the enemy is defeated, with the first round in the mixed order', () => {
+      const mixed = mixReadWrite(reads, writes, false)
+      let s = startSession(mixed, 4, { hitsToWin: 10 })
+      s = play(s, Array(10).fill(true))
+      expect(s.phase).toBe('finished')
+      expect(s.questions.map((x) => x.questionId)).toEqual(mixed.slice(0, 10).map((x) => x.questionId))
     })
   })
 })

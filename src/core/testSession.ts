@@ -9,7 +9,7 @@ export interface SessionQuestion {
   /** 読み・書きのどちらか。なければテストの種類（読み/書きを混ぜるテスト用） */
   type?: QuestionType
 }
-/** practice: 書きバトルで まちがえた字の なぞり練習（つぎの 問題の前） */
+/** practice: 書く問題で まちがえた字の なぞり練習（つぎの 問題の前） */
 export type Phase = 'asking' | 'feedback' | 'practice' | 'finished'
 export interface SessionAnswer {
   questionId: string
@@ -49,7 +49,7 @@ export interface SessionState {
   damage: number
   /** なぞり練習で 回復した 回数 */
   heals: number
-  /** まちがえたら なぞり練習を はさむ（書きバトル） */
+  /** 書く問題（type が 'read' でない問題）で まちがえたら なぞり練習を はさむ（ステージの バトル・ボス） */
   practiceOnMiss: boolean
   /** ステージの バトル（なければ questions を じゅんに 出して おわる） */
   battle: BattleQueue | null
@@ -66,7 +66,7 @@ export interface SessionOptions {
   hitsToWin?: number
   /** ステージの バトルの 問題の数の 上限（既定 30） */
   maxQuestions?: number
-  /** まちがえたら なぞり練習を はさむ */
+  /** 書く問題で まちがえたら なぞり練習を はさむ */
   practiceOnMiss?: boolean
 }
 
@@ -186,6 +186,25 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
   const ending = s.battle
     ? correctOf(s) >= s.battle.hitsToWin || s.questions.length >= capOf(s, s.battle)
     : s.index + 1 >= s.questions.length
-  if (s.practiceOnMiss && last && !last.correct && !ending) return { ...s, phase: 'practice' }
+  // なぞり練習は 書く問題で まちがえたときだけ（よみの問題は type が 'read'）
+  const missedWrite = last && !last.correct && s.questions[s.index].type !== 'read'
+  if (s.practiceOnMiss && missedWrite && !ending) return { ...s, phase: 'practice' }
   return advance(s)
+}
+
+/**
+ * よみと かきが まざった バトルの 出す順。reads・writes は それぞれ 字の順（まぜたあと）の 問題。
+ * よみと かきを こうごに ならべ、かきの 字の順は 半分 ずらす（同じ字の よみと かきが ちかくに ならない）。
+ * どちらかが なくなったら、のこりを うしろに つづける。readFirst で どちらから はじめるか
+ */
+export function mixReadWrite(reads: SessionQuestion[], writes: SessionQuestion[], readFirst: boolean): SessionQuestion[] {
+  const shift = Math.floor(writes.length / 2)
+  const ws = [...writes.slice(shift), ...writes.slice(0, shift)]
+  const [a, b] = readFirst ? [reads, ws] : [ws, reads]
+  const out: SessionQuestion[] = []
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (i < a.length) out.push(a[i])
+    if (i < b.length) out.push(b[i])
+  }
+  return out
 }

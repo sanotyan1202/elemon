@@ -5,16 +5,13 @@ import {
   EXP_PER_CORRECT,
   bossBonus,
   catchChance,
+  correctExp,
   duplicateBonus,
   expPerCorrect,
   formOf,
   growthProgress,
   levelOfExp,
   levelProgress,
-  practiceCleared,
-  practiceExp,
-  practiceKanjiExp,
-  practiceNeed,
   repeatExp,
   rollCatch,
   rollShiny,
@@ -92,28 +89,11 @@ describe('growth', () => {
     expect(expPerCorrect(6, 'write')).toBe(96)
   })
 
-  it('practiceKanjiExp is ceil(per-correct exp / 2) for a success, 0 otherwise', () => {
-    expect(practiceKanjiExp(1, true)).toBe(3)
-    expect(practiceKanjiExp(4, true)).toBe(18)
-    expect(practiceKanjiExp(6, false)).toBe(0)
-  })
-
-  it('practiceCleared needs ceil(chars * 0.8) successes', () => {
-    expect(practiceCleared(8, 10)).toBe(true)
-    expect(practiceCleared(7, 10)).toBe(false)
-    expect(practiceCleared(10, 12)).toBe(true)
-    expect(practiceCleared(9, 12)).toBe(false)
-    expect(practiceCleared(0, 0)).toBe(false)
-    expect(practiceNeed(10)).toBe(8)
-    expect(practiceNeed(12)).toBe(10)
-    expect(practiceNeed(5)).toBe(4)
-  })
-
-  it('practiceExp = successes * ceil(per-correct / 2)', () => {
-    expect(practiceExp(1, 8)).toBe(8 * 3)
-    expect(practiceExp(2, 10)).toBe(50)
-    expect(practiceExp(6, 5)).toBe(200)
-    expect(practiceExp(3, 0)).toBe(0)
+  it('a mixed battle gives exp per correct answer by question type (writing 1.2x)', () => {
+    expect(correctExp(1, [])).toBe(0)
+    // 1年: よみ 5、かき 6
+    expect(correctExp(1, ['read', 'write', 'write'])).toBe(5 + 6 + 6)
+    expect(correctExp(4, ['read', 'write'])).toBe(35 + 42)
   })
 
   it('repeatExp is 10% rounded up, at least 1', () => {

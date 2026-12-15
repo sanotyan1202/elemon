@@ -61,28 +61,18 @@ export function catchChance(mode: 'stage' | 'boss', r: { defeated: boolean; miss
   return Math.max(0, 10 - 3 * Math.max(0, Math.floor(r.misses))) / 10
 }
 
-/** 書きバトルの 1問正解の 経験値の 倍率 */
+/** 書く問題の 1問正解の 経験値の 倍率 */
 export const WRITE_EXP_RATE = 1.2
 
-/** 1問正解の 経験値。書きバトルは よみの 1.2 倍（切り上げ） */
+/** 1問正解の 経験値。書く問題は よみの 1.2 倍（切り上げ） */
 export const expPerCorrect = (grade: Grade, type: QuestionType): number =>
   type === 'write' ? Math.ceil(EXP_PER_CORRECT[grade] * WRITE_EXP_RATE - 1e-9) : EXP_PER_CORRECT[grade]
 
-export const rollCatch = (chance: number, rng: Rng): boolean => rng() < chance
+/** 正解した問題の 種類の ならびから、正解ぶんの 経験値（よみは そのまま、かきは 1.2 倍） */
+export const correctExp = (grade: Grade, correctTypes: readonly QuestionType[]): number =>
+  correctTypes.reduce((sum, t) => sum + expPerCorrect(grade, t), 0)
 
-/** 練習クリアに要る せいこう数 = ceil(字数 × 0.8)（10字なら8） */
-export const practiceNeed = (charCount: number): number => Math.ceil(charCount * 0.8)
-
-/** 練習クリア = せいこう数 ≥ ceil(字数 × 0.8) */
-export const practiceCleared = (bestPractice: number, charCount: number): boolean =>
-  charCount > 0 && bestPractice >= practiceNeed(charCount)
-
-/** 練習の経験値 = せいこう数 × ceil(1問正解の経験値 ÷ 2) */
-export const practiceExp = (grade: Grade, successes: number): number =>
-  successes * Math.ceil(EXP_PER_CORRECT[grade] / 2)
-
-/** 練習の1字ぶんの経験値（せいこうなら ceil(1問正解の経験値 ÷ 2)、ちがえば 0） */
-export const practiceKanjiExp = (grade: Grade, success: boolean): number => practiceExp(grade, success ? 1 : 0)
+export const rollCatch =(chance: number, rng: Rng): boolean => rng() < chance
 
 /** 2回目以降の経験値（10%、切り上げ、最低1） */
 export const repeatExp = (amount: number): number => Math.max(1, Math.ceil(amount * 0.1))

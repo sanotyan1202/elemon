@@ -60,6 +60,7 @@ export interface StageProgress {
   bestRead: number
   /** 100 = かきバトルで 敵を たおした（前の 100点を ふくむ） */
   bestWrite: number
+  /** じゅんび（なぞり練習）の さいこう。じゅんびは なくなったので もう つかわない（表の形を かえないため のこす） */
   bestPractice: number
   bossBest: number
   clearedAt: number | null
@@ -196,7 +197,11 @@ export interface Store {
    * バトル v4 から total は 問題の数ではなく 要る 正解の数（やられたら correct < total のまま）
    */
   recordBoss(id: string, correct: number, total: number, now: number): Promise<StageOutcome>
-  recordPractice(id: string, successes: number): Promise<void>
+  /**
+   * よみと かきが まざった ステージの バトル。score（たおしたら DEFEATED_SCORE、たおせなかったら 0）を
+   * bestRead・bestWrite の 両方に 入れる（表の形は かえない）。初めて クリアした回だけ clearedNow true
+   */
+  recordStageBattle(id: string, score: number, now: number): Promise<StageOutcome>
 
   // ---- 同期 ----
   /** 送る待ちの行（積んだ順） */
@@ -469,12 +474,13 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       ),
     recordBoss: (id, correct, total, now) =>
       recordOutcome(id, (p) => ({ ...p, bossBest: Math.max(p.bossBest, correct) }), now, () => total > 0 && correct >= total),
-    async recordPractice(id, successes) {
-      await updateStage<void>(id, (cur) => {
-        const p = cur ?? emptyProgress(id)
-        return { stage: { ...p, bestPractice: Math.max(p.bestPractice, successes) }, result: undefined }
-      })
-    },
+    recordStageBattle: (id, score, now) =>
+      recordOutcome(
+        id,
+        (p) => ({ ...p, bestRead: Math.max(p.bestRead, score), bestWrite: Math.max(p.bestWrite, score) }),
+        now,
+        (p) => stageDefeated(p, 'read') && stageDefeated(p, 'write'),
+      ),
     async getSound() {
       const s = await b.profile.get('sound')
       return { ...DEFAULT_SOUND, ...pickSound(s ?? {}) }
