@@ -366,7 +366,7 @@
   {"id":"4-争-3","char":"争","targetReading":"あらそ","okurigana":"う","segments":[{"t":"友","r":"とも"},{"t":"だちと "},{"t":"争","r":"あらそ","target":true},{"t":"う"}]},
   {"id":"4-争-4","char":"争","targetReading":"あらそ","okurigana":"う","segments":[{"t":"一","r":"いち"},{"t":"位","r":"い"},{"t":"を "},{"t":"争","r":"あらそ","target":true},{"t":"う"}]},
   {"id":"4-倉-1","char":"倉","targetReading":"そう","segments":[{"t":"倉","r":"そう","target":true},{"t":"庫","r":"こ"},{"t":"に しまう"}]},
-  {"id":"4-倉-2","char":"倉","targetReading":"くら","segments":[{"t":"米","r":"こめ"},{"t":"を しまう "},{"t":"倉","r":"くら","target":true}]},
+  {"id":"4-倉-2","char":"倉","targetReading":"くら","segments":[{"t":"かま"},{"t":"倉","r":"くら","target":true},{"t":"の "},{"t":"大","r":"だい"},{"t":"仏","r":"ぶつ"}]},
   {"id":"4-巣-1","char":"巣","targetReading":"す","segments":[{"t":"つばめの "},{"t":"巣","r":"す","target":true},{"t":"を "},{"t":"見","r":"み"},{"t":"つける"}]},
   {"id":"4-巣-2","char":"巣","targetReading":"す","segments":[{"t":"鳥","r":"とり"},{"t":"の "},{"t":"巣","r":"す","target":true}]},
   {"id":"4-束-1","char":"束","targetReading":"そく","segments":[{"t":"ゆびきりで "},{"t":"約","r":"やく"},{"t":"束","r":"そく","target":true},{"t":"する"}]},
