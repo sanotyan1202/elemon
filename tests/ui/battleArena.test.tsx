@@ -38,6 +38,12 @@ test('enemy blinks when HP reaches 0', () => {
   expect(document.querySelector('.battle__enemy.battle--weak')).not.toBeNull()
 })
 
+test('the winning hit shows the hit animation instead of the weak blink', () => {
+  render(<BattleArena player={player} level={1} enemy={enemy} correct={6} event={{ kind: 'attack', seq: 0 }} />)
+  expect(document.querySelector('.battle__enemy.battle--hit')).not.toBeNull()
+  expect(document.querySelector('.battle__enemy.battle--weak')).toBeNull()
+})
+
 async function startRead(hash = '#/') {
   window.location.hash = hash
   const store = await withMonster(await openStore('test-battle-' + Math.random()))

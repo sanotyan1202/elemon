@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DEFAULT_SOUND, type SoundSettings } from '../../storage/db'
 import { useApp } from '../AppContext'
 import { useMonster } from '../useMonster'
 
 type ResetStep = 'idle' | 'first' | 'last'
+
+const CONFIRM_GUARD_MS = 400
 
 export default function Settings() {
   const { store, sound } = useApp()
@@ -14,6 +16,14 @@ export default function Settings() {
   const [loaded, setLoaded] = useState(false)
   const [step, setStep] = useState<ResetStep>('idle')
   const [failed, setFailed] = useState(false)
+  // かくにんが でた直後の ダブルタップを むしする
+  const shownAt = useRef(0)
+
+  const goStep = (next: ResetStep) => {
+    shownAt.current = Date.now()
+    setStep(next)
+  }
+  const confirmed = () => Date.now() - shownAt.current >= CONFIRM_GUARD_MS
 
   useEffect(() => {
     let cancelled = false
@@ -42,6 +52,7 @@ export default function Settings() {
   const erase = async () => {
     try {
       await store.resetAll()
+      sound.apply(DEFAULT_SOUND)
       reload()
       navigate('/choose', { replace: true })
     } catch (e) {
@@ -110,7 +121,7 @@ export default function Settings() {
         <h2>きろく</h2>
         {failed && <p role="alert">けせなかったよ。もういちど ためしてね</p>}
         {step === 'idle' && (
-          <button type="button" className="btn danger" onClick={() => setStep('first')}>
+          <button type="button" className="btn danger" onClick={() => goStep('first')}>
             きろくを ぜんぶ けす
           </button>
         )}
@@ -118,14 +129,30 @@ export default function Settings() {
           <div role="alertdialog" aria-label="かくにん">
             <p>ほんとうに けす？ モンスターも きえるよ</p>
             <button type="button" className="btn" onClick={() => setStep('idle')}>やめる</button>
-            <button type="button" className="btn danger" onClick={() => setStep('last')}>けす</button>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => {
+                if (confirmed()) goStep('last')
+              }}
+            >
+              けす
+            </button>
           </div>
         )}
         {step === 'last' && (
           <div role="alertdialog" aria-label="さいごの かくにん">
             <p>さいごの かくにん</p>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => {
+                if (confirmed()) erase()
+              }}
+            >
+              ぜんぶ けす
+            </button>
             <button type="button" className="btn" onClick={() => setStep('idle')}>やめる</button>
-            <button type="button" className="btn danger" onClick={erase}>ぜんぶ けす</button>
           </div>
         )}
       </section>

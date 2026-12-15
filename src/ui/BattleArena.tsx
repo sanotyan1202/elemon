@@ -23,7 +23,7 @@ export function BattleArena({ player, level, enemy, correct, event }: Props) {
     'battle__enemy',
     attack ? 'battle--hit' : '',
     hurt ? 'battle--lunge' : '',
-    hp <= 0 ? 'battle--weak' : '',
+    hp <= 0 && !attack ?'battle--weak' : '',
   ]
     .filter(Boolean)
     .join(' ')

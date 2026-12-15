@@ -34,6 +34,16 @@ test('shows the three starters with their final form and asks before deciding', 
   expect(screen.getByText('どの なかまに する？')).toBeInTheDocument()
 })
 
+test('a quick double tap on a card does not choose the monster', async () => {
+  const store = await setup()
+  await screen.findByText('どの なかまに する？')
+  await userEvent.click(screen.getAllByRole('button', { name: /そだつと こうなる/ })[1])
+  await userEvent.click(screen.getByRole('button', { name: 'きめる' }))
+  await new Promise((r) => setTimeout(r, 100))
+  expect(await store.getMonster()).toBeNull()
+  expect(screen.getByText('この こに する？ あとから かえられないよ')).toBeInTheDocument()
+})
+
 test('chooses a monster with maxLearned counted from existing records', async () => {
   const store = await openStore('test-choose-' + Math.random())
   await store.recordAnswer('山:read', '山', 'read', true, 10)
@@ -41,6 +51,7 @@ test('chooses a monster with maxLearned counted from existing records', async ()
   render(<App context={makeTestContext(store, { gradeMap: { 山: 1, 川: 1 } })} />)
   await screen.findByText('どの なかまに する？')
   await userEvent.click(screen.getAllByRole('button', { name: /そだつと こうなる/ })[2])
+  await new Promise((r) => setTimeout(r, 450))
   await userEvent.click(screen.getByRole('button', { name: 'きめる' }))
   expect(await screen.findByRole('link', { name: 'れんしゅう' })).toBeInTheDocument()
   const profile = await store.getMonster()

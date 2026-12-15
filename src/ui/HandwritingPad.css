@@ -6,7 +6,7 @@
 }
 
 .hw-pad__area {
-  width: min(100%, 300px, max(200px, calc(100svh - 430px)));
+  width: min(100%, 300px);
   aspect-ratio: 1 / 1;
   background: #fff;
   border: 2px solid #888;
@@ -56,6 +56,12 @@
   grid-template-columns: 1fr 1fr 1.8fr;
   align-items: stretch;
   gap: 6px;
+  width: min(100%, 300px);
+}
+
+/* テスト画面: ひくい画面では パッドを ちぢめる */
+.hw-pad--compact .hw-pad__area,
+.hw-pad--compact .hw-pad__buttons {
   width: min(100%, 300px, max(200px, calc(100svh - 430px)));
 }
 

@@ -42,7 +42,7 @@ export default function TestResult({ state, saveFailed = false, enemy, growth }:
       sound.playSe('evolve')
     }
   }, [outcome, leveledUp, evolved, sound])
-  const playerArt = profile ? monsterArt(art, profile.species, growth?.after ?? profile.maxLearned) : null
+  const playerArt = profile ? monsterArt(art, profile.species, growth?.before ?? profile.maxLearned) : null
 
   return (
     <main className="screen">

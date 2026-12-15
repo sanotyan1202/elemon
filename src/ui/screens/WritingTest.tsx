@@ -96,7 +96,7 @@ function Session({ grade, questions, strokes }: { grade: Grade; questions: Sessi
           </button>
         </HandwritingFeedback>
       ) : (
-        <HandwritingPad key={state.index} disabled={state.phase !== 'asking'} onSubmit={submit} />
+        <HandwritingPad key={state.index} compact disabled={state.phase !== 'asking'} onSubmit={submit} />
       )}
     </main>
   )

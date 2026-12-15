@@ -8,6 +8,8 @@ export interface HandwritingPadProps {
   disabled?: boolean
   onSubmit(strokes: Point[][]): void
   submitLabel?: string
+  /** 画面の高さに合わせて小さくする（テスト画面用） */
+  compact?: boolean
 }
 
 const MIN_STEP = 0.004
@@ -19,7 +21,8 @@ export function HandwritingPad({
   disabled = false,
   onSubmit,
   submitLabel = 'こたえあわせ',
-}: HandwritingPadProps): React.JSX.Element {
+  compact = false,
+}:HandwritingPadProps): React.JSX.Element {
   // Finished strokes live in state; the in-progress stroke is a mutable buffer
   // so a pointermove does not copy every stroke.
   const [done, setDone] = useState<Point[][]>([])
@@ -110,7 +113,7 @@ export function HandwritingPad({
   const empty = disabled || count === 0
 
   return (
-    <div className="hw-pad">
+    <div className={compact ? 'hw-pad hw-pad--compact' : 'hw-pad'}>
       <svg
         className="hw-pad__area"
         viewBox="0 0 1 1"
