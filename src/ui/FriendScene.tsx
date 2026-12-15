@@ -74,19 +74,16 @@ export function FriendScene({ enemy, result, delay, rare = false, onStart, onDon
 
   if (phase === 'wait') return null
   const art = variant && phase !== 'intro' ? variant : enemy
+  // はじめ（ハートが 出る あいだ）は 文を 出さない
   const text =
-    phase === 'intro'
-      ? `${enemy.name}が なかまに なりたそうに こちらを みている…`
-      : phase === 'reveal'
-        ? '…あれ？ いろが ちがう！'
-        : friendSummary(enemy.name, result, rare)
+    phase === 'intro' ? null : phase === 'reveal' ? '…あれ？ いろが ちがう！' : friendSummary(enemy.name, result, rare)
 
   return (
     <div className={`friend friend--${phase}${shiny && phase !== 'intro' ? ' friend--shiny' : ''}`} aria-live="polite">
       {phase === 'done' ? (
         <p className="friend__text catch-summary" role="status">{text}</p>
       ) : (
-        <p className="friend__text">{text}</p>
+        text && <p className="friend__text">{text}</p>
       )}
       <span className="friend__enemy">
         <MonsterImage art={art} facing="right" className={variant && art === variant ? 'friend__shiny-art' : undefined} />
