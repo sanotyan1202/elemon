@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
-import { bossOf, enemiesOf, formArt, variantsOf, type Creature } from '../../core/art'
+import { bossOf, enemiesOf, formArt, variantsOf, zukanCreaturesFor, type ArtManifest, type Creature } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
+import type { Species } from '../../core/monster'
 import type { Grade } from '../../core/types'
 import { useApp } from '../AppContext'
 import { MonsterImage } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
+import { useMonster } from '../useMonster'
 import { useBgm } from '../useSound'
 import { companionFacing } from './CompanionSelect'
 
@@ -13,21 +15,35 @@ export const ZUKAN_GRADES: Grade[] = [1, 2, 3, 4]
 
 export const UNKNOWN_NAME = '？？？'
 
-/** カードの ふち: いろちがいは にじいろ、ボスは むらさき */
-const frameOf = (c: Creature) => (c.variantOf ? ' zukan-tile--shiny' : c.kind === 'boss' ? ' zukan-tile--boss' : '')
+/** カードの ふち: いろちがいは にじいろ、ボスは むらさき、レアは きんいろ */
+const frameOf = (c: Creature) =>
+  c.variantOf ? ' zukan-tile--shiny' : c.kind === 'boss' ? ' zukan-tile--boss' : c.exclusiveTo ? ' zukan-tile--rare' : ''
+
+/**
+ * ずかんの レアの ところ: 最初に えらんだ子の レアモンスター（会うまで 影）と、
+ * ほかの子の レアで 記録が あるもの（こうかん など）。
+ */
+export function rareCreaturesFor(m: ArtManifest, starter: Species | null, owned: ReadonlySet<string>): Creature[] {
+  const own = starter ? zukanCreaturesFor(m, starter).filter((c) => c.exclusiveTo) : []
+  const others = m.creatures.filter((c) => c.exclusiveTo && c.exclusiveTo !== starter && owned.has(c.id))
+  return [...own, ...others]
+}
 
 export default function Zukan() {
   const { art } = useApp()
   const data = useCreatures()
+  const { profile } = useMonster()
   useBgm('home')
 
-  if (!data) return <main className="screen"><p>よみこみちゅう…</p></main>
+  if (!data || profile === undefined) return <main className="screen"><p>よみこみちゅう…</p></main>
 
   const expOf = new Map(data.records.map((r) => [r.id, r.exp]))
-  const groups = ZUKAN_GRADES.map((grade) => {
+  const groups: { title: string; list: Creature[] }[] = ZUKAN_GRADES.map((grade) => {
     const boss = bossOf(art, grade)
-    return { grade, list: [...enemiesOf(art, grade), ...(boss ? [boss, ...variantsOf(art, boss.id)] : [])] }
+    return { title: `${grade}ねん`, list: [...enemiesOf(art, grade), ...(boss ? [boss, ...variantsOf(art, boss.id)] : [])] }
   })
+  const rare = rareCreaturesFor(art, profile?.species ?? null, new Set(expOf.keys()))
+  if (rare.length > 0) groups.push({ title: 'レア', list: rare })
   const all = groups.flatMap((g) => g.list)
   const got = all.filter((c) => expOf.has(c.id)).length
 
@@ -65,8 +81,8 @@ export default function Zukan() {
       <h1>ずかん</h1>
       <p className="zukan-count">{`ずかん ${got} / ${all.length}`}</p>
       {groups.map((g) => (
-        <section key={g.grade}>
-          <h2>{`${g.grade}ねん`}</h2>
+        <section key={g.title} className={g.title === 'レア' ? 'zukan-rare' : undefined}>
+          <h2>{g.title}</h2>
           <ul className="zukan-grid">{g.list.map(tile)}</ul>
         </section>
       ))}

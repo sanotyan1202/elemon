@@ -14,8 +14,8 @@ const SHINY_REVEAL_MS = 1800
 type Phase = 'wait' | 'intro' | 'reveal' | 'done'
 
 /** なかまに なったときの1行（結果画面の上の場面の下にも出す）。色ちがいなら name は元のボスの名前 */
-export function friendSummary(name: string, c: CatchReport): string {
-  const who = c.variant ? `いろちがいの ${name}` : name
+export function friendSummary(name: string, c: CatchReport, rare = false): string {
+  const who = rare ? `レアモンスターの ${name}` : c.variant ? `いろちがいの ${name}` : name
   return c.first ? `${who}が なかまに なった！` : `${who}が また なかまに なった！（${c.count}ひきめ）`
 }
 
@@ -25,6 +25,8 @@ interface Props {
   result: CatchReport
   /** ほかの音（クリア・レベルアップ・進化）と かさならないように まつ（ms） */
   delay: number
+  /** レアモンスター（「レアモンスターの ○○が なかまに なった！」） */
+  rare?: boolean
   /** 場面が始まったら呼ぶ（たおした！ と 元の敵を かくす） */
   onStart?(): void
   /** 結果が出たら呼ぶ */
@@ -37,7 +39,7 @@ const HEARTS = [0, 1, 2, 3, 4]
  * 結果画面の上の場面（.ending の中）に重ねる。たおした敵が おきあがって、こちらを見て、
  * ハートが ふわっと出て、おじぎして、なかまの となりへ ぴょん。色ちがいなら「…あれ？」のあとに いろが かわる。
  */
-export function FriendScene({ enemy, result, delay, onStart, onDone }: Props) {
+export function FriendScene({ enemy, result, delay, rare = false, onStart, onDone }: Props) {
   const { sound } = useApp()
   const [phase, setPhase] = useState<Phase>('wait')
   const cb = useRef({ onStart, onDone })
@@ -77,7 +79,7 @@ export function FriendScene({ enemy, result, delay, onStart, onDone }: Props) {
       ? `${enemy.name}が なかまに なりたそうに こちらを みている…`
       : phase === 'reveal'
         ? '…あれ？ いろが ちがう！'
-        : friendSummary(enemy.name, result)
+        : friendSummary(enemy.name, result, rare)
 
   return (
     <div className={`friend friend--${phase}${shiny && phase !== 'intro' ? ' friend--shiny' : ''}`} aria-live="polite">

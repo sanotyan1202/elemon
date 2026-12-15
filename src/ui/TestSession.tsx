@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { areaOf } from '../core/art'
 import { makeReadingChoices } from '../core/choices'
 import { judge, type JudgeResult } from '../core/handwriting/judge'
 import { answerReading } from '../core/reading'
 import { levelOfExp } from '../core/growth'
-import { hitsToFaint } from '../core/monster'
+import { hitsToFaint, type Species } from '../core/monster'
 import { toDisplayParts } from '../core/sentence'
 import { enemyLevelOf } from '../core/stages'
 import type { Point, StrokeSet } from '../core/strokes'
@@ -16,8 +16,9 @@ import { HandwritingFeedback } from './HandwritingFeedback'
 import { HandwritingPad } from './HandwritingPad'
 import { prefersReducedMotion } from './motion'
 import { SentenceView } from './SentenceView'
-import { TestBattle, useTestEnemy } from './TestBattle'
+import { RARE_INTRO_MS, RARE_INTRO_REDUCED_MS, TestBattle, useTestEnemy } from './TestBattle'
 import { CompanionSelect, type Companion } from './screens/CompanionSelect'
+import { useMonster } from './useMonster'
 import { useBgm } from './useSound'
 import { useStrokes } from './useStrokes'
 import { questionType, useTestQuestions, useTestRunner, type PickFn, type TestMode } from './useTestRunner'
@@ -107,15 +108,41 @@ interface SessionProps {
 /** テスト1回ぶん: 連れていく子を選ぶ → 戦いの場面・問題 → 結果画面 */
 export function TestSession(props: SessionProps) {
   const [companion, setCompanion] = useState<Companion | null>(null)
+  // 最初に えらんだ子で 会える レアモンスターが きまる
+  const { profile } = useMonster()
   if (!companion) return <CompanionSelect back={props.back} onStart={setCompanion} />
-  return <TestRun {...props} companion={companion} />
+  if (profile === undefined) return <Loading />
+  return <TestRun {...props} companion={companion} starter={profile?.species ?? null} />
 }
 
-function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, companion }: SessionProps & { companion: Companion }) {
-  const { stages, art } = useApp()
+function TestRun({
+  grade,
+  type,
+  questions,
+  strokes,
+  mode,
+  hits,
+  back,
+  onRetry,
+  companion,
+  starter,
+}: SessionProps & { companion: Companion; starter: Species | null }) {
+  const { stages, art, sound } = useApp()
   const boss = mode.kind === 'boss'
   const background = areaOf(art, grade)?.battleBg ?? null
-  const enemy = useTestEnemy(grade, boss)
+  const enemy = useTestEnemy(grade, boss, starter)
+  // レアモンスター あらわる！ を 少し 見せてから もんだいへ（音は 1回だけ）
+  const [rareIntro, setRareIntro] = useState(enemy.rare)
+  const rarePlayed = useRef(false)
+  useEffect(() => {
+    if (!enemy.rare) return
+    if (!rarePlayed.current) {
+      rarePlayed.current = true
+      sound.playSe('rare')
+    }
+    const t = setTimeout(() => setRareIntro(false), prefersReducedMotion() ? RARE_INTRO_REDUCED_MS : RARE_INTRO_MS)
+    return () => clearTimeout(t)
+  }, [enemy.rare, sound])
   // 敵のレベルは ステージ・ボスで きまる。こちらの つよさ（耐えられる まちがいの数）は レベルの差で
   const enemyLevel = enemyLevelOf(stages, mode.kind === 'boss' ? mode.bossId : mode.stageId) ?? 1
   const toFaint = hitsToFaint(levelOfExp(companion.exp), enemyLevel)
@@ -160,6 +187,7 @@ function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, c
         back={back}
         boss={boss}
         background={background}
+        rare={enemy.rare}
       />
     )
   }
@@ -183,9 +211,14 @@ function TestRun({ grade, type, questions, strokes, mode, hits, back, onRetry, c
         toFaint={toFaint}
         boss={boss}
         background={background}
+        rare={enemy.rare}
+        rareIntro={rareIntro}
       />
       {/* もんだいは 場面の 下の カードに */}
-      <section className={`quiz-card quiz-card--${knockedOut ? 'ko' : qType}`}>
+      <section
+        className={`quiz-card quiz-card--${knockedOut ? 'ko' : qType}${rareIntro ? ' quiz-card--waiting' : ''}`}
+        inert={rareIntro}
+      >
         {knockedOut ? (
           <p className="ko-text" role="status">やられた…</p>
         ) : qType === 'read' ? (

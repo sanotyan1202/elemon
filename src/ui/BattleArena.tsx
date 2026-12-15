@@ -26,7 +26,13 @@ interface Props {
   boss?: boolean
   /** 戦いの 背景の絵（art/…）。なければ ふつうの 色 */
   background?: string | null
+  /** レアモンスター: 敵の うしろが きらきら ひかる */
+  rare?: boolean
+  /** レアモンスター あらわる！（画面が ひかって、ことばが 出る） */
+  rareIntro?: boolean
 }
+
+const SPARKLES = [0, 1, 2, 3, 4, 5]
 
 export function BattleArena({
   player,
@@ -42,6 +48,8 @@ export function BattleArena({
   event,
   boss = false,
   background = null,
+  rare = false,
+  rareIntro = false,
 }: Props) {
   const hp = enemyHp(correct, hits)
   const myHp = playerMaxHp > 0 ? Math.max(0, Math.min(1, playerHp / playerMaxHp)) : 0
@@ -69,7 +77,7 @@ export function BattleArena({
 
   return (
     <div
-      className={`battle${boss ? ' battle--boss' : ''}${background ? ' battle--scene' : ''}`}
+      className={`battle${boss ? ' battle--boss' : ''}${background ? ' battle--scene' : ''}${rare ? ' battle--rare' : ''}`}
       style={background ? { backgroundImage: `url(${background})` } : undefined}
     >
       <div className="battle__side battle__side--player">
@@ -114,9 +122,25 @@ export function BattleArena({
           </div>
         </div>
         <div key={`e-${seqKey}`} className={enemyClass}>
+          {rare && <span className="battle__rare-glow" aria-hidden="true" />}
           <MonsterImage art={enemy} facing="right" />
+          {rare && (
+            <span className="battle__rare-sparkles" aria-hidden="true">
+              {SPARKLES.map((i) => (
+                <i key={i} style={{ left: `${8 + ((i * 37) % 84)}%`, top: `${6 + ((i * 53) % 70)}%`, animationDelay: `${i * 0.35}s` }} />
+              ))}
+            </span>
+          )}
         </div>
       </div>
+      {rareIntro && (
+        <div className="battle__rare-intro">
+          <span className="battle__rare-flash" aria-hidden="true" />
+          <p className="battle__rare-banner" role="status">
+            レアモンスター あらわる！
+          </p>
+        </div>
+      )}
       {attack && <span key={`s-${seqKey}`} className="battle__slash" aria-hidden="true" />}
       {hurt && <span key={`f-${seqKey}`} className="battle__flash" aria-hidden="true" />}
       {hurt && damage > 0 && (

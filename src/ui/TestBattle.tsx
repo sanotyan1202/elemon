@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { bossOf, formArt, pickEnemy, type ArtEntry, type Creature } from '../core/art'
+import { bossOf, formArt, pickEnemy, pickStageEnemy, type ArtEntry, type Creature } from '../core/art'
 import { levelOfExp } from '../core/growth'
-import { PLAYER_HP_PER_HIT } from '../core/monster'
+import { PLAYER_HP_PER_HIT, type Species } from '../core/monster'
 import type { Grade } from '../core/types'
 import { useApp } from './AppContext'
 import { BattleArena } from './BattleArena'
@@ -11,17 +11,30 @@ export interface TestEnemy {
   /** 対応表にいない（代わりの絵）ときは null。捕まえられない */
   creature: Creature | null
   art: ArtEntry
+  /** その子（最初の3匹）を えらんだ人だけが 会える レアモンスター */
+  rare: boolean
 }
 
-/** テスト1回ぶんの敵（boss ならその学年のボス）。最初に1度だけ選び、テスト中は変えない。 */
-export function useTestEnemy(grade: Grade, boss = false): TestEnemy {
+/**
+ * テスト1回ぶんの敵（boss ならその学年のボス）。最初に1度だけ選び、テスト中は変えない。
+ * ステージなら、starter（最初に えらんだ子）の レアモンスターが RARE_CHANCE で かわりに 出る。ボスは かわらない。
+ */
+export function useTestEnemy(grade: Grade, boss = false, starter: Species | null = null): TestEnemy {
   const { art, rng } = useApp()
   const [enemy] = useState<TestEnemy>(() => {
-    const c = boss ? bossOf(art, grade) : pickEnemy(art, grade, rng)
-    return c ? { creature: c, art: formArt(c, 1) } : { creature: null, art: art.fallbackEnemy }
+    const { creature: c, rare } = boss
+      ? { creature: bossOf(art, grade), rare: false }
+      : starter
+        ? pickStageEnemy(art, grade, starter, rng)
+        : { creature: pickEnemy(art, grade, rng), rare: false }
+    return c ? { creature: c, art: formArt(c, 1), rare } : { creature: null, art: art.fallbackEnemy, rare: false }
   })
   return enemy
 }
+
+/** レアモンスター あらわる！ を 見せる 時間（ms）。この あいだ だけ もんだいに さわれない */
+export const RARE_INTRO_MS = 1500
+export const RARE_INTRO_REDUCED_MS = 900
 
 /** correct / wrong のあと、攻撃の音まで少し間をあける */
 const ATTACK_DELAY_MS = 200
@@ -41,10 +54,26 @@ interface Props {
   boss?: boolean
   /** その学年の 戦いの 背景（art/…） */
   background?: string | null
+  /** レアモンスター（敵が きらきら ひかる） */
+  rare?: boolean
+  /** レアモンスター あらわる！ を 見せている あいだ */
+  rareIntro?: boolean
 }
 
 /** テスト画面の上に出す戦いの場面。答えた直後（feedback。やられた ときは finished）だけ動く。 */
-export function TestBattle({ companion, enemy, answers, phase, hits, enemyLevel, toFaint, boss = false, background = null }: Props) {
+export function TestBattle({
+  companion,
+  enemy,
+  answers,
+  phase,
+  hits,
+  enemyLevel,
+  toFaint,
+  boss = false,
+  background = null,
+  rare = false,
+  rareIntro = false,
+}: Props) {
   const { sound } = useApp()
   const last = answers[answers.length - 1]
   const answered = phase !== 'asking'
@@ -77,6 +106,8 @@ export function TestBattle({ companion, enemy, answers, phase, hits, enemyLevel,
       event={event}
       boss={boss}
       background={background}
+      rare={rare}
+      rareIntro={rareIntro}
     />
   )
 }

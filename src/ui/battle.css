@@ -601,3 +601,136 @@
     opacity: 1;
   }
 }
+
+/* レアモンスター: 敵の うしろに きんいろの ひかり と きらきら（戦いの あいだ ずっと） */
+.battle--rare .battle__enemy {
+  position: relative;
+}
+
+.battle--rare .battle__enemy .monster-image {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 236, 153, 0.9));
+}
+
+.battle--rare .battle__label--enemy {
+  border-color: #ffe066;
+  box-shadow: 0 0 8px 1px rgba(255, 224, 102, 0.8), 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.battle__rare-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 120px;
+  height: 100px;
+  margin-left: -60px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 249, 219, 0.95), rgba(255, 212, 59, 0.6) 40%, rgba(255, 212, 59, 0) 70%);
+  pointer-events: none;
+  animation: rare-glow 1.6s ease-in-out infinite;
+}
+
+.battle__rare-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.battle__rare-sparkles i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 2px #fcc419) drop-shadow(0 0 4px #fcc419);
+  opacity: 0;
+  animation: rare-twinkle 2.1s ease-in-out infinite;
+}
+
+/* あらわる！: 画面が しろく ひかって、ことばが ぽんと 出る */
+.battle__rare-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.battle__rare-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 70% 55%, #fff, rgba(255, 236, 153, 0.85) 35%, rgba(255, 212, 59, 0.25) 75%);
+  opacity: 0;
+  animation: rare-flash 1.5s ease-out both;
+}
+
+.battle__rare-banner {
+  position: relative;
+  margin: 0;
+  padding: 6px 16px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: #7a4a00;
+  background: linear-gradient(#fff9db, #ffe066 55%, #fcc419);
+  border: 3px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px #f08c00, 0 0 18px 4px rgba(255, 224, 102, 0.9), 0 4px 0 2px #b36b00;
+  animation: rare-banner 1.5s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+
+@keyframes rare-glow {
+  0%, 100% { transform: scale(0.85); opacity: 0.65; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes rare-twinkle {
+  0%, 100% { transform: scale(0.3) rotate(0); opacity: 0.2; }
+  40% { transform: scale(1.2) rotate(45deg); opacity: 1; }
+  70% { transform: scale(0.7) rotate(90deg); opacity: 0.7; }
+}
+
+@keyframes rare-flash {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  30% { opacity: 0.25; }
+  42% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+@keyframes rare-banner {
+  0% { transform: scale(0.3); opacity: 0; }
+  25% { transform: scale(1.15); opacity: 1; }
+  35% { transform: scale(1); }
+  85% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.9; }
+}
+
+/* うごきを へらす: ひかりは とめて、ことばだけ しずかに 出す */
+@media (prefers-reduced-motion: reduce) {
+  .battle__rare-glow,
+  .battle__rare-sparkles i,
+  .battle__rare-flash,
+  .battle__rare-banner {
+    animation: none;
+  }
+  .battle__rare-glow {
+    opacity: 0.8;
+  }
+  .battle__rare-sparkles i {
+    opacity: 0.8;
+  }
+  .battle__rare-flash {
+    opacity: 0.35;
+  }
+}
+
+/* もんだいは レアモンスターが あらわれる あいだ だけ まつ */
+.quiz-card--waiting {
+  opacity: 0.55;
+}

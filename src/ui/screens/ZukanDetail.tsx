@@ -5,6 +5,7 @@ import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
 import { MonsterImage } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
+import { useMonster } from '../useMonster'
 import { useBgm } from '../useSound'
 import { companionFacing } from './CompanionSelect'
 import { UNKNOWN_NAME, ZUKAN_GRADES } from './Zukan'
@@ -54,17 +55,21 @@ export default function ZukanDetail() {
   const { art } = useApp()
   const id = useParams().id ?? ''
   const data = useCreatures()
+  const { profile } = useMonster()
   useBgm('home')
 
-  if (!data) return <main className="screen"><p>よみこみちゅう…</p></main>
+  if (!data || profile === undefined) return <main className="screen"><p>よみこみちゅう…</p></main>
 
   const c = creature(art, id)
   const isStarter = c?.kind === 'starter'
+  const rec = data.records.find((r) => r.id === id)
+  // ほかの子の レアモンスターは 記録が あるときだけ（こうかん など）
+  const hiddenRare = !!c?.exclusiveTo && c.exclusiveTo !== profile?.species && !rec
   // さいしょの子は モンスター画面から くる。もどるのも そこ
   const back = isStarter
     ? <Link className="back" to="/monster">モンスターへ</Link>
     : <Link className="back" to="/zukan">ずかんへ</Link>
-  if (!c || (!isStarter && !(c.grade && (ZUKAN_GRADES as number[]).includes(c.grade)))) {
+  if (!c || hiddenRare || (!isStarter && !(c.grade && (ZUKAN_GRADES as number[]).includes(c.grade)))) {
     return (
       <main className="screen">
         {back}
@@ -73,7 +78,6 @@ export default function ZukanDetail() {
     )
   }
 
-  const rec = data.records.find((r) => r.id === id)
   if (!rec) {
     return (
       <main className="screen zukan-detail">
@@ -97,6 +101,7 @@ export default function ZukanDetail() {
       <div className="monster-stage zukan-stage">
         <MonsterImage art={now} facing={companionFacing(c, now)} className="monster-hero" />
       </div>
+      {c.exclusiveTo && <p className="zukan-rare-badge">レアモンスター</p>}
       <h1>{c.name}</h1>
       <ExpBar exp={rec.exp} />
       {c.description && <p className="zukan-desc">{c.description}</p>}

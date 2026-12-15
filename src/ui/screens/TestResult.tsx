@@ -45,10 +45,11 @@ interface Props {
   boss?: boolean
   /** 戦いの 背景の絵（art/…）。なければ ふつうの 色 */
   background?: string | null
+  /** レアモンスターだった（なかまに なったときの ことばが かわる） */
+  rare?: boolean
 }
 
-
-export default function TestResult({ state, score: { score, max }, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false, background = null }: Props) {
+export default function TestResult({ state, score: { score, max }, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false, background = null, rare = false }: Props) {
   const { sound } = useApp()
   // こちらが たおれたら（やられた…）クリアにも なかまにも ならない
   const outcome = state.knockedOut ? 'ko' : battleOutcome(state.answers.filter((a) => a.correct).length, hits)
@@ -113,6 +114,7 @@ export default function TestResult({ state, score: { score, max }, saveFailed = 
           <FriendScene
             enemy={enemy}
             result={friend}
+            rare={rare}
             delay={friendDelay(clearedNow, leveledUp, evolved)}
             onStart={() => setFriendStarted(true)}
             onDone={() => setFriendDone(true)}

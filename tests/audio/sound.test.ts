@@ -170,6 +170,16 @@ test('the shiny sound plays and differs from the normal friend sound', () => {
   expect(Math.max(...SE_TONES.shiny.map((t) => t.at + t.dur))).toBeLessThan(1.8)
 })
 
+test('the rare entrance sound plays, is its own, and ends within the 1.5 s banner', () => {
+  const { ctx, oscillators } = makeFakeCtx()
+  const engine = createSoundEngine(() => ctx as unknown as AudioContext)
+  engine.unlock()
+  engine.playSe('rare')
+  expect(oscillators.length).toBe(SE_TONES.rare.length)
+  expect(SE_TONES.rare).not.toEqual(SE_TONES.shiny)
+  expect(Math.max(...SE_TONES.rare.map((t) => t.at + t.dur))).toBeLessThanOrEqual(1.5)
+})
+
 test('the boss song is faster and lower than the battle song', () => {
   const avg = (notes: readonly (readonly [number, number])[]) => {
     const ps = notes.map(([p]) => p).filter((p) => p > 0)

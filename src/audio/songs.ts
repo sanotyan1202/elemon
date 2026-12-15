@@ -258,4 +258,15 @@ export const SE_TONES = {
     { at: 0.64, dur: 0.6, from: 1319, to: 2637, wave: 'triangle' },
     { at: 0.64, dur: 0.6, from: 1976, wave: 'square' },
   ],
+  // レアモンスター あらわる！: ひゅーっと 上がって、きらりん と 2回 ひかる（1.5秒の 演出の うちに おわる）
+  rare: [
+    { at: 0, dur: 0.35, from: 523, to: 2093, wave: 'triangle' },
+    { at: 0.38, dur: 0.08, from: 2637, wave: 'square' },
+    { at: 0.46, dur: 0.08, from: 3520, wave: 'square' },
+    { at: 0.58, dur: 0.08, from: 2637, wave: 'square' },
+    { at: 0.66, dur: 0.08, from: 3520, wave: 'square' },
+    { at: 0.8, dur: 0.55, from: 1760, wave: 'triangle' },
+    { at: 0.8, dur: 0.55, from: 2217, wave: 'triangle' },
+    { at: 0.8, dur: 0.55, from: 2637, wave: 'square' },
+  ],
 } as const satisfies Record<string, readonly Tone[]>
