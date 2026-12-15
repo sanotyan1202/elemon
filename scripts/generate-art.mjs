@@ -180,6 +180,7 @@ const COMMON_RULES = (facing) => [
   'Centered, with a small empty margin around the character; nothing cut off.',
   'No text, no letters, no numbers, no signature, no logo, no watermark anywhere in the image.',
   'Child-friendly for elementary school kids: cool and powerful, not scary, no blood or gore.',
+  'Face: a CREATURE face, not a human or anime-character face. No large sparkly anime eyes, no human-style eyelashes or eyebrows, no blushing cheeks, no human mouth or smile; use animal/monster-like eyes (e.g. slit pupils, glowing or simple bead eyes, brow ridges) and a beast-like mouth or beak, like the reference dragon.',
   'Original design that does not resemble any character from existing games, anime or other franchises.',
 ]
 

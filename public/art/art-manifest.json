@@ -3,7 +3,7 @@
     { "id": "seiryu", "name": "せいりゅう", "kind": "starter", "forms": ["generated/seiryu-1.webp", "generated/seiryu-2.webp", "generated/seiryu-3.webp"] },
     { "id": "byakko", "name": "びゃっこ", "kind": "starter", "forms": ["monsters/byakko-1.svg", "monsters/byakko-3.svg", "monsters/byakko-5.svg"] },
     { "id": "suzaku", "name": "すざく", "kind": "starter", "forms": ["monsters/suzaku-1.svg", "monsters/suzaku-3.svg", "monsters/suzaku-5.svg"] },
-    { "id": "g1-01", "name": "ぷるりん", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-01.svg", "placeholder/g1-01-2.svg"] },
+    { "id": "g1-01", "name": "ぷるりん", "kind": "enemy", "grade": 1, "forms": ["generated/g1-01-1.webp", "placeholder/g1-01-2.svg"] },
     { "id": "g1-02", "name": "こおに", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-02.svg", "placeholder/g1-02-2.svg"] },
     { "id": "g1-03", "name": "ふわおばけ", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-03.svg"] },
     { "id": "g1-04", "name": "きのこっこ", "kind": "enemy", "grade": 1, "forms": ["enemies/g1-04.svg"] },
