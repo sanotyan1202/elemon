@@ -61,7 +61,13 @@ describe('judgeTraceStroke', () => {
     const kou = g2['考'] ?? set['考']
     const done = [0, 1, 2, 3]
     expect(judgeTraceStroke(kou.pts[4], kou, done)).toEqual({ ok: true, stroke: 4 })
-    expect(judgeTraceStroke([...kou.pts[4]].reverse(), kou, done)).toEqual({ ok: false, reason: 'direction' })
+    expect(judgeTraceStroke([...kou.pts[4]].reverse(), kou, done)).toEqual({ ok: true, stroke: 4 })
+    // 向きを問わない指定がない字では、同じ長さの画の逆向きは却下
+    const plain: KanjiStrokes = { ...kou, anyDirection: undefined }
+    expect(judgeTraceStroke([...plain.pts[4]].reverse(), plain, done)).toEqual({ ok: false, reason: 'direction' })
+    // 指定のない画（5画目の次の画）は逆向きを却下
+    const done5 = [0, 1, 2, 3, 4]
+    expect(judgeTraceStroke([...kou.pts[5]].reverse(), kou, done5)).toEqual({ ok: false, reason: 'direction' })
   })
 
   it('accepts a long stroke that stops or overshoots a little, reports short when it stops far short', () => {

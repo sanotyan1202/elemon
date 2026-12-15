@@ -129,7 +129,7 @@ export function judgeTraceStroke(drawn: Point[], model: KanjiStrokes, done: numb
         best = i
         bestCost = f.err
       }
-    } else if (f.span < 0 && !tapLike) {
+    } else if (f.span < 0 && !tapLike && !model.anyDirection?.includes(i)) {
       reversed = true
     } else if (Math.abs(f.span) < TRACE_MIN_COVER) {
       stoppedShort = true

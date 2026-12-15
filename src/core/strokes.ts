@@ -6,6 +6,8 @@ export interface KanjiStrokes {
   pts: Point[][]
   /** 学校で認められる別の書き順（d・pts の番号の並べ替え） */
   alt?: number[][]
+  /** 向きを問わない画の番号（学校の書き方の向きが確かでない画） */
+  anyDirection?: number[]
 }
 export type StrokeSet = Record<string, KanjiStrokes>
 
@@ -31,6 +33,13 @@ function parseKanjiStrokes(c: string, v: any): KanjiStrokes {
   if (v.alt !== undefined) {
     if (!Array.isArray(v.alt)) fail(`${c}: alt must be an array`)
     for (const a of v.alt) if (!isPermutation(a, v.pts.length)) fail(`${c}: alt must be a permutation of the strokes`)
+  }
+  if (v.anyDirection !== undefined) {
+    const a = v.anyDirection
+    const ok =
+      Array.isArray(a) &&
+      a.every((i: unknown, k: number) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < v.pts.length && a.indexOf(i) === k)
+    if (!ok) fail(`${c}: anyDirection must be distinct stroke indices`)
   }
   return v as KanjiStrokes
 }

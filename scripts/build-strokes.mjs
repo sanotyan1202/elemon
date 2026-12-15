@@ -48,6 +48,7 @@ function isPermutation(a, n) {
 
 // override: { order?: number[], alt?: number[][], note } — order は KanjiVG の画の番号（0始まり）を
 // 学校の書き順に並べたもの。alt は並べ替え後の番号で書いた、認められる別の書き順。
+// anyDirection は（並べ替え後の番号で）向きを問わない画。
 export function strokesFromSvg(svg, ch, override) {
   const d = extractPaths(svg)
   if (d.length === 0) throw new Error(`${ch}: no stroke paths`)
@@ -65,6 +66,15 @@ export function strokesFromSvg(svg, ch, override) {
       throw new Error(`${ch}: override alt must be permutations of ${n} strokes`)
     }
     out.alt = override.alt
+  }
+  if (override.anyDirection !== undefined) {
+    const a = override.anyDirection
+    const ok =
+      Array.isArray(a) &&
+      a.length > 0 &&
+      a.every((i, k) => Number.isInteger(i) && i >= 0 && i < n && a.indexOf(i) === k)
+    if (!ok) throw new Error(`${ch}: override anyDirection must be distinct stroke indices below ${n}`)
+    out.anyDirection = a
   }
   return out
 }

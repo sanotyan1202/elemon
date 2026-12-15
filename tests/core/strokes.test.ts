@@ -41,6 +41,13 @@ describe('parseStrokeSet', () => {
       expect(() => parseStrokeSet({ 二: { ...base(), alt } }), JSON.stringify(alt)).toThrow(Error)
     }
   })
+  it('parseStrokeSet validates anyDirection', () => {
+    const base = () => ({ d: ['M0,0', 'M1,1'], pts: [[[0.1, 0.1]], [[0.2, 0.2]]] })
+    expect(parseStrokeSet({ 二: { ...base(), anyDirection: [1] } })['二'].anyDirection).toEqual([1])
+    for (const a of [[2], [-1], [0, 0], [0.5], 'x', ['0']]) {
+      expect(() => parseStrokeSet({ 二: { ...base(), anyDirection: a } }), JSON.stringify(a)).toThrow(Error)
+    }
+  })
 })
 
 type MasterEntry = { char: string; grade: number; strokeCount: number }
