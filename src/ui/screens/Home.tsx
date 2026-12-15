@@ -21,7 +21,7 @@ export default function Home() {
   const picked = rec ? creature(art, rec.id) : null
   const c = picked ?? (profile ? creature(art, profile.species) : null)
   const exp = picked && rec ? rec.exp : (profile?.exp ?? 0)
-  const entry = c ? formArt(c, formOf(c.kind, exp)) : null
+  const entry = c ? formArt(c, formOf(c.forms.length, exp)) : null
 
   return (
     <main className="screen">
@@ -35,7 +35,7 @@ export default function Home() {
             <MonsterImage art={entry} facing={companionFacing(c, entry)} className="monster-hero" />
           </div>
           <p className="monster-name">{entry.name}</p>
-          <ExpBar exp={exp} kind={c.kind} />
+          <ExpBar exp={exp} formCount={c.forms.length} />
         </section>
       )}
       <nav className="menu">

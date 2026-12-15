@@ -15,7 +15,7 @@ export interface Creature {
   name: string
   kind: CreatureKind
   grade?: Grade
-  /** 各段階の絵の src（art/…）。starter は5つ、enemy / boss は3つ */
+  /** 各段階の絵の src（art/…）。starter は3つ、enemy / boss は1〜3つ（種類ごとに決まる）。この数がその子の段階の数 */
   forms: string[]
 }
 
@@ -25,8 +25,8 @@ export interface ArtManifest {
   fallbackEnemy: ArtEntry
 }
 
-const STARTER_FORMS = 5
-const OTHER_FORMS = 3
+const STARTER_FORMS = 3
+const MAX_FORMS = 3
 const ART_DIR = 'art/'
 
 const fail = (msg: string): never => {
@@ -57,8 +57,11 @@ function parseCreature(v: any, i: number): Creature {
     grade = v.grade as Grade
   }
   if (!Array.isArray(v.forms)) fail(`${where}: forms must be an array`)
-  const need = kind === 'starter' ? STARTER_FORMS : OTHER_FORMS
-  if (v.forms.length !== need) fail(`${where}: needs ${need} forms`)
+  if (kind === 'starter') {
+    if (v.forms.length !== STARTER_FORMS) fail(`${where}: needs ${STARTER_FORMS} forms`)
+  } else if (v.forms.length < 1 || v.forms.length > MAX_FORMS) {
+    fail(`${where}: needs 1 to ${MAX_FORMS} forms`)
+  }
   const forms = (v.forms as unknown[]).map((f, j) => parseFile(f, `${where}.forms[${j}]`))
   return { id: v.id, name: v.name, kind, ...(grade ? { grade } : {}), forms }
 }

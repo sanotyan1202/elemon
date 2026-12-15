@@ -51,7 +51,7 @@ export default function ZukanDetail() {
     )
   }
 
-  const now = formArt(c, formOf(c.kind, rec.exp))
+  const now = formArt(c, formOf(c.forms.length, rec.exp))
   return (
     <main className="screen zukan-detail">
       {back}
@@ -59,7 +59,7 @@ export default function ZukanDetail() {
         <MonsterImage art={now} facing={companionFacing(c, now)} className="monster-hero" />
       </div>
       <h1>{c.name}</h1>
-      <ExpBar exp={rec.exp} kind={c.kind} />
+      <ExpBar exp={rec.exp} formCount={c.forms.length} />
       {!isStarter && (
         <ul className="zukan-facts">
           <li>{`つかまえた かず：${rec.count}`}</li>

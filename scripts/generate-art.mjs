@@ -4,7 +4,9 @@
 //   npm run generate-art -- --only g1-01             … g1-01 の3だんかいを つくる
 //   npm run generate-art                             … たりない絵を ぜんぶ つくる
 //
-// 絵のスタイルは art-source/seiryu/seiryu-1..5.(png|jpg|webp)（青竜の5だんかい）で決める。
+// 絵のスタイルは art-source/seiryu/seiryu-1..3.(png|jpg|webp)（青竜の3だんかい）で決める。
+// 青竜じたいは その3まいを そのまま つかう（できているファイルは つくらない）。
+// 敵・ボスは、manifest の forms の数（1〜3）だけ つくる。
 // 出力は public/art/generated/<id>-<form>.webp。すでにあるファイルは つくらない（けせば つくりなおす）。
 // 1まい できるたびに public/art/art-manifest.json の forms を書きかえる（とちゅうで止めても続きから）。
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -33,7 +35,9 @@ const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
 
 // ---------- pure helpers (tests import these) ----------
 
-export const formCount = (kind) => (kind === 'starter' ? 5 : 3)
+export const STYLE_REFS = 3
+/** その子のすがたの数 = manifest の forms の数（最初の3匹は3つ、ほかは1〜3つ） */
+export const formCount = (c) => c.forms.length
 export const targetRel = (id, form) => `generated/${id}-${form}.webp`
 export const facingOf = (kind) => (kind === 'starter' ? 'RIGHT' : 'LEFT')
 
@@ -132,7 +136,7 @@ export function planJobs(manifest, { exists, only = null, forms = null, limit = 
     if (unknown.length) throw new Error(`unknown id(s) in --only: ${unknown.join(', ')}`)
   }
   const picked = creatures.filter((c) => !only || only.includes(c.id))
-  const maxForm = Math.max(0, ...picked.map((c) => formCount(c.kind)))
+  const maxForm = Math.max(0, ...picked.map((c) => formCount(c)))
   const jobs = []
   const skipped = []
   const plannedBase = new Set()
@@ -140,7 +144,7 @@ export function planJobs(manifest, { exists, only = null, forms = null, limit = 
   for (let form = 1; form <= maxForm; form++) {
     if (forms && !forms.includes(form)) continue
     for (const c of picked) {
-      const total = formCount(c.kind)
+      const total = formCount(c)
       if (form > total) continue
       const target = targetRel(c.id, form)
       const base = { id: c.id, name: c.name, kind: c.kind, grade: c.grade, form, total, target }
@@ -186,11 +190,14 @@ const roleLine = (c) => {
 }
 
 /** form 1（新しいキャラ）の プロンプト */
-export function buildBasePrompt(c, description) {
+export function buildBasePrompt(c, description, total) {
   const facing = facingOf(c.kind)
-  const total = formCount(c.kind)
+  const stage =
+    total === 1
+      ? 'This creature has only 1 stage (it does not evolve): draw it as a complete, fully realized character.'
+      : `This is stage 1 of ${total}: its smallest, youngest form${c.kind === 'boss' ? ' (already strong-looking, as befits a boss)' : ''}.`
   return [
-    'The reference images show ONE existing character (a blue dragon) at its 5 growth stages, from smallest to strongest.',
+    `The reference images show ONE existing character (a blue dragon) at its ${STYLE_REFS} growth stages, from smallest to strongest.`,
     'Use them ONLY to learn the ART STYLE: line weight, shading, coloring approach and level of detail.',
     'Do NOT draw that character and do not copy its species, body shape, colors or features.',
     '',
@@ -198,7 +205,7 @@ export function buildBasePrompt(c, description) {
     `Name (for reference only; do not write it in the image): ${c.name}`,
     `Design: ${description}`,
     roleLine(c),
-    `This is stage 1 of ${total}: its smallest, youngest form${c.kind === 'boss' ? ' (already strong-looking, as befits a boss)' : ''}.`,
+    stage,
     '',
     ...COMMON_RULES(facing),
   ].join('\n')
@@ -208,9 +215,8 @@ const stageWords = (form, total) =>
   form === total ? `stage ${form} of ${total}: its final, strongest form` : `stage ${form} of ${total}: grown up and stronger than stage ${form - 1}`
 
 /** form 2..N（進化）の プロンプト */
-export function buildEvolvePrompt(c, description, form) {
+export function buildEvolvePrompt(c, description, form, total) {
   const facing = facingOf(c.kind)
-  const total = formCount(c.kind)
   const lines = [
     `The first image is the monster "${c.name}" at stage 1 of ${total} (its smallest form).`,
     `Draw the SAME character evolved to ${stageWords(form, total)}.`,
@@ -222,7 +228,7 @@ export function buildEvolvePrompt(c, description, form) {
   ]
   if (c.kind === 'starter') {
     lines.push(
-      `The second image shows a DIFFERENT character at the same growth stage (${form} of 5).`,
+      `The second image shows a DIFFERENT character at the same growth stage (${form} of ${STYLE_REFS}).`,
       `Use it ONLY as a guide for how grown-up, powerful and detailed stage ${form} should look. Do not copy its species, shape or colors.`,
     )
   }
@@ -239,8 +245,8 @@ export function jobInputs(job, refs, generatedPath) {
 }
 
 export function promptFor(job, description) {
-  if (job.mode === 'base') return buildBasePrompt(job, description)
-  if (job.mode === 'evolve') return buildEvolvePrompt(job, description, job.form)
+  if (job.mode === 'base') return buildBasePrompt(job, description, job.total)
+  if (job.mode === 'evolve') return buildEvolvePrompt(job, description, job.form, job.total)
   return null
 }
 
@@ -340,11 +346,11 @@ export async function processImage(input) {
     .toBuffer()
 }
 
-/** art-source/seiryu/seiryu-1..5 を さがす */
+/** art-source/seiryu/seiryu-1..3 を さがす */
 export function findStyleRefs(dir = SEIRYU_DIR) {
   const refs = []
   const missing = []
-  for (let n = 1; n <= 5; n++) {
+  for (let n = 1; n <= STYLE_REFS; n++) {
     const hit = REF_EXTS.map((e) => join(dir, `seiryu-${n}${e}`)).find((p) => existsSync(p))
     if (hit) refs.push(hit)
     else missing.push(`seiryu-${n}.png (or .jpg/.webp)`)
@@ -404,7 +410,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const needsRefs = jobs.some((j) => j.mode === 'copy' || j.mode === 'base' || j.kind === 'starter')
   const refsWarning =
     needsRefs && missing.length
-      ? `art-source/seiryu/ is missing: ${missing.join(', ')}\n  Put the 5 seiryu reference images there (stage 1 = smallest … 5 = strongest).`
+      ? `art-source/seiryu/ is missing: ${missing.join(', ')}\n  Put the ${STYLE_REFS} seiryu reference images there (stage 1 = smallest … ${STYLE_REFS} = strongest).`
       : null
 
   const count = (reason) => skipped.filter((s) => s.reason === reason).length
@@ -415,7 +421,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   console.log(`model ${opts.model}, quality ${opts.quality}, size ${REQUEST_SIZE} -> ${OUT_W}x${OUT_H} WebP, concurrency ${opts.concurrency}`)
 
   if (opts.dryRun) {
-    const fakeRefs = refs.length === 5 ? refs : [1, 2, 3, 4, 5].map((n) => join(SEIRYU_DIR, `seiryu-${n}.png`))
+    const fakeRefs = refs.length === STYLE_REFS ? refs : [1, 2, 3].map((n) => join(SEIRYU_DIR, `seiryu-${n}.png`))
     const rel = (p) => p.slice(ROOT.length + 1).replace(/\\/g, '/')
     const showAll = apiCount <= 12
     const shown = new Set()

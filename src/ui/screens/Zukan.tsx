@@ -42,7 +42,7 @@ export default function Zukan() {
       )
     }
     const level = levelOfExp(exp)
-    const now = formArt(c, formOf(c.kind, exp))
+    const now = formArt(c, formOf(c.forms.length, exp))
     return (
       <li key={c.id}>
         <Link className="zukan-tile" to={`/zukan/${c.id}`} aria-label={`${c.name} Lv.${level}`}>

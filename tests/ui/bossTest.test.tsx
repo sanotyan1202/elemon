@@ -16,7 +16,7 @@ const starter = (sp: string) => ({
   id: sp,
   name: sp,
   kind: 'starter',
-  forms: [1, 2, 3, 4, 5].map((n) => `monsters/${sp}-${n}.svg`),
+  forms: [1, 2, 3].map((n) => `monsters/${sp}-${n}.svg`),
 })
 const art = parseArtManifest({
   creatures: [

@@ -36,7 +36,7 @@ export default function MonsterScreen() {
       <h1>モンスター</h1>
       <ul className="zukan-grid">
         {list.map(({ c, exp }) => {
-          const now = formArt(c, formOf(c.kind, exp))
+          const now = formArt(c, formOf(c.forms.length, exp))
           const level = levelOfExp(exp)
           return (
             <li key={c.id}>
