@@ -45,10 +45,38 @@ export function growthProgress(
 }
 
 /** つかまえる確率。倒せない（にげられた）ときは 0 */
-export function catchChance(mode: 'stage' | 'boss' | 'grade', correct: number, total: number): number {
+export function catchChance(
+  mode: 'stage' | 'boss' | 'grade',
+  correct: number,
+  total: number,
+  opts: { practiceCleared: boolean },
+): number {
+  // 'grade' は Task 2 で がくねんテストごと消える。それまでは旧値のまま
   if (mode === 'grade') return correct >= 6 ? (correct - 5) * 0.1 : 0
   if (total <= 0 || correct < total) return 0
-  return mode === 'stage' ? 0.5 : 0.25
+  if (mode === 'boss') return 0.25
+  return opts.practiceCleared ? 0.75 : 0.5
 }
 
 export const rollCatch = (chance: number, rng: Rng): boolean => rng() < chance
+
+/** 練習クリア = せいこう数 ≥ ceil(字数 × 0.8) */
+export const practiceCleared = (bestPractice: number, charCount: number): boolean =>
+  charCount > 0 && bestPractice >= Math.ceil(charCount * 0.8)
+
+/** 練習の経験値 = せいこう数 × ceil(1問正解の経験値 ÷ 2) */
+export const practiceExp = (grade: Grade, successes: number): number =>
+  successes * Math.ceil(EXP_PER_CORRECT[grade] / 2)
+
+/** 2回目以降の経験値（10%、切り上げ、最低1） */
+export const repeatExp = (amount: number): number => Math.max(1, Math.ceil(amount * 0.1))
+
+/** ボスを捕まえたとき、色ちがいになる確率 */
+export const SHINY_CHANCE = 0.1
+
+/** 色ちがい抽選。s1 / s2 は半々、はずれは null */
+export function rollShiny(rng: Rng): 's1' | 's2' | null {
+  const r = rng()
+  if (r >= SHINY_CHANCE) return null
+  return r < SHINY_CHANCE / 2 ? 's1' : 's2'
+}

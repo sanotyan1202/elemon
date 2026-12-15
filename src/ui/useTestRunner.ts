@@ -135,7 +135,7 @@ export function useTestRunner(
       // 倒したときだけ抽選する
       let caught: CatchReport | null = null
       if (b.enemyId && battleOutcome(correct, b.hits) === 'win') {
-        if (!rollCatch(catchChance(m.kind, correct, total), rng)) {
+        if (!rollCatch(catchChance(m.kind, correct, total, { practiceCleared: false }), rng)) {
           caught = { success: false, first: false, count: 0, bonus: 0 }
         } else {
           try {

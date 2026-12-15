@@ -9,7 +9,12 @@ import {
   formOf,
   growthProgress,
   levelOfExp,
+  practiceCleared,
+  practiceExp,
+  repeatExp,
   rollCatch,
+  rollShiny,
+  SHINY_CHANCE,
 } from '../../src/core/growth'
 
 describe('growth', () => {
@@ -54,15 +59,48 @@ describe('growth', () => {
     expect(growthProgress(1, 99999)).toMatchObject({ form: 1, toNextForm: null, ratio: 1 })
   })
 
-  it('catch chance is 50% for a perfect stage test, 25% for a boss, 10–50% for grade tests by correct answers and 0 when the enemy flees', () => {
-    expect(catchChance('stage', 10, 10)).toBe(0.5)
-    expect(catchChance('stage', 9, 10)).toBe(0)
-    expect(catchChance('boss', 20, 20)).toBe(0.25)
-    expect(catchChance('boss', 19, 20)).toBe(0)
-    expect(catchChance('grade', 5, 10)).toBe(0)
-    expect(catchChance('grade', 6, 10)).toBeCloseTo(0.1)
-    expect(catchChance('grade', 8, 10)).toBeCloseTo(0.3)
-    expect(catchChance('grade', 10, 10)).toBeCloseTo(0.5)
+  it('catch chance: stage 50% (75% once practice is cleared), boss 25%, 0 when the enemy flees', () => {
+    expect(catchChance('stage', 10, 10, { practiceCleared: false })).toBe(0.5)
+    expect(catchChance('stage', 10, 10, { practiceCleared: true })).toBe(0.75)
+    expect(catchChance('stage', 9, 10, { practiceCleared: true })).toBe(0)
+    expect(catchChance('boss', 20, 20, { practiceCleared: false })).toBe(0.25)
+    expect(catchChance('boss', 20, 20, { practiceCleared: true })).toBe(0.25)
+    expect(catchChance('boss', 19, 20, { practiceCleared: false })).toBe(0)
+    expect(catchChance('grade', 5, 10, { practiceCleared: false })).toBe(0)
+    expect(catchChance('grade', 8, 10, { practiceCleared: false })).toBeCloseTo(0.3)
+  })
+
+  it('practiceCleared needs ceil(chars * 0.8) successes', () => {
+    expect(practiceCleared(8, 10)).toBe(true)
+    expect(practiceCleared(7, 10)).toBe(false)
+    expect(practiceCleared(10, 12)).toBe(true)
+    expect(practiceCleared(9, 12)).toBe(false)
+    expect(practiceCleared(0, 0)).toBe(false)
+  })
+
+  it('practiceExp = successes * ceil(per-correct / 2)', () => {
+    expect(practiceExp(1, 8)).toBe(8 * 3)
+    expect(practiceExp(2, 10)).toBe(50)
+    expect(practiceExp(6, 5)).toBe(200)
+    expect(practiceExp(3, 0)).toBe(0)
+  })
+
+  it('repeatExp is 10% rounded up, at least 1', () => {
+    expect(repeatExp(100)).toBe(10)
+    expect(repeatExp(24)).toBe(3)
+    expect(repeatExp(5)).toBe(1)
+    expect(repeatExp(1)).toBe(1)
+    expect(repeatExp(0)).toBe(1)
+  })
+
+  it('shiny: 10% chance, s1 / s2 evenly', () => {
+    expect(SHINY_CHANCE).toBe(0.1)
+    expect(rollShiny(() => 0.5)).toBeNull()
+    expect(rollShiny(() => 0.1)).toBeNull()
+    expect(rollShiny(() => 0.0)).toBe('s1')
+    expect(rollShiny(() => 0.049)).toBe('s1')
+    expect(rollShiny(() => 0.05)).toBe('s2')
+    expect(rollShiny(() => 0.099)).toBe('s2')
   })
 
   it('rollCatch uses the rng', () => {
