@@ -69,13 +69,12 @@ export default function ZukanDetail() {
   const c = creature(art, id)
   const isStarter = c?.kind === 'starter'
   const rec = data.records.find((r) => r.id === id)
-  // ほかの子の レアモンスターは 記録が あるときだけ（こうかん など）
-  const hiddenRare = !!c?.exclusiveTo && c.exclusiveTo !== profile?.species && !rec
+  // ほかの子の レアモンスターも ずかんに いる（記録が なければ ほかの 会っていない子と おなじ 影）
   // さいしょの子は モンスター画面から くる。もどるのも そこ
   const back = isStarter
     ? <Link className="back" to="/monster">モンスターへ</Link>
     : <Link className="back" to="/zukan">ずかんへ</Link>
-  if (!c || hiddenRare || (!isStarter && !(c.grade && (ZUKAN_GRADES as number[]).includes(c.grade)))) {
+  if (!c || (!isStarter && !(c.grade && (ZUKAN_GRADES as number[]).includes(c.grade)))) {
     return (
       <main className="screen">
         {back}

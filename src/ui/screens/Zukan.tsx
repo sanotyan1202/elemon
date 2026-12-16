@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
-import { bossOf, creature, enemiesOf, formArt, variantsOf, zukanCreaturesFor, type ArtManifest, type Creature } from '../../core/art'
+import { bossOf, creature, enemiesOf, formArt, raresOf, variantsOf, type ArtManifest, type Creature } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
-import { SPECIES, type Species } from '../../core/monster'
+import { SPECIES } from '../../core/monster'
 import type { Grade } from '../../core/types'
 import { useApp } from '../AppContext'
 import { worldName } from '../labels'
-import { MonsterImage } from '../MonsterImage'
+import { MonsterImage, TintedSilhouette } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
 import { useMonster } from '../useMonster'
 import { useBgm } from '../useSound'
@@ -21,14 +21,16 @@ export const STARTERS_TITLE = 'さいしょの なかま'
 const frameOf = (c: Creature) =>
   c.variantOf ? ' zukan-tile--shiny' : c.kind === 'boss' ? ' zukan-tile--boss' : c.exclusiveTo ? ' zukan-tile--rare' : ''
 
-/**
- * ずかんの レアの ところ: 最初に えらんだ子の レアモンスター（会うまで 影）と、
- * ほかの子の レアで 記録が あるもの（こうかん など）。
- */
-export function rareCreaturesFor(m: ArtManifest, starter: Species | null, owned: ReadonlySet<string>): Creature[] {
-  const own = starter ? zukanCreaturesFor(m, starter).filter((c) => c.exclusiveTo) : []
-  const others = m.creatures.filter((c) => c.exclusiveTo && c.exclusiveTo !== starter && owned.has(c.id))
-  return [...own, ...others]
+export const RARE_TITLE = 'レア'
+export const SHINY_LABEL = 'いろちがい'
+
+/** ずかんの レアの ところ: 最初の3匹 それぞれの レアモンスター（3匹ずつ）。会えない子の レアも 影で のせる */
+export function rareGroupsOf(m: ArtManifest): { starter: Creature; list: Creature[] }[] {
+  return SPECIES.flatMap((s) => {
+    const starter = creature(m, s)
+    const list = raresOf(m, s)
+    return starter && list.length > 0 ? [{ starter, list }] : []
+  })
 }
 
 export default function Zukan() {
@@ -49,15 +51,28 @@ export default function Zukan() {
       return { title: worldName(grade), list: [...enemiesOf(art, grade), ...(boss ? [boss, ...variantsOf(art, boss.id)] : [])] }
     }),
   ]
-  const rare = rareCreaturesFor(art, profile?.species ?? null, new Set(expOf.keys()))
-  if (rare.length > 0) groups.push({ title: 'レア', list: rare })
-  const all = groups.flatMap((g) => g.list)
+  // レアは 最初の子ごとに 小見出し（ほかの子の レアは いまは 会えないので 影。いつか こうかんで）
+  const rareGroups = rareGroupsOf(art)
+  const all = [...groups.flatMap((g) => g.list), ...rareGroups.flatMap((g) => g.list)]
   const got = all.filter((c) => expOf.has(c.id)).length
 
   const tile = (c: Creature) => {
     const exp = expOf.get(c.id)
     if (exp === undefined) {
       const art1 = { ...formArt(c, 1), name: UNKNOWN_NAME }
+      // いろちがいは その子の いろの 影（ボスと 見わけが つくように）。なまえは ひみつの まま
+      if (c.variantOf) {
+        return (
+          <li key={c.id} className="zukan-tile zukan-tile--unknown zukan-tile--unknown-shiny">
+            <span className="zukan-tile__sparkle" aria-hidden="true">✨</span>
+            <span className="zukan-art">
+              <TintedSilhouette art={art1} tint={c.tint} />
+            </span>
+            <span className="companion-tile__name">{UNKNOWN_NAME}</span>
+            <span className="zukan-tile__shiny-label">{SHINY_LABEL}</span>
+          </li>
+        )
+      }
       return (
         <li key={c.id} className="zukan-tile zukan-tile--unknown">
           <span className="zukan-art">
@@ -88,11 +103,33 @@ export default function Zukan() {
       <h1>ずかん</h1>
       <p className="zukan-count">{`ずかん ${got} / ${all.length}`}</p>
       {groups.map((g) => (
-        <section key={g.title} className={g.title === 'レア' ? 'zukan-rare' : undefined}>
+        <section key={g.title}>
           <h2>{g.title}</h2>
           <ul className="zukan-grid">{g.list.map(tile)}</ul>
         </section>
       ))}
+      {rareGroups.length > 0 && (
+        <section className="zukan-rare">
+          <h2>{RARE_TITLE}</h2>
+          {rareGroups.map(({ starter, list }) => {
+            // その子が なかまなら 姿と 名前、まだなら 影と ？？？（さいしょの なかまと おなじ）
+            const exp = expOf.get(starter.id)
+            const known = exp !== undefined
+            const icon = { ...formArt(starter, known ? formOf(starter, exp) : 1), name: '' }
+            return (
+              <div key={starter.id} className="zukan-rare__group" data-starter={starter.id}>
+                <h3 className="zukan-sub">
+                  <span className="zukan-sub__icon">
+                    <MonsterImage art={icon} facing="right" className={known ? undefined : 'silhouette'} />
+                  </span>
+                  {`${known ? starter.name : UNKNOWN_NAME}の ${RARE_TITLE}`}
+                </h3>
+                <ul className="zukan-grid">{list.map(tile)}</ul>
+              </div>
+            )
+          })}
+        </section>
+      )}
     </main>
   )
 }

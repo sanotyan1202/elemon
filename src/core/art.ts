@@ -29,6 +29,8 @@ export interface Creature {
   description?: string
   /** Lv.1 の こうげき・たいりょく（なければ 種類ごとの きまった値。baseStatsOf） */
   stats?: Stats
+  /** いろちがいの 影の いろ（'#rrggbb'）。ビルドで form 1 の 絵から きめて 配る manifest に 入る（なければ きまった いろ） */
+  tint?: string
 }
 
 /** こうげき（atk）と たいりょく（hp） */
@@ -152,6 +154,11 @@ function parseCreature(v: any, i: number): Creature {
     if (!s || typeof s !== 'object' || !ok(s.atk) || !ok(s.hp)) fail(`${where}: stats must be { atk, hp } positive integers`)
     stats = { atk: s.atk, hp: s.hp }
   }
+  let tint: string | undefined
+  if (v.tint !== undefined) {
+    if (typeof v.tint !== 'string' || !/^#[0-9a-f]{6}$/i.test(v.tint)) fail(`${where}: tint must be #rrggbb`)
+    tint = v.tint as string
+  }
   return {
     id: v.id,
     name: v.name,
@@ -163,6 +170,7 @@ function parseCreature(v: any, i: number): Creature {
     ...(evolveAt ? { evolveAt } : {}),
     ...(description ? { description } : {}),
     ...(stats ? { stats } : {}),
+    ...(tint ? { tint } : {}),
   }
 }
 
@@ -323,9 +331,17 @@ export function stageMixedEnemyPool(m: ArtManifest, grade: Grade, stageIndex: nu
   return all.filter((c, i) => all.findIndex((x) => x.id === c.id) === i)
 }
 
-/** ずかんに のせる子（manifest の順）：ほかの子の とくべつな レアモンスターは のせない（いつか こうかんで） */
-export function zukanCreaturesFor(m: ArtManifest, starter: Species): Creature[] {
-  return m.creatures.filter((c) => !c.exclusiveTo || c.exclusiveTo === starter)
+/**
+ * ずかんに のせる子（manifest の順）：ぜんぶ。ほかの子の とくべつな レアモンスターも のせる
+ * （いまは 会えないので 影。いつか こうかんで）。バトルに 出るのは じぶんの子の レアだけ（rareEnemyFor）
+ */
+export function zukanCreatures(m: ArtManifest): Creature[] {
+  return m.creatures.slice()
+}
+
+/** その子（最初の3匹）の とくべつな レアモンスター（manifest の順）。ずかんでは 3匹ぶん ぜんぶ のせる */
+export function raresOf(m: ArtManifest, starter: Species): Creature[] {
+  return m.creatures.filter((c) => c.exclusiveTo === starter)
 }
 
 /** そのボスの いろちがい（manifest の順） */

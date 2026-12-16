@@ -16,8 +16,9 @@ import {
   rareEnemyFor,
   stageEnemyPool,
   stageMixedEnemyPool,
+  raresOf,
   variantsOf,
-  zukanCreaturesFor,
+  zukanCreatures,
 } from '../../src/core/art'
 import { seededRng } from '../../src/core/random'
 import manifestJson from '../../public/art/art-manifest.json'
@@ -328,13 +329,25 @@ describe('art manifest', () => {
       expect(rares / 5000).toBeLessThan(0.065)
     })
 
-    it('zukanCreaturesFor lists normal creatures, variants and only the own exclusives', () => {
+    it('zukanCreatures lists every creature, including all starters’ exclusives; raresOf groups them', () => {
       const m = parseArtManifest(withRares())
-      const ids = (s: 'seiryu' | 'byakko' | 'suzaku') => zukanCreaturesFor(m, s).map((c) => c.id)
-      const normal = ['seiryu', 'byakko', 'suzaku', 'g1-01', 'g1-02', 'g1-03', 'g2-01', 'g1-boss', 'g1-boss-s1']
-      expect(ids('seiryu')).toEqual([...normal.slice(0, 8), 'ex-seiryu-1', 'ex-seiryu-2', 'g1-boss-s1'])
-      expect(ids('byakko')).toEqual([...normal.slice(0, 8), 'ex-byakko-1', 'g1-boss-s1'])
-      expect(ids('suzaku')).toEqual(normal)
+      const normal = ['seiryu', 'byakko', 'suzaku', 'g1-01', 'g1-02', 'g1-03', 'g2-01', 'g1-boss']
+      expect(zukanCreatures(m).map((c) => c.id)).toEqual([...normal, 'ex-seiryu-1', 'ex-seiryu-2', 'ex-byakko-1', 'g1-boss-s1'])
+      expect(raresOf(m, 'seiryu').map((c) => c.id)).toEqual(['ex-seiryu-1', 'ex-seiryu-2'])
+      expect(raresOf(m, 'byakko').map((c) => c.id)).toEqual(['ex-byakko-1'])
+      expect(raresOf(m, 'suzaku')).toEqual([])
+      // バトルに 出るのは じぶんの子の レアだけ（かわらない）
+      expect(rareEnemyFor(m, 'suzaku', 1)).toBeNull()
+    })
+
+    it('parses an optional #rrggbb tint', () => {
+      const r = withRares()
+      const i = r.creatures.findIndex((c: { id: string }) => c.id === 'g1-boss-s1')
+      r.creatures[i] = { ...r.creatures[i], tint: '#4fc3f7' }
+      expect(creature(parseArtManifest(r), 'g1-boss-s1')!.tint).toBe('#4fc3f7')
+      expect(creature(parseArtManifest(withRares()), 'g1-boss-s1')!.tint).toBeUndefined()
+      r.creatures[i] = { ...r.creatures[i], tint: 'blue' }
+      expect(() => parseArtManifest(r)).toThrow(/tint/)
     })
   })
 

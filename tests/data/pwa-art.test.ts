@@ -6,11 +6,26 @@ import {
   allArt,
   ART_CACHE as BUILD_ART_CACHE,
   contentHash,
+  dominantTint,
   lazyArt,
   precachedArt,
   pwaArtConfig,
+  servedManifest,
   versionedManifest,
 } from '../../scripts/lib/pwa-art.mjs'
+import sharp from 'sharp'
+
+/** '#rrggbb' → [h(0-360), s, l] */
+function hsl(hex: string): [number, number, number] {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const l = (max + min) / 2
+  const d = max - min
+  if (d === 0) return [0, 0, l]
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return [h * 60, d / (1 - Math.abs(2 * l - 1)), l]
+}
 import { parseArtManifest } from '../../src/core/art'
 import { ART_CACHE, creatureArtUrls, gradeArtUrls } from '../../src/core/artCache'
 import { SPECIES } from '../../src/core/monster'
@@ -89,6 +104,66 @@ describe('PWA art config', () => {
       // ほかの 絵の URL は かわらない（キャッシュは そのまま つかえる）
       expect(srcOf('byakko')).toBe(other)
       expect(contentHash(Buffer.from('a'))).not.toBe(contentHash(Buffer.from('b')))
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('dominantTint picks the main saturated hue, ignoring transparent and gray pixels', async () => {
+    const W = 16
+    const px = Buffer.alloc(W * W * 4) // すけている
+    const put = (x: number, y: number, rgba: number[]) => px.set(rgba, (y * W + x) * 4)
+    for (let y = 0; y < W; y++) {
+      for (let x = 0; x < W; x++) {
+        if (x < 4) put(x, y, [128, 128, 128, 255]) // はいいろ（むし）
+        else if (x < 12) put(x, y, [30, 90, 230, 255]) // あお（いちばん おおい）
+        else if (y < 4) put(x, y, [230, 40, 40, 255]) // すこしの あか
+      }
+    }
+    const png = await sharp(px, { raw: { width: W, height: W, channels: 4 } }).png().toBuffer()
+    const tint = await dominantTint(png)
+    expect(tint).toMatch(/^#[0-9a-f]{6}$/)
+    const [h, , l] = hsl(tint!)
+    expect(Math.abs(h - 222)).toBeLessThan(6)
+    // ずかんの うすい はいいろの 上でも 見える あかるさ
+    expect(l).toBeGreaterThanOrEqual(0.41)
+    expect(l).toBeLessThanOrEqual(0.59)
+    // あざやかな ところが なければ null（アプリは きまった いろ）
+    const gray = await sharp({ create: { width: 8, height: 8, channels: 4, background: { r: 90, g: 90, b: 90, alpha: 1 } } }).png().toBuffer()
+    expect(await dominantTint(gray)).toBeNull()
+  })
+
+  it('the served manifest has a tint for every shiny variant, refreshed when the art is replaced', async () => {
+    const served = await servedManifest(raw, 'public/art')
+    const vm = parseArtManifest(served)
+    const variants = vm.creatures.filter((c) => c.variantOf)
+    expect(variants).toHaveLength(12)
+    for (const c of variants) expect(c.tint, c.id).toMatch(/^#[0-9a-f]{6}$/)
+    expect(vm.creatures.filter((c) => !c.variantOf).every((c) => c.tint === undefined)).toBe(true)
+    // ひかり と かげ は ちがう いろ
+    for (const g of [1, 2, 3, 4, 5, 6]) expect(vm.byId.get(`g${g}-boss-s1`)!.tint).not.toBe(vm.byId.get(`g${g}-boss-s2`)!.tint)
+    // public の manifest には かかない
+    expect(raw.creatures.some((c: { tint?: string }) => c.tint)).toBe(false)
+
+    const dir = mkdtempSync(join(tmpdir(), 'elemon-tint-'))
+    try {
+      const solid = (r: number, g: number, b: number) =>
+        sharp({ create: { width: 8, height: 8, channels: 4, background: { r, g, b, alpha: 1 } } }).png().toBuffer()
+      const man = {
+        creatures: [
+          ...SPECIES.map((s) => ({ id: s, name: s, kind: 'starter', forms: [1, 2, 3].map(() => 'gray.png') })),
+          { id: 'b', name: 'b', kind: 'boss', grade: 1, forms: ['gray.png'] },
+          { id: 'b-s1', name: 'b', kind: 'boss', grade: 1, variantOf: 'b', forms: ['v.png'] },
+        ],
+        fallbackEnemy: { file: 'gray.png', name: 'f' },
+      }
+      writeFileSync(join(dir, 'gray.png'), await solid(120, 120, 120))
+      writeFileSync(join(dir, 'v.png'), await solid(220, 30, 30))
+      const tintOf = async () => parseArtManifest(await servedManifest(man, dir)).byId.get('b-s1')!.tint!
+      expect(hsl(await tintOf())[0]).toBeLessThan(10)
+      writeFileSync(join(dir, 'v.png'), await solid(40, 200, 60))
+      expect(Math.abs(hsl(await tintOf())[0] - 128)).toBeLessThan(10)
+      expect(parseArtManifest(await servedManifest(man, dir)).byId.get('b')!.tint).toBeUndefined()
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
