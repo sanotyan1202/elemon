@@ -426,6 +426,8 @@ h1.logo {
 h1.logo::before, h1.logo::after { content: none; }
 h1.logo { font-size: clamp(1.9rem, 9.6vw, 2.9rem); letter-spacing: 0.03em; }
 h1.logo .logo__line { display: block; white-space: nowrap; }
+/* ホーム: 右上の はぐるま（48px）と かさならないように 左右を あけて 少し 小さく */
+.home h1.logo { padding: 0 54px; font-size: clamp(1.5rem, 8vw, 2.6rem); }
 .home__hero { position: relative; height: 150px; display: flex; align-items: flex-end; justify-content: center; }
 .home__glow {
   position: absolute; left: 50%; bottom: -6px; width: 220px; height: 170px; transform: translateX(-50%);
