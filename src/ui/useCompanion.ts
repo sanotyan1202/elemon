@@ -25,5 +25,5 @@ export function useCompanion(): CompanionView | null {
   const c = picked ?? (profile ? creature(art, profile.species) : null)
   if (!c) return null
   const exp = picked && rec ? rec.exp : (profile?.exp ?? 0)
-  return { creature: c, entry: formArt(c, formOf(c.forms.length, exp)), exp }
+  return { creature: c, entry: formArt(c, formOf(c, exp)), exp }
 }

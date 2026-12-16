@@ -56,11 +56,11 @@ export default function TestResult({ state, tally, saveFailed = false, companion
   const { sound } = useApp()
   // こちらが たおれたら（やられた…）クリアにも なかまにも ならない
   const outcome = state.knockedOut ? 'ko' : battleOutcome(state.answers.filter((a) => a.correct).length, hits)
-  const formCount = companion.creature.forms.length
   const growth = report?.growth ?? null
   const clearedNow = report?.clearedNow ?? false
   const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
-  const evolved = growth !== null && formOf(formCount, growth.expAfter) > formOf(formCount, growth.expBefore)
+  // しんかは その子の しんかレベル（evolveAt）を こえたとき
+  const evolved = growth !== null && formOf(companion.creature, growth.expAfter) > formOf(companion.creature, growth.expBefore)
   const caught = report?.catch ?? null
   // なかまに なったときだけ 場面を出す（ならなかったら ふつうの クリア）
   const friend = caught?.success && outcome !== 'ko' ? caught : null

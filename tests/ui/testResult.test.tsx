@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, test, vi } from 'vitest'
-import { creature } from '../../src/core/art'
+import { creature, type Creature } from '../../src/core/art'
 import type { SessionState } from '../../src/core/testSession'
 import { tallyOf } from '../../src/ui/useTestRunner'
 import { AppContext } from '../../src/ui/AppContext'
@@ -35,10 +35,11 @@ async function show(
   correct: number,
   hits: number,
   report: TestReport | null = null,
-  companionId = 'seiryu',
+  companionId: string | Creature = 'seiryu',
   exp = 0,
   answered = 10,
 ) {
+  const c = typeof companionId === 'string' ? creature(artFixture, companionId)! : companionId
   const store = await makeStoreWithMonster()
   const state = stateWith(correct, 10, answered)
   render(
@@ -47,7 +48,7 @@ async function show(
         <TestResult
           state={state}
           tally={tallyOf(state)}
-          companion={{ creature: creature(artFixture, companionId)!, exp }}
+          companion={{ creature: c, exp }}
           enemy={enemy}
           hits={hits}
           report={report}
@@ -102,6 +103,29 @@ test('a caught monster evolves at its own levels and faces right', async () => {
   expect(document.querySelector('.evolve__new img')).toHaveAttribute('src', 'art/enemies/g1-01-3.svg')
   expect(document.querySelector('.evolve__new img')).toHaveClass('flip')
   expect(document.querySelector('.ending__player img')).toHaveAttribute('src', 'art/enemies/g1-01-2.svg')
+}, 10000)
+
+test('evolution follows the creature own evolveAt, not the default Lv.10', async () => {
+  const own = { ...creature(artFixture, 'g1-01')!, evolveAt: [14, 30] }
+  // バーを すぐ のびきらせる（へらす うごき）
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
+  try {
+    // Lv.10 を こえても しんかしない（レベルアップは する）
+    await show(10, 10, cleared(850, 950), own, 850)
+    expect(await screen.findByText('レベルアップ！ Lv.9 → Lv.10')).toBeInTheDocument()
+    await settled()
+    expect(screen.queryByText(/しんかした/)).not.toBeInTheDocument()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+}, 10000)
+
+test('crossing the creature own level shows the evolution', async () => {
+  const own = { ...creature(artFixture, 'g1-01')!, evolveAt: [14, 30] }
+  // Lv.14 は 1300
+  await show(10, 10, cleared(1250, 1350), own, 1250)
+  expect(await screen.findByText('enemy1が しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
+  expect(document.querySelector('.evolve__new img')).toHaveAttribute('src', 'art/enemies/g1-01-2.svg')
 }, 10000)
 
 test('does not show the stage clear when not cleared now', async () => {

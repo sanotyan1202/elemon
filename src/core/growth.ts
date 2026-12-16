@@ -20,32 +20,52 @@ export function levelProgress(exp: number): { level: number; toNextLevel: number
   return { level: levelOfExp(e), toNextLevel: 100 - into, ratio: into / 100 }
 }
 
-/** 各すがたになるレベル（添字0は1段階目）。全員同じ。すがたが少ない子は、そこで止まる */
-export const EVOLUTION_LEVELS: number[] = [1, 10, 25]
+/** しんかに つかう モンスターの かたち（Creature が そのまま 入る） */
+export interface Evolving {
+  /** すがたの 絵（数だけ つかう） */
+  forms: readonly unknown[]
+  /** しんかする レベル（forms の数 - 1 こ、だんだん 大きく）。art-manifest.json の evolveAt */
+  evolveAt?: readonly number[]
+}
+
+/** すがたの数の 上限 */
+const MAX_FORMS = 3
+
+/**
+ * evolveAt が ない子の しんかレベル（すがたの数ごと）。
+ * 3すがた: Lv.10 と Lv.25。2すがた（しんかは 1かいだけ）は おそめの Lv.25。
+ */
+export const DEFAULT_EVOLVE_AT: Record<number, readonly number[]> = { 1: [], 2: [25], 3: [10, 25] }
 
 /** そのすがたの数（1〜3）に丸める */
-const clampCount = (formCount: number): number => Math.min(EVOLUTION_LEVELS.length, Math.max(1, Math.floor(formCount) || 1))
+const clampCount = (formCount: number): number => Math.min(MAX_FORMS, Math.max(1, Math.floor(formCount) || 1))
 const expOfLevel = (level: number): number => (level - 1) * 100
 
-/** 今のすがた（1始まり）。formCount はその子のすがたの数（Creature.forms.length）。最後のすがたで止まる */
-export function formOf(formCount: number, exp: number): number {
+/** 各すがたになるレベル（添字0は1段階目 = Lv.1）。モンスターごとの evolveAt、なければ DEFAULT_EVOLVE_AT */
+export function evolutionLevels(c: Evolving): number[] {
+  const count = clampCount(c.forms.length)
+  const at = c.evolveAt && c.evolveAt.length === count - 1 ? c.evolveAt : DEFAULT_EVOLVE_AT[count]
+  return [1, ...at]
+}
+
+/** 今のすがた（1始まり）。その子の しんかレベルで きまり、最後のすがたで止まる */
+export function formOf(c: Evolving, exp: number): number {
   const level = levelOfExp(exp)
   let form = 1
-  EVOLUTION_LEVELS.slice(0, clampCount(formCount)).forEach((need, i) => {
+  evolutionLevels(c).forEach((need, i) => {
     if (level >= need) form = i + 1
   })
   return form
 }
 
 export function growthProgress(
-  formCount: number,
+  c: Evolving,
   exp: number,
 ): { form: number; level: number; toNextForm: number | null; ratio: number } {
-  const count = clampCount(formCount)
-  const form = formOf(count, exp)
+  const levels = evolutionLevels(c)
+  const form = formOf(c, exp)
   const level = levelOfExp(exp)
-  if (form >= count) return { form, level, toNextForm: null, ratio: 1 }
-  const levels = EVOLUTION_LEVELS
+  if (form >= levels.length) return { form, level, toNextForm: null, ratio: 1 }
   const from = expOfLevel(levels[form - 1])
   const to = expOfLevel(levels[form])
   return { form, level, toNextForm: to - exp, ratio: (exp - from) / (to - from) }

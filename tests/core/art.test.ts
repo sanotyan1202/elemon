@@ -370,6 +370,57 @@ describe('art manifest', () => {
     }
   })
 
+  it('parses optional evolveAt (forms - 1 increasing levels 2-99)', () => {
+    const r = raw()
+    r.creatures[0] = { ...r.creatures[0], evolveAt: [12, 30] }
+    r.creatures[3] = { ...r.creatures[3], forms: ['a.svg', 'b.svg'], evolveAt: [24] }
+    const m = parseArtManifest(r)
+    expect(creature(m, 'seiryu')!.evolveAt).toEqual([12, 30])
+    expect(creature(m, 'g1-01')!.evolveAt).toEqual([24])
+    expect('evolveAt' in creature(m, 'g1-02')!).toBe(false)
+    for (const bad of [[12], [12, 30, 40], [30, 12], [12, 12], [1, 20], [12, 100], [12.5, 30], 'x', [null, 30]]) {
+      const b = raw()
+      b.creatures[0] = { ...b.creatures[0], evolveAt: bad }
+      expect(() => parseArtManifest(b), JSON.stringify(bad)).toThrow(/evolveAt/)
+    }
+  })
+
+  it('the real manifest gives every multi-form creature its own evolution levels', async () => {
+    const { readFileSync } = await import('node:fs')
+    const m = parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
+    const at = new Set<string>()
+    for (const c of m.creatures) {
+      if (c.forms.length === 1) {
+        expect(c.evolveAt ?? [], c.id).toEqual([])
+        continue
+      }
+      expect(c.evolveAt, c.id).toBeDefined()
+      const e = c.evolveAt!
+      at.add(e.join(','))
+      if (c.kind === 'starter') {
+        // さいしょの子は はやめ（あいぼうが すぐ しんかする）
+        expect(e[0], c.id).toBeGreaterThanOrEqual(10)
+        expect(e[0], c.id).toBeLessThanOrEqual(14)
+        expect(e[1], c.id).toBeGreaterThanOrEqual(26)
+        expect(e[1], c.id).toBeLessThanOrEqual(32)
+      } else if (c.forms.length === 3) {
+        expect(e[0], c.id).toBeGreaterThanOrEqual(8)
+        expect(e[0], c.id).toBeLessThanOrEqual(18)
+        expect(e[1], c.id).toBeGreaterThanOrEqual(24)
+        expect(e[1], c.id).toBeLessThanOrEqual(40)
+        expect(e[1] - e[0], c.id).toBeGreaterThanOrEqual(12)
+      } else {
+        // 1かいしか しんかしない子は おそめ
+        expect(e[0], c.id).toBeGreaterThanOrEqual(20)
+        expect(e[0], c.id).toBeLessThanOrEqual(35)
+      }
+      // いろちがいは もとの ボスと 同じ
+      if (c.variantOf) expect(e).toEqual(creature(m, c.variantOf)!.evolveAt)
+    }
+    // モンスターごとに ちがう（みんな 同じでは ない）
+    expect(at.size).toBeGreaterThan(10)
+  })
+
   describe('battle pools (2-3 enemies per stage battle)', () => {
     const ten = Array.from({ length: 10 }, (_, i) => i)
     const pools = (stageCount: number) =>

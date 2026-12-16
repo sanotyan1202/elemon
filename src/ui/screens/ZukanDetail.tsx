@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { baseStatsOf, creature, formArt, type Creature } from '../../core/art'
-import { EVOLUTION_LEVELS, formOf, levelOfExp } from '../../core/growth'
+import { evolutionLevels, formOf, levelOfExp } from '../../core/growth'
 import { shownStats, statsAt } from '../../core/monster'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
@@ -21,6 +21,8 @@ const dateText = (t: number) => {
  * 2段階目からは しんかする レベル（影でも 見せる）。1つだけの子は「しんかしない」
  */
 function EvolutionRow({ c, form }: { c: Creature; form: number }) {
+  // その子の しんかレベル（モンスターごと）
+  const levels = evolutionLevels(c)
   return (
     <section className="zukan-evo">
       <h2>しんか</h2>
@@ -43,8 +45,8 @@ function EvolutionRow({ c, form }: { c: Creature; form: number }) {
                 />
               </span>
               <span className="evo-row__name">{shown.name}</span>
-              {i > 0 && EVOLUTION_LEVELS[i] !== undefined && (
-                <span className="evo-row__level">{`Lv.${EVOLUTION_LEVELS[i]} で しんか`}</span>
+              {i > 0 && levels[i] !== undefined && (
+                <span className="evo-row__level">{`Lv.${levels[i]} で しんか`}</span>
               )}
             </li>
           )
@@ -97,7 +99,7 @@ export default function ZukanDetail() {
     )
   }
 
-  const form = formOf(c.forms.length, rec.exp)
+  const form = formOf(c, rec.exp)
   const now = formArt(c, form)
   // 今の レベルの こうげき・たいりょく
   const stats = shownStats(statsAt(baseStatsOf(c), levelOfExp(rec.exp)))

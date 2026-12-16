@@ -182,7 +182,8 @@ test('detail shows level, count, first caught date and the bar', async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, FIRST)
   await store.catchCreature('g1-01', 0, FIRST + 86400000)
-  await store.addExp('g1-01', 1400)
+  // しんかの レベルは モンスターごと（evolveAt）。ちょうど しんかする けいけんち
+  await store.addExp('g1-01', (art.byId.get('g1-01')!.evolveAt![0] - 1) * 100)
   await open(store, '#/zukan/g1-01')
   const first = (await screen.findAllByRole('img', { name: nameOf('g1-01') }))[0]
   // 絵は さしかえられるので、いまの manifest の form 2 を みる
@@ -239,13 +240,36 @@ test('the evolution row shows the forms up to now and silhouettes for the later 
   expect(imgs[1]).toHaveClass('silhouette')
   expect(imgs[1]).toHaveAttribute('alt', '？？？')
   expect(imgs[2]).toHaveClass('silhouette')
-  // しんかの レベルは 2段階目から（影でも 見せる）
+  // しんかの レベルは 2段階目から（影でも 見せる）。モンスターごとの evolveAt
+  const [lv2, lv3] = art.byId.get('g1-06')!.evolveAt!
+  expect(lv2).not.toBe(10)
   expect(evoItems().map((li) => li.querySelector('.evo-row__level')?.textContent ?? null)).toEqual([
     null,
-    'Lv.10 で しんか',
-    'Lv.25 で しんか',
+    `Lv.${lv2} で しんか`,
+    `Lv.${lv3} で しんか`,
   ])
   expect(screen.queryByText('しんかしない')).not.toBeInTheDocument()
+})
+
+test('a creature that evolves only once shows its own (late) level', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, FIRST)
+  await open(store, '#/zukan/g1-01')
+  await screen.findByRole('heading', { name: nameOf('g1-01') })
+  const [lv] = art.byId.get('g1-01')!.evolveAt!
+  expect(lv).toBeGreaterThanOrEqual(20)
+  expect(evoItems().map((li) => li.querySelector('.evo-row__level')?.textContent ?? null)).toEqual([null, `Lv.${lv} で しんか`])
+})
+
+test('the forms seen follow the creature own levels (one below: not yet)', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-01', 0, FIRST)
+  const [lv] = art.byId.get('g1-01')!.evolveAt!
+  // Lv.(lv-1) の さいご。まだ しんかしていない
+  await store.addExp('g1-01', (lv - 1) * 100 - 1)
+  await open(store, '#/zukan/g1-01')
+  await screen.findByRole('heading', { name: nameOf('g1-01') })
+  expect(evoNames()).toEqual([nameOf('g1-01'), '？？？'])
 })
 
 test('after evolving, the forms so far are shown in order', async () => {
@@ -278,7 +302,7 @@ test('an unknown creature shows all its forms as silhouettes in the evolution ro
   await screen.findByRole('heading', { name: '？？？' })
   expect(evoNames()).toEqual(['？？？', '？？？', '？？？'])
   evoItems().forEach((li) => expect(li.querySelector('img')).toHaveClass('silhouette'))
-  expect(document.querySelector('.evo-row')?.textContent).toContain('Lv.25 で しんか')
+  expect(document.querySelector('.evo-row')?.textContent).toContain(`Lv.${art.byId.get('g1-06')!.evolveAt![1]} で しんか`)
   // まだ なかまでない子は のうりょくを 見せない
   expect(screen.queryByRole('list', { name: 'のうりょく' })).not.toBeInTheDocument()
 })

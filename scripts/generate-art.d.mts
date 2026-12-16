@@ -8,6 +8,8 @@ export type RawCreature = {
   exclusiveTo?: string
   rareGrades?: number[]
   forms: string[]
+  /** しんかする レベル（forms の数 - 1 こ） */
+  evolveAt?: number[]
   /** Lv.1 の こうげき・たいりょく */
   stats?: { atk: number; hp: number }
   description?: string

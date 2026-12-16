@@ -17,6 +17,8 @@ export interface Creature {
   grade?: Grade
   /** 各段階の絵の src（art/…）。starter は3つ、enemy / boss は1〜3つ（種類ごとに決まる）。この数がその子の段階の数 */
   forms: string[]
+  /** しんかする レベル（forms の数 - 1 こ、2〜99 で だんだん 大きく）。なければ growth.ts の DEFAULT_EVOLVE_AT */
+  evolveAt?: number[]
   /** いろちがい：元のボスの id（戦う相手にはならず、ずかんにだけ のる） */
   variantOf?: string
   /** 最初の3匹ごとの とくべつな レアモンスター：その子を えらんだ人の ステージにだけ 出る */
@@ -100,6 +102,18 @@ function parseCreature(v: any, i: number): Creature {
     fail(`${where}: needs 1 to ${MAX_FORMS} forms`)
   }
   const forms = (v.forms as unknown[]).map((f, j) => parseFile(f, `${where}.forms[${j}]`))
+  let evolveAt: number[] | undefined
+  if (v.evolveAt !== undefined) {
+    const e = v.evolveAt
+    if (
+      !Array.isArray(e) ||
+      e.length !== forms.length - 1 ||
+      !e.every((n, j) => Number.isInteger(n) && n >= 2 && n <= 99 && (j === 0 || n > e[j - 1]))
+    ) {
+      fail(`${where}: evolveAt must be ${forms.length - 1} increasing levels 2-99`)
+    }
+    evolveAt = (e as number[]).slice()
+  }
   let variantOf: string | undefined
   if (v.variantOf !== undefined) {
     if (kind !== 'boss' || typeof v.variantOf !== 'string' || !v.variantOf) fail(`${where}: variantOf is only for a boss`)
@@ -146,6 +160,7 @@ function parseCreature(v: any, i: number): Creature {
     ...(variantOf ? { variantOf } : {}),
     ...(exclusiveTo ? { exclusiveTo, rareGrades } : {}),
     forms,
+    ...(evolveAt ? { evolveAt } : {}),
     ...(description ? { description } : {}),
     ...(stats ? { stats } : {}),
   }
