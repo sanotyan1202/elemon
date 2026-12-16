@@ -13,6 +13,7 @@ import {
   planFromPrev,
   planJobs,
   processImage,
+  stageScale,
   targetRel,
   updateManifestForm,
   withRetry,
@@ -131,26 +132,29 @@ describe('generate-art --from-prev', () => {
     expect(parseArgs(['--from-prev']).fromPrev).toBe(true)
   })
 
-  it('plans only the redo forms (never seiryu), form 2 before form 3, each from the previous form', () => {
+  it('plans only the redo forms (seiryu too), form 2 before form 3, each from the previous form', () => {
     const { jobs, apiCount } = planFromPrev(manifest(), evolutions)
-    expect(keys(jobs)).toEqual(['g1-01-2', 'g1-01-3', 'g1-boss-3'])
-    expect(apiCount).toBe(3)
-    const j = jobs[1]
+    expect(keys(jobs)).toEqual(['seiryu-2', 'g1-01-2', 'g1-01-3', 'g1-boss-3'])
+    expect(apiCount).toBe(4)
+    const j = jobs[2]
     expect(j).toMatchObject({ mode: 'from-prev', prev: 'generated/g1-01-2.webp', target: 'generated/g1-01-3.webp', change: 'big wings grow' })
     expect(jobInputs(j, [], (r) => `ART/${r}`)).toEqual(['ART/generated/g1-01-2.webp'])
     expect(keys(planFromPrev(manifest(), evolutions, { only: ['g1-boss'] }).jobs)).toEqual(['g1-boss-3'])
-    expect(keys(planFromPrev(manifest(), evolutions, { forms: [2] }).jobs)).toEqual(['g1-01-2'])
-    expect(keys(planFromPrev(manifest(), evolutions, { limit: 1 }).jobs)).toEqual(['g1-01-2'])
+    expect(keys(planFromPrev(manifest(), evolutions, { forms: [2] }).jobs)).toEqual(['seiryu-2', 'g1-01-2'])
+    expect(keys(planFromPrev(manifest(), evolutions, { limit: 1 }).jobs)).toEqual(['seiryu-2'])
     expect(() => planFromPrev(manifest(), evolutions, { only: ['nope'] })).toThrow(/unknown id/)
     expect(() => planFromPrev(manifest(), { 'g1-01': { redo: [3], changes: ['a'] } })).toThrow(/no change/)
   })
 
-  it('the prompt asks for exactly the described change and keeps identity and facing', () => {
-    const p = buildFromPrevPrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime', 2, 3, 'two horns grow')
-    expect(p).toMatch(/two horns grow/)
-    expect(p).toMatch(/obvious at a glance/)
-    expect(p).toMatch(/same face/)
+  it('the prompt asks for a real transformation (new silhouette) and keeps identity and facing', () => {
+    const p = buildFromPrevPrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime', 2, 3, 'it becomes a pupa')
+    expect(p).toMatch(/it becomes a pupa/)
+    expect(p).toMatch(/SILHOUETTE clearly different/)
+    expect(p).toMatch(/NOT the same drawing with a few extra parts/)
+    expect(p).toMatch(/face character/)
+    expect(p).toMatch(/middle form/)
     expect(p).toMatch(/facing LEFT/)
+    expect(buildFromPrevPrompt({ name: 'x', kind: 'enemy' }, 'd', 3, 3, 'c')).toMatch(/FINAL form/)
     expect(buildFromPrevPrompt({ name: 'x', kind: 'starter' }, 'd', 3, 3, 'c')).toMatch(/facing RIGHT/)
   })
 })
@@ -399,5 +403,20 @@ describe('generate-art API and image helpers (no network)', () => {
     expect(alphaAt(300, 20)).toBeGreaterThan(200)
     expect(alphaAt(5, 200)).toBe(0)
     expect(out.length).toBeLessThan(80 * 1024)
+    // earlier forms are drawn smaller, standing on the same bottom line
+    const small = await processImage(input, 0.78)
+    const s = await sharp(small).raw().toBuffer({ resolveWithObject: true })
+    const sAlpha = (x: number, y: number) => s.data[(y * s.info.width + x) * s.info.channels + 3]
+    expect([s.info.width, s.info.height]).toEqual([600, 400])
+    expect(sAlpha(300, 20)).toBe(0)
+    expect(sAlpha(300, 380)).toBeGreaterThan(200)
+  })
+
+  it('stageScale makes earlier forms smaller', () => {
+    expect(stageScale(1, 1)).toBe(1)
+    expect(stageScale(1, 2)).toBeLessThan(stageScale(2, 2))
+    expect(stageScale(2, 2)).toBe(1)
+    expect(stageScale(1, 3)).toBeLessThan(stageScale(2, 3))
+    expect(stageScale(2, 3)).toBeLessThan(stageScale(3, 3))
   })
 })
