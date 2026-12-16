@@ -1,6 +1,6 @@
 import { SPECIES, type Species } from './monster'
 import type { Rng } from './random'
-import type { Grade, QuestionType } from './types'
+import type { Grade } from './types'
 
 /** src は `art/…` の相対パス（base: './' で動くよう先頭に / を付けない） */
 export interface ArtEntry {
@@ -89,6 +89,8 @@ function parseCreature(v: any, i: number): Creature {
   const where = `creatures[${i}]`
   if (!v || typeof v !== 'object') return fail(`${where}: not an object`)
   if (typeof v.id !== 'string' || !v.id) fail(`${where}: id required`)
+  // 「であった」の 記録は サーバーの creatures 表に `met:<id>` で 入る（storage/db.ts の MET_PREFIX）
+  if (v.id.startsWith('met:')) fail(`${where}: id must not start with "met:"`)
   if (typeof v.name !== 'string' || !v.name) fail(`${where}: name required`)
   if (v.kind !== 'starter' && v.kind !== 'enemy' && v.kind !== 'boss') fail(`${where}: bad kind`)
   const kind = v.kind as CreatureKind
@@ -277,58 +279,69 @@ export function rareEnemyFor(m: ArtManifest, starter: Species, grade: Grade): Cr
 }
 
 /**
- * ステージの敵（ボスではない）：RARE_CHANCE で レアモンスター（いれば）、それ以外は ふつうの敵。
- * pool（そのバトルで 出る敵）が あれば その中から、なければ 学年の敵から（pickEnemy）
+ * ステージの敵（ボスではない）：starter（最初に えらんだ子）が いれば RARE_CHANCE で その子の レアモンスター（いれば）、
+ * それ以外は ふつうの敵。pool（その ステージで 出る敵）が あれば その中から、なければ 学年の敵から（pickEnemy）
  */
 export function pickStageEnemy(
   m: ArtManifest,
   grade: Grade,
-  starter: Species,
+  starter: Species | null,
   rng: Rng,
-  pool: Creature[] = [],
+  pool: readonly Creature[] = [],
 ): { creature: Creature | null; rare: boolean } {
-  const rare = rareEnemyFor(m, starter, grade)
+  const rare = starter ? rareEnemyFor(m, starter, grade) : null
   if (rare && rng() < RARE_CHANCE) return { creature: rare, rare: true }
   if (pool.length > 0) return { creature: pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))], rare: false }
   return { creature: pickEnemy(m, grade, rng), rare: false }
 }
 
+/** ステージの くみ: ワールドの ステージを まえから 2つずつ（さいごが 1つなら 1つだけの くみ） */
+export const STAGES_PER_PAIR = 2
+
+/** くみの 数（ステージが 9 なら 5） */
+export const pairCountOf = (stageCount: number): number => Math.ceil(Math.max(1, Math.floor(stageCount)) / STAGES_PER_PAIR)
+
+/** その ステージ（0 始まり）の くみ（0 始まり） */
+export const pairOfStage = (stageIndex: number): number => Math.floor(Math.max(0, Math.floor(stageIndex)) / STAGES_PER_PAIR)
+
+/** その くみの ステージ（0 始まり。さいごの くみは 1つだけの ことも ある） */
+export function stagesOfPair(pairIndex: number, stageCount: number): number[] {
+  const first = pairIndex * STAGES_PER_PAIR
+  return Array.from({ length: STAGES_PER_PAIR }, (_, i) => first + i).filter((s) => s < stageCount)
+}
+
 /**
- * バトル（ステージ × よみ／かき）ごとに 出る敵（2〜3 種類）。決まった計算で、データは いらない。
- * バトルを 道の順（ステージ1よみ・ステージ1かき・ステージ2よみ…）に ならべ、学年の敵を じゅんに
- * 2〜3 匹ずつ くばる（さいごまで くると はじめに もどる）。くばる数の合計を 敵の数の 倍数にして、
- * どの敵も 同じ回数ずつ 出るようにする。3匹の バトルは 道の なかに ちらす。
- * となりの バトル（同じステージの よみと かき）は 重ならない（敵が 6匹以上なら）。
+ * その くみに 出る敵。決まった計算で、データは いらない。
+ * 学年の敵（list、対応表の じゅん）を くみに まえから じゅんばんに 分ける。どの くみも 数の ちがいは 1まで
+ * （10匹 ÷ 4くみ → 2・3・2・3）。敵が くみの 2倍より 少ないときは、どの くみにも 2匹（1匹しか いなければ 1匹）
+ * ずつ、はじめに もどりながら くばる（同じ敵が いくつかの くみに 出る）
  */
-export function battlePool<T>(list: readonly T[], stageIndex: number, stageCount: number, type: QuestionType): T[] {
+export function pairPool<T>(list: readonly T[], pairIndex: number, pairCount: number): T[] {
   const n = list.length
+  const p = Math.max(1, Math.floor(pairCount))
   if (n === 0) return []
-  const battles = Math.max(1, stageCount) * 2
-  const b = Math.min(battles - 1, Math.max(0, Math.floor(stageIndex) * 2 + (type === 'write' ? 1 : 0)))
-  const kMin = Math.min(2, n)
-  const kMax = Math.min(3, n)
-  // くばる数の合計: battles×kMin 〜 battles×kMax の中で いちばん大きい n の倍数（なければ battles×kMax）
-  const top = battles * kMax
-  const total = top - (top % n) >= battles * kMin ? top - (top % n) : top
-  const extra = total - battles * kMin
-  const before = (i: number) => Math.floor((i * extra) / battles)
-  const start = b * kMin + before(b)
-  const k = kMin + before(b + 1) - before(b)
-  return Array.from({ length: k }, (_, i) => list[(start + i) % n])
+  const i = Math.min(p - 1, Math.max(0, Math.floor(pairIndex)))
+  if (n < 2 * p) {
+    const k = Math.min(2, n)
+    return Array.from({ length: k }, (_, j) => list[(i * k + j) % n])
+  }
+  const start = Math.floor((i * n) / p)
+  const end = Math.floor(((i + 1) * n) / p)
+  return list.slice(start, end)
 }
 
-/** そのステージの バトルで 出る ふつうの敵 */
-export function stageEnemyPool(m: ArtManifest, grade: Grade, stageIndex: number, stageCount: number, type: QuestionType): Creature[] {
-  return battlePool(enemiesOf(m, grade), stageIndex, stageCount, type)
+/** その ステージの バトルで 出る ふつうの敵（その ステージの くみの 敵） */
+export function stageEnemyPool(m: ArtManifest, grade: Grade, stageIndex: number, stageCount: number): Creature[] {
+  return pairPool(enemiesOf(m, grade), pairOfStage(stageIndex), pairCountOf(stageCount))
 }
 
-/** よみと かきが まざった ステージの バトルで 出る敵: よみ用・かき用を あわせたもの（重なりなし、よみ用が 先） */
-export function stageMixedEnemyPool(m: ArtManifest, grade: Grade, stageIndex: number, stageCount: number): Creature[] {
-  const all = [
-    ...stageEnemyPool(m, grade, stageIndex, stageCount, 'read'),
-    ...stageEnemyPool(m, grade, stageIndex, stageCount, 'write'),
-  ]
-  return all.filter((c, i) => all.findIndex((x) => x.id === c.id) === i)
+/** その敵が 出る くみ（0 始まり、ちいさい じゅん）。ふつうの敵で なければ 空 */
+export function pairsOfEnemy(m: ArtManifest, c: Creature, stageCount: number): number[] {
+  if (!c.grade) return []
+  const list = enemiesOf(m, c.grade)
+  if (!list.some((x) => x.id === c.id)) return []
+  const p = pairCountOf(stageCount)
+  return Array.from({ length: p }, (_, i) => i).filter((i) => pairPool(list, i, p).some((x) => x.id === c.id))
 }
 
 /**

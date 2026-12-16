@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { bossOf, formArt, pickEnemy, pickStageEnemy, type ArtEntry, type Creature } from '../core/art'
+import { bossOf, formArt, pickStageEnemy, type ArtEntry, type Creature } from '../core/art'
 import { levelOfExp } from '../core/growth'
 import { healSize, HIT_UNITS, hitSize, shownHp, type Species } from '../core/monster'
 import type { Phase } from '../core/testSession'
@@ -23,13 +23,7 @@ export interface TestEnemy {
 export function useTestEnemy(grade: Grade, boss = false, starter: Species | null = null, pool: Creature[] = []): TestEnemy {
   const { art, rng } = useApp()
   const [enemy] = useState<TestEnemy>(() => {
-    const { creature: c, rare } = boss
-      ? { creature: bossOf(art, grade), rare: false }
-      : starter
-        ? pickStageEnemy(art, grade, starter, rng, pool)
-        : pool.length > 0
-          ? { creature: pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))], rare: false }
-          : { creature: pickEnemy(art, grade, rng), rare: false }
+    const { creature: c, rare } = boss ? { creature: bossOf(art, grade), rare: false } : pickStageEnemy(art, grade, starter, rng, pool)
     return c ? { creature: c, art: formArt(c, 1), rare } : { creature: null, art: art.fallbackEnemy, rare: false }
   })
   return enemy

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   areaOf,
   baseStatsOf,
-  battlePool,
   DEFAULT_BOSS_STATS,
   DEFAULT_STATS,
   bossOf,
@@ -11,11 +10,15 @@ import {
   formArt,
   parseArtManifest,
   pickEnemy,
+  pairCountOf,
+  pairOfStage,
+  pairPool,
+  pairsOfEnemy,
   pickStageEnemy,
   RARE_CHANCE,
   rareEnemyFor,
   stageEnemyPool,
-  stageMixedEnemyPool,
+  stagesOfPair,
   raresOf,
   variantsOf,
   zukanCreatures,
@@ -434,72 +437,83 @@ describe('art manifest', () => {
     expect(at.size).toBeGreaterThan(10)
   })
 
-  describe('battle pools (2-3 enemies per stage battle)', () => {
-    const ten = Array.from({ length: 10 }, (_, i) => i)
-    const pools = (stageCount: number) =>
-      Array.from({ length: stageCount }, (_, s) => ({
-        read: battlePool(ten, s, stageCount, 'read'),
-        write: battlePool(ten, s, stageCount, 'write'),
-      }))
+  describe('stage pairs (enemies shared by two neighbouring stages)', () => {
+    const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 
-    it.each([8, 16, 20])('with %i stages: 2-3 distinct enemies, read and write differ, all 10 used evenly', (n) => {
-      const all = pools(n)
-      const count = new Map<number, number>()
-      for (const p of all) {
-        for (const list of [p.read, p.write]) {
-          expect(list.length).toBeGreaterThanOrEqual(2)
-          expect(list.length).toBeLessThanOrEqual(3)
-          expect(new Set(list).size).toBe(list.length)
-          for (const e of list) count.set(e, (count.get(e) ?? 0) + 1)
-        }
-        expect(p.read.some((e) => p.write.includes(e))).toBe(false)
-      }
-      expect([...count.keys()].sort((a, b) => a - b)).toEqual(ten)
-      expect(new Set(count.values()).size).toBe(1)
+    it('groups stages two by two from the front (the last pair may be single)', () => {
+      expect(pairCountOf(8)).toBe(4)
+      expect(pairCountOf(16)).toBe(8)
+      expect(pairCountOf(19)).toBe(10)
+      expect(pairCountOf(20)).toBe(10)
+      expect(pairCountOf(0)).toBe(1)
+      expect(range(5).map(pairOfStage)).toEqual([0, 0, 1, 1, 2])
+      expect(stagesOfPair(0, 8)).toEqual([0, 1])
+      expect(stagesOfPair(3, 8)).toEqual([6, 7])
+      expect(stagesOfPair(9, 19)).toEqual([18])
     })
 
-    it('is the same every time (no data file needed)', () => {
-      expect(battlePool(ten, 3, 8, 'write')).toEqual(battlePool(ten, 3, 8, 'write'))
-      expect(battlePool([], 0, 8, 'read')).toEqual([])
-      // 敵が 少なくても こわれない
-      expect(battlePool([7], 0, 8, 'read')).toEqual([7])
-      expect(battlePool([1, 2], 2, 3, 'write').length).toBeGreaterThan(0)
+    it.each([
+      [10, 4],
+      [20, 8],
+      [25, 10],
+      [11, 5],
+      [40, 10],
+    ])('%i enemies over %i pairs: split in order, sizes differ by at most 1, each enemy once', (n, p) => {
+      const list = range(n)
+      const pools = range(p).map((i) => pairPool(list, i, p))
+      expect(pools.flat()).toEqual(list)
+      const sizes = pools.map((x) => x.length)
+      expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1)
+      if (n >= 2 * p && n <= 3 * p) for (const s of sizes) expect([2, 3]).toContain(s)
     })
 
-    it('stageEnemyPool uses the normal enemies of the grade; pickStageEnemy picks within the pool', () => {
-      const m = parseArtManifest(raw())
-      const pool = stageEnemyPool(m, 1, 0, 2, 'read')
-      expect(pool.length).toBeGreaterThan(0)
-      expect(pool.every((c) => c.kind === 'enemy' && c.grade === 1)).toBe(true)
-      const seen = new Set<string>()
-      for (let seed = 0; seed < 40; seed++) seen.add(pickStageEnemy(m, 1, 'suzaku', seededRng(seed), pool).creature!.id)
-      expect([...seen].sort()).toEqual(pool.map((c) => c.id).sort())
+    it('real counts: 10 → 2-3 per pair over 4 pairs, 20 over 8, 25 over 10', () => {
+      expect(range(4).map((i) => pairPool(range(10), i, 4).length)).toEqual([2, 3, 2, 3])
+      expect(range(8).map((i) => pairPool(range(20), i, 8).length)).toEqual([2, 3, 2, 3, 2, 3, 2, 3])
+      expect(range(10).map((i) => pairPool(range(25), i, 10).length)).toEqual([2, 3, 2, 3, 2, 3, 2, 3, 2, 3])
     })
 
-    it('the mixed stage battle pool is the union of the reading and writing pools, without duplicates', () => {
-      const ids = (cs: { id: string }[]) => cs.map((c) => c.id)
-      // 学年の 敵が 10 種類（本物の 対応表）: よみ用と かき用は 重ならないので 4〜6 匹
+    it('with fewer enemies than 2 × pairs, cycles so every pair gets 2 (or 1 if only one enemy)', () => {
+      const pools = range(4).map((i) => pairPool(range(5), i, 4))
+      expect(pools).toEqual([
+        [0, 1],
+        [2, 3],
+        [4, 0],
+        [1, 2],
+      ])
+      expect(range(3).map((i) => pairPool([7], i, 3))).toEqual([[7], [7], [7]])
+      expect(pairPool([], 0, 4)).toEqual([])
+      // 同じ 入力なら いつも 同じ（データは いらない）
+      expect(pairPool(range(25), 6, 10)).toEqual(pairPool(range(25), 6, 10))
+      // はみ出した くみは 端に まるめる
+      expect(pairPool(range(10), 9, 4)).toEqual(pairPool(range(10), 3, 4))
+    })
+
+    it('stageEnemyPool: both stages of a pair share the pool; pickStageEnemy picks within it', () => {
       const real = parseArtManifest(manifestJson)
-      for (let s = 0; s < 8; s++) {
-        const read = ids(stageEnemyPool(real, 1, s, 8, 'read'))
-        const write = ids(stageEnemyPool(real, 1, s, 8, 'write'))
-        const mixed = ids(stageMixedEnemyPool(real, 1, s, 8))
-        expect(mixed).toEqual([...read, ...write])
-        expect(mixed.length).toBeGreaterThanOrEqual(4)
-      }
-      // 敵が 少なくて 重なるときは 1回だけ
-      const m = parseArtManifest(raw())
-      const read = ids(stageEnemyPool(m, 1, 0, 2, 'read'))
-      const write = ids(stageEnemyPool(m, 1, 0, 2, 'write'))
-      const mixed = ids(stageMixedEnemyPool(m, 1, 0, 2))
-      expect(new Set(mixed).size).toBe(mixed.length)
-      expect([...mixed].sort()).toEqual([...new Set([...read, ...write])].sort())
-      // バトルの 敵は その中から（レアは 10%）
-      const pool = stageMixedEnemyPool(real, 1, 0, 8)
+      const ids = (cs: { id: string }[]) => cs.map((c) => c.id)
+      const all = enemiesOf(real, 1)
+      expect(ids(stageEnemyPool(real, 1, 0, 8))).toEqual(ids(stageEnemyPool(real, 1, 1, 8)))
+      expect(ids(stageEnemyPool(real, 1, 2, 8))).not.toEqual(ids(stageEnemyPool(real, 1, 1, 8)))
+      // くみを ぜんぶ あわせると 学年の 敵 ぜんぶ（対応表の じゅん）
+      const joined = range(4).flatMap((p) => ids(stageEnemyPool(real, 1, p * 2, 8)))
+      expect(joined).toEqual(ids(all))
+      const pool = stageEnemyPool(real, 1, 4, 8)
       const seen = new Set<string>()
       for (let seed = 0; seed < 200; seed++) seen.add(pickStageEnemy(real, 1, 'suzaku', seededRng(seed), pool).creature!.id)
       const rare = rareEnemyFor(real, 'suzaku', 1)
       expect([...seen].filter((id) => id !== rare?.id).sort()).toEqual(ids(pool).sort())
+      // 最初の子が わからなければ レアは 出ない
+      for (let seed = 0; seed < 100; seed++) expect(pickStageEnemy(real, 1, null, seededRng(seed), pool).rare).toBe(false)
+    })
+
+    it('pairsOfEnemy lists the pairs an enemy appears in', () => {
+      const m = parseArtManifest(raw())
+      // 3匹 ÷ 2くみ（4ステージ）→ 2匹ずつ くばる: [g1-01,g1-02] [g1-03,g1-01]
+      expect(pairsOfEnemy(m, creature(m, 'g1-01')!, 4)).toEqual([0, 1])
+      expect(pairsOfEnemy(m, creature(m, 'g1-03')!, 4)).toEqual([1])
+      expect(pairsOfEnemy(m, creature(m, 'g1-boss')!, 4)).toEqual([])
+      expect(pairsOfEnemy(m, creature(m, 'seiryu')!, 4)).toEqual([])
     })
   })
 

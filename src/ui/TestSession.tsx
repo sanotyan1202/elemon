@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { areaOf, baseStatsOf, bossOf, rareEnemyFor, stageMixedEnemyPool, type ArtManifest, type Creature } from '../core/art'
+import { areaOf, baseStatsOf, bossOf, rareEnemyFor, stageEnemyPool, type ArtManifest, type Creature } from '../core/art'
 import { BATTLE_ART_WAIT_MS, battleArtUrls, waitAtMost } from '../core/artCache'
 import type { GradeStages } from '../core/stages'
 import { useWarmArt } from './useArtWarm'
@@ -103,12 +103,12 @@ export function TestSession(props: SessionProps) {
   return <TestRun {...props} companion={companion} starter={starter} />
 }
 
-/** ステージの バトルで 出る敵（よみ用・かき用を あわせた 4〜6 種類）。ボスなら 空 */
+/** ステージの バトルで 出る敵（その ステージの くみの 敵、2〜3 種類）。ボスなら 空 */
 function enemyPoolOf(art: ArtManifest, stages: GradeStages[], grade: Grade, mode: TestMode): Creature[] {
   if (mode.kind !== 'stage') return []
   const g = stages.find((x) => x.stages.some((s) => s.id === mode.stageId))
   const s = g?.stages.find((x) => x.id === mode.stageId)
-  return g && s ? stageMixedEnemyPool(art, grade, s.index, g.stages.length) : []
+  return g && s ? stageEnemyPool(art, grade, s.index, g.stages.length) : []
 }
 
 function TestRun({
@@ -125,7 +125,7 @@ function TestRun({
   const { stages, art, sound } = useApp()
   const boss = mode.kind === 'boss'
   const background = areaOf(art, grade)?.battleBg ?? null
-  // ステージの バトルで 出る敵（よみ用・かき用を あわせた）の 中から
+  // ステージの バトルで 出る敵（その ステージの くみの 敵）の 中から
   const [pool] = useState(() => enemyPoolOf(art, stages, grade, mode))
   const enemy = useTestEnemy(grade, boss, starter, pool)
   // レアモンスター あらわる！ を 少し 見せてから もんだいへ（音は 1回だけ）
