@@ -52,7 +52,7 @@ export default function Login({ error }: { error?: 'login-failed' }) {
             ))}
           </div>
         )}
-        <h1 className="logo login-title">エレモン</h1>
+        <h1 className="logo login-title"><span className="logo__line">エレメンタリー</span><span className="logo__line">モンスターズ</span></h1>
         <p className="login-lead">かんじを おぼえて モンスターを そだてよう</p>
         {message && <p role="alert" className="notice">{message}</p>}
         <button type="button" className="btn primary login-google" disabled={busy} onClick={signIn}>

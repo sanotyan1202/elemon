@@ -36,7 +36,7 @@ export default function Home() {
         <Link className="home__gear" to="/settings" aria-label="せってい">
           <Gear />
         </Link>
-        <h1 className="logo">エレモン</h1>
+        <h1 className="logo"><span className="logo__line">エレメンタリー</span><span className="logo__line">モンスターズ</span></h1>
         {!store.available && <p className="notice">この ブラウザでは きろくが のこせません</p>}
         {/* 読み込みの前から 場所を とっておく（あとから ずれない） */}
         <section className="home-monster">

@@ -28,7 +28,7 @@ test('without a login only the login screen is shown', async () => {
   const { auth, user, mount } = await renderApp()
   mount()
   expect(await screen.findByRole('button', { name: 'Googleで ログイン' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'エレモン' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'エレメンタリーモンスターズ' })).toBeInTheDocument()
   expect(screen.getByText(/ほごしゃの かたへ：Google アカウントで ログインします。あそびの きろくを サーバーに ほぞんします/)).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'ステージ' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Googleで ログイン' }))

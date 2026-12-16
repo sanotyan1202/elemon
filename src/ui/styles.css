@@ -403,6 +403,8 @@ h1.logo {
     0 7px 0 #3d1460, 0 10px 14px rgba(40, 10, 70, 0.45);
 }
 h1.logo::before, h1.logo::after { content: none; }
+h1.logo { font-size: clamp(1.9rem, 9.6vw, 2.9rem); letter-spacing: 0.03em; }
+h1.logo .logo__line { display: block; white-space: nowrap; }
 .home__hero { position: relative; height: 150px; display: flex; align-items: flex-end; justify-content: center; }
 .home__glow {
   position: absolute; left: 50%; bottom: -6px; width: 220px; height: 170px; transform: translateX(-50%);

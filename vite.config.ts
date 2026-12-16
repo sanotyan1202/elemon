@@ -26,7 +26,7 @@ export default defineConfig({
         runtimeCaching: artConfig.runtimeCaching,
       },
       manifest: {
-        name: 'エレモン',
+        name: 'エレメンタリーモンスターズ',
         short_name: 'エレモン',
         lang: 'ja',
         display: 'standalone',
