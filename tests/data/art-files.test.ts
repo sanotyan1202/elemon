@@ -47,12 +47,17 @@ describe('art files', () => {
     }
   })
 
-  it('has 10 enemies and a boss for grades 1-6, 3 rares per starter, with unique names', () => {
+  it('has 10/20/25/25/25/25 enemies and a boss for grades 1-6, 3 rares per starter, with unique names', () => {
     const m = manifest()
     const names: string[] = SPECIES.map((s) => m.byId.get(s)!.name)
+    const enemyCounts = { 1: 10, 2: 20, 3: 25, 4: 25, 5: 25, 6: 25 } as const
     for (const g of [1, 2, 3, 4, 5, 6] as const) {
       const list = enemiesOf(m, g)
-      expect(list, `grade ${g}`).toHaveLength(10)
+      expect(list, `grade ${g}`).toHaveLength(enemyCounts[g])
+      // 対応表の じゅん: g<学年>-01, -02, … と すきまなく ならぶ（まえからの 10匹が さいしょ）
+      expect(list.map((c) => c.id)).toEqual(list.map((_, i) => `g${g}-${String(i + 1).padStart(2, '0')}`))
+      // すがたの 数は 1〜3を まぜる（どれも 1/5 いじょう）
+      for (const k of [1, 2, 3]) expect(list.filter((c) => c.forms.length === k).length, `grade ${g} forms ${k}`).toBeGreaterThanOrEqual(list.length / 5)
       const boss = bossOf(m, g)
       expect(boss, `boss ${g}`).not.toBeNull()
       for (const c of [...list, boss!]) {
@@ -63,7 +68,7 @@ describe('art files', () => {
       }
       expect(boss!.id).toBe(`g${g}-boss`)
     }
-    expect(m.creatures.filter((c) => c.kind !== 'starter' && !c.variantOf && !c.exclusiveTo)).toHaveLength(66)
+    expect(m.creatures.filter((c) => c.kind !== 'starter' && !c.variantOf && !c.exclusiveTo)).toHaveLength(136)
     // 最初の3匹ごとの とくべつな レアモンスター: 3びきずつ（1〜2年・3年・4年）
     for (const s of SPECIES) {
       const list = m.creatures.filter((c) => c.exclusiveTo === s)
