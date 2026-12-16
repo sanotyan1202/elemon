@@ -47,6 +47,9 @@ export const REALISTIC: DistortOptions = { ...MILD, strokeScale: 0.15, strokeRot
 /** 子どもらしいぶれ: REALISTIC に、画の端の長さのぶれ（±15%）を足したもの */
 export const CHILD: DistortOptions = { ...REALISTIC, endWobble: 0.15 }
 
+/** もっと崩した字（config.ts の調整記録の ROUGH）: 画ごとのずれ 0.05・長さ ±22%・傾き ±12°・端 ±22% */
+export const ROUGH: DistortOptions = { ...CHILD, strokeShift: 0.05, strokeScale: 0.22, strokeRotateDeg: 12, endWobble: 0.22 }
+
 const segLen = (a: Point, b: Point): number => Math.hypot(b[0] - a[0], b[1] - a[1])
 
 /** 画の終点側を frac×長さ だけのばす（frac>0、終点の向きに延長）／ちぢめる（frac<0、線に沿って削る） */

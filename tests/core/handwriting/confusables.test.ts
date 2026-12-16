@@ -40,9 +40,11 @@ describe('confusables.json', () => {
  * 受け入れるため、重心と広がりで字をそろえる）。そのぶん似た字の区別はゆるくなるので、
  * 似た字の下限はこの方針のもとで受け入れた値として 75% にしている（記録:
  * .superpowers/sdd/2026-12-14-kanzy-3-full-data/task-11-report.md）。
+ * 2026-12-16: ユーザーの『もうちょい緩く』で 判定を ゆるめ、右→古 が 76→71%、貝→見 79→76%、力→刀 84→76% に
+ * 下がったので、下限を 70% にした（記録: src/core/handwriting/config.ts）。
  */
 const SAMPLES = 100
-const MIN_REJECT = 0.75
+const MIN_REJECT = 0.7
 
 describe(`look-alike kanji are told apart (template + ${SAMPLES - 1} MILD each way)`, () => {
   for (const [a, b] of pairs) {

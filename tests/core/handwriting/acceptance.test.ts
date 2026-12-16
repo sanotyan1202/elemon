@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { judge } from '../../../src/core/handwriting/judge'
 import { seededRng } from '../../../src/core/random'
 import { parseStrokeSet } from '../../../src/core/strokes'
-import { CHILD, distort, type DistortOptions, MILD, REALISTIC } from '../../handwriting/distort'
+import { CHILD, distort, type DistortOptions, MILD, REALISTIC, ROUGH } from '../../handwriting/distort'
 
 // 書きの判定は、手本の線データ（strokes-g<n>.json）がある学年すべてが対象
 const set = Object.assign(
@@ -100,7 +100,12 @@ const CASES: { name: string; run: () => Check }[] = [
   })),
   ...([8128, 496] as const).map((seed, part) => ({
     name: `accepts the correct character with child-like stroke-end lengths (CHILD, seed ${seed}, half ${part + 1}/2)`,
-    run: () => correctCharCheck(CHILD, seed, part as 0 | 1, 0.96, 0.88),
+    run: () => correctCharCheck(CHILD, seed, part as 0 | 1, 0.98, 0.88),
+  })),
+  // 2026-12-16『もうちょい緩く』: もっと崩した字も だいたい 〇（測定 95.6%、1 字の最低 74%）
+  ...([1618, 1414] as const).map((seed, part) => ({
+    name: `accepts most rough child writing (ROUGH, seed ${seed}, half ${part + 1}/2)`,
+    run: () => correctCharCheck(ROUGH, seed, part as 0 | 1, 0.94, 0.6),
   })),
   {
     name: 'rejects a different character with the same stroke count (up to 2,000 sampled pairs)',

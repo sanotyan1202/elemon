@@ -40,7 +40,8 @@ describe('judgeTraceStroke', () => {
   })
 
   it('rejects a stroke far from every stroke as far', () => {
-    const far: Point[] = [[0.5, 0.0], [0.5, 0.05], [0.5, 0.1], [0.5, 0.15], [0.5, 0.18]]
+    // 1画目（y ≈ 0.2）の 上に はなれた 縦の線（2026-12-16 に ずれの上限を 0.12 に ゆるめたので、手本に 近づきすぎない 長さに した）
+    const far: Point[] = [[0.5, 0.0], [0.5, 0.03], [0.5, 0.06], [0.5, 0.09], [0.5, 0.12]]
     expect(judgeTraceStroke(far, san, [])).toEqual({ ok: false, reason: 'far' })
   })
 
