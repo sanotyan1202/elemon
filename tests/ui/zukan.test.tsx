@@ -32,7 +32,7 @@ test('shiny variants sit right after their boss and count in the total', async (
   await store.catchCreature('g1-boss-s1', 0, FIRST)
   await open(store, '#/zukan')
   // さいしょの 子（seiryu）も 数える。総数は 55 ＋ さいしょの 3匹
-  expect(await screen.findByText('ずかん 2 / 90')).toBeInTheDocument()
+  expect(await screen.findByText('ずかん 2 / 160')).toBeInTheDocument()
   const tiles = screen.getAllByRole('listitem').filter((li) => li.classList.contains('zukan-tile--unknown') || li.querySelector('.zukan-tile'))
   const ids = tiles.map((li) => li.querySelector('a')?.getAttribute('href') ?? '')
   const i = ids.indexOf('#/zukan/g1-boss-s1')
@@ -55,11 +55,11 @@ test('picture book shows caught creatures and silhouettes for the rest with a co
   await store.catchCreature('g1-01', 0, FIRST)
   await store.catchCreature('g2-03', 0, FIRST)
   await open(store, '#/zukan')
-  expect(await screen.findByText('ずかん 3 / 90')).toBeInTheDocument()
+  expect(await screen.findByText('ずかん 3 / 160')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: new RegExp(nameOf('g1-01')) })).toHaveAttribute('href', '#/zukan/g1-01')
   expect(screen.getByRole('link', { name: new RegExp(nameOf('g2-03')) })).toBeInTheDocument()
   const unknown = screen.getAllByRole('img', { name: '？？？' })
-  expect(unknown).toHaveLength(87)
+  expect(unknown).toHaveLength(157)
   expect(unknown[0]).toHaveClass('silhouette')
   expect(screen.getByRole('img', { name: nameOf('g1-01') })).not.toHaveClass('silhouette')
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
@@ -77,7 +77,7 @@ test('picture book shows caught creatures and silhouettes for the rest with a co
 test('さいしょの なかま lists all 3 starters: the own one shown, the others as ？？？ silhouettes', async () => {
   const store = await newStore()
   await open(store, '#/zukan')
-  await screen.findByText('ずかん 1 / 90')
+  await screen.findByText('ずかん 1 / 160')
   const sec = screen.getByRole('heading', { name: 'さいしょの なかま' }).closest('section')!
   const tiles = tilesIn(sec)
   expect(tiles).toHaveLength(3)
@@ -107,7 +107,7 @@ const tilesIn = (el: Element) => [...el.querySelectorAll('.zukan-grid > li')]
 test('the レア section lists all 9 exclusives grouped by starter, as silhouettes until met', async () => {
   const store = await newStore()
   await open(store, '#/zukan')
-  await screen.findByText('ずかん 1 / 90')
+  await screen.findByText('ずかん 1 / 160')
   const sec = rareSection()
   const tiles = tilesIn(sec)
   expect(tiles).toHaveLength(9)
@@ -147,7 +147,7 @@ test('a met exclusive shows its name with a rare frame and links to the detail',
   const store = await newStore()
   await store.catchCreature('ex-seiryu-2', 0, FIRST)
   await open(store, '#/zukan')
-  expect(await screen.findByText('ずかん 2 / 90')).toBeInTheDocument()
+  expect(await screen.findByText('ずかん 2 / 160')).toBeInTheDocument()
   const link = screen.getByRole('link', { name: new RegExp(nameOf('ex-seiryu-2')) })
   expect(rareSection()).toContainElement(link)
   expect(link).toHaveClass('zukan-tile--rare')
@@ -162,7 +162,7 @@ test('another starter’s exclusive with a record is shown in its starter’s gr
   const store = await newStore()
   await store.catchCreature('ex-byakko-1', 0, FIRST)
   await open(store, '#/zukan')
-  expect(await screen.findByText('ずかん 2 / 90')).toBeInTheDocument()
+  expect(await screen.findByText('ずかん 2 / 160')).toBeInTheDocument()
   const link = screen.getByRole('link', { name: new RegExp(nameOf('ex-byakko-1')) })
   expect(rareSection().querySelector('[data-starter="byakko"]')).toContainElement(link)
   expect(tilesIn(rareSection())).toHaveLength(9)
@@ -189,7 +189,7 @@ test('an unseen shiny variant is a silhouette in its own color with いろちが
   window.location.hash = '#/zukan'
   render(<App context={makeTestContext(store, { art: tinted })} />)
   await settled()
-  await screen.findByText('ずかん 1 / 90')
+  await screen.findByText('ずかん 1 / 160')
   const sec = screen.getByRole('heading', { name: 'ワールド2（2ねんせい）' }).closest('section')!
   const tiles = tilesIn(sec)
   const [boss, s1, s2] = tiles.slice(-3)
@@ -245,7 +245,7 @@ test('ignores records whose id is not in the manifest', async () => {
   await store.catchCreature('g1-01', 0, FIRST)
   await store.catchCreature('x-unknown', 0, FIRST)
   await open(store, '#/zukan')
-  expect(await screen.findByText('ずかん 2 / 90')).toBeInTheDocument()
+  expect(await screen.findByText('ずかん 2 / 160')).toBeInTheDocument()
 })
 
 test('detail shows level, count, first caught date and the bar', async () => {
