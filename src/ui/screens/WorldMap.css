@@ -1,5 +1,5 @@
 /* ワールドマップ（/stages）: 下の 1年から 上の 6年へ のぼっていく */
-.world-map { max-width: 480px; margin: 0 auto; background: #10223a; min-height: 100vh; }
+.world-map { max-width: 480px; margin: 0 auto; background: #10223a; min-height: 100vh; min-height: 100svh; }
 
 .map-header {
   position: sticky; top: 0; z-index: 20;

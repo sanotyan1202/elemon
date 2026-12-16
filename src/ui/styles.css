@@ -48,9 +48,19 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--cream); }
+/*
+ * スマホの 100vh は アドレスバーを かくした ときの 高さ（いちばん 大きい）なので、
+ * 中身が おさまる 画面でも その差の ぶん スクロールできて しまう。
+ * 100svh（アドレスバーが 出て いる ときの 高さ）を つかう（古い ブラウザは 100vh）。
+ */
+html {
+  background: var(--cream);
+  /* よこに はみだしても よこスクロールに しない／ゴムのように のびない */
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
 body {
-  margin: 0; min-height: 100vh;
+  margin: 0; min-height: 100vh; min-height: 100svh; overscroll-behavior: none;
   font-family: var(--font); font-weight: 500; font-size: 18px; line-height: 1.5; color: var(--ink);
   background: linear-gradient(180deg, var(--sky) 0, #e6f6ff 200px, var(--cream) 480px) no-repeat;
   -webkit-text-size-adjust: 100%;
@@ -251,10 +261,10 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 /* ===== ステージの くわしく ===== */
 .stage-main { min-height: 72px; font-size: 1.9rem; letter-spacing: 0.08em; }
 .boss-locked { background: rgba(255, 255, 255, 0.92); border: 2px dashed #b9a5d6; border-radius: var(--r-sm); padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; color: var(--ink); }
-.stage-detail { position: relative; z-index: 0; min-height: 100vh; }
-/* その エリアの マップを ぼかして うしろに */
+.stage-detail { position: relative; z-index: 0; min-height: 100vh; min-height: 100svh; }
+/* その エリアの マップを ぼかして うしろに（ぼかしの ふちは scale で 画面の そとへ。inset を マイナスに すると はみだす） */
 .scene-backdrop {
-  position: fixed; inset: -24px; z-index: -1; pointer-events: none;
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: scale(1.08);
   background-size: cover; background-position: center 30%; filter: blur(5px) saturate(1.1);
 }
 .scene-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(255, 250, 235, 0.25), rgba(255, 250, 235, 0.55)); }
@@ -344,7 +354,7 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 .evo-none { margin: 6px 0 0; text-align: center; font-weight: 800; color: var(--ink-soft); }
 
 /* ===== タイトル画面（ホーム・ログイン） ===== */
-.home, .login-page { position: relative; z-index: 0; min-height: 100vh; }
+.home, .login-page { position: relative; z-index: 0; min-height: 100vh; min-height: 100svh; }
 .title-bg {
   position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%;
   object-fit: cover; object-position: center 40%; pointer-events: none; user-select: none;
@@ -397,7 +407,7 @@ h1.logo::before, h1.logo::after { content: none; }
 }
 
 /* ===== ログイン ===== */
-.login { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.login { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; text-align: center; }
 .login-hero { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 4px; padding: 12px 8px 4px; }
 .login-hero::before { content: ''; position: absolute; inset: 0 10px; border-radius: 50%; background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, 0.95), rgba(255, 244, 190, 0.6) 45%, rgba(255, 230, 140, 0) 72%); }
 .login-hero .monster-image { position: relative; width: 30%; max-width: 104px; filter: drop-shadow(0 5px 3px rgba(60, 40, 0, 0.3)); }
