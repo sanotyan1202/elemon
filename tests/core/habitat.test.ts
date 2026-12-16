@@ -20,6 +20,7 @@ const raw = () => ({
     { id: 'g2-boss', name: 'ボス', kind: 'boss', grade: 2, forms: ['b/2.svg'] },
     { id: 'g2-boss-s1', name: 'ボス', kind: 'boss', grade: 2, variantOf: 'g2-boss', forms: ['b/2s.svg'] },
     { id: 'ex-seiryu-1', name: 'レア', kind: 'enemy', grade: 1, exclusiveTo: 'seiryu', rareGrades: [2, 1], forms: ['r/1.svg'] },
+    { id: 'rare-g3', name: 'みんなの レア', kind: 'enemy', grade: 3, rare: true, rareGrades: [3], forms: ['r/3.svg'] },
   ] as any[],
   fallbackEnemy: { file: 'fallback-enemy.svg', name: 'まもの' },
 })
@@ -54,6 +55,7 @@ describe('habitatOf (であえる ばしょ)', () => {
     expect(at('g2-boss')).toBe('ワールド2の ボス')
     expect(at('g2-boss-s1')).toBe('ワールド2の ボス（まれに）')
     expect(at('ex-seiryu-1')).toBe('ワールド1・2の ステージ（まれに）')
+    expect(at('rare-g3')).toBe('ワールド3の ステージ（まれに）')
     expect(at('byakko')).toBe(STARTER_HABITAT)
     expect(STARTER_HABITAT).toBe('さいしょに えらべる なかま')
   })
@@ -69,6 +71,10 @@ describe('habitatOf (であえる ばしょ)', () => {
     const realStages = parseStages(JSON.parse(readFileSync('public/data/stages.json', 'utf8')))
     for (const g of realStages) {
       for (const c of enemiesOf(real, g.grade)) expect(habitatOf(real, realStages, c), c.id).toMatch(/^ワールド\d ステージ \d/)
+    }
+    // レアは ワールド ひとつだけ
+    for (const c of real.creatures.filter((x) => x.rare)) {
+      expect(habitatOf(real, realStages, c), c.id).toBe(`ワールド${c.grade}の ステージ（まれに）`)
     }
   })
 })

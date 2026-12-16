@@ -19,22 +19,31 @@ export const STARTERS_TITLE = 'さいしょの なかま'
 
 /** カードの ふち: いろちがいは にじいろ、ボスは むらさき、レアは きんいろ */
 const frameOf = (c: Creature) =>
-  c.variantOf ? ' zukan-tile--shiny' : c.kind === 'boss' ? ' zukan-tile--boss' : c.exclusiveTo ? ' zukan-tile--rare' : ''
+  c.variantOf ? ' zukan-tile--shiny' : c.kind === 'boss' ? ' zukan-tile--boss' : c.rare ? ' zukan-tile--rare' : ''
 
 export const RARE_TITLE = 'レア'
+/** どの子を えらんでも 会える レアの 小見出し */
+export const COMMON_RARE_TITLE = 'みんなの レア'
 export const SHINY_LABEL = 'いろちがい'
 /** であった けど まだ なかまで ない子（よみあげ用） */
 export const MET_LABEL = 'であった'
 /** であった子の グレーの すがた（styles.css） */
 export const MET_CLASS = 'met-gray'
 
-/** ずかんの レアの ところ: 最初の3匹 それぞれの レアモンスター（3匹ずつ）。会えない子の レアも 影で のせる */
-export function rareGroupsOf(m: ArtManifest): { starter: Creature; list: Creature[] }[] {
-  return SPECIES.flatMap((s) => {
-    const starter = creature(m, s)
-    const list = raresOf(m, s)
-    return starter && list.length > 0 ? [{ starter, list }] : []
-  })
+/**
+ * ずかんの レアの ところ: さいしょに みんなの レア（starter: null。どの子でも 会える）、
+ * つぎに 最初の3匹 それぞれの とくべつな レアモンスター。会えない子の レアも 影で のせる
+ */
+export function rareGroupsOf(m: ArtManifest): { starter: Creature | null; list: Creature[] }[] {
+  const common = raresOf(m, null)
+  return [
+    ...(common.length > 0 ? [{ starter: null, list: common }] : []),
+    ...SPECIES.flatMap((s) => {
+      const starter = creature(m, s)
+      const list = raresOf(m, s)
+      return starter && list.length > 0 ? [{ starter, list }] : []
+    }),
+  ]
 }
 
 export default function Zukan() {
@@ -130,6 +139,14 @@ export default function Zukan() {
         <section className="zukan-rare">
           <h2>{RARE_TITLE}</h2>
           {rareGroups.map(({ starter, list }) => {
+            if (!starter) {
+              return (
+                <div key="common" className="zukan-rare__group" data-starter="common">
+                  <h3 className="zukan-sub">{COMMON_RARE_TITLE}</h3>
+                  <ul className="zukan-grid">{list.map(tile)}</ul>
+                </div>
+              )
+            }
             // その子が なかまなら 姿と 名前、まだなら 影と ？？？（さいしょの なかまと おなじ）
             const exp = expOf.get(starter.id)
             const known = exp !== undefined

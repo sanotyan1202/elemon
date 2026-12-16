@@ -15,13 +15,13 @@ const world = (g: Grade | string) => `ワールド${g}`
  * その子に であえる ばしょ（記録では なく、きまりから 出す）。
  * - ふつうの敵: その子が 出る ステージの くみ（「ワールド2 ステージ 5・6」。いくつか あれば「、」で つなぐ）
  * - ボス: 「ワールド2の ボス」、いろちがい: 「ワールド2の ボス（まれに）」
- * - レアモンスター: 「ワールド1・2の ステージ（まれに）」
+ * - レアモンスター: 「ワールド1の ステージ（まれに）」（ワールドごとに 1しゅるい）
  * - さいしょの 3匹: 「さいしょに えらべる なかま」
  * わからない（ステージの データが ない など）ときは null
  */
 export function habitatOf(m: ArtManifest, stages: readonly GradeStages[], c: Creature): string | null {
   if (c.kind === 'starter') return STARTER_HABITAT
-  if (c.exclusiveTo && c.rareGrades) {
+  if (c.rare && c.rareGrades) {
     const gs = [...c.rareGrades].sort((a, b) => a - b)
     return `${world(gs.join('・'))}の ステージ（まれに）`
   }
