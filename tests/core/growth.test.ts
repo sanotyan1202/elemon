@@ -92,7 +92,7 @@ describe('growth', () => {
     expect(levelProgress(99)).toEqual({ level: 1, toNextLevel: 1, ratio: 0.99 })
   })
 
-  it('catch chance: stage 100% minus 20% per miss, boss 80% minus 20% per miss, 0 when not defeated', () => {
+  it('catch chance: stage 100% minus 20% per miss, boss the same as stage, 0 when not defeated', () => {
     expect(catchChance('stage', { defeated: true, misses: 0 })).toBe(1)
     expect(catchChance('stage', { defeated: true, misses: 1 })).toBe(0.8)
     expect(catchChance('stage', { defeated: true, misses: 2 })).toBe(0.6)
@@ -101,11 +101,12 @@ describe('growth', () => {
     expect(catchChance('stage', { defeated: true, misses: 5 })).toBe(0)
     expect(catchChance('stage', { defeated: true, misses: 9 })).toBe(0)
     expect(catchChance('stage', { defeated: false, misses: 0 })).toBe(0)
-    expect(catchChance('boss', { defeated: true, misses: 0 })).toBe(0.8)
-    expect(catchChance('boss', { defeated: true, misses: 1 })).toBe(0.6)
-    expect(catchChance('boss', { defeated: true, misses: 2 })).toBe(0.4)
-    expect(catchChance('boss', { defeated: true, misses: 3 })).toBe(0.2)
-    expect(catchChance('boss', { defeated: true, misses: 4 })).toBe(0)
+    expect(catchChance('boss', { defeated: true, misses: 0 })).toBe(1)
+    expect(catchChance('boss', { defeated: true, misses: 1 })).toBe(0.8)
+    expect(catchChance('boss', { defeated: true, misses: 2 })).toBe(0.6)
+    expect(catchChance('boss', { defeated: true, misses: 3 })).toBe(0.4)
+    expect(catchChance('boss', { defeated: true, misses: 4 })).toBe(0.2)
+    expect(catchChance('boss', { defeated: true, misses: 5 })).toBe(0)
     expect(catchChance('boss', { defeated: true, misses: 7 })).toBe(0)
     expect(catchChance('boss', { defeated: false, misses: 1 })).toBe(0)
   })
