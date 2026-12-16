@@ -259,12 +259,12 @@ test('a wrong writing question in the boss battle is followed by the tracing hea
   expect(document.querySelector('.battle__side--player .battle__hpnum')?.textContent).toBe('54/108')
 })
 
-test('a boss defeated with misses is still cleared; the catch chance is 80% minus 20% per miss (2 misses: 40%)', { timeout: 20000 }, async () => {
+test('a boss defeated with misses is still cleared; the catch chance is 100% minus 20% per miss like stages (2 misses: 60%)', { timeout: 20000 }, async () => {
   const store = await readyStore()
   const r = await open(store)
   await goWithCompanion(r.user)
   await screen.findByText('1 もんめ')
-  r.roll.force = 0.39
+  r.roll.force = 0.59
   await answer(r.user, false)
   await answer(r.user, false)
   await defeatBoss(r.user)
@@ -352,9 +352,15 @@ test('a normal boss catch at 10% or more has no shiny reveal', { timeout: 20000 
   expect(await store.getCreature('g1-boss-s1')).toBeNull()
 })
 
-test('no shiny roll when the boss catch fails (80% with no misses)', { timeout: 20000 }, async () => {
+test('no shiny roll when the boss catch fails (1 miss: 80%)', { timeout: 20000 }, async () => {
   const store = await clearedBossStore()
-  const { roll } = await winBoss(store, 0.8)
+  const r = await open(store)
+  const { roll } = r
+  await goWithCompanion(r.user)
+  await screen.findByText('1 もんめ')
+  roll.force = 0.8
+  await answer(r.user, false)
+  await defeatBoss(r.user)
   expect(await screen.findByText('クリア！')).toBeInTheDocument()
   await new Promise((r) => setTimeout(r, 300))
   expect(summary()).toBeUndefined()

@@ -172,6 +172,7 @@ export function planJobs(manifest, { exists, only = null, forms = null, limit = 
         name: c.name,
         kind: c.kind,
         grade: c.grade,
+        ...(c.rare ? { rare: true } : {}),
         ...(c.exclusiveTo ? { exclusiveTo: c.exclusiveTo } : {}),
         form,
         total,
@@ -231,6 +232,7 @@ export function planFromPrev(manifest, evolutions, { only = null, forms = null, 
         name: c.name,
         kind: c.kind,
         grade: c.grade,
+        ...(c.rare ? { rare: true } : {}),
         ...(c.exclusiveTo ? { exclusiveTo: c.exclusiveTo } : {}),
         form,
         total,
@@ -259,7 +261,7 @@ const COMMON_RULES = (facing) => [
 const roleLine = (c) => {
   if (c.kind === 'starter') return 'Role: a partner monster the player starts with (heroic and friendly).'
   if (c.kind === 'boss') return `Role: the boss of grade ${c.grade} of a kids' learning game: big, imposing presence, but still not scary.`
-  if (c.exclusiveTo)
+  if (c.rare || c.exclusiveTo)
     return `Role: a RARE wild monster of grade ${c.grade ?? '?'} of a kids' learning game, met only by lucky players: special, cool and a little majestic.`
   return `Role: a wild monster of grade ${c.grade ?? '?'} of a kids' learning game.`
 }

@@ -5,6 +5,8 @@ export type RawCreature = {
   kind: Kind | string
   grade?: number
   variantOf?: string
+  /** みんなの レア（どの子でも 会える） */
+  rare?: boolean
   exclusiveTo?: string
   rareGrades?: number[]
   forms: string[]
@@ -40,6 +42,7 @@ export type Job = {
   name: string
   kind: string
   grade?: number
+  rare?: boolean
   exclusiveTo?: string
   form: number
   total: number
@@ -52,7 +55,7 @@ export type Job = {
 }
 export type Skipped = Omit<Job, 'mode'> & { reason: 'exists' | 'no-base' | 'limit' }
 export type Evolutions = Record<string, { redo?: number[]; notes?: string[]; changes?: string[] } | string>
-export type PromptCreature = { name: string; kind: string; grade?: number; exclusiveTo?: string }
+export type PromptCreature = { name: string; kind: string; grade?: number; rare?: boolean; exclusiveTo?: string }
 
 export const EDITS_URL: string
 export const DEFAULT_MODEL: string

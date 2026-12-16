@@ -82,7 +82,7 @@ export function TestSession(props: SessionProps) {
     const candidates =
       mode.kind === 'boss'
         ? [bossOf(art, grade)]
-        : [...enemyPoolOf(art, stages, grade, mode), starter ? rareEnemyFor(art, starter, grade) : null]
+        : [...enemyPoolOf(art, stages, grade, mode), rareEnemyFor(art, starter, grade)]
     return battleArtUrls(art, grade, candidates)
   }, [art, stages, grade, mode, profile, starter])
   useWarmArt(urls)

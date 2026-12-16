@@ -344,6 +344,75 @@ describe('art manifest', () => {
       expect(rareEnemyFor(m, 'suzaku', 1)).toBeNull()
     })
 
+    it('parses common rares (rare: true, no exclusiveTo) and rejects malformed ones', () => {
+      // withRares() の とくべつな子は ワールド1〜3 なので、みんなの レアは ワールド4
+      const common = (extra: any = {}) => ({ id: 'rare-g4', name: 'c', kind: 'enemy', grade: 4, rare: true, rareGrades: [4], forms: ['c.webp'], ...extra })
+      const r = withRares()
+      r.creatures.push(common())
+      const m = parseArtManifest(r)
+      expect(creature(m, 'rare-g4')).toMatchObject({ rare: true, rareGrades: [4], grade: 4 })
+      expect('exclusiveTo' in creature(m, 'rare-g4')!).toBe(false)
+      // とくべつな子も rare に なる。ふつうの子は ならない
+      expect(creature(m, 'ex-seiryu-1')!.rare).toBe(true)
+      expect('rare' in creature(m, 'g1-01')!).toBe(false)
+      const bad = (extra: any) => () => {
+        const b = raw()
+        b.creatures.push(common(extra))
+        return parseArtManifest(b)
+      }
+      expect(bad({})).not.toThrow()
+      expect(bad({ rare: false })).toThrow(/rare/)
+      expect(bad({ rare: 'yes' })).toThrow(/rare/)
+      expect(bad({ kind: 'boss' })).toThrow(/rare/)
+      expect(bad({ rareGrades: undefined })).toThrow(/rareGrades/)
+      expect(bad({ rareGrades: [3] })).toThrow(/grade/)
+      // ひとつの ワールドに 2しゅるいは だめ（その子の とくべつな子と みんなの レアが かさなる ときも）
+      const two = withRares()
+      two.creatures.push(common({ grade: 1, rareGrades: [1] }))
+      expect(() => parseArtManifest(two)).toThrow(/more than one rare/)
+      const twoCommon = raw()
+      twoCommon.creatures.push(common(), common({ id: 'rare-g4b' }))
+      expect(() => parseArtManifest(twoCommon)).toThrow(/more than one rare/)
+    })
+
+    it('common rares appear for every starter (and without one); never in the normal pools', () => {
+      const r = withRares()
+      r.creatures.push(
+        enemy('g4-01', 4),
+        { id: 'rare-g4', name: 'c', kind: 'enemy', grade: 4, rare: true, rareGrades: [4], forms: ['c.webp'] },
+      )
+      const m = parseArtManifest(r)
+      for (const s of ['seiryu', 'byakko', 'suzaku', null] as const) expect(rareEnemyFor(m, s, 4)?.id).toBe('rare-g4')
+      expect(rareEnemyFor(m, null, 1)).toBeNull()
+      expect(enemiesOf(m, 4).map((c) => c.id)).toEqual(['g4-01'])
+      const seq = (...xs: number[]) => {
+        let i = 0
+        return () => xs[i++ % xs.length]
+      }
+      expect(pickStageEnemy(m, 4, 'suzaku', seq(0))).toEqual({ creature: creature(m, 'rare-g4'), rare: true })
+      expect(pickStageEnemy(m, 4, null, seq(0.01))).toEqual({ creature: creature(m, 'rare-g4'), rare: true })
+      expect(pickStageEnemy(m, 4, 'seiryu', seq(0.05, 0))).toEqual({ creature: creature(m, 'g4-01'), rare: false })
+      // ずかん: みんなの レアは raresOf(null)、とくべつな子には 入らない
+      expect(raresOf(m, null).map((c) => c.id)).toEqual(['rare-g4'])
+      expect(raresOf(m, 'seiryu').map((c) => c.id)).toEqual(['ex-seiryu-1', 'ex-seiryu-2'])
+    })
+
+    it('real data: per world, the starter’s own rare in 1/3/5 and the common one in 2/4/6', () => {
+      const real = parseArtManifest(manifestJson)
+      const seq = (...xs: number[]) => {
+        let i = 0
+        return () => xs[i++ % xs.length]
+      }
+      for (const s of ['seiryu', 'byakko', 'suzaku'] as const) {
+        for (const g of [1, 2, 3, 4, 5, 6] as const) {
+          const want = g % 2 === 1 ? `ex-${s}-${(g + 1) / 2}` : `rare-g${g}`
+          expect(pickStageEnemy(real, g, s, seq(0)).creature?.id, `${s} world ${g}`).toBe(want)
+          expect(pickStageEnemy(real, g, s, seq(0.05, 0)).rare).toBe(false)
+        }
+      }
+      expect(raresOf(real, null).map((c) => c.id)).toEqual(['rare-g2', 'rare-g4', 'rare-g6'])
+    })
+
     it('parses an optional #rrggbb tint', () => {
       const r = withRares()
       const i = r.creatures.findIndex((c: { id: string }) => c.id === 'g1-boss-s1')
