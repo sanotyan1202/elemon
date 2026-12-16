@@ -485,6 +485,34 @@ h1.logo .logo__line { display: block; white-space: nowrap; }
 .account-email { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
 .config-note { font-size: 0.875rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .policy ul { padding-left: 1.2em; }
+.settings-parent p { margin: 0 0 10px; font-size: 0.875rem; }
+.parent-area section p { margin: 0 0 10px; }
+.parent-area .data-status .notice { font-weight: 800; }
+.parent-links a { overflow-wrap: anywhere; }
+.migrate-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.migrate-compare h2 { font-size: 1rem; margin: 8px 0 4px; }
+.migrate [role='alertdialog'], .session-ended [role='alertdialog'] { display: flex; flex-direction: column; gap: 10px; }
+
+/* ===== ほごしゃの かくにん（ペアレンタルゲート） ===== */
+.parent-gate { display: flex; flex-direction: column; gap: 10px; }
+.parent-gate p { margin: 0; }
+.parent-gate__title { font-weight: 800; font-size: 1.1rem; }
+.parent-gate__q { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.04em; }
+.parent-gate__input { font: inherit; font-size: 1.4rem; text-align: center; padding: 8px; border: 3px solid var(--panel-edge); border-radius: var(--r-sm); width: 100%; box-sizing: border-box; }
+
+/* ===== ゲストへの 小さな おしらせ（ホーム。あそびを 止めない） ===== */
+.save-reminder {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; max-width: 420px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 8px 44px 8px 14px;
+  background: #fff4c2; border: 2px solid #f6c84c; border-radius: var(--r-sm); color: #4a3200; box-shadow: var(--shadow-soft);
+}
+.save-reminder p { margin: 0; }
+.save-reminder__text { font-weight: 800; }
+.save-reminder__sub { font-size: 0.8rem; }
+.save-reminder__close {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 34px; height: 34px;
+  border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.8); color: #4a3200; font: inherit; font-size: 1.2rem; font-weight: 800;
+}
 
 /* ===== モンスター ===== */
 .monster-screen h2 { display: inline-block; font-size: 1rem; margin: 14px 0 8px; padding: 2px 14px; color: #fff; background: var(--wood); border-radius: 999px; box-shadow: 0 3px 0 var(--wood-dark); }

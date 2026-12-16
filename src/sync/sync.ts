@@ -1,5 +1,15 @@
-import type { OutboxEntry, Store } from '../storage/db'
-import { TABLES, type RowOf, type TableName } from './rows'
+import { isGuestOwner, type OutboxEntry, type Store } from '../storage/db'
+import { isMetRowId, TABLES, type RowOf, type TableName } from './rows'
+
+/** サーバーに ある 記録の 数（保護者が ログインした とき、ゲストの 記録を どう するか きめる） */
+export interface RemoteSummary {
+  /** どの 表にも 行が ない */
+  empty: boolean
+  /** なかまに した モンスター（`met:` の 行を のぞく） */
+  creatures: number
+  stages: number
+  tests: number
+}
 
 /**
  * サーバーのエラー。
@@ -61,6 +71,8 @@ export interface Sync {
   /** サーバーの全行を読んで端末と合わせ、合わせた結果を送る。読めなければ false（端末はそのまま） */
   pullAndMerge(): Promise<boolean>
   pendingCount(): Promise<number>
+  /** サーバーの 記録の 数を 読む（端末は かえない）。読めなければ・持ち主が ちがえば null */
+  remoteSummary(): Promise<RemoteSummary | null>
   /** 次に送ってよいまでの待ち時間（ms、失敗が続いていなければ 0） */
   retryDelay(): number
 }
@@ -121,7 +133,8 @@ export function createSync(opts: {
     const me = opts.sessionUserId()
     if (!me) return null
     const owner = await store.getOwner()
-    if (owner) return owner.id === me ? me : null
+    // ゲストの 記録は 送らない（読むのは、ログインした 人に むすびつける まえの 確かめと 合わせだけ）
+    if (owner && !isGuestOwner(owner)) return owner.id === me ? me : null
     return allowNoOwner ? me : null
   }
   const ownerCheck = async (allowNoOwner: boolean) => (await expectedUser(allowNoOwner)) !== null
@@ -251,5 +264,28 @@ export function createSync(opts: {
     return true
   }
 
-  return { flush, pullAndMerge, pendingCount: () => store.outboxCount(), retryDelay }
+  async function remoteSummary(): Promise<RemoteSummary | null> {
+    if (!online()) return null
+    const who = await expectedUser(true)
+    if (who === null) return null
+    try {
+      const all = new Map(await Promise.all(TABLES.map(async (t) => [t, await remote.selectAll(t, callOpts(who))] as const)))
+      const count = (t: TableName) => all.get(t)?.length ?? 0
+      const caught = (all.get('creatures') ?? []).filter((r) => {
+        const id = (r as { id?: unknown }).id
+        return typeof id === 'string' && !isMetRowId(id)
+      }).length
+      return {
+        empty: TABLES.every((t) => count(t) === 0),
+        creatures: caught,
+        stages: count('stage_progress'),
+        tests: count('test_records'),
+      }
+    } catch (e) {
+      console.warn('sync: reading the server summary failed', e)
+      return null
+    }
+  }
+
+  return { flush, pullAndMerge, pendingCount: () => store.outboxCount(), remoteSummary, retryDelay }
 }

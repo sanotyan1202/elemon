@@ -76,6 +76,12 @@ function subscribe(l: () => void) {
   }
 }
 
+/** iPhone のホーム画面に追加したアプリとして開いている（Google から戻れないことがある） */
+export function isIosStandalone(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true
+}
+
 export function isIosUa(ua: string, maxTouchPoints = 0): boolean {
   // iPadOS 13+ の Safari は Macintosh を名乗るので、タッチ対応で 見分ける
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && maxTouchPoints > 1)

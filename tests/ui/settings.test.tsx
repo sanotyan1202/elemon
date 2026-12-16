@@ -4,6 +4,7 @@ import { beforeEach, expect, test } from 'vitest'
 import App from '../../src/App'
 import type { SoundEngine } from '../../src/audio/sound'
 import { DEFAULT_SOUND, openStore, type SoundSettings } from '../../src/storage/db'
+import { answerGate, openParentArea } from './gateHelper'
 import { makeTestContext, settled, withMonster } from './testContext'
 
 beforeEach(() => {
@@ -51,6 +52,7 @@ const pastGuard = () => new Promise((r) => setTimeout(r, 450))
 
 test('asks twice before erasing all records', async () => {
   const { store, user } = await setup()
+  await openParentArea(user)
   await user.click(screen.getByRole('button', { name: 'きろくを ぜんぶ けす' }))
   expect(screen.getByText('ほんとうに けす？ モンスターも きえるよ')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'やめる' }))
@@ -75,6 +77,7 @@ test('asks twice before erasing all records', async () => {
 
 test('a quick double tap on けす does not erase the monster', async () => {
   const { store, user } = await setup()
+  await openParentArea(user)
   await user.click(screen.getByRole('button', { name: 'きろくを ぜんぶ けす' }))
   await pastGuard()
   await user.click(screen.getByRole('button', { name: 'けす' }))
@@ -93,6 +96,7 @@ test('resetting also resets the running sound engine to the defaults', async () 
   const { applied, user } = await setup()
   await user.click(screen.getByRole('checkbox', { name: 'おんがく' }))
   expect(applied.at(-1)).toMatchObject({ bgmOn: false })
+  await openParentArea(user)
   await user.click(screen.getByRole('button', { name: 'きろくを ぜんぶ けす' }))
   await pastGuard()
   await user.click(screen.getByRole('button', { name: 'けす' }))
@@ -103,6 +107,7 @@ test('resetting also resets the running sound engine to the defaults', async () 
 
 test('goes to the monster choice after erasing', async () => {
   const { user } = await setup()
+  await openParentArea(user)
   await user.click(screen.getByRole('button', { name: 'きろくを ぜんぶ けす' }))
   await pastGuard()
   await user.click(screen.getByRole('button', { name: 'けす' }))
@@ -111,4 +116,23 @@ test('goes to the monster choice after erasing', async () => {
   await waitFor(() => expect(window.location.hash).toBe('#/choose'))
   await settled()
   expect(window.location.hash).toBe('#/choose')
+})
+
+test('the parent area (erase, data status) is behind the parent gate; a wrong answer closes it', async () => {
+  const { user } = await setup()
+  expect(screen.queryByRole('button', { name: 'きろくを ぜんぶ けす' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'ほごしゃの かたへ（データの ほぞん・ひきつぎ）' }))
+  expect(screen.getByRole('dialog', { name: 'ほごしゃの かくにん' })).toBeInTheDocument()
+  await answerGate(user, false)
+  expect(screen.queryByRole('dialog', { name: 'ほごしゃの かくにん' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'きろくを ぜんぶ けす' })).not.toBeInTheDocument()
+
+  await openParentArea(user)
+  // ログインの しくみが ない（Play 用ビルドと 同じ）ので ログインの ボタンは ない
+  expect(screen.getByText(/この たんまつだけに ほぞん されています/)).toBeInTheDocument()
+  expect(screen.queryByText(/ログインすると サーバーに のこせます/)).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Googleで ログイン' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'きろくを ぜんぶ けす' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'とじる' }))
+  expect(screen.queryByRole('button', { name: 'きろくを ぜんぶ けす' })).not.toBeInTheDocument()
 })
