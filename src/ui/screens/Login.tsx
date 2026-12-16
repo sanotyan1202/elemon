@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { creature, formArt } from '../../core/art'
 import { useAccount } from '../AccountContext'
 import { useApp } from '../AppContext'
+import InstallButton from '../InstallButton'
 import { MonsterImage } from '../MonsterImage'
 
 const STARTERS = ['seiryu', 'byakko', 'suzaku']
@@ -57,6 +58,7 @@ export default function Login({ error }: { error?: 'login-failed' }) {
         <button type="button" className="btn primary login-google" disabled={busy} onClick={signIn}>
           Googleで ログイン
         </button>
+        <InstallButton className="btn login-install" />
         {isIosStandalone() && (
           <p className="notice login-ios">
             iPhone の ホームがめんから ログインできない ときは、Safari で ひらいて ログインしてね。

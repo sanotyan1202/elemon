@@ -5,6 +5,10 @@ import './ui/fonts.css'
 import './index.css'
 import './ui/styles.css'
 import App from './App.tsx'
+import { startInstallCapture } from './ui/install'
+
+// beforeinstallprompt は はやく くるので、画面より さきに つかまえる
+startInstallCapture()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
-import InstallGuide from '../InstallGuide'
+import InstallButton from '../InstallButton'
 import { MonsterImage } from '../MonsterImage'
 import { useCompanion } from '../useCompanion'
 import { useBgm } from '../useSound'
@@ -33,7 +33,6 @@ export default function Home() {
       {art.titleBg && <img className="title-bg" src={art.titleBg} alt="" decoding="async" draggable={false} />}
       <div className="title-veil" aria-hidden="true" />
       <div className="screen home__inner">
-        <InstallGuide />
         <Link className="home__gear" to="/settings" aria-label="せってい">
           <Gear />
         </Link>
@@ -59,7 +58,10 @@ export default function Home() {
             <Link className="btn" to="/records">きろく</Link>
           </div>
         </nav>
-        <p className="credits-link"><Link to="/credits">しゅってん</Link></p>
+        <p className="credits-link">
+          <InstallButton className="install-link" />
+          <Link to="/credits">しゅってん</Link>
+        </p>
       </div>
     </main>
   )

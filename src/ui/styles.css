@@ -166,8 +166,18 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 .side-by-side figcaption { font-size: 0.9rem; margin-top: 2px; }
 .kanji-answer { font-size: 2.5rem; line-height: 1.2; text-align: center; margin: 0; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
-.install-guide { background: #e7f5ff; border: 2px solid #a5d8ff; border-radius: var(--r-sm); padding: 8px 12px; margin-bottom: 12px; }
-.install-guide p { margin: 0 0 8px; }
+/* ===== アプリに する（インストール） ===== */
+.install-btn { width: 100%; font-size: 1.05rem; }
+.install-link {
+  margin: 0 8px 0 0; padding: 2px 12px; border: 0; border-radius: 999px; font: inherit; font-weight: 800; cursor: pointer;
+  color: #fff; background: var(--accent); box-shadow: 0 2px 0 #1864ab; touch-action: manipulation;
+}
+.install-link.install-btn { width: auto; font-size: inherit; }
+.install-steps { text-align: left; }
+.install-steps__title { margin: 0 0 8px; font-size: 1.15rem; font-weight: 800; text-align: center; color: var(--wood-ink); }
+.install-steps p { line-height: 1.8; }
+.share-icon { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -0.25em; color: #1971c2; }
+.nowrap { white-space: nowrap; }
 .credits-link { text-align: center; font-size: 0.875rem; margin-top: 20px; }
 
 /* ===== モンスターの ぶたい ===== */
@@ -394,6 +404,7 @@ h1.logo::before, h1.logo::after { content: none; }
 .login-title { margin: 12px auto 8px; }
 .login-lead { display: table; margin: 0 auto 18px; padding: 4px 16px; font-weight: 800; color: var(--wood-ink); background: rgba(255, 253, 247, 0.92); border: 2px solid var(--panel-edge); border-radius: 999px; }
 .login-google { width: 100%; min-height: 60px; font-size: 1.35rem; }
+.login-install { margin-top: 14px; min-height: 44px; padding: 6px 12px; }
 .login-parents { font-size: 0.8rem; color: var(--ink); text-align: left; background: rgba(255, 253, 247, 0.94); border: 2px solid var(--panel-edge); border-radius: var(--r-sm); padding: 8px 12px; margin: 20px 0 10px; line-height: 1.6; }
 .login-links { font-size: 0.875rem; margin: 0; }
 .migrate-email { font-weight: 800; overflow-wrap: anywhere; }
@@ -403,6 +414,7 @@ h1.logo::before, h1.logo::after { content: none; }
 /* ===== せってい ===== */
 .settings section { margin: 0 0 16px; padding: 12px 14px; background: var(--panel); border: 3px solid var(--panel-edge); border-radius: var(--r-lg); box-shadow: 0 4px 0 var(--panel-shadow), var(--shadow-soft); }
 .settings section h2 { margin: 0 0 8px; }
+.settings-app p { margin: 0 0 10px; }
 .setting-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-bottom: 2px dashed var(--line); }
 .setting-row:last-child { border-bottom: 0; }
 .setting-row label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 800; }

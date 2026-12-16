@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { DEFAULT_SOUND, type SoundSettings } from '../../storage/db'
 import { useAccount } from '../AccountContext'
 import { useApp } from '../AppContext'
+import InstallButton from '../InstallButton'
+import { useInstall } from '../install'
 import { useMonster } from '../useMonster'
 
 type ResetStep = 'idle' | 'first' | 'last'
@@ -13,6 +15,7 @@ export default function Settings() {
   const { store, sound } = useApp()
   const account = useAccount()
   const { reload } = useMonster()
+  const { installed } = useInstall()
   const navigate = useNavigate()
   const [settings, setSettings] = useState<SoundSettings>(DEFAULT_SOUND)
   const [loaded, setLoaded] = useState(false)
@@ -118,6 +121,14 @@ export default function Settings() {
           </label>
         </div>
       </section>
+
+      {!installed && (
+        <section className="settings-app">
+          <h2>アプリ</h2>
+          <p>ホームがめんから すぐ あそべるよ</p>
+          <InstallButton />
+        </section>
+      )}
 
       {account ? (
         <AccountSection />
