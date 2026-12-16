@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryStore, GUEST_OWNER } from '../../src/storage/db'
+import { createMemoryStore } from '../../src/storage/db'
 import { createAccount, maskEmail } from '../../src/sync/account'
 import { startSyncLoop } from '../../src/sync/loop'
 import { createMemoryRemote } from '../../src/sync/memoryRemote'
@@ -18,11 +18,11 @@ function setup(opts: { online?: boolean } = {}) {
 }
 
 describe('first login', () => {
-  it('links only records made before any login', async () => {
+  it('asks only for records made before any login', async () => {
     const { store, account } = setup()
     expect(await account.decide(alice)).toEqual({ kind: 'fresh' })
     await store.chooseMonster('seiryu', 1)
-    expect(await account.decide(alice)).toEqual({ kind: 'link' })
+    expect(await account.decide(alice)).toEqual({ kind: 'ask' })
     await account.adopt(alice, 'move')
     expect(await account.decide(alice)).toEqual({ kind: 'owner' })
     expect(await store.getOwner()).toEqual({ id: alice.id, email: alice.email })
@@ -133,92 +133,6 @@ describe('first login', () => {
     expect(await account.adopt(alice, 'move')).toBe(false)
     expect(await store.getOwner()).toBeNull()
     expect(await store.getMonster()).not.toBeNull()
-  })
-})
-
-describe('guest (no login)', () => {
-  it('a fresh device becomes the guest; guest records are never sent', async () => {
-    const { store, remote, sync, account } = setup()
-    expect(await account.startGuest()).toEqual({ kind: 'guest' })
-    expect(await store.getOwner()).toEqual(GUEST_OWNER)
-    expect(await store.wasEverLoggedIn()).toBe(false)
-    await store.chooseMonster('seiryu', 1)
-    // ログインして いても、持ち主が ゲストの あいだは 送らない
-    expect(await sync.flush({ force: true })).toMatchObject({ ok: false, reason: 'blocked' })
-    expect(remote.upserts).toEqual([])
-  })
-
-  it('records made before the login feature are claimed as the guest', async () => {
-    const { store, account } = setup()
-    await store.chooseMonster('seiryu', 1)
-    expect(await account.startGuest()).toEqual({ kind: 'guest' })
-    expect(await store.getMonster()).not.toBeNull()
-  })
-
-  it('records of a logged-in owner are never claimed (the session ended)', async () => {
-    const { store, account } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
-    await store.chooseMonster('seiryu', 1)
-    expect(await account.startGuest()).toEqual({ kind: 'owned', owner: { id: alice.id, email: alice.email }, pending: 2 })
-    expect(await store.getOwner()).toEqual({ id: alice.id, email: alice.email })
-    expect(await store.getMonster()).not.toBeNull()
-    // 保護者が 確かめて 消せば ゲストで はじめられる
-    expect(await account.discardAndStartGuest()).toEqual({ kind: 'guest' })
-    expect(await store.getMonster()).toBeNull()
-    expect(await store.getOwner()).toEqual(GUEST_OWNER)
-  })
-
-  it('unowned leftovers on a device used for login: unsent ones stop, sent ones are wiped', async () => {
-    const { store, account } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
-    await store.wipeLocal() // ログアウトした
-    await store.catchCreature('stale-tab', 0, 1) // 古いタブが 書いた 残り
-    expect(await account.startGuest()).toEqual({ kind: 'leftover', pending: 1 })
-    expect(await store.allCreatures()).toHaveLength(1)
-    await store.removeOutbox((await store.outboxEntries()).map((e) => e.seq))
-    expect(await account.startGuest()).toEqual({ kind: 'guest' })
-    expect(await store.allCreatures()).toEqual([])
-  })
-
-  it('after logout the device starts again as a fresh guest', async () => {
-    const { store, account } = setup()
-    await account.adopt(alice, 'move')
-    await store.chooseMonster('seiryu', 1)
-    expect(await account.logout()).toBe('done')
-    expect(await account.startGuest()).toEqual({ kind: 'guest' })
-    expect((await store.localPresence()).hasAny).toBe(false)
-    expect(await store.getOwner()).toEqual(GUEST_OWNER)
-  })
-
-  it('linking: guest records go to an account; empty server → upload bound to the account', async () => {
-    const { store, remote, account } = setup()
-    await account.startGuest()
-    await store.chooseMonster('seiryu', 1)
-    await store.recordAnswer('q1', '日', 'read', true, 2)
-    expect(await account.decide(alice)).toEqual({ kind: 'link' })
-    expect(await account.remoteSummary()).toEqual({ empty: true, creatures: 0, stages: 0, tests: 0 })
-    expect(await account.adopt(alice, 'move')).toBe(true)
-    expect(await store.getOwner()).toEqual({ id: alice.id, email: alice.email })
-    expect(remote.rows('creatures').map((c) => c.id)).toEqual(['seiryu'])
-    expect(remote.rows('question_stats').map((s) => s.id)).toEqual(['q1'])
-    expect(await store.outboxCount()).toBe(0)
-  })
-
-  it('linking: the server summary counts caught monsters (not met ones), stages and tests', async () => {
-    const { remote, account } = setup()
-    remote.seed('creatures', [
-      { id: 'x', exp: 1, count: 1, first_caught_at: 1 },
-      { id: 'met:y', exp: 0, count: 0, first_caught_at: 2 },
-    ])
-    await account.startGuest()
-    expect(await account.remoteSummary()).toEqual({ empty: false, creatures: 1, stages: 0, tests: 0 })
-  })
-
-  it('a guest with no records links like a fresh device', async () => {
-    const { account } = setup()
-    await account.startGuest()
-    expect(await account.decide(alice)).toEqual({ kind: 'fresh' })
-    expect(await account.adopt(alice, 'move')).toBe(true)
   })
 })
 

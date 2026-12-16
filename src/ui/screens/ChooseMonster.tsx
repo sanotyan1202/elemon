@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { creature, formArt } from '../../core/art'
 import { SPECIES, type Species } from '../../core/monster'
-import { requestPersist } from '../../storage/persist'
 import { useApp } from '../AppContext'
 import { MonsterImage } from '../MonsterImage'
 import { useMonster } from '../useMonster'
@@ -33,8 +32,6 @@ export default function ChooseMonster() {
     try {
       // 経験値は 0 から。maxLearned（計画4）はもう使わないので 0
       await store.chooseMonster(species, Date.now())
-      // さいしょの 記録を 書いた: ブラウザに「かってに けさないで」と たのむ（ゲストの 記録は 端末だけに ある）
-      void requestPersist()
       navigate('/', { replace: true })
     } catch {
       setFailed(true)

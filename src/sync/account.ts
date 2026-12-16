@@ -1,6 +1,6 @@
-import { isGuestOwner, type GuestClaim, type LocalOwner, type Store } from '../storage/db'
+import type { LocalOwner, Store } from '../storage/db'
 import type { Auth, AuthUser } from './auth'
-import type { RemoteSummary, Sync } from './sync'
+import type { Sync } from './sync'
 
 export type MigrateChoice = 'move' | 'discard'
 
@@ -18,11 +18,8 @@ export type LogoutResult =
 export type StartDecision =
   /** この端末の記録はこの人のもの。すぐ遊べる（サーバーとは後ろで合わせる） */
   | { kind: 'owner' }
-  /**
-   * ゲスト（ログインしないで あそんだ・ログインを 入れる まえの）記録が ある。
-   * サーバーが 空なら その アカウントに むすびつけて 送る。サーバーに 記録が あれば 保護者に えらんで もらう
-   */
-  | { kind: 'link' }
+  /** ログイン前の記録がある。「この きろくを このアカウントに うつす？」を聞く */
+  | { kind: 'ask' }
   /** 端末が空。サーバーの記録で始める */
   | { kind: 'fresh' }
   /** 前の人（別のアカウント）の記録は送り終わっていたので、端末から消した。サーバーの記録で始める */
@@ -43,12 +40,6 @@ export interface Account {
   adopt(user: AuthUser, choice: MigrateChoice): Promise<boolean>
   /** 前の人のまだ送れていない記録を捨てて、この人として始める（確認のあとで呼ぶ） */
   discardOtherAndAdopt(user: AuthUser): Promise<boolean>
-  /** ゲストの 記録を むすびつける まえに、サーバーの 記録の 数を 読む（読めなければ null） */
-  remoteSummary(): Promise<RemoteSummary | null>
-  /** ログインしないで あそぶ（持ち主を ゲストに する。できなければ その わけ） */
-  startGuest(): Promise<GuestClaim>
-  /** 端末の 記録を すべて 消して（確認の あとで 呼ぶ）、ゲストとして はじめる */
-  discardAndStartGuest(): Promise<GuestClaim>
   /** 送る待ちを送りきってから、端末を消してログアウト。送れなければ消さない */
   logout(opts?: { discardDeadLetters?: boolean }): Promise<LogoutResult>
   /** 端末は消さずにログアウトだけ（別の人がログインしなおすため） */
@@ -66,8 +57,7 @@ export function createAccount({ store, auth, sync }: { store: Store; auth: Auth;
   const adopt = async (user: AuthUser, choice: MigrateChoice) => {
     if (choice === 'discard') await store.wipeLocal()
     const owner = await store.getOwner()
-    // ゲストの 記録は この人に むすびつけて よい（保護者が ログインした）。ほかの 人の 記録には まぜない
-    if (owner && !isGuestOwner(owner) && owner.id !== user.id) return false
+    if (owner && owner.id !== user.id) return false
     // 読んで合わせる（持ち主がまだ無いので、ここでは送らない）→ 持ち主を記録 → 送る
     if (!(await sync.pullAndMerge())) return false
     await store.setOwner(ownerOf(user))
@@ -79,12 +69,11 @@ export function createAccount({ store, auth, sync }: { store: Store; auth: Auth;
     async decide(user) {
       const owner = await store.getOwner()
       if (owner?.id === user.id) return { kind: 'owner' }
-      if (isGuestOwner(owner)) return (await store.localPresence()).hasAny ? { kind: 'link' } : { kind: 'fresh' }
       if (!owner) {
         if (!(await store.localPresence()).hasAny) return { kind: 'fresh' }
-        // むすびつけるのは ゲスト・ログインを入れる前に遊んだ記録だけ。一度ログインに使われた端末の持ち主のない記録は、
+        // 「うつす？」はログインを入れる前に遊んだ記録だけ。一度ログインに使われた端末の持ち主のない記録は、
         // ログアウトのあとに古いタブが書いた残りなので、移さない（送れていなければ確認してから捨てる）
-        if (!(await store.wasEverLoggedIn())) return { kind: 'link' }
+        if (!(await store.wasEverLoggedIn())) return { kind: 'ask' }
         const r = await store.wipeLocal({ onlyIfOutboxEmpty: true })
         return r.wiped ? { kind: 'fresh' } : { kind: 'other-owner', previous: null, pending: r.outbox + r.deadLetters }
       }
@@ -96,12 +85,6 @@ export function createAccount({ store, auth, sync }: { store: Store; auth: Auth;
     async discardOtherAndAdopt(user) {
       await store.wipeLocal()
       return adopt(user, 'move')
-    },
-    remoteSummary: () => sync.remoteSummary(),
-    startGuest: () => store.claimForGuest(),
-    async discardAndStartGuest() {
-      await store.wipeLocal()
-      return store.claimForGuest()
     },
     async logout(opts = {}) {
       // 送る → 「送る待ちが空なら消す」を1つの tx で。まだ残っていれば（送っている間に積まれた分）もう1回

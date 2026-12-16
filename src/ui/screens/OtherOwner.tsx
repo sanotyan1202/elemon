@@ -14,8 +14,7 @@ export default function OtherOwner({
   /** null: だれのものか分からない残り（ログアウトのあとに古いタブが書いたもの） */
   previous: LocalOwner | null
   pending: number
-  /** ない ときは「ログインしなおす」を 出さない（だれの ものか 分からない・ログインして いない） */
-  onRelogin?: () => Promise<void>
+  onRelogin: () => Promise<void>
   onDiscard: () => void
 }) {
   const who = maskEmail(previous?.email ?? null)
@@ -28,7 +27,7 @@ export default function OtherOwner({
       <h1>ちょっと まってね</h1>
       <p role="alert">この たんまつには {who} の おくれて いない きろくが あるよ</p>
       <div className="menu">
-        {previous && onRelogin && (
+        {previous && (
           <button
             type="button"
             className="btn primary"

@@ -3,7 +3,6 @@ import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
 import InstallButton from '../InstallButton'
 import { MonsterImage } from '../MonsterImage'
-import SaveReminder from '../SaveReminder'
 import { useCompanion } from '../useCompanion'
 import { useBgm } from '../useSound'
 import { companionFacing } from './CompanionSelect'
@@ -39,7 +38,6 @@ export default function Home() {
         </Link>
         <h1 className="logo"><span className="logo__line">エレメンタリー</span><span className="logo__line">モンスターズ</span></h1>
         {!store.available && <p className="notice">この ブラウザでは きろくが のこせません</p>}
-        <SaveReminder />
         {/* 読み込みの前から 場所を とっておく（あとから ずれない） */}
         <section className="home-monster">
           <div className="home__hero">

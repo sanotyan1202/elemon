@@ -9,7 +9,6 @@ import { loadStages } from './core/stages'
 import { loadStrokes } from './core/strokes'
 import { openStore } from './storage/db'
 import type { AccountServices } from './sync/auth'
-import { loginEnabled } from './sync/loginFlag'
 import { createSupabaseServices } from './sync/supabase'
 import { AccountProvider, RequireAccount } from './ui/AccountContext'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
@@ -32,30 +31,14 @@ import StageTest, { ToStageBattle } from './ui/screens/StageTest'
 import Zukan from './ui/screens/Zukan'
 import ZukanDetail from './ui/screens/ZukanDetail'
 
-/**
- * 本物のログインとサーバー。1つだけ作る（StrictMode で2回作ると ?code= の交換が2回走るため）。
- * - disabled: VITE_ENABLE_LOGIN=false の ビルド（ログインの 画面も 同期も なし。Supabase を 作らない）
- * - missing: ログインは オンなのに Supabase の 設定が ない
- */
-type RealServices = { kind: 'login'; services: AccountServices } | { kind: 'disabled' } | { kind: 'missing' }
-let realServices: RealServices | undefined
-function getRealServices(): RealServices {
-  if (realServices === undefined) {
-    if (!loginEnabled()) realServices = { kind: 'disabled' }
-    else {
-      const services = createSupabaseServices()
-      realServices = services ? { kind: 'login', services } : { kind: 'missing' }
-    }
-  }
+/** 本物のログインとサーバー。1つだけ作る（StrictMode で2回作ると ?code= の交換が2回走るため） */
+let realServices: AccountServices | null | undefined
+function getRealServices(): AccountServices | null {
+  if (realServices === undefined) realServices = createSupabaseServices()
   return realServices
 }
 
-/** テスト用: 次の App で 読みなおす */
-export function resetRealServicesForTest(): void {
-  realServices = undefined
-}
-
-async function buildContext(account: AccountServices | undefined): Promise<AppContextValue> {
+async function buildContext(account: AccountServices): Promise<AppContextValue> {
   const [store, gradeMap, availableGrades, art, stages] = await Promise.all([
     openStore(),
     loadGradeMap(),
@@ -169,18 +152,18 @@ function AppRoutes() {
 }
 
 /**
- * context を渡さなければ本物（IndexedDB・Supabase）で動く。ログインしなくても あそべ、保護者が あとから ログインできる。
- * テストは context を渡す。context.account があればログインの しくみつき、なければログインなし（Play 用ビルドと 同じ）で動く。
+ * context を渡さなければ本物（IndexedDB・Supabase のログイン必須）で動く。
+ * テストは context を渡す。context.account があればログイン必須、なければログインなしで動く。
  */
 export default function App({ context }: { context?: AppContextValue }) {
-  const [real] = useState(() => (context ? undefined : getRealServices()))
+  const [services] = useState(() => (context ? undefined : getRealServices()))
   const [built, setBuilt] = useState<AppContextValue | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (context || !real || real.kind === 'missing') return
+    if (context || !services) return
     let cancelled = false
-    buildContext(real.kind === 'login' ? real.services : undefined).then(
+    buildContext(services).then(
       (c) => {
         if (!cancelled) setBuilt(c)
       },
@@ -191,9 +174,9 @@ export default function App({ context }: { context?: AppContextValue }) {
     return () => {
       cancelled = true
     }
-  }, [context, real])
+  }, [context, services])
 
-  if (!context && real?.kind === 'missing') return <ConfigMissing />
+  if (!context && !services) return <ConfigMissing />
   const value = context ?? built
   if (failed) return <p className="screen">よみこめなかったよ。もういちど ひらいてね</p>
   if (!value) return <p className="screen">よみこみちゅう…</p>
