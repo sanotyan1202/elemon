@@ -434,3 +434,66 @@ test('companionFacing flips caught art to face right, but never mirrors placehol
   expect(companionFacing(enemy, { src: 'art/placeholder/g1-01-2.svg', name: 'x' })).toBe('right')
   expect(companionFacing(starter, { src: 'art/monsters/seiryu-1.svg', name: 'x' })).toBe('right')
 })
+
+test('a met but not caught creature is a gray tile with ？？？ that links to its detail', async () => {
+  const store = await newStore()
+  await store.markMet('g1-02', FIRST)
+  await store.markMet('g1-01', FIRST)
+  await store.catchCreature('g1-01', 0, FIRST)
+  await open(store, '#/zukan')
+  const link = await screen.findByRole('link', { name: '？？？（であった）' })
+  expect(link).toHaveAttribute('href', '#/zukan/g1-02')
+  expect(link).toHaveClass('zukan-tile--met')
+  const img = within(link).getByRole('img', { name: '？？？' })
+  expect(img).toHaveClass('met-gray')
+  expect(img).not.toHaveClass('silhouette')
+  expect(img).toHaveAttribute('src', art.byId.get('g1-02')!.forms[0])
+  expect(screen.queryByText(nameOf('g1-02'))).toBeNull()
+  // なかまに した子は いままでどおり、であって いない子は 影
+  expect(screen.getByRole('link', { name: new RegExp(nameOf('g1-01')) })).toHaveAttribute('href', '#/zukan/g1-01')
+  expect(screen.getAllByRole('link', { name: '？？？（であった）' })).toHaveLength(1)
+  const unmet = tilesIn(screen.getByRole('heading', { name: 'ワールド1（1ねんせい）' }).closest('section')!).filter((li) =>
+    li.classList.contains('zukan-tile--unknown'),
+  )
+  // ワールド1: ふつうの敵（なかまの g1-01・であった g1-02 を のぞく）＋ ボス ＋ いろちがい
+  const world1 = art.creatures.filter((c) => c.grade === 1 && !c.exclusiveTo).length
+  expect(unmet.length).toBe(world1 - 2)
+  unmet.forEach((li) => expect(li.querySelector('a')).toBeNull())
+})
+
+test('the detail of a met creature shows only the gray picture and であえる ばしょ', async () => {
+  const store = await newStore()
+  await store.markMet('g1-02', FIRST)
+  await open(store, '#/zukan/g1-02')
+  const place = await screen.findByRole('region', { name: 'であえる ばしょ' })
+  expect(within(place).getByText('ワールド1 ステージ 1・2')).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: '？？？' })).toHaveClass('met-gray')
+  expect(screen.queryByText(nameOf('g1-02'))).toBeNull()
+  expect(screen.queryByRole('list', { name: 'のうりょく' })).toBeNull()
+  expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
+  expect(screen.queryByText('しんか')).toBeNull()
+  const desc = art.byId.get('g1-02')!.description
+  if (desc) expect(screen.queryByText(desc)).toBeNull()
+})
+
+test('a caught creature’s detail also shows であえる ばしょ; an unmet one shows none', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-boss', 0, FIRST)
+  await open(store, '#/zukan/g1-boss')
+  await screen.findByRole('heading', { name: nameOf('g1-boss') })
+  expect(within(screen.getByRole('region', { name: 'であえる ばしょ' })).getByText('ワールド1の ボス')).toBeInTheDocument()
+})
+
+test('an unmet creature’s detail stays a silhouette without であえる ばしょ', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/g1-03')
+  expect(await screen.findByRole('heading', { name: '？？？' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'であえる ばしょ' })).toBeNull()
+})
+
+test('the own starter’s detail says it is one of the first three', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/seiryu')
+  await screen.findByRole('heading', { name: nameOf('seiryu') })
+  expect(within(screen.getByRole('region', { name: 'であえる ばしょ' })).getByText('さいしょに えらべる なかま')).toBeInTheDocument()
+})

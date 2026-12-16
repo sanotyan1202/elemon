@@ -349,6 +349,11 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 .zukan-rare .zukan-tile--unknown { position: relative; }
 .zukan-rare-badge { position: static; display: table; margin: 10px auto 0; font-size: 0.85rem; padding: 2px 12px; }
 .silhouette { filter: brightness(0); opacity: 0.7; }
+/* であった けど まだ なかまで ない子: グレーで うっすら（かたちは わかる） */
+.met-gray { filter: grayscale(1) brightness(1.1) opacity(0.55); }
+.zukan-tile--met .companion-tile__name { color: #5c636a; }
+.zukan-habitat h2 { display: inline-block; font-size: 1rem; margin: 12px 0 8px; padding: 2px 14px; color: #fff; background: var(--wood); border-radius: 999px; box-shadow: 0 3px 0 var(--wood-dark); }
+.zukan-habitat__place { margin: 0 0 8px; padding: 10px 14px; background: var(--panel); border: 3px solid var(--panel-edge); border-radius: var(--r); box-shadow: 0 3px 0 var(--panel-shadow); font-weight: 800; }
 /* まだ 会っていない いろちがい: その子の いろの 影（いろは manifest の tint。うすい はいいろの 上でも 見えるよう ふちどり） */
 .tint-silhouette { position: relative; display: block; filter: drop-shadow(0 0 1px rgba(30, 20, 50, 0.75)) drop-shadow(0 1px 1px rgba(30, 20, 50, 0.35)); }
 .tint-silhouette .tint-silhouette__shape { visibility: hidden; }

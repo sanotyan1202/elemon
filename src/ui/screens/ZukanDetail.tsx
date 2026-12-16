@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { baseStatsOf, creature, formArt, type Creature } from '../../core/art'
 import { evolutionLevels, formOf, levelOfExp } from '../../core/growth'
+import { HABITAT_TITLE, habitatOf } from '../../core/habitat'
 import { shownStats, statsAt } from '../../core/monster'
 import { useApp } from '../AppContext'
 import { ExpBar } from '../ExpBar'
@@ -9,7 +10,7 @@ import { useCreatures } from '../useCreatures'
 import { useMonster } from '../useMonster'
 import { useBgm } from '../useSound'
 import { companionFacing } from './CompanionSelect'
-import { UNKNOWN_NAME, ZUKAN_GRADES } from './Zukan'
+import { MET_CLASS, UNKNOWN_NAME, ZUKAN_GRADES } from './Zukan'
 
 const dateText = (t: number) => {
   const d = new Date(t)
@@ -57,6 +58,19 @@ function EvolutionRow({ c, form }: { c: Creature; form: number }) {
   )
 }
 
+/** であえる ばしょ（きまりから 出す）。わからなければ 出さない */
+function Habitat({ c }: { c: Creature }) {
+  const { art, stages } = useApp()
+  const place = habitatOf(art, stages, c)
+  if (!place) return null
+  return (
+    <section className="zukan-habitat" aria-label={HABITAT_TITLE}>
+      <h2>{HABITAT_TITLE}</h2>
+      <p className="zukan-habitat__place">{place}</p>
+    </section>
+  )
+}
+
 export default function ZukanDetail() {
   const { art } = useApp()
   const id = useParams().id ?? ''
@@ -79,6 +93,19 @@ export default function ZukanDetail() {
       <main className="screen">
         {back}
         <p>この子は ずかんに いないよ</p>
+      </main>
+    )
+  }
+
+  if (!rec && data.metIds.includes(id)) {
+    // であった けど まだ なかまで ない: グレーの すがたと であえる ばしょ だけ（なまえ・せつめい・のうりょくは ひみつ）
+    return (
+      <main className="screen zukan-detail">
+        {back}
+        <div className="monster-stage zukan-stage">
+          <MonsterImage art={{ ...formArt(c, 1), name: UNKNOWN_NAME }} facing="right" className={`monster-hero ${MET_CLASS}`} />
+        </div>
+        <Habitat c={c} />
       </main>
     )
   }
@@ -122,6 +149,7 @@ export default function ZukanDetail() {
         </li>
       </ul>
       {c.description && <p className="zukan-desc">{c.description}</p>}
+      <Habitat c={c} />
       {!isStarter && (
         <ul className="zukan-facts">
           <li>{`なかまに なった かず：${rec.count}`}</li>

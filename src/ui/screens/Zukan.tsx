@@ -23,6 +23,10 @@ const frameOf = (c: Creature) =>
 
 export const RARE_TITLE = 'レア'
 export const SHINY_LABEL = 'いろちがい'
+/** であった けど まだ なかまで ない子（よみあげ用） */
+export const MET_LABEL = 'であった'
+/** であった子の グレーの すがた（styles.css） */
+export const MET_CLASS = 'met-gray'
 
 /** ずかんの レアの ところ: 最初の3匹 それぞれの レアモンスター（3匹ずつ）。会えない子の レアも 影で のせる */
 export function rareGroupsOf(m: ArtManifest): { starter: Creature; list: Creature[] }[] {
@@ -56,8 +60,22 @@ export default function Zukan() {
   const all = [...groups.flatMap((g) => g.list), ...rareGroups.flatMap((g) => g.list)]
   const got = all.filter((c) => expOf.has(c.id)).length
 
+  const met = new Set(data.metIds)
   const tile = (c: Creature) => {
     const exp = expOf.get(c.id)
+    if (exp === undefined && met.has(c.id)) {
+      // であった けど まだ なかまで ない: グレーの うっすらした すがた。なまえは ひみつ。えらぶと であえる ばしょ
+      return (
+        <li key={c.id}>
+          <Link className={`zukan-tile zukan-tile--met${frameOf(c)}`} to={`/zukan/${c.id}`} aria-label={`${UNKNOWN_NAME}（${MET_LABEL}）`}>
+            <span className="zukan-art">
+              <MonsterImage art={{ ...formArt(c, 1), name: UNKNOWN_NAME }} facing="right" className={MET_CLASS} />
+            </span>
+            <span className="companion-tile__name">{UNKNOWN_NAME}</span>
+          </Link>
+        </li>
+      )
+    }
     if (exp === undefined) {
       const art1 = { ...formArt(c, 1), name: UNKNOWN_NAME }
       // いろちがいは その子の いろの 影（ボスと 見わけが つくように）。なまえは ひみつの まま
