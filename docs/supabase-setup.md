@@ -93,6 +93,11 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_xxxxxxxxxxxxxxxx
 - **`VITE_ENABLE_LOGIN=false`** でビルドすると、Google ログインの画面・ボタンとサーバーとの同期がすべてなくなります
   （Supabase のクライアントも作らず、`VITE_SUPABASE_*` も要りません）。Google Play 用のビルドでログインが問題になったときに使います。
   プライバシーポリシー・りようきやくの文も、ログインの部分が出なくなります。既定（書かない・`true`）はログインあり。
+  消せるのは値がちょうど `false` のときだけです。このときは supabase-js も Supabase の URL・キーもビルドに入りません
+  （ログインありのビルドでは `assets/supabase-*.js` に分かれ、起動時に読みます）。確かめ方: `VITE_ENABLE_LOGIN=false` で
+  ビルドして、出力の js に `signInWithOAuth` や Supabase の URL が無いこと。
+- ほかのタブに古い版（ログイン必須のころ）が開いたままだと、その古いタブはゲストを知りません。更新のあとは古いタブを閉じて
+  開き直してください。この版からは、新しい版のタブが開くと古いタブに「ひらきなおしてね」を出します（`DATA_VERSION`）。
 - **`VITE_` で始まる変数はすべて公開されます。** service_role キー・`sb_secret_…`・Google のクライアント シークレットなどを `VITE_` の変数に入れてはいけません。
 - 無いままビルドすると（`VITE_ENABLE_LOGIN=false` でなければ）、アプリは「せってい が たりないよ」の画面だけを出します。
 - `npm run dev` → http://localhost:5173/ の「せってい」→「ほごしゃの かたへ」で「Googleで ログイン」を試せます。`npm run deploy` も同じ値でビルドします。

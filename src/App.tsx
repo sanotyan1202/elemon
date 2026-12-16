@@ -10,7 +10,8 @@ import { loadStrokes } from './core/strokes'
 import { openStore } from './storage/db'
 import type { AccountServices } from './sync/auth'
 import { loginEnabled } from './sync/loginFlag'
-import { createSupabaseServices } from './sync/supabase'
+import { readSupabaseEnv } from './sync/supabaseEnv'
+import VersionWatch from './ui/VersionWatch'
 import { AccountProvider, RequireAccount } from './ui/AccountContext'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
 import { preloadFonts } from './ui/fonts'
@@ -37,25 +38,41 @@ import ZukanDetail from './ui/screens/ZukanDetail'
  * - disabled: VITE_ENABLE_LOGIN=false の ビルド（ログインの 画面も 同期も なし。Supabase を 作らない）
  * - missing: ログインは オンなのに Supabase の 設定が ない
  */
-type RealServices = { kind: 'login'; services: AccountServices } | { kind: 'disabled' } | { kind: 'missing' }
+type RealServices = { kind: 'login' } | { kind: 'disabled' } | { kind: 'missing' }
 let realServices: RealServices | undefined
 function getRealServices(): RealServices {
   if (realServices === undefined) {
-    if (!loginEnabled()) realServices = { kind: 'disabled' }
-    else {
-      const services = createSupabaseServices()
-      realServices = services ? { kind: 'login', services } : { kind: 'missing' }
-    }
+    // ビルドの ときに 畳まれる 形で 書く（ログインなしの ビルドに Supabase の 設定を 入れない）
+    if (import.meta.env.VITE_ENABLE_LOGIN === 'false' || !loginEnabled()) realServices = { kind: 'disabled' }
+    else realServices = readSupabaseEnv() ? { kind: 'login' } : { kind: 'missing' }
   }
   return realServices
+}
+
+let servicesPromise: Promise<AccountServices | null> | undefined
+/**
+ * supabase-js は あとから 読む（動的 import）。VITE_ENABLE_LOGIN=false の ビルドでは この 分岐が
+ * ビルドの ときに 消え、supabase-js は ファイルにも 入らない
+ */
+function loadServices(): Promise<AccountServices | null> {
+  if (!servicesPromise) {
+    servicesPromise = (async () => {
+      if (import.meta.env.VITE_ENABLE_LOGIN === 'false') return null
+      const { createSupabaseServices } = await import('./sync/supabase')
+      return createSupabaseServices()
+    })()
+  }
+  return servicesPromise
 }
 
 /** テスト用: 次の App で 読みなおす */
 export function resetRealServicesForTest(): void {
   realServices = undefined
+  servicesPromise = undefined
 }
 
-async function buildContext(account: AccountServices | undefined): Promise<AppContextValue> {
+async function buildContext(withLogin: boolean): Promise<AppContextValue> {
+  const account = withLogin ? ((await loadServices()) ?? undefined) : undefined
   const [store, gradeMap, availableGrades, art, stages] = await Promise.all([
     openStore(),
     loadGradeMap(),
@@ -180,7 +197,7 @@ export default function App({ context }: { context?: AppContextValue }) {
   useEffect(() => {
     if (context || !real || real.kind === 'missing') return
     let cancelled = false
-    buildContext(real.kind === 'login' ? real.services : undefined).then(
+    buildContext(real.kind === 'login').then(
       (c) => {
         if (!cancelled) setBuilt(c)
       },
@@ -200,6 +217,7 @@ export default function App({ context }: { context?: AppContextValue }) {
 
   return (
     <AppContext.Provider value={value}>
+      {!context && <VersionWatch />}
       <SoundBridge />
       {value.account ? (
         <AccountProvider services={value.account}>

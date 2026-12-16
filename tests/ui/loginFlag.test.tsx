@@ -33,12 +33,10 @@ vi.mock('../../src/sync/supabase', async (orig) => {
 })
 
 describe('loginEnabled', () => {
-  it('is on unless VITE_ENABLE_LOGIN says off', () => {
+  it('is on unless VITE_ENABLE_LOGIN is exactly "false" (the same switch removes supabase-js from the build)', () => {
     expect(loginEnabled({})).toBe(true)
     expect(loginEnabled({ VITE_ENABLE_LOGIN: 'true' })).toBe(true)
     expect(loginEnabled({ VITE_ENABLE_LOGIN: 'false' })).toBe(false)
-    expect(loginEnabled({ VITE_ENABLE_LOGIN: ' OFF ' })).toBe(false)
-    expect(loginEnabled({ VITE_ENABLE_LOGIN: '0' })).toBe(false)
   })
 })
 

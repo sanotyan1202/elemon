@@ -6,15 +6,16 @@ import { checkGateAnswer, ExternalLink, makeGateQuestion, ParentGate } from '../
 import { answerGate } from './gateHelper'
 
 describe('parent gate questions', () => {
-  it('are a two-digit times one-digit multiplication', () => {
+  it('are a two-digit times two-digit multiplication', () => {
     const rng = seededRng(7)
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 300; i++) {
       const q = makeGateQuestion(rng)
       expect(q.a).toBeGreaterThanOrEqual(13)
       expect(q.a).toBeLessThanOrEqual(99)
       expect(q.a % 10).not.toBe(0)
-      expect(q.b).toBeGreaterThanOrEqual(6)
-      expect(q.b).toBeLessThanOrEqual(9)
+      expect(q.b).toBeGreaterThanOrEqual(12)
+      expect(q.b).toBeLessThanOrEqual(99)
+      expect(q.b % 10).not.toBe(0)
     }
   })
 

@@ -143,8 +143,19 @@ export type GuestClaim =
   | { kind: 'guest' }
   /** ログインして いた 人の 記録が ある（ログインが 切れた）。まぜない・かってに けさない */
   | { kind: 'owned'; owner: LocalOwner; pending: number }
-  /** 一度 ログインに 使われた 端末の、持ち主の ない まだ 送れて いない 残り（ログアウトの あとに 古いタブが 書いた） */
-  | { kind: 'leftover'; pending: number }
+
+/**
+ * あずかりの 記録: 一度 ログインに 使われた 端末に、持ち主の ない まだ 送れて いない 行が あった
+ * （ログアウトの あとに 古いタブが 書いた 残り）。ゲストの 記録と まぜないよう 送る待ちの 行だけ ここに よけて、
+ * 子どもは ゲストで あそびつづける。保護者が その人で ログインすれば 送る・確かめて 捨てる
+ */
+export interface OrphanRecords {
+  /** たぶんの 持ち主（さいごに ログアウトした 人）。分からなければ null */
+  owner: LocalOwner | null
+  rows: { table: TableName; key: string; row: AnyRow; at: number }[]
+  /** よけた 日時 */
+  at: number
+}
 
 /** 書きこみの まえの 確かめ（タブを またいで 持ち主が かわって いたら 書かない） */
 export type WriteGuard = (owner: LocalOwner | null) => boolean
@@ -279,10 +290,19 @@ export interface Store {
    * ログインしないで あそぶ ために、持ち主を ゲストに する（1つの tx で 確かめて 書く）。
    * - 持ち主が ゲスト → そのまま
    * - 持ち主なし: 記録が ない・ログインを 入れる まえの 記録 → ゲストに する。
-   *   一度 ログインに 使われた 端末の 持ち主の ない 残り → 送る待ちが なければ 消して ゲストに、あれば leftover
+   *   一度 ログインに 使われた 端末の 持ち主の ない 残り → 送る待ち・送れない行は あずかりへ よけて 消し、ゲストに
    * - ログインした 人が 持ち主 → owned（何も かえない）
    */
   claimForGuest(): Promise<GuestClaim>
+  /** あずかりの 記録（なければ null） */
+  orphans(): Promise<OrphanRecords | null>
+  /**
+   * あずかりの 記録が この人の もの（たぶんの 持ち主と 同じ）なら、送る待ちに もどして true。
+   * 端末の 持ち主も この人の ときだけ（ほかの 人の 記録には まぜない）
+   */
+  restoreOrphansFor(userId: string): Promise<boolean>
+  /** あずかりの 記録を 捨てる（保護者が 確かめた あと） */
+  discardOrphans(): Promise<void>
   /**
    * 記録を 書く まえに 呼ぶ 確かめ（いまの 持ち主を わたす）。false なら 書かずに WriteBlockedError。
    * 返すのは 解除。ログインの しくみが ないとき（テスト・ログインなしの ビルド）は 設定しない
@@ -290,7 +310,7 @@ export interface Store {
   setWriteGuard(guard: WriteGuard): () => void
 }
 
-type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner' | 'device'
+type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner' | 'device' | 'orphans'
 
 /** profile 表の行の中身（companion・sound の updatedAt は同期の「新しいほう」に使う。古い行には無い） */
 interface ProfileValues {
@@ -298,7 +318,9 @@ interface ProfileValues {
   companion: { id: string; updatedAt?: number }
   sound: SoundSettings & { updatedAt?: number }
   owner: LocalOwner
-  device: { everLoggedIn: boolean }
+  /** lastOwner: さいごに 端末を 消した（ログアウトした）ときの 持ち主（あずかりの 記録の たぶんの 持ち主） */
+  device: { everLoggedIn: boolean; lastOwner?: LocalOwner | null }
+  orphans: OrphanRecords
 }
 
 interface KV<T> {
@@ -380,11 +402,20 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
   }
   const enqueueProfile = async () => enqueue('profiles', profileToRow(await readLocalProfile()))
 
-  /** すべて消す。ただし「この端末は一度ログインに使われた」の印は残す（tx の中で呼ぶ） */
+  /**
+   * すべて消す。ただし「この端末は一度ログインに使われた」の印（と、消す まえの ログインした 持ち主）と
+   * あずかりの 記録は 残す（tx の中で呼ぶ）
+   */
   const clearKeepingDevice = async () => {
     const device = await b.profile.get('device')
+    const owner = ownerOf(await b.profile.get('owner'))
+    const orphans = await b.profile.get('orphans')
     await b.clear()
-    if (device) await b.profile.put('device', device)
+    if (device) {
+      const lastOwner = owner && !isGuestOwner(owner) ? owner : (device.lastOwner ?? null)
+      await b.profile.put('device', { ...device, lastOwner })
+    }
+    if (orphans) await b.profile.put('orphans', orphans)
   }
 
   /**
@@ -672,12 +703,43 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
         // 一度 ログインに 使われた 端末の 持ち主の ない 残りは、ゲストの 記録に しない（送れて いれば 消す）。
         // ログインを 入れる まえに あそんだ 記録（印が ない）は この 端末の ゲストの 記録
         if (device?.everLoggedIn) {
-          if (pending > 0) return { kind: 'leftover', pending }
+          if (pending > 0) {
+            // 送れて いない 残りは あずかりへ よける（勝手に 捨てない・ゲストに まぜない）
+            const outbox = await b.outbox.all()
+            const dead = await b.deadletter.all()
+            const prev = await b.profile.get('orphans')
+            const rows = [...(prev?.rows ?? []), ...[...outbox, ...dead].map((e) => ({ table: e.table, key: e.key, row: e.row, at: e.at }))]
+            await b.profile.put('orphans', { owner: prev?.owner ?? device.lastOwner ?? null, rows, at: clock() })
+          }
           await clearKeepingDevice()
         }
         // ゲストの 持ち主は「ログインに 使われた」の 印を つけない（setOwner とは べつ）
         await b.profile.put('owner', { ...GUEST_OWNER })
         return { kind: 'guest' }
+      }),
+    async orphans() {
+      const o = await b.profile.get('orphans')
+      return o && Array.isArray(o.rows) && o.rows.length > 0 ? o : null
+    },
+    restoreOrphansFor: (userId) =>
+      b.tx(async () => {
+        const o = await b.profile.get('orphans')
+        const owner = ownerOf(await b.profile.get('owner'))
+        if (!o || !o.owner || o.owner.id !== userId || owner?.id !== userId) return false
+        // 同じ 行が 送る待ちに あれば 合わせてから 積む（新しい ほうを 消さない）
+        const waiting = new Map((await b.outbox.all()).map((e) => [`${e.table}\u0000${e.key}`, e]))
+        for (const r of o.rows) {
+          const cur = waiting.get(`${r.table}\u0000${r.key}`)
+          const row = cur ? mergeRow(r.table, cur.row as never, r.row as never) : r.row
+          await b.outbox.put({ table: r.table, key: r.key, row, at: cur ? Math.max(cur.at, r.at) : r.at })
+        }
+        await b.profile.put('orphans', { ...o, rows: [] })
+        return true
+      }),
+    discardOrphans: () =>
+      b.tx(async () => {
+        const o = await b.profile.get('orphans')
+        if (o) await b.profile.put('orphans', { ...o, rows: [] })
       }),
     setWriteGuard(g) {
       guard = g
