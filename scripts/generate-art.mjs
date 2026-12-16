@@ -214,7 +214,8 @@ export function planFromPrev(manifest, evolutions, { only = null, forms = null, 
     const unknown = only.filter((id) => !known.has(id))
     if (unknown.length) throw new Error(`unknown id(s) in --only: ${unknown.join(', ')}`)
   }
-  const picked = creatures.filter((c) => !c.variantOf && c.id !== STYLE_ID && (!only || only.includes(c.id)))
+  // seiryu も redo に かいた form だけは かきなおす（もとの絵は art-source/seiryu/original-forms/ に のこす）
+  const picked = creatures.filter((c) => !c.variantOf && (!only || only.includes(c.id)))
   const jobs = []
   const skipped = []
   for (let form = 2; form <= 3; form++) {
@@ -310,17 +311,30 @@ export function buildEvolvePrompt(c, description, form, total) {
   return lines.join('\n')
 }
 
-/** --from-prev: ひとつ前の すがたの絵から、決めた 変化だけを くわえる プロンプト */
+/**
+ * --from-prev: ひとつ前の すがたの絵を「だれか」の 手がかりに して、ほんとうに 育った（かわった）すがたを 新しく かく プロンプト。
+ * パーツを たすだけでなく、からだの つくり・しせい・かお・シルエットが かわるように たのむ。
+ */
 export function buildFromPrevPrompt(c, description, form, total, change) {
   const facing = facingOf(c.kind)
+  const final = form === total
   return [
     `The image shows the monster "${c.name}" at stage ${form - 1} of ${total}.`,
-    `Draw the SAME character evolved to ${stageWords(form, total)}.`,
-    `THE EVOLUTION CHANGE (must be big and obvious at a glance, even as a small thumbnail): ${change}.`,
-    'This change must be the main, clearly visible difference from the input image, and it must be drawn large and unmistakable.',
-    'Keep everything else the same: same species, same face and eyes, same main colors and markings, same body pose (unless the change says otherwise),',
-    `same facing direction (facing ${facing}), same art style, line weight, shading and level of detail as the input image.`,
-    'It may look a little bigger and stronger, but do not add other big new features besides the change above.',
+    'Use it ONLY as a reference for WHO this creature is (its species idea, main color palette, face character, signature markings) and for the art style.',
+    `Draw a NEW illustration of this creature after it EVOLVES into ${stageWords(form, total)}.`,
+    'This is a REAL transformation with a meaning, like a living thing growing up or rising in rank - NOT the same drawing with a few extra parts added.',
+    `THE EVOLUTION (follow it exactly): ${change}.`,
+    'Make the SILHOUETTE clearly different from the input, so that a child comparing two tiny thumbnails instantly says "it changed!":',
+    '- the body proportions and body plan change as described (e.g. baby-like round body -> longer limbs and a mature build, crawling -> standing tall, small -> towering);',
+    `- it is clearly bigger and heavier than the input and fills more of the picture (about ${final && form === 3 ? '40% more visual mass than stage 1' : '20% more visual mass than the input'});`,
+    '- the head and face mature: sharper, more confident and fiercer features, smaller baby-like eyes (still a creature face, never a human face);',
+    '- a new pose that changes the outline (rising up, rearing, standing tall, spreading wings, leaping), unless the evolution says otherwise;',
+    '- the shape language becomes stronger (more angular, spiky or massive); colors may deepen a little, but the main colors stay recognizable;',
+    final
+      ? '- this is the FINAL form: it must look grand and majestic, clearly the ultimate, strongest version.'
+      : '- this is a middle form: clearly grown up from the input, but not yet the grand final form.',
+    'Do NOT trace the input outline or keep its pose; redraw the whole body from scratch.',
+    `Keep: recognizably the same creature (same species idea, main colors, face character), facing ${facing}, and exactly the same art style, line weight, shading and level of detail as the input image.`,
     `Design (for reference): ${description}`,
     roleLine(c),
     '',
@@ -357,8 +371,15 @@ export function updateManifestForm(m, id, form, rel) {
   return { ...m, creatures }
 }
 
-/** 透明な余白を けずって 600x400 に おさめ、WebP にする */
-export async function processImage(input) {
+/**
+ * 進化する子は、まえの すがたほど 小さく おく（あとの すがたが「おおきく なった」と わかるように）。
+ * 2だんかい: 0.84 → 1、3だんかい: 0.78 → 0.89 → 1（面積で だいたい +40% / +60%）。
+ */
+export const STAGE_SCALES = { 2: [0.84, 1], 3: [0.78, 0.89, 1] }
+export const stageScale = (form, total) => STAGE_SCALES[total]?.[form - 1] ?? 1
+
+/** 透明な余白を けずって 600x400 に おさめ、WebP にする。scale < 1 なら 小さくして 下まん中に おく */
+export async function processImage(input, scale = 1) {
   const { default: sharp } = await import('sharp')
   const clear = { r: 0, g: 0, b: 0, alpha: 0 }
   let trimmed
@@ -367,9 +388,13 @@ export async function processImage(input) {
   } catch {
     trimmed = await sharp(input).ensureAlpha().png().toBuffer()
   }
+  const boxW = Math.round((OUT_W - MARGIN * 2) * scale)
+  const boxH = Math.round((OUT_H - MARGIN * 2) * scale)
+  const left = Math.floor((OUT_W - boxW) / 2)
+  const top = OUT_H - MARGIN - boxH
   return sharp(trimmed)
-    .resize({ width: OUT_W - MARGIN * 2, height: OUT_H - MARGIN * 2, fit: 'contain', background: clear })
-    .extend({ top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN, background: clear })
+    .resize({ width: boxW, height: boxH, fit: 'contain', background: clear })
+    .extend({ top, bottom: MARGIN, left, right: OUT_W - boxW - left, background: clear })
     .webp({ quality: 80, alphaQuality: 90, effort: 6 })
     .toBuffer()
 }
@@ -509,7 +534,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
         png = res.png
         usage.add(res.usage)
       }
-      const webp = await processImage(png)
+      const webp = await processImage(png, stageScale(j.form, j.total))
       const out = join(ART, j.target)
       writeFileSync(out, webp)
       saveManifest(j.id, j.form, j.target)

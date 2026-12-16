@@ -106,6 +106,8 @@ export function callImageEdit(args: {
     headers?: { get: (name: string) => string | null }
   }>
 }): Promise<{ png: Buffer; usage: Record<string, number> | null }>
-export function processImage(input: Uint8Array): Promise<Buffer>
+export const STAGE_SCALES: Record<number, number[]>
+export function stageScale(form: number, total: number): number
+export function processImage(input: Uint8Array, scale?: number): Promise<Buffer>
 export function findStyleRefs(dir?: string): { refs: string[]; missing: string[] }
 export function main(argv?: string[], env?: Record<string, string | undefined>): Promise<number>
