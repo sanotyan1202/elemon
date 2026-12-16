@@ -21,9 +21,14 @@ export interface Creature {
   evolveAt?: number[]
   /** いろちがい：元のボスの id（戦う相手にはならず、ずかんにだけ のる） */
   variantOf?: string
+  /**
+   * レアモンスター（ステージで まれに 出る）。exclusiveTo が ある子（最初の3匹ごとの とくべつな子）も、
+   * ない子（みんなの レア：どの子を えらんでも 出る）も true。manifest では みんなの レアに "rare": true と かく
+   */
+  rare?: true
   /** 最初の3匹ごとの とくべつな レアモンスター：その子を えらんだ人の ステージにだけ 出る */
   exclusiveTo?: Species
-  /** レアとして 出る学年（exclusiveTo と いっしょに つかう）。grade は この いちばん小さい学年 */
+  /** レアとして 出る学年（rare と いっしょに つかう）。grade は この いちばん小さい学年 */
   rareGrades?: Grade[]
   /** ずかんの せつめい（子ども向け、ひらがな中心） */
   description?: string
@@ -130,11 +135,15 @@ function parseCreature(v: any, i: number): Creature {
   }
   let exclusiveTo: Species | undefined
   let rareGrades: Grade[] | undefined
-  if (v.exclusiveTo !== undefined) {
-    if (kind !== 'enemy' || variantOf || !SPECIES.includes(v.exclusiveTo)) {
-      fail(`${where}: exclusiveTo must be a starter id, on a non-variant enemy`)
+  if (v.rare !== undefined && v.rare !== true) fail(`${where}: rare must be true when given`)
+  if (v.rare === true && (kind !== 'enemy' || variantOf)) fail(`${where}: rare is only for a non-variant enemy`)
+  if (v.exclusiveTo !== undefined || v.rare === true) {
+    if (v.exclusiveTo !== undefined) {
+      if (kind !== 'enemy' || variantOf || !SPECIES.includes(v.exclusiveTo)) {
+        fail(`${where}: exclusiveTo must be a starter id, on a non-variant enemy`)
+      }
+      exclusiveTo = v.exclusiveTo as Species
     }
-    exclusiveTo = v.exclusiveTo as Species
     const rg = v.rareGrades
     if (
       !Array.isArray(rg) ||
@@ -147,7 +156,7 @@ function parseCreature(v: any, i: number): Creature {
     rareGrades = (rg as Grade[]).slice()
     if (grade !== Math.min(...rareGrades)) fail(`${where}: grade must be the lowest of rareGrades`)
   } else if (v.rareGrades !== undefined) {
-    fail(`${where}: rareGrades needs exclusiveTo`)
+    fail(`${where}: rareGrades needs exclusiveTo or rare`)
   }
   let description: string | undefined
   if (v.description !== undefined) {
@@ -184,7 +193,7 @@ function parseCreature(v: any, i: number): Creature {
     kind,
     ...(grade ? { grade } : {}),
     ...(variantOf ? { variantOf } : {}),
-    ...(exclusiveTo ? { exclusiveTo, rareGrades } : {}),
+    ...(rareGrades ? { rare: true as const, ...(exclusiveTo ? { exclusiveTo } : {}), rareGrades } : {}),
     forms,
     ...(evolveAt ? { evolveAt } : {}),
     ...(description ? { description } : {}),
@@ -223,6 +232,11 @@ export function parseArtManifest(json: unknown): ArtManifest {
   }
   for (const s of SPECIES) {
     if (byId.get(s)?.kind !== 'starter') fail(`starter "${s}" required`)
+    // どの子を えらんでも、ひとつの ワールドで 出る レアは 1しゅるいまで（その子の とくべつな子 か みんなの レア）
+    for (const g of [1, 2, 3, 4, 5, 6] as Grade[]) {
+      const rares = creatures.filter((c) => c.rareGrades?.includes(g) && (!c.exclusiveTo || c.exclusiveTo === s))
+      if (rares.length > 1) fail(`world ${g} has more than one rare for "${s}": ${rares.map((c) => c.id).join(', ')}`)
+    }
   }
   const fallbackEnemy = parseEntry(v.fallbackEnemy, 'fallbackEnemy')
   const areas = parseAreas(v.areas)
@@ -289,26 +303,34 @@ export function creature(m: ArtManifest, id: string): Creature | null {
   return m.byId.get(id) ?? null
 }
 
-/** ふつうの敵（いろちがい・とくべつな レアモンスターは 入らない） */
+/** ふつうの敵（いろちがい・レアモンスターは 入らない） */
 export function enemiesOf(m: ArtManifest, grade: Grade): Creature[] {
-  return m.creatures.filter((c) => c.kind === 'enemy' && c.grade === grade && !c.variantOf && !c.exclusiveTo)
+  return m.creatures.filter((c) => c.kind === 'enemy' && c.grade === grade && !c.variantOf && !c.rare)
 }
 
 /** 戦うボス（いろちがいは返さない） */
 export function bossOf(m: ArtManifest, grade: Grade): Creature | null {
-  return m.creatures.find((c) => c.kind === 'boss' && c.grade === grade && !c.variantOf && !c.exclusiveTo) ?? null
+  return m.creatures.find((c) => c.kind === 'boss' && c.grade === grade && !c.variantOf && !c.rare) ?? null
 }
 
 /** ステージで ふつうの敵の かわりに レアモンスターが 出る確率 */
 export const RARE_CHANCE = 0.05
 
-/** その子（最初の3匹）を えらんだ人だけが その学年で 会える レアモンスター。いなければ null */
-export function rareEnemyFor(m: ArtManifest, starter: Species, grade: Grade): Creature | null {
-  return m.creatures.find((c) => c.exclusiveTo === starter && c.rareGrades?.includes(grade)) ?? null
+/**
+ * その学年（ワールド）の ステージで 会える レアモンスター（ワールドごとに 1しゅるい）。
+ * その子（最初の3匹）の とくべつな子 か、どの子でも 会える みんなの レア。いなければ null。
+ * 最初の子が わからない（null）ときは みんなの レアだけ
+ */
+export function rareEnemyFor(m: ArtManifest, starter: Species | null, grade: Grade): Creature | null {
+  return (
+    m.creatures.find(
+      (c) => c.rare && c.rareGrades?.includes(grade) && (c.exclusiveTo ? c.exclusiveTo === starter : true),
+    ) ?? null
+  )
 }
 
 /**
- * ステージの敵（ボスではない）：starter（最初に えらんだ子）が いれば RARE_CHANCE で その子の レアモンスター（いれば）、
+ * ステージの敵（ボスではない）：その ワールドの レアモンスター（rareEnemyFor）が いれば RARE_CHANCE で それ、
  * それ以外は ふつうの敵。pool（その ステージで 出る敵）が あれば その中から、なければ 学年の敵から（pickEnemy）
  */
 export function pickStageEnemy(
@@ -318,7 +340,7 @@ export function pickStageEnemy(
   rng: Rng,
   pool: readonly Creature[] = [],
 ): { creature: Creature | null; rare: boolean } {
-  const rare = starter ? rareEnemyFor(m, starter, grade) : null
+  const rare = rareEnemyFor(m, starter, grade)
   if (rare && rng() < RARE_CHANCE) return { creature: rare, rare: true }
   if (pool.length > 0) return { creature: pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))], rare: false }
   return { creature: pickEnemy(m, grade, rng), rare: false }
@@ -381,9 +403,14 @@ export function zukanCreatures(m: ArtManifest): Creature[] {
   return m.creatures.slice()
 }
 
-/** その子（最初の3匹）の とくべつな レアモンスター（manifest の順）。ずかんでは 3匹ぶん ぜんぶ のせる */
-export function raresOf(m: ArtManifest, starter: Species): Creature[] {
-  return m.creatures.filter((c) => c.exclusiveTo === starter)
+/**
+ * レアモンスター（ワールドの じゅん）。starter を わたすと その子の とくべつな子だけ、null なら みんなの レアだけ。
+ * ずかんでは ぜんぶ のせる
+ */
+export function raresOf(m: ArtManifest, starter: Species | null): Creature[] {
+  return m.creatures
+    .filter((c) => c.rare && (c.exclusiveTo ?? null) === starter)
+    .sort((a, b) => (a.grade ?? 0) - (b.grade ?? 0))
 }
 
 /** そのボスの いろちがい（manifest の順） */

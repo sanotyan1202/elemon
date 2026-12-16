@@ -194,6 +194,14 @@ describe('generate-art prompts', () => {
     expect(buildEvolvePrompt(jobs[1], 'd', 2, 2)).toMatch(/RARE wild monster/)
   })
 
+  it('planJobs passes rare (common rares) through; their prompts say RARE', () => {
+    const m = manifest()
+    m.creatures.push({ ...creature('rare-g2', 'enemy', 2, 2), rare: true, rareGrades: [2] })
+    const { jobs } = planJobs(m, { exists: has([]), only: ['rare-g2'] })
+    expect(jobs.map((j) => j.rare)).toEqual([true, true])
+    expect(buildBasePrompt(jobs[0], 'd', 2)).toMatch(/RARE wild monster/)
+  })
+
   it('higher forms describe the stage and keep identity and facing', () => {
     const p2 = buildEvolvePrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime', 2, 3)
     expect(p2).toContain('stage 2 of 3')
@@ -287,6 +295,16 @@ describe('generate-art manifest', () => {
     expect(JSON.parse(text)).toEqual(m)
     const updated = JSON.parse(formatManifest(updateManifestForm(m, 'ex-seiryu-1', 1, 'generated/ex-seiryu-1-1.webp')))
     expect(updated.creatures[0]).toMatchObject({ exclusiveTo: 'seiryu', rareGrades: [1, 2] })
+  })
+
+  it('keeps rare: true (common rares) before rareGrades', () => {
+    const m: RawManifest = {
+      creatures: [{ id: 'rare-g2', name: 'C', kind: 'enemy', grade: 2, rare: true, rareGrades: [2], forms: ['c-1.webp'] }],
+      fallbackEnemy: { file: 'f.svg', name: 'f' },
+    }
+    const text = formatManifest(m)
+    expect(text).toContain('"grade": 2, "rare": true, "rareGrades": [2], "forms": ["c-1.webp"] }')
+    expect(JSON.parse(text)).toEqual(m)
   })
 
   it('keeps areas (one per line), titleBg and unknown top-level keys', () => {

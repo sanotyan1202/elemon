@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { areaOf, bossOf, enemiesOf, parseArtManifest, variantsOf } from '../../src/core/art'
+import { areaOf, bossOf, enemiesOf, parseArtManifest, rareEnemyFor, variantsOf, type Creature } from '../../src/core/art'
 import { SPECIES } from '../../src/core/monster'
 
 const ROOT = 'public/'
@@ -47,7 +47,7 @@ describe('art files', () => {
     }
   })
 
-  it('has 10/20/25/25/25/25 enemies and a boss for grades 1-6, 3 rares per starter, with unique names', () => {
+  it('has 10/20/25/25/25/25 enemies and a boss for grades 1-6, one rare per world (3 per starter + 3 common), with unique names', () => {
     const m = manifest()
     const names: string[] = SPECIES.map((s) => m.byId.get(s)!.name)
     const enemyCounts = { 1: 10, 2: 20, 3: 25, 4: 25, 5: 25, 6: 25 } as const
@@ -68,18 +68,35 @@ describe('art files', () => {
       }
       expect(boss!.id).toBe(`g${g}-boss`)
     }
-    expect(m.creatures.filter((c) => c.kind !== 'starter' && !c.variantOf && !c.exclusiveTo)).toHaveLength(136)
-    // 最初の3匹ごとの とくべつな レアモンスター: 3びきずつ（1〜2年・3年・4年）
+    expect(m.creatures.filter((c) => c.kind !== 'starter' && !c.variantOf && !c.rare)).toHaveLength(136)
+    const checkRare = (c: Creature) => {
+      expect(c.kind, c.id).toBe('enemy')
+      expect(c.rare, c.id).toBe(true)
+      expect(c.grade, c.id).toBe(Math.min(...c.rareGrades!))
+      expect(c.forms.every((f) => f === `art/generated/${c.id}-${c.forms.indexOf(f) + 1}.webp`), c.id).toBe(true)
+      expect(c.name.trim().length, c.id).toBeGreaterThan(0)
+      expect([...c.name].length, c.id).toBeLessThanOrEqual(12)
+      names.push(c.name)
+    }
+    // 最初の3匹ごとの とくべつな レアモンスター: 3びきずつ（ワールド1・3・5）
     for (const s of SPECIES) {
       const list = m.creatures.filter((c) => c.exclusiveTo === s)
       expect(list.map((c) => c.id)).toEqual([1, 2, 3].map((n) => `ex-${s}-${n}`))
-      expect(list.map((c) => c.rareGrades)).toEqual([[1, 2], [3, 4], [5, 6]])
-      for (const c of list) {
-        expect(c.kind, c.id).toBe('enemy')
-        expect(c.forms.every((f) => f === `art/generated/${c.id}-${c.forms.indexOf(f) + 1}.webp`), c.id).toBe(true)
-        expect(c.name.trim().length, c.id).toBeGreaterThan(0)
-        expect([...c.name].length, c.id).toBeLessThanOrEqual(12)
-        names.push(c.name)
+      expect(list.map((c) => c.rareGrades)).toEqual([[1], [3], [5]])
+      list.forEach(checkRare)
+    }
+    // みんなの レア（どの子でも 会える）: ワールド2・4・6に 1びきずつ
+    const common = m.creatures.filter((c) => c.rare && !c.exclusiveTo)
+    expect(common.map((c) => c.id)).toEqual(['rare-g2', 'rare-g4', 'rare-g6'])
+    expect(common.map((c) => c.rareGrades)).toEqual([[2], [4], [6]])
+    common.forEach(checkRare)
+    expect(m.creatures.filter((c) => c.rare)).toHaveLength(12)
+    // どの子を えらんでも、どの ワールドにも レアは ちょうど 1しゅるい
+    for (const s of SPECIES) {
+      for (const g of [1, 2, 3, 4, 5, 6] as const) {
+        const here = m.creatures.filter((c) => c.rareGrades?.includes(g) && (!c.exclusiveTo || c.exclusiveTo === s))
+        expect(here, `${s} world ${g}`).toHaveLength(1)
+        expect(rareEnemyFor(m, s, g)?.id).toBe(here[0].id)
       }
     }
     // いろちがい: 各ボスに s1 / s2、形の数は元と同じ、なまえは ふつうと ちがう

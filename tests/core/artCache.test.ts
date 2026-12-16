@@ -21,14 +21,17 @@ describe('gradeArtUrls', () => {
     expect(new Set(urls).size).toBe(urls.length)
   })
 
-  it('picks the rare of that grade for the starter (none without a starter)', () => {
+  it('picks the one rare of that world: the starter’s own in 1/3/5, the common one in 2/4/6', () => {
     for (const g of [1, 2, 3, 4, 5, 6] as const) {
-      const rare = rareEnemyFor(m, 'byakko', g)
-      const ex = gradeArtUrls(m, g, 'byakko').filter((u) => u.includes('/ex-'))
-      expect(ex, `grade ${g}`).toEqual(rare ? rare.forms : [])
+      const rare = rareEnemyFor(m, 'byakko', g)!
+      expect(rare.id, `grade ${g}`).toBe(g % 2 === 1 ? `ex-byakko-${(g + 1) / 2}` : `rare-g${g}`)
+      const rares = gradeArtUrls(m, g, 'byakko').filter((u) => u.includes('/ex-') || u.includes('/rare-'))
+      expect(rares, `grade ${g}`).toEqual(rare.forms)
     }
     expect(gradeArtUrls(m, 3, 'byakko')).toEqual(expect.arrayContaining(formsOf('ex-byakko-2')))
+    // 最初の子が わからなければ とくべつな子は 入らない（みんなの レアは 入る）
     expect(gradeArtUrls(m, 1, null).some((u) => u.includes('ex-'))).toBe(false)
+    expect(gradeArtUrls(m, 2, null)).toEqual(expect.arrayContaining(formsOf('rare-g2')))
   })
 
   it('battleArtUrls: first forms of the candidates and the battle background', () => {

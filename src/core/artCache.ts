@@ -27,7 +27,7 @@ export function creatureArtUrls(m: ArtManifest, ids: Iterable<string>): string[]
  */
 export function gradeArtUrls(m: ArtManifest, grade: Grade, starter: Species | null): string[] {
   const boss = bossOf(m, grade)
-  const rare = starter ? rareEnemyFor(m, starter, grade) : null
+  const rare = rareEnemyFor(m, starter, grade)
   const creatures: Creature[] = [...enemiesOf(m, grade), ...(boss ? [boss, ...variantsOf(m, boss.id)] : []), ...(rare ? [rare] : [])]
   const area = areaOf(m, grade)
   return uniq([...creatures.flatMap((c) => c.forms), area?.mapBg, area?.battleBg])
