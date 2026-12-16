@@ -6,7 +6,6 @@ import type { AccountServices, AuthInitResult, AuthUser } from '../sync/auth'
 import { startSyncLoop } from '../sync/loop'
 import { createSync, type RemoteSummary } from '../sync/sync'
 import { useApp } from './AppContext'
-import { useParentGate } from './ParentGate'
 import MigrateQuestion from './screens/MigrateQuestion'
 import OtherOwner from './screens/OtherOwner'
 import SessionEnded from './screens/SessionEnded'
@@ -23,12 +22,10 @@ export type AccountPhase =
   /** 保護者が ログインした。ゲストの 記録が あり、サーバーにも 記録が ある → どうするか えらぶ */
   | { name: 'ask'; user: AuthUser; remote: RemoteSummary }
   /**
-   * ほかの タブで 保護者が ログインした。ゲストの 記録を むすびつけるのは その タブだけ（ここでは えらばせない）。
-   * 持ち主が かわるのを まつ
+   * 端末に、別の人のまだ送れていない記録がある。
+   * user が null なら ログインして いない（ゲストで はじめようと したら、だれの ものか 分からない 残りが あった）
    */
-  | { name: 'elsewhere'; user: AuthUser }
-  /** 端末に、別の人のまだ送れていない記録がある（ログインした あと） */
-  | { name: 'other-owner'; user: AuthUser; previous: LocalOwner | null; pending: number }
+  | { name: 'other-owner'; user: AuthUser | null; previous: LocalOwner | null; pending: number }
   | { name: 'pulling'; user: AuthUser }
   | { name: 'pull-failed'; user: AuthUser; choice: MigrateChoice | 'discard-other' | 'link' }
   | { name: 'ready'; user: AuthUser; pullFirst: boolean }
@@ -46,14 +43,12 @@ export interface AccountValue {
   answer(choice: MigrateChoice): void
   /** ログインを やめて ゲストに もどる（端末の 記録は そのまま） */
   cancelLogin(): Promise<void>
-  /** 前の人のまだ送れていない記録を捨てて、いまの人で始める */
+  /** 前の人のまだ送れていない記録を捨てて、いまの人（ログインして いなければ ゲスト）で始める */
   discardOther(): void
   /** 端末は消さずにログアウトだけ（前の人でログインしなおすため） */
   signOutOnly(): Promise<void>
   /** ログインが 切れた 人の 記録を 端末から 消して、ゲストで はじめる（確認の あとで 呼ぶ） */
   discardAndStartGuest(): Promise<void>
-  /** ほかの タブで ログインした のを、この タブで むすびつける（保護者の 確かめの あと） */
-  linkHere(): void
   retry(): void
   ackStorageWarning(): void
   /** 'done' なら端末を消して、ゲストとして はじめから */
@@ -66,10 +61,6 @@ export interface AccountValue {
 
 export const OTHER_WIPED_NOTICE = 'まえの ひとの きろくは サーバーに あるので、この たんまつから けしたよ'
 export const LOGIN_FAILED_NOTICE = 'ログイン できなかったよ。もういちど ためしてね'
-export const WRITE_BLOCKED_NOTICE = 'ほかの がめんで ログイン・ログアウト したので、いまの きろくは のこせなかったよ。がめんを ひらきなおしてね'
-
-/** ほかの タブで ログインした あと、持ち主が かわったか 見る 間かく */
-export const ELSEWHERE_POLL_MS = 1000
 
 const AccountContext = createContext<AccountValue | null>(null)
 
@@ -112,11 +103,6 @@ export function AccountProvider({ services, children }: { services: AccountServi
     if (after !== null && after !== before) setEpoch((e) => e + 1)
     setPhaseState(p)
   }, [])
-  /** いまも この人の 合わせの とちゅうか（とちゅうで ログアウトされたら 結果で 上書きしない） */
-  const stillPulling = useCallback((user: AuthUser) => {
-    const p = phaseRef.current
-    return p.name === 'pulling' && p.user.id === user.id
-  }, [])
   const paused = useRef(false)
   const started = useRef(false)
 
@@ -126,17 +112,14 @@ export function AccountProvider({ services, children }: { services: AccountServi
   )
   const account = useMemo(() => createAccount({ store, auth, sync }), [store, auth, sync])
 
-  // ほかの タブで 持ち主が かわったら（ログアウト・ほかの 人の ログイン）、この タブの 書きこみは とおさない。
-  // 遊んで いる ときに とめたら、だまって 捨てず その ことを 知らせる
+  // ほかの タブで 持ち主が かわったら（ログアウト・ほかの 人の ログイン）、この タブの 書きこみは とおさない
   useEffect(
     () =>
       store.setWriteGuard((owner) => {
         const p = phaseRef.current
-        let ok = false
-        if (p.name === 'guest') ok = isGuestOwner(owner)
-        else if (p.name === 'ready') ok = owner?.id === p.user.id
-        if (!ok && (p.name === 'guest' || p.name === 'ready')) queueMicrotask(() => setNotice(WRITE_BLOCKED_NOTICE))
-        return ok
+        if (p.name === 'guest') return isGuestOwner(owner)
+        if (p.name === 'ready') return owner?.id === p.user.id
+        return false
       }),
     [store],
   )
@@ -154,6 +137,8 @@ export function AccountProvider({ services, children }: { services: AccountServi
           return setPhase({ name: 'guest' })
         case 'owned':
           return setPhase({ name: 'signed-out-owner', previous: claim.owner, pending: claim.pending })
+        case 'leftover':
+          return setPhase({ name: 'other-owner', user: null, previous: null, pending: claim.pending })
       }
     },
     [reloadSound, setPhase],
@@ -178,12 +163,10 @@ export function AccountProvider({ services, children }: { services: AccountServi
         console.warn('first login failed', e)
         return false
       })
-      // とちゅうで ログアウトされた: 端末の いまの 持ち主から きめなおす（むすびつけ 終わって いれば ログイン切れの 画面）
-      if (!stillPulling(user)) return phaseRef.current.name === 'guest' ? enterGuest() : undefined
       if (ok) reloadSound()
       setPhase(ok ? { name: 'ready', user, pullFirst: false } : { name: 'pull-failed', user, choice })
     },
-    [reloadSound, setPhase, stillPulling, enterGuest],
+    [reloadSound, setPhase],
   )
 
   const adopt = useCallback(
@@ -200,16 +183,15 @@ export function AccountProvider({ services, children }: { services: AccountServi
     async (user: AuthUser) => {
       setPhase({ name: 'pulling', user })
       const summary = await account.remoteSummary().catch(() => null)
-      if (!stillPulling(user)) return
       if (!summary) return setPhase({ name: 'pull-failed', user, choice: 'link' })
       if (summary.empty) return adopt(user, 'move')
       setPhase({ name: 'ask', user, remote: summary })
     },
-    [account, adopt, setPhase, stillPulling],
+    [account, adopt, setPhase],
   )
 
   const begin = useCallback(
-    async (init: AuthInitResult, opts: { otherTab?: boolean } = {}) => {
+    async (init: AuthInitResult) => {
       const user = init.user
       if (!user) return enterGuest(init.error)
       setPhase({ name: 'pulling', user })
@@ -218,8 +200,7 @@ export function AccountProvider({ services, children }: { services: AccountServi
         case 'owner':
           return setPhase({ name: 'ready', user, pullFirst: true })
         case 'link':
-          // ほかの タブで ログインした: えらぶのは その タブ。ここは まつ
-          return opts.otherTab ? setPhase({ name: 'elsewhere', user }) : link(user)
+          return link(user)
         case 'other-owner':
           return setPhase({ name: 'other-owner', user, previous: d.previous, pending: d.pending })
         case 'other-wiped':
@@ -265,27 +246,10 @@ export function AccountProvider({ services, children }: { services: AccountServi
         const p = phaseRef.current
         if (p.name === 'starting' || p.name === 'storage-warning') return
         if (userOf(p)?.id === user.id) return
-        begin({ user }, { otherTab: true }).catch((e) => console.warn('login start failed', e))
+        begin({ user }).catch((e) => console.warn('login start failed', e))
       }),
     [auth, begin],
   )
-
-  // ほかの タブで むすびつけが おわる（持ち主が ゲストで なくなる）のを まつ
-  useEffect(() => {
-    if (phase.name !== 'elsewhere') return
-    const user = phase.user
-    const timer = setInterval(() => {
-      store.getOwner().then(
-        (o) => {
-          const p = phaseRef.current
-          if (p.name !== 'elsewhere' || p.user.id !== user.id || isGuestOwner(o)) return
-          begin({ user }, { otherTab: true }).catch((e) => console.warn('login start failed', e))
-        },
-        () => {},
-      )
-    }, ELSEWHERE_POLL_MS)
-    return () => clearInterval(timer)
-  }, [phase, store, begin])
 
   useEffect(() => {
     if (phase.name !== 'ready') return
@@ -309,7 +273,16 @@ export function AccountProvider({ services, children }: { services: AccountServi
         await enterGuest()
       },
       discardOther() {
-        if (phase.name === 'other-owner') void discardOtherAndAdopt(phase.user)
+        if (phase.name !== 'other-owner') return
+        if (phase.user) void discardOtherAndAdopt(phase.user)
+        else
+          account.discardAndStartGuest().then(
+            (c) => applyClaim(c),
+            (e) => {
+              console.warn('discard failed', e)
+              setPhase({ name: 'error' })
+            },
+          )
       },
       async signOutOnly() {
         await account.signOutOnly()
@@ -318,9 +291,6 @@ export function AccountProvider({ services, children }: { services: AccountServi
       async discardAndStartGuest() {
         if (phase.name !== 'signed-out-owner') return
         applyClaim(await account.discardAndStartGuest())
-      },
-      linkHere() {
-        if (phase.name === 'elsewhere') void link(phase.user)
       },
       retry() {
         if (phase.name !== 'pull-failed') return
@@ -351,7 +321,7 @@ export function AccountProvider({ services, children }: { services: AccountServi
       },
       deadLetterCount: () => store.deadLetterCount(),
     }),
-    [phase, online, notice, auth, adopt, discardOtherAndAdopt, link, begin, enterGuest, applyClaim, account, store],
+    [phase, online, notice, auth, adopt, discardOtherAndAdopt, link, begin, enterGuest, applyClaim, account, store, setPhase],
   )
 
   if (phase.name === 'starting') return <p className="screen">よみこみちゅう…</p>
@@ -363,21 +333,6 @@ export function AccountProvider({ services, children }: { services: AccountServi
 }
 
 const PlayEpoch = createContext(0)
-
-/** ほかの タブで 保護者が ログインした: ここでは えらばせず まつ（保護者は 確かめの あと ここで つづけられる） */
-function LoginElsewhere({ onLinkHere }: { onLinkHere: () => void }) {
-  const gate = useParentGate()
-  return (
-    <main className="screen">
-      <h1>ちょっと まってね</h1>
-      <p role="status">ほかの がめんで おうちの ひとが ログイン して いるよ。おわるまで まってね</p>
-      <button type="button" className="btn" onClick={() => gate.ask(onLinkHere)}>
-        ほごしゃの かたへ（この がめんで つづける）
-      </button>
-      {gate.element}
-    </main>
-  )
-}
 
 /** ログインの 状態が きまるまで（サーバーと 合わせ終わる・ゲストに なる まで）、ゲームの画面を出さない */
 export function RequireAccount() {
@@ -396,14 +351,12 @@ export function RequireAccount() {
       return <SessionEnded previous={phase.previous} pending={phase.pending} />
     case 'ask':
       return <MigrateQuestion user={phase.user} remote={phase.remote} onAnswer={a.answer} onCancel={a.cancelLogin} />
-    case 'elsewhere':
-      return <LoginElsewhere onLinkHere={a.linkHere} />
     case 'other-owner':
       return (
         <OtherOwner
           previous={phase.previous}
           pending={phase.pending}
-          onRelogin={phase.previous ? a.signOutOnly : undefined}
+          onRelogin={phase.user && phase.previous ? a.signOutOnly : undefined}
           onDiscard={a.discardOther}
         />
       )
@@ -413,7 +366,6 @@ export function RequireAccount() {
       return (
         <main className="screen">
           <p role="alert">サーバーと つながらなかったよ。ネットに つながって いるか たしかめてね</p>
-          {phase.choice !== 'discard-other' && <p>この たんまつの きろくは そのままだよ</p>}
           <div className="menu">
             <button type="button" className="btn primary" onClick={a.retry}>
               もういちど

@@ -1,12 +1,6 @@
 import { isGuestOwner, type OutboxEntry, type Store } from '../storage/db'
 import { isMetRowId, TABLES, type RowOf, type TableName } from './rows'
 
-/** サーバーから 読んだ 全部の 行（だれとして 読んだか つき） */
-export interface RemoteSnapshot {
-  who: string | undefined
-  tables: [TableName, unknown[]][]
-}
-
 /** サーバーに ある 記録の 数（保護者が ログインした とき、ゲストの 記録を どう するか きめる） */
 export interface RemoteSummary {
   /** どの 表にも 行が ない */
@@ -76,10 +70,6 @@ export interface Sync {
   flush(opts?: { force?: boolean }): Promise<FlushResult>
   /** サーバーの全行を読んで端末と合わせ、合わせた結果を送る。読めなければ false（端末はそのまま） */
   pullAndMerge(): Promise<boolean>
-  /** サーバーの 全部の 行を 読む（端末は かえない）。読めなければ・持ち主が ちがえば null */
-  fetchAll(): Promise<RemoteSnapshot | null>
-  /** 読んだ 行を 端末と 合わせて 送る（持ち主・ログインが 読んだ ときと かわって いれば false） */
-  mergeSnapshot(snap: RemoteSnapshot): Promise<boolean>
   pendingCount(): Promise<number>
   /** サーバーの 記録の 数を 読む（端末は かえない）。読めなければ・持ち主が ちがえば null */
   remoteSummary(): Promise<RemoteSummary | null>
@@ -251,36 +241,27 @@ export function createSync(opts: {
     return running
   }
 
-  /** サーバーの 全部の 行を 読む（端末は かえない）。読めなければ・持ち主が ちがえば null */
-  async function fetchAll(): Promise<RemoteSnapshot | null> {
-    if (!online()) return null
+  async function pullAndMerge(): Promise<boolean> {
+    if (!online()) return false
     // ほかの人の記録が入った端末に、この人のサーバーの記録を混ぜない
     const who = await expectedUser(true)
     if (who === null) {
       console.warn('sync: the local records belong to another user; not pulling')
-      return null
+      return false
     }
+    // 先に全部読む（途中で失敗したら端末は何も変えない）
+    let all: [TableName, unknown[]][]
     try {
-      const tables = await Promise.all(TABLES.map(async (t) => [t, await remote.selectAll(t, callOpts(who))] as [TableName, unknown[]]))
-      return { who, tables }
+      all = await Promise.all(TABLES.map(async (t) => [t, await remote.selectAll(t, callOpts(who))] as [TableName, unknown[]]))
     } catch (e) {
       console.warn('sync: pull failed', e)
-      return null
+      return false
     }
-  }
-
-  async function mergeSnapshot(snap: RemoteSnapshot): Promise<boolean> {
     // 読んでいる間に持ち主・ログインが変わっていたら混ぜない
-    if ((await expectedUser(true)) !== snap.who) return false
-    for (const [t, rows] of snap.tables) await store.mergeRemote(t, rows)
+    if ((await expectedUser(true)) !== who) return false
+    for (const [t, rows] of all) await store.mergeRemote(t, rows)
     await flush({ force: true })
     return true
-  }
-
-  async function pullAndMerge(): Promise<boolean> {
-    // 先に全部読む（途中で失敗したら端末は何も変えない）
-    const snap = await fetchAll()
-    return snap ? mergeSnapshot(snap) : false
   }
 
   async function remoteSummary(): Promise<RemoteSummary | null> {
@@ -306,5 +287,5 @@ export function createSync(opts: {
     }
   }
 
-  return { flush, pullAndMerge, fetchAll, mergeSnapshot, pendingCount: () => store.outboxCount(), remoteSummary, retryDelay }
+  return { flush, pullAndMerge, pendingCount: () => store.outboxCount(), remoteSummary, retryDelay }
 }

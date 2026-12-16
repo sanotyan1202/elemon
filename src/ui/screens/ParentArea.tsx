@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { readPersistRecord, type PersistState } from '../../storage/persist'
-import { DEFAULT_SOUND, type OrphanRecords } from '../../storage/db'
-import { maskEmail } from '../../sync/account'
+import { DEFAULT_SOUND } from '../../storage/db'
 import { loginEnabled } from '../../sync/loginFlag'
 import { useAccount } from '../AccountContext'
 import { useApp } from '../AppContext'
@@ -75,7 +74,6 @@ export default function ParentArea({ onClose }: { onClose: () => void }) {
       <DataStatus loggedIn={loggedIn} email={account?.phase.name === 'ready' ? account.phase.user.email : null} canLogin={!!account} />
 
       {account && guest && <LoginSection />}
-      {account && <OrphanSection />}
       {loggedIn && <AccountSection />}
       {guest && <EraseSection />}
 
@@ -179,77 +177,7 @@ function LoginSection() {
   )
 }
 
-/** あずかりの 記録（ログアウトの あとに 古いタブが 書いた、まだ 送れて いない 行） */
-function OrphanSection() {
-  const { store } = useApp()
-  const [orphans, setOrphans] = useState<OrphanRecords | null>(null)
-  const { step, go, reset, confirmed } = useConfirmStep()
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    store.orphans().then(
-      (o) => {
-        if (!cancelled) setOrphans(o)
-      },
-      () => {},
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [store])
-
-  if (!orphans) return null
-  const who = maskEmail(orphans.owner?.email ?? null)
-  const discard = async () => {
-    try {
-      await store.discardOrphans()
-      setOrphans(null)
-    } catch (e) {
-      console.warn('discarding orphans failed', e)
-      setFailed(true)
-      reset()
-    }
-  }
-
-  return (
-    <section className="orphans">
-      <h2>あずかって いる きろく</h2>
-      <p role="status">
-        まえに この たんまつで ログイン して いた {who} の、サーバーに おくれて いない きろくが {orphans.rows.length}こ
-        あずかって あります（いまの きろくとは まぜて いません）。
-      </p>
-      {orphans.owner ? (
-        <p>{who} の アカウントで ログインすると、その アカウントに おくります。</p>
-      ) : (
-        <p>だれの きろくか わからないので、おくれません。</p>
-      )}
-      {failed && <p role="alert">すてられませんでした。もういちど ためしてください</p>}
-      {step === 'idle' && (
-        <button type="button" className="btn danger" onClick={() => go('first')}>
-          あずかって いる きろくを すてる…
-        </button>
-      )}
-      {step !== 'idle' && (
-        <div role="alertdialog" aria-label="かくにん">
-          <p>あずかって いる きろく {orphans.rows.length}こが きえて、もとに もどせません</p>
-          <button type="button" className="btn" onClick={reset}>やめる</button>
-          <button
-            type="button"
-            className="btn danger"
-            onClick={() => {
-              if (confirmed()) void discard()
-            }}
-          >
-            すてる
-          </button>
-        </div>
-      )}
-    </section>
-  )
-}
-
-type LogoutState ='idle' | 'busy' | 'offline' | 'auth' | 'dead-letter' | 'error'
+type LogoutState = 'idle' | 'busy' | 'offline' | 'auth' | 'dead-letter' | 'error'
 
 /** ログイン中: ログアウト・アカウントを けす */
 function AccountSection() {

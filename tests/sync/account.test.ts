@@ -168,72 +168,16 @@ describe('guest (no login)', () => {
     expect(await store.getOwner()).toEqual(GUEST_OWNER)
   })
 
-  it('unowned unsent leftovers on a device used for login are set aside (not mixed into the guest), and the guest plays on', async () => {
-    const { store, remote, account, session } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
-    await store.wipeLocal() // alice が ログアウトした
-    await store.catchCreature('stale-tab', 0, 1) // 古いタブが 書いた 残り（送れて いない）
-    expect(await account.startGuest()).toEqual({ kind: 'guest' })
-    expect(await store.allCreatures()).toEqual([])
-    expect(await store.outboxCount()).toBe(0)
-    const o = await store.orphans()
-    expect(o?.owner).toEqual({ id: alice.id, email: alice.email })
-    expect(o?.rows.map((r) => r.key)).toEqual(['stale-tab'])
-
-    // ゲストで あそんで、ほかの 人（bob）で むすびつけても あずかりは 送らない
-    await store.chooseMonster('seiryu', 2)
-    session.id = bob.id
-    expect(await account.adopt(bob, 'move')).toBe(true)
-    expect(remote.rows('creatures').map((c) => c.id)).toEqual(['seiryu'])
-    expect(await store.orphans()).not.toBeNull()
-  })
-
-  it('set-aside records are sent when their owner logs in again', async () => {
-    const { store, remote, account } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
-    await store.wipeLocal()
-    await store.catchCreature('stale-tab', 0, 1)
-    await account.startGuest()
-    expect(await account.adopt(alice, 'move')).toBe(true)
-    expect(remote.rows('creatures').map((c) => c.id)).toEqual(['stale-tab'])
-    expect(await store.orphans()).toBeNull()
-  })
-
-  it('set-aside records can be discarded and survive a logout wipe until then', async () => {
+  it('unowned leftovers on a device used for login: unsent ones stop, sent ones are wiped', async () => {
     const { store, account } = setup()
     await store.setOwner({ id: alice.id, email: alice.email })
-    await store.wipeLocal()
-    await store.catchCreature('stale-tab', 0, 1)
-    await account.startGuest()
-    await store.resetAll()
-    expect(await store.orphans()).not.toBeNull()
-    await store.discardOrphans()
-    expect(await store.orphans()).toBeNull()
-  })
-
-  it('unowned leftovers that were already sent are just wiped', async () => {
-    const { store, account } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
-    await store.wipeLocal()
-    await store.catchCreature('stale-tab', 0, 1)
+    await store.wipeLocal() // ログアウトした
+    await store.catchCreature('stale-tab', 0, 1) // 古いタブが 書いた 残り
+    expect(await account.startGuest()).toEqual({ kind: 'leftover', pending: 1 })
+    expect(await store.allCreatures()).toHaveLength(1)
     await store.removeOutbox((await store.outboxEntries()).map((e) => e.seq))
     expect(await account.startGuest()).toEqual({ kind: 'guest' })
     expect(await store.allCreatures()).toEqual([])
-    expect(await store.orphans()).toBeNull()
-  })
-
-  it('discard (use the account records) reads the server first: if it cannot, the guest records stay', async () => {
-    const { store, remote, account } = setup()
-    await account.startGuest()
-    await store.chooseMonster('seiryu', 1)
-    remote.failSelect = true
-    expect(await account.adopt(alice, 'discard')).toBe(false)
-    expect(await store.getMonster()).toMatchObject({ species: 'seiryu' })
-    expect(await store.getOwner()).toEqual(GUEST_OWNER)
-    remote.failSelect = false
-    remote.seed('creatures', [{ id: 'x', exp: 1, count: 1, first_caught_at: 1 }])
-    expect(await account.adopt(alice, 'discard')).toBe(true)
-    expect((await store.allCreatures()).map((c) => c.id)).toEqual(['x'])
   })
 
   it('after logout the device starts again as a fresh guest', async () => {

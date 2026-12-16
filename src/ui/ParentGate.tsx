@@ -1,20 +1,18 @@
 import { useCallback, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import type { Rng } from '../core/random'
 
-/** 保護者の 確かめの 問題（2けた × 2けた の かけ算。例 37 × 24） */
+/** 保護者の 確かめの 問題（2けた × 1けた の かけ算） */
 export interface GateQuestion {
   a: number
   b: number
 }
 
-/** 10の 倍数を さけて 3 ずらす */
-const notRound = (n: number) => (n % 10 === 0 ? n + 3 : n)
-
 /** ひらく たびに 新しい 問題を 作る（10の 倍数は さける） */
 export function makeGateQuestion(rng: Rng = Math.random): GateQuestion {
-  const a = notRound(13 + Math.floor(rng() * 86)) // 13〜98
-  const b = notRound(12 + Math.floor(rng() * 37)) // 12〜48
-  return { a, b }
+  let a = 13 + Math.floor(rng() * 87) // 13〜99
+  if (a % 10 === 0) a += 3
+  const b = 6 + Math.floor(rng() * 4) // 6〜9
+  return { a: Math.min(a, 99), b }
 }
 
 /** 入力が 答えと 同じか（全角の 数字・前後の 空白も うけつける） */

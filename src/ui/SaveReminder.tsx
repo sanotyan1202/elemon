@@ -17,18 +17,9 @@ export default function SaveReminder({ now = Date.now }: { now?: () => number })
   const [bossCleared, setBossCleared] = useState<boolean | null>(null)
   const [memory, setMemory] = useState(loadReminderMemory)
 
-  const [orphans, setOrphans] = useState(false)
-  const [orphansClosed, setOrphansClosed] = useState(false)
-
   useEffect(() => {
     if (!guest) return
     let cancelled = false
-    store.orphans().then(
-      (o) => {
-        if (!cancelled) setOrphans(!!o)
-      },
-      () => {},
-    )
     store.getStageProgress(stages.map((g) => g.bossId)).then(
       (m) => {
         if (!cancelled) setBossCleared([...m.values()].some((p) => p.clearedAt !== null))
@@ -42,18 +33,6 @@ export default function SaveReminder({ now = Date.now }: { now?: () => number })
     }
   }, [guest, store, stages])
 
-  // あずかりの 記録が ある: 保護者を よんで もらう（あそびは 止めない・とじられる）
-  if (guest && orphans && !orphansClosed) {
-    return (
-      <div className="save-reminder" role="status">
-        <p className="save-reminder__text">おうちの ひとを よんでね</p>
-        <p className="save-reminder__sub">まえの ひとの きろくを あずかって いるよ（そのまま あそべるよ）</p>
-        <button type="button" className="save-reminder__close" aria-label="おしらせを とじる" onClick={() => setOrphansClosed(true)}>
-          ×
-        </button>
-      </div>
-    )
-  }
   if (!guest || !profile || bossCleared === null) return null
   const input = { guest, startedAt: profile.chosenAt, bossCleared, now: now(), memory }
   if (!shouldShowReminder(input)) return null

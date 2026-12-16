@@ -64,18 +64,13 @@ export function createAccount({ store, auth, sync }: { store: Store; auth: Auth;
   const ownerOf = (user: AuthUser): LocalOwner => ({ id: user.id, email: user.email })
 
   const adopt = async (user: AuthUser, choice: MigrateChoice) => {
+    if (choice === 'discard') await store.wipeLocal()
     const owner = await store.getOwner()
     // ゲストの 記録は この人に むすびつけて よい（保護者が ログインした）。ほかの 人の 記録には まぜない
     if (owner && !isGuestOwner(owner) && owner.id !== user.id) return false
-    // 先に サーバーを 全部 読む。読めなければ 端末は 何も かえない（discard でも 消さない）
-    const snap = await sync.fetchAll()
-    if (!snap) return false
-    // discard: 読めたと 分かってから 端末を 消す
-    if (choice === 'discard') await store.wipeLocal()
-    // 合わせる（持ち主がまだ無い・ゲストなので、ここでは送らない）→ 持ち主を記録 → 送る
-    if (!(await sync.mergeSnapshot(snap))) return false
+    // 読んで合わせる（持ち主がまだ無いので、ここでは送らない）→ 持ち主を記録 → 送る
+    if (!(await sync.pullAndMerge())) return false
     await store.setOwner(ownerOf(user))
-    await store.restoreOrphansFor(user.id)
     await sync.flush({ force: true })
     return true
   }
@@ -83,11 +78,7 @@ export function createAccount({ store, auth, sync }: { store: Store; auth: Auth;
   return {
     async decide(user) {
       const owner = await store.getOwner()
-      if (owner?.id === user.id) {
-        // あずかりの 記録が この人の ものなら 送る待ちに もどす
-        await store.restoreOrphansFor(user.id)
-        return { kind: 'owner' }
-      }
+      if (owner?.id === user.id) return { kind: 'owner' }
       if (isGuestOwner(owner)) return (await store.localPresence()).hasAny ? { kind: 'link' } : { kind: 'fresh' }
       if (!owner) {
         if (!(await store.localPresence()).hasAny) return { kind: 'fresh' }

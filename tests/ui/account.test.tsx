@@ -96,6 +96,7 @@ test('the privacy policy and terms say guest records stay on the device and logi
   await answerGate(user, false)
   expect(open).not.toHaveBeenCalled()
 
+  await user.click(screen.getByRole('link', { name: 'もどる' }))
   window.location.hash = '#/terms'
   expect(await screen.findByRole('heading', { name: 'りようきやく' })).toBeInTheDocument()
   expect(screen.getByText(/ログインしなくても ぜんぶ あそべます/)).toBeInTheDocument()
@@ -478,105 +479,4 @@ test('the credits page explains what is stored and links to the policies', async
   expect(screen.getByText(/アカウントを けす/)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'プライバシーポリシー' })).toHaveAttribute('href', '#/privacy')
   expect(screen.getByRole('link', { name: 'りようきやく' })).toHaveAttribute('href', '#/terms')
-})
-
-// ---- レビューの 指摘への テスト ----
-
-async function chooseSeiryu(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: 'seiryu' }))
-  await pastGuard()
-  await user.click(screen.getByRole('button', { name: 'きめる' }))
-  expect(await screen.findByRole('link', { name: 'ステージ' })).toBeInTheDocument()
-}
-
-test('unsent leftovers of a logged-out user do not block the child: they are set aside, and the parent decides behind the gate', async () => {
-  const store = await openStore('test-account-' + Math.random())
-  await store.setOwner(alice)
-  await store.wipeLocal() // alice が ログアウトした
-  await store.catchCreature('stale-tab', 0, 1) // 古いタブの 送れて いない 残り
-  const { user, auth, mount } = await renderApp({ store })
-  mount()
-  await waitFor(() => expect(window.location.hash).toBe('#/choose'))
-  expect(screen.queryByText(/おくれて いない きろくが あるよ/)).not.toBeInTheDocument()
-  await chooseSeiryu(user)
-  expect(await screen.findByText('おうちの ひとを よんでね')).toBeInTheDocument()
-
-  window.location.hash = '#/settings'
-  await openParentArea(user)
-  expect(screen.getByText(/al\*\*\*@example.com の、サーバーに おくれて いない きろくが 1こ/)).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Googleで ログイン' }))
-  expect(auth.calls.signIn).toBe(1)
-  await user.click(screen.getByRole('button', { name: 'あずかって いる きろくを すてる…' }))
-  await pastGuard()
-  await user.click(screen.getByRole('button', { name: 'すてる' }))
-  await waitFor(async () => expect(await store.orphans()).toBeNull())
-  expect(await store.getMonster()).toMatchObject({ species: 'seiryu' })
-})
-
-test('choosing the account records when the server then cannot be read keeps the guest records and says so', async () => {
-  const store = await guestStore()
-  const { remote, user, mount } = await renderApp({ store, init: { user: alice } })
-  remote.seed('creatures', [{ id: 'g1-01', exp: 30, count: 1, first_caught_at: 5 }])
-  mount()
-  await user.click(await screen.findByRole('button', { name: 'アカウントの きろくで つづける（この たんまつの きろくは けす）' }))
-  remote.failSelect = true
-  await pastGuard()
-  await user.click(screen.getByRole('button', { name: 'けして アカウントの きろくで つづける' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('サーバーと つながらなかったよ')
-  expect(screen.getByText('この たんまつの きろくは そのままだよ')).toBeInTheDocument()
-  expect(await store.getMonster()).toMatchObject({ species: 'seiryu' })
-  await user.click(screen.getByRole('button', { name: 'ログインを やめる' }))
-  expect(await screen.findByRole('link', { name: 'ステージ' })).toBeInTheDocument()
-  expect(await store.getOwner()).toEqual(GUEST_OWNER)
-  expect(await store.getMonster()).toMatchObject({ species: 'seiryu' })
-})
-
-test('a login in another tab does not show the choice in the child tab; it waits and continues when that tab is done', async () => {
-  const store = await guestStore()
-  const { auth, remote, mount } = await renderApp({ store })
-  remote.seed('creatures', [{ id: 'g1-01', exp: 30, count: 1, first_caught_at: 5 }])
-  mount()
-  expect(await screen.findByRole('link', { name: 'ステージ' })).toBeInTheDocument()
-  auth.signInElsewhere(alice)
-  expect(await screen.findByText(/ほかの がめんで おうちの ひとが ログイン して いるよ/)).toBeInTheDocument()
-  expect(screen.queryByRole('heading', { name: 'この アカウントには もう きろくが あります' })).not.toBeInTheDocument()
-  expect(remote.selects).toEqual([])
-  // ほかの タブで むすびつけが おわった
-  await store.setOwner(alice)
-  expect(await screen.findByRole('link', { name: 'ステージ' }, { timeout: 4000 })).toBeInTheDocument()
-})
-
-test('in the waiting tab the parent can continue there after the gate', async () => {
-  const store = await guestStore()
-  const { auth, remote, user, mount } = await renderApp({ store })
-  remote.seed('creatures', [{ id: 'g1-01', exp: 30, count: 1, first_caught_at: 5 }])
-  mount()
-  expect(await screen.findByRole('link', { name: 'ステージ' })).toBeInTheDocument()
-  auth.signInElsewhere(alice)
-  await user.click(await screen.findByRole('button', { name: 'ほごしゃの かたへ（この がめんで つづける）' }))
-  await answerGate(user)
-  expect(await screen.findByRole('heading', { name: 'この アカウントには もう きろくが あります' })).toBeInTheDocument()
-})
-
-test('a write refused because another tab changed the owner is reported, not dropped silently', async () => {
-  const store = await guestStore()
-  const { mount } = await renderApp({ store })
-  mount()
-  expect(await screen.findByRole('link', { name: 'ステージ' })).toBeInTheDocument()
-  await store.setOwner(alice) // ほかの タブで むすびつけた
-  await expect(store.recordAnswer('q1', '日', 'read', true, 1)).rejects.toThrow()
-  expect(await screen.findByText(/いまの きろくは のこせなかったよ/)).toBeInTheDocument()
-})
-
-test('the session ending during linking leaves a consistent state (records linked → "ログインが きれたよ")', async () => {
-  const store = await guestStore()
-  const { auth, remote, mount } = await renderApp({ store, init: { user: alice } })
-  remote.onUpsert = async () => {
-    remote.onUpsert = undefined
-    auth.expire()
-  }
-  mount()
-  expect(await screen.findByRole('heading', { name: 'ログインが きれたよ' })).toBeInTheDocument()
-  expect(await store.getOwner()).toEqual(alice)
-  expect(screen.queryByRole('link', { name: 'ステージ' })).not.toBeInTheDocument()
 })
