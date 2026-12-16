@@ -305,27 +305,27 @@ describe('art manifest', () => {
 
     it('pickStageEnemy: rare below RARE_CHANCE when an exclusive exists, else a normal enemy', () => {
       const m = parseArtManifest(withRares())
-      expect(RARE_CHANCE).toBe(0.1)
+      expect(RARE_CHANCE).toBe(0.05)
       // 1回目の rng が レア判定、2回目が ふつうの敵えらび
       const seq = (...xs: number[]) => {
         let i = 0
         return () => xs[i++ % xs.length]
       }
       expect(pickStageEnemy(m, 1, 'seiryu', seq(0))).toEqual({ creature: creature(m, 'ex-seiryu-1'), rare: true })
-      expect(pickStageEnemy(m, 1, 'seiryu', seq(0.0999))).toMatchObject({ rare: true })
-      const normal = pickStageEnemy(m, 1, 'seiryu', seq(0.1, 0))
+      expect(pickStageEnemy(m, 1, 'seiryu', seq(0.0499))).toMatchObject({ rare: true })
+      const normal = pickStageEnemy(m, 1, 'seiryu', seq(0.05, 0))
       expect(normal).toEqual({ creature: creature(m, 'g1-01'), rare: false })
       // 他の子の とくべつな子は 出ない
       expect(pickStageEnemy(m, 1, 'suzaku', seq(0, 0))).toEqual({ creature: creature(m, 'g1-01'), rare: false })
-      expect(pickStageEnemy(m, 3, 'seiryu', seq(0.05))).toEqual({ creature: creature(m, 'ex-seiryu-2'), rare: true })
+      expect(pickStageEnemy(m, 3, 'seiryu', seq(0.02))).toEqual({ creature: creature(m, 'ex-seiryu-2'), rare: true })
       // ふつうの敵が いない学年で レアを はずしたら null
       expect(pickStageEnemy(m, 3, 'seiryu', seq(0.5, 0))).toEqual({ creature: null, rare: false })
-      // だいたい 10%
+      // だいたい 5%
       const rng = seededRng(42)
       let rares = 0
       for (let i = 0; i < 5000; i++) if (pickStageEnemy(m, 1, 'seiryu', rng).rare) rares++
-      expect(rares / 5000).toBeGreaterThan(0.08)
-      expect(rares / 5000).toBeLessThan(0.12)
+      expect(rares / 5000).toBeGreaterThan(0.035)
+      expect(rares / 5000).toBeLessThan(0.065)
     })
 
     it('zukanCreaturesFor lists normal creatures, variants and only the own exclusives', () => {

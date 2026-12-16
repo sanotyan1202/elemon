@@ -68,7 +68,7 @@ describe('art files', () => {
     for (const s of SPECIES) {
       const list = m.creatures.filter((c) => c.exclusiveTo === s)
       expect(list.map((c) => c.id)).toEqual([1, 2, 3].map((n) => `ex-${s}-${n}`))
-      expect(list.map((c) => c.rareGrades)).toEqual([[1, 2], [3], [4]])
+      expect(list.map((c) => c.rareGrades)).toEqual([[1, 2], [3, 4], [5, 6]])
       for (const c of list) {
         expect(c.kind, c.id).toBe('enemy')
         expect(c.forms.every((f) => f === `art/generated/${c.id}-${c.forms.indexOf(f) + 1}.webp`), c.id).toBe(true)

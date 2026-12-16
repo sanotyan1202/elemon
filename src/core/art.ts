@@ -261,7 +261,7 @@ export function bossOf(m: ArtManifest, grade: Grade): Creature | null {
 }
 
 /** ステージで ふつうの敵の かわりに レアモンスターが 出る確率 */
-export const RARE_CHANCE = 0.1
+export const RARE_CHANCE = 0.05
 
 /** その子（最初の3匹）を えらんだ人だけが その学年で 会える レアモンスター。いなければ null */
 export function rareEnemyFor(m: ArtManifest, starter: Species, grade: Grade): Creature | null {

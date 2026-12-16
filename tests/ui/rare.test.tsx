@@ -74,7 +74,7 @@ const banner = () => screen.queryByText('レアモンスター あらわる！')
 
 test('a rare exclusive appears for the matching starter: banner, sparkle glow and the rare sound', { timeout: 15000 }, async () => {
   const store = await newStore('seiryu')
-  const { played } = await open(store, '#/stages/g1-01/battle', 0.05)
+  const { played } = await open(store, '#/stages/g1-01/battle', 0.02)
   expect(enemyName()).toBe('rare-seiryu')
   expect(banner()).toBeInTheDocument()
   expect(document.querySelector('.battle')).toHaveClass('battle--rare')
@@ -90,13 +90,13 @@ test('a rare exclusive appears for the matching starter: banner, sparkle glow an
 
 test('another starter never meets that exclusive (its own one appears instead)', { timeout: 15000 }, async () => {
   const store = await newStore('byakko')
-  await open(store, '#/stages/g1-01/battle', 0.05)
+  await open(store, '#/stages/g1-01/battle', 0.02)
   expect(enemyName()).toBe('rare-byakko')
 })
 
 test('a starter with no exclusive for the grade gets a normal enemy', { timeout: 15000 }, async () => {
   const store = await newStore('suzaku')
-  const { played } = await open(store, '#/stages/g1-01/battle', 0.05)
+  const { played } = await open(store, '#/stages/g1-01/battle', 0.02)
   expect(enemyName()).toBe('enemy1')
   expect(banner()).not.toBeInTheDocument()
   expect(document.querySelector('.battle')).not.toHaveClass('battle--rare')
@@ -104,9 +104,9 @@ test('a starter with no exclusive for the grade gets a normal enemy', { timeout:
   expect(document.querySelector('.quiz-card')).not.toHaveAttribute('inert')
 })
 
-test('at 10% or more the normal enemy comes', { timeout: 15000 }, async () => {
+test('at 5% or more the normal enemy comes', { timeout: 15000 }, async () => {
   const store = await newStore('seiryu')
-  await open(store, '#/stages/g1-01/battle', 0.1)
+  await open(store, '#/stages/g1-01/battle', 0.05)
   expect(enemyName()).toBe('enemy1')
   expect(banner()).not.toBeInTheDocument()
 })
@@ -123,7 +123,7 @@ const targetChar = () => document.querySelector('.sentence-target')!.textContent
 
 test('befriending a rare one says レアモンスターの … and registers it', { timeout: 25000 }, async () => {
   const store = await newStore('seiryu')
-  const { user, roll } = await open(store, '#/stages/g1-01/battle', 0.05)
+  const { user, roll } = await open(store, '#/stages/g1-01/battle', 0.02)
   await waitFor(() => expect(banner()).not.toBeInTheDocument(), { timeout: 3000 })
   // ミスなしで たおせば 100%
   roll.force = 0.99
