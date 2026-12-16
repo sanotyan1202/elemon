@@ -87,7 +87,7 @@ describe('InstallButton', () => {
       </AppContext.Provider>,
     )
     expect(screen.getByRole('heading', { name: 'エレメンタリーモンスターズ' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: NAME })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'アプリを インストール' })).toBeInTheDocument()
   })
 
   test('インストール ページを アプリで ひらいたら「あそぶ」', () => {

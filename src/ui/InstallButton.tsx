@@ -15,7 +15,7 @@ function ShareIcon() {
  * 「アプリに する」ボタン。ブラウザが インストール画面を 出せれば それを、
  * 出せなければ（iPhone など）てじゅんを 見せる。アプリとして ひらいて いれば 出さない。
  */
-export default function InstallButton({ className = 'btn' }: { className?: string }) {
+export default function InstallButton({ className = 'btn', label = 'インストール' }: { className?: string; label?: string }) {
   const install = useInstall()
   const [open, setOpen] = useState(false)
   if (install.installed) return null
@@ -35,7 +35,7 @@ export default function InstallButton({ className = 'btn' }: { className?: strin
   return (
     <>
       <button type="button" className={`${className} install-btn`} onClick={onClick}>
-        インストール
+        {label}
       </button>
       {open && (
         <div className="confirm" onClick={() => setOpen(false)}>

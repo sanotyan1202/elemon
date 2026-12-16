@@ -35,6 +35,34 @@ test('without a login only the login screen is shown', async () => {
   expect(auth.calls.signIn).toBe(1)
 })
 
+test('the login screen has a big install button right under the Google login', async () => {
+  const { mount } = await renderApp()
+  mount()
+  const google = await screen.findByRole('button', { name: 'Googleで ログイン' })
+  const install = screen.getByRole('button', { name: 'アプリを インストール' })
+  expect(install).toHaveClass('login-install')
+  // ならびは ログインの すぐ あと
+  expect(google.nextElementSibling).toBe(install)
+})
+
+test('the install button is hidden on the login screen when opened as the installed app', async () => {
+  const saved = window.matchMedia
+  window.matchMedia = ((q: string) => ({
+    matches: q.includes('standalone'),
+    media: q,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia
+  try {
+    const { mount } = await renderApp()
+    mount()
+    expect(await screen.findByRole('button', { name: 'Googleで ログイン' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'アプリを インストール' })).not.toBeInTheDocument()
+  } finally {
+    window.matchMedia = saved
+  }
+})
+
 test('other pages also show only the login screen', async () => {
   window.location.hash = '#/settings'
   const { mount } = await renderApp()

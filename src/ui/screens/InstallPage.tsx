@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../AppContext'
 import InstallButton from '../InstallButton'
 import { useInstall } from '../install'
+import { INSTALL_LABEL } from './Login'
 
 /**
  * インストール用の ページ（#/install）。ログイン なしで ひらける。
@@ -19,7 +20,7 @@ export default function InstallPage() {
         {installed ? (
           <Link className="btn primary login-google" to="/">あそぶ</Link>
         ) : (
-          <InstallButton className="btn primary login-google" />
+          <InstallButton className="btn primary login-google" label={INSTALL_LABEL} />
         )}
       </main>
     </div>

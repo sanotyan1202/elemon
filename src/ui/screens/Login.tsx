@@ -8,6 +8,9 @@ import { MonsterImage } from '../MonsterImage'
 
 const STARTERS = ['seiryu', 'byakko', 'suzaku']
 
+/** ログイン画面と インストール ページ（#/install）の ボタンの ことば */
+export const INSTALL_LABEL = 'アプリを インストール'
+
 /** iPhone のホーム画面に追加したアプリとして開いている（Google から戻れないことがある） */
 export function isIosStandalone(): boolean {
   if (typeof navigator === 'undefined') return false
@@ -58,7 +61,8 @@ export default function Login({ error }: { error?: 'login-failed' }) {
         <button type="button" className="btn primary login-google" disabled={busy} onClick={signIn}>
           Googleで ログイン
         </button>
-        <InstallButton className="btn login-install" />
+        {/* ログインの すぐ下に 大きく（アプリとして ひらいて いれば 出ない） */}
+        <InstallButton className="btn login-install" label={INSTALL_LABEL} />
         {isIosStandalone() && (
           <p className="notice login-ios">
             iPhone の ホームがめんから ログインできない ときは、Safari で ひらいて ログインしてね。
