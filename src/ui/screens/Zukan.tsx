@@ -12,7 +12,7 @@ import { useBgm } from '../useSound'
 import { companionFacing } from './CompanionSelect'
 
 /** ずかんに のる学年 */
-export const ZUKAN_GRADES: Grade[] = [1, 2, 3, 4]
+export const ZUKAN_GRADES: Grade[] = [1, 2, 3, 4, 5, 6]
 
 export const UNKNOWN_NAME = '？？？'
 export const STARTERS_TITLE = 'さいしょの なかま'
