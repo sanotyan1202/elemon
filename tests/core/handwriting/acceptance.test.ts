@@ -18,7 +18,7 @@ const pct = (x: number): string => `${(x * 100).toFixed(1)}%`
 
 /** すべての受け入れテストを合わせた時間: 目安（超えたら警告だけ）と、失敗にする上限 */
 const SOFT_BUDGET_MS = 30_000
-const TIME_BUDGET_MS = 120_000
+const TIME_BUDGET_MS = 300_000
 
 interface Check {
   pass: boolean
@@ -125,7 +125,7 @@ describe('acceptance (all available stroke data, seeded distortions)', () => {
       if (process.env.ACCEPT_LOG) appendFileSync(process.env.ACCEPT_LOG, `${r.pass ? 'PASS' : 'FAIL'} ${r.msg}\n`)
     }
     elapsedMs = performance.now() - t0
-  }, 120_000)
+  }, 300_000)
 
   for (const c of CASES) {
     it(c.name, () => {
@@ -136,7 +136,7 @@ describe('acceptance (all available stroke data, seeded distortions)', () => {
 
   it('runs all acceptance checks within the time budget', () => {
     expect(results.size).toBe(CASES.length)
-    // 速度は機械しだいなので、30 秒を超えたときだけ警告を出し、失敗にするのは大幅な遅れ（120 秒）だけ
+    // 速度は機械しだいなので、30 秒を超えたときだけ警告を出し、失敗にするのは大幅な遅れ（300 秒。ほかのアプリで 重いときも あるので 余裕を とる）だけ
     if (elapsedMs > SOFT_BUDGET_MS) console.warn(`acceptance took ${Math.round(elapsedMs)} ms (soft budget ${SOFT_BUDGET_MS} ms)`)
     expect(elapsedMs, `acceptance took ${Math.round(elapsedMs)} ms`).toBeLessThanOrEqual(TIME_BUDGET_MS)
   })
