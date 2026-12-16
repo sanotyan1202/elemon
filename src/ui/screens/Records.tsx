@@ -5,6 +5,7 @@ import type { QuestionType } from '../../core/types'
 import type { TestRecord } from '../../storage/db'
 import { useApp } from '../AppContext'
 import { battleName, LABELS, worldName } from '../labels'
+import { Phrases } from '../Phrases'
 import { tallyText } from './TestResult'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -78,21 +79,22 @@ export default function Records() {
           {records.map((r) =>
             r.kind === 'boss' ? (
               <li key={r.id}>
-                <span>{formatAt(r.at)}</span>
-                <span>{`${worldName(r.grade)} ボス`}</span>
+                <span className="records__at">{formatAt(r.at)}</span>
+                <span className="records__label"><Phrases text={`${worldName(r.grade)} ボス`} /></span>
                 <strong>{recordTally(r)}</strong>
               </li>
             ) : r.kind === 'stage' && r.stageId ? (
               <li key={r.id}>
-                <span>{formatAt(r.at)}</span>
-                <span>{`${worldName(r.grade)} ステージ${stageNumber(stages, r.stageId)} ${stageBattleLabel(r)}`}</span>
+                <span className="records__at">{formatAt(r.at)}</span>
+                <span className="records__label">
+                  <Phrases text={`${worldName(r.grade)} ステージ${stageNumber(stages, r.stageId)} ${stageBattleLabel(r)}`} />
+                </span>
                 <strong>{recordTally(r)}</strong>
               </li>
             ) : (
               <li key={r.id}>
-                <span>{formatAt(r.at)}</span>
-                <span>{worldName(r.grade)}</span>
-                <span>{typeName(r.type)}</span>
+                <span className="records__at">{formatAt(r.at)}</span>
+                <span className="records__label"><Phrases text={`${worldName(r.grade)} ${typeName(r.type)}`} /></span>
                 <strong>{r.score}/{r.max}てん</strong>
               </li>
             ),

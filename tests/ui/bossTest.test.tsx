@@ -369,5 +369,10 @@ test('records show the boss test', async () => {
   await store.saveTestRecord({ at: 1, grade: 1, type: 'read', score: 100, max: 100, items: [], kind: 'boss', stageId: 'g1-boss' })
   window.location.hash = '#/records'
   render(<App context={makeTestContext(store, { gradeMap })} />)
-  await waitFor(() => expect(screen.getByText('ワールド1（1ねんせい） ボス')).toBeInTheDocument())
+  await waitFor(() => expect(screen.getByText(recordLabel('ワールド1（1ねんせい） ボス'))).toBeInTheDocument())
 })
+
+/** きろくの なまえ（ことばごとに 折れない span に わけて いる） */
+function recordLabel(text: string) {
+  return (_: string, el: Element | null) => !!el?.classList.contains('records__label') && el.textContent === text
+}

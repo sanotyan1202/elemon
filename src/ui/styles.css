@@ -64,7 +64,17 @@ body {
   font-family: var(--font); font-weight: 500; font-size: 18px; line-height: 1.5; color: var(--ink);
   background: linear-gradient(180deg, var(--sky) 0, #e6f6ff 200px, var(--cream) 480px) no-repeat;
   -webkit-text-size-adjust: 100%;
+  /*
+   * ことばの とちゅうで 改行しない。アプリの 文は ことばの あいだに スペースが あるので、
+   * keep-all なら スペースの ところだけで 折れる。はばに はいらない ときだけ どこでも 折る
+   * （anywhere だと flex の なかで 1もじずつに つぶれるので break-word）
+   */
+  word-break: keep-all; overflow-wrap: break-word; line-break: strict;
 }
+h1, h2, h3 { text-wrap: balance; }
+p, li, figcaption, label { text-wrap: pretty; }
+/* スペースの ない ふつうの 文（ポリシー・しゅってん）は 文節で 折る（できない ブラウザは ふつうに） */
+.policy, .credits { word-break: normal; word-break: auto-phrase; }
 b, strong, th { font-weight: 800; }
 a { color: #1864ab; }
 .screen { max-width: 480px; margin: 0 auto; padding: 16px; }
@@ -166,10 +176,21 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 
 /* ===== きろく ===== */
 .records { list-style: none; padding: 4px 14px; background: var(--panel); border: 3px solid var(--panel-edge); border-radius: var(--r-lg); box-shadow: 0 4px 0 var(--panel-shadow), var(--shadow-soft); }
-.records li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 2px dashed var(--line); }
+/*
+ * せまい 画面でも つぶれないように カードふうに 2だん: 1だんめ なまえ（ながければ ことばの きれめで 折れる）、
+ * 2だんめ ひにち と てんすう（はいらなければ てんすうが つぎの ぎょうの みぎへ）
+ */
+.records li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px;
+  padding: 8px 0; border-bottom: 2px dashed var(--line);
+}
 .records li:last-child { border-bottom: 0; }
-.records strong { color: #c2410c; white-space: nowrap; }
-.records li > span:first-child { white-space: nowrap; color: var(--ink-soft); font-size: 0.9rem; }
+.records strong { margin-left: auto; color: #c2410c; white-space: nowrap; }
+.records .records__label, .records .records__world { order: -1; flex: 1 0 100%; font-weight: 800; }
+.records .records__at { white-space: nowrap; color: var(--ink-soft); font-size: 0.85rem; }
+/* モンスター画面の ワールドごとの ステージ */
+.records .records__stars { white-space: nowrap; color: var(--ink-soft); }
+.records .records__boss { margin-left: auto; white-space: nowrap; color: #c2410c; font-weight: 800; }
 
 .side-by-side { display: flex; justify-content: center; gap: 12px; margin: 8px 0; }
 .side-by-side figure { margin: 0; flex: 0 1 148px; min-width: 0; text-align: center; }

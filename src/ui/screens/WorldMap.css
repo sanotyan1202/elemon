@@ -130,8 +130,8 @@
 /* エリアの なまえの 帯 */
 .map-banner {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; margin: 0;
-  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); white-space: nowrap;
-  padding: 5px 16px 5px 6px; border-radius: 999px;
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 24px);
+  padding: 5px 16px 5px 6px; border-radius: 22px;
   background: linear-gradient(#fffaf0, #f5deb0); border: 3px solid #7c4a1e;
   box-shadow: 0 4px 0 #5b3414, 0 6px 10px rgba(0, 0, 0, 0.4);
   color: #4a2a0c; font-size: 1.05rem; line-height: 1.2;
@@ -139,8 +139,10 @@
 .map-banner__grade {
   padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--area) 55%, #000); color: #fff; font-size: 0.85rem;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  flex: none; white-space: nowrap;
 }
-.map-banner__name { overflow: hidden; text-overflow: ellipsis; font-weight: 900; }
+/* ながい なまえは 「…」に しないで ことばの きれめで 2ぎょうに */
+.map-banner__name { min-width: 0; font-weight: 900; text-wrap: balance; }
 
 /* じゅんびちゅう（霧） */
 .map-area--fog .map-area__bg { filter: blur(3px) saturate(0.6); transform: scale(1.06); }

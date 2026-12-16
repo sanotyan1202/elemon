@@ -398,12 +398,17 @@ test('records show stage battles with the stage number and せいかい ○も�
   await store.saveTestRecord({ at: 4, grade: 1, type: 'read', score: 9, max: 10, items: items([...Array(9).fill(true), false]), kind: 'boss', stageId: 'g1-boss' })
   window.location.hash = '#/records'
   render(<App context={makeTestContext(store, { gradeMap })} />)
-  await waitFor(() => expect(screen.getByText('ワールド1（1ねんせい） ステージ2 よみバトル')).toBeInTheDocument())
-  expect(screen.getByText('ワールド1（1ねんせい） ステージ1 かきバトル')).toBeInTheDocument()
-  expect(screen.getByText('ワールド1（1ねんせい） ステージ2 バトル')).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByText(recordLabel('ワールド1（1ねんせい） ステージ2 よみバトル'))).toBeInTheDocument())
+  expect(screen.getByText(recordLabel('ワールド1（1ねんせい） ステージ1 かきバトル'))).toBeInTheDocument()
+  expect(screen.getByText(recordLabel('ワールド1（1ねんせい） ステージ2 バトル'))).toBeInTheDocument()
   expect(screen.getByText('せいかい 4もん / 5もん')).toBeInTheDocument()
   expect(screen.getByText('せいかい 10もん / 12もん')).toBeInTheDocument()
   expect(screen.getByText('せいかい 3もん / 4もん')).toBeInTheDocument()
   expect(screen.getByText('せいかい 9もん / 10もん')).toBeInTheDocument()
   expect(screen.queryByText(/てん/)).not.toBeInTheDocument()
 })
+
+/** きろくの なまえ（ことばごとに 折れない span に わけて いる） */
+function recordLabel(text: string) {
+  return (_: string, el: Element | null) => !!el?.classList.contains('records__label') && el.textContent === text
+}

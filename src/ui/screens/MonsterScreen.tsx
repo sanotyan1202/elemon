@@ -60,8 +60,9 @@ export default function MonsterScreen() {
             const got = g.stages.filter((s) => isCleared(progress, s.id)).length
             return (
               <li key={g.grade}>
-                <span>{`${worldName(g.grade)} ★ ${got}/${g.stages.length}`}</span>
-                <span>{isCleared(progress, g.bossId) ? 'ボス ★' : 'ボス まだ'}</span>
+                <span className="records__world">{worldName(g.grade)}</span>
+                <span className="records__stars">{`★ ${got}/${g.stages.length}`}</span>
+                <span className="records__boss">{isCleared(progress, g.bossId) ? 'ボス ★' : 'ボス まだ'}</span>
               </li>
             )
           })}
