@@ -11,6 +11,8 @@ export type InstallPlatform = 'ios' | 'android' | 'other'
 
 let deferred: BeforeInstallPromptEvent | null = null
 let installedByEvent = false
+/** ブラウザで ひらいて いるが、この たんまつには もう インストール して ある */
+let installedApp = false
 let version = 0
 let started = false
 const listeners = new Set<() => void>()
@@ -41,12 +43,29 @@ export function startInstallCapture(win: Window = window): void {
   } catch {
     // matchMedia が ない ブラウザ
   }
+  // Android の Chrome: もう インストール して あるか（manifest の related_applications と あわせて つかう）
+  const nav = win.navigator as Navigator & { getInstalledRelatedApps?: () => Promise<unknown[]> }
+  nav.getInstalledRelatedApps?.()
+    .then((apps) => {
+      if (apps.length > 0) {
+        installedApp = true
+        emit()
+      }
+    })
+    .catch(() => {})
 }
 
 /** テスト用: 状態を もとに もどす */
 export function resetInstallForTest(): void {
   deferred = null
   installedByEvent = false
+  installedApp = false
+  emit()
+}
+
+/** テスト用: 「もう インストール して ある」に する */
+export function setInstalledAppForTest(on: boolean): void {
+  installedApp = on
   emit()
 }
 
@@ -71,8 +90,10 @@ export function installPlatform(ua: string, maxTouchPoints = 0): InstallPlatform
 export interface InstallState {
   /** ブラウザの インストール画面を 出せる */
   canPrompt: boolean
-  /** もう アプリとして 入っている（ホーム画面から ひらいている） */
+  /** アプリとして ひらいている（ホーム画面の アイコンから） */
   installed: boolean
+  /** ブラウザで ひらいているが、もう インストール して ある（いま インストールした ばかりも ふくむ） */
+  installedElsewhere: boolean
   platform: InstallPlatform
   /** iOS の Safari 以外（Chrome など） */
   iosOtherBrowser: boolean
@@ -107,7 +128,8 @@ export function useInstall(): InstallState {
   }, [])
   return {
     canPrompt: deferred !== null,
-    installed: installedByEvent || isStandalone(),
+    installed: isStandalone(),
+    installedElsewhere: !isStandalone() && (installedByEvent || installedApp),
     platform,
     iosOtherBrowser: platform === 'ios' && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua),
     iphone: /iPhone|iPod/.test(ua),

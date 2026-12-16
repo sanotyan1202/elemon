@@ -2,7 +2,10 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import InstallButton from '../../src/ui/InstallButton'
-import { installPlatform, resetInstallForTest, startInstallCapture } from '../../src/ui/install'
+import { MemoryRouter } from 'react-router-dom'
+import { AppContext, type AppContextValue } from '../../src/ui/AppContext'
+import { installPlatform, resetInstallForTest, setInstalledAppForTest, startInstallCapture } from '../../src/ui/install'
+import InstallPage from '../../src/ui/screens/InstallPage'
 
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1'
@@ -11,7 +14,7 @@ const IPHONE_CHROME =
 const ANDROID_CHROME =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'
 
-const NAME = 'アプリに する（インストール）'
+const NAME = 'インストール'
 
 function setUa(ua: string) {
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua)
@@ -61,6 +64,42 @@ describe('InstallButton', () => {
       window.dispatchEvent(new Event('appinstalled'))
     })
     expect(screen.queryByRole('button', { name: NAME })).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('インストール ずみだよ')
+  })
+
+  test('ブラウザで ひらいて いても、もう インストール して あれば ボタンの かわりに あんない', () => {
+    setStandalone(false)
+    setUa(ANDROID_CHROME)
+    act(() => setInstalledAppForTest(true))
+    render(<InstallButton />)
+    expect(screen.queryByRole('button', { name: NAME })).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('ホームがめんの アイコンから ひらいてね')
+  })
+
+  test('インストール ページ（#/install）は ログイン なしで ひらけて、ボタンが ある', () => {
+    setStandalone(false)
+    setUa(ANDROID_CHROME)
+    render(
+      <AppContext.Provider value={{ art: { titleBg: null } } as unknown as AppContextValue}>
+        <MemoryRouter initialEntries={['/install']}>
+          <InstallPage />
+        </MemoryRouter>
+      </AppContext.Provider>,
+    )
+    expect(screen.getByRole('heading', { name: 'エレメンタリーモンスターズ' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: NAME })).toBeInTheDocument()
+  })
+
+  test('インストール ページを アプリで ひらいたら「あそぶ」', () => {
+    setStandalone(true)
+    render(
+      <AppContext.Provider value={{ art: { titleBg: null } } as unknown as AppContextValue}>
+        <MemoryRouter initialEntries={['/install']}>
+          <InstallPage />
+        </MemoryRouter>
+      </AppContext.Provider>,
+    )
+    expect(screen.getByRole('link', { name: 'あそぶ' })).toBeInTheDocument()
   })
 
   test('beforeinstallprompt を つかまえて いれば、おすと prompt() する（preventDefault は しない）', async () => {

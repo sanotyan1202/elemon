@@ -21,6 +21,7 @@ import ConfigMissing from './ui/screens/ConfigMissing'
 import { PrivacyPolicy, Terms } from './ui/screens/Policy'
 import Credits from './ui/screens/Credits'
 import Home from './ui/screens/Home'
+import InstallPage from './ui/screens/InstallPage'
 import MonsterScreen from './ui/screens/MonsterScreen'
 import Records from './ui/screens/Records'
 import Settings from './ui/screens/Settings'
@@ -123,6 +124,7 @@ function AppRoutes() {
       <Routes>
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/install" element={<InstallPage />} />
         <Route element={<RequireAccount />}>
           <Route path="/choose" element={<ChooseMonster />} />
           <Route path="/credits" element={<Credits />} />

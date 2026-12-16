@@ -19,6 +19,13 @@ export default function InstallButton({ className = 'btn' }: { className?: strin
   const install = useInstall()
   const [open, setOpen] = useState(false)
   if (install.installed) return null
+  if (install.installedElsewhere) {
+    return (
+      <p className="install-done" role="status">
+        インストール ずみだよ。ホームがめんの アイコンから ひらいてね
+      </p>
+    )
+  }
 
   const onClick = async () => {
     if (install.canPrompt && (await install.prompt())) return
@@ -28,7 +35,7 @@ export default function InstallButton({ className = 'btn' }: { className?: strin
   return (
     <>
       <button type="button" className={`${className} install-btn`} onClick={onClick}>
-        アプリに する（インストール）
+        インストール
       </button>
       {open && (
         <div className="confirm" onClick={() => setOpen(false)}>
@@ -36,10 +43,10 @@ export default function InstallButton({ className = 'btn' }: { className?: strin
             className="confirm-box install-steps"
             role="dialog"
             aria-modal="true"
-            aria-label="アプリに する ほうほう"
+            aria-label="インストールの しかた"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="install-steps__title">アプリに する ほうほう</p>
+            <p className="install-steps__title">インストールの しかた</p>
             {install.platform === 'ios' && install.iosOtherBrowser ? (
               <p>
                 Safari（サファリ）で この ページを ひらいてから、

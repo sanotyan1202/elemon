@@ -32,6 +32,8 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         start_url: './',
+        // Android の Chrome で「もう インストール して あるか」を しらべる（getInstalledRelatedApps）
+        related_applications: [{ platform: 'webapp', url: 'https://sanotyan1202.github.io/elemon/manifest.webmanifest' }],
         scope: './',
         background_color: '#0d1022',
         theme_color: '#0d1022',
