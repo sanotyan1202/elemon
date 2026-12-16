@@ -122,12 +122,17 @@ function TestRun({
   companion,
   starter,
 }: SessionProps & { companion: Companion; starter: Species | null }) {
-  const { stages, art, sound } = useApp()
+  const { stages, art, sound, store } = useApp()
   const boss = mode.kind === 'boss'
   const background = areaOf(art, grade)?.battleBg ?? null
   // ステージの バトルで 出る敵（その ステージの くみの 敵）の 中から
   const [pool] = useState(() => enemyPoolOf(art, stages, grade, mode))
   const enemy = useTestEnemy(grade, boss, starter, pool)
+  // 敵として 出たら「であった」（ずかんで グレーの すがた）。いろちがいは なかまに した ときに はじめて 見えるので ここでは 記録しない
+  const metId = enemy.creature?.id ?? null
+  useEffect(() => {
+    if (metId) store.markMet(metId, Date.now()).catch((e) => console.warn('failed to record the met creature', e))
+  }, [store, metId])
   // レアモンスター あらわる！ を 少し 見せてから もんだいへ（音は 1回だけ）
   const [rareIntro, setRareIntro] = useState(enemy.rare)
   const rarePlayed = useRef(false)

@@ -5,8 +5,11 @@ import { applyAnswer, emptyStat, type QuestionStat } from '../core/weakness'
 import {
   creatureFromRow,
   creatureToRow,
+  isMetRowId,
   keyOf,
   mergeRow,
+  metFromRow,
+  metToRow,
   normalizeRow,
   profileFromRow,
   profileToRow,
@@ -80,6 +83,15 @@ export interface CreatureRecord {
   exp: number
   count: number
   firstCaughtAt: number
+}
+
+/**
+ * バトルで 敵として であった子（id は図鑑の種類 id、at は はじめて であった 日時）。
+ * ずかんで「であった けど まだ なかまで ない」子を グレーで 見せる。なかまに した子は 記録が なくても であった あつかい
+ */
+export interface MetRecord {
+  id: string
+  at: number
 }
 
 export interface CatchOutcome {
@@ -173,6 +185,10 @@ export interface Store {
   addExp(id: string, amount: number): Promise<{ expBefore: number; expAfter: number }>
   /** 初回は count 1・exp 0 で作る。2回目以降は count+1 と bonusExp */
   catchCreature(id: string, bonusExp: number, now: number): Promise<CatchOutcome>
+  /** バトルで 敵として であった ことを 記録する（はじめての ときだけ 書いて true。同期もする） */
+  markMet(id: string, now: number): Promise<boolean>
+  /** であった 子（なかまに した子は ふくまない。ふくめるのは 見る がわ） */
+  allMet(): Promise<MetRecord[]>
   getCompanion(): Promise<string | null>
   setCompanion(id: string): Promise<void>
   getSound(): Promise<SoundSettings>
@@ -256,6 +272,7 @@ interface Backend {
   stats: KV<QuestionStat>
   stages: KV<StageProgress>
   creatures: KV<CreatureRecord>
+  met: KV<MetRecord>
   tests: { all(): Promise<TestRecord[]>; add(r: TestRecord): Promise<void>; count(): Promise<number> }
   profile: {
     get<K extends ProfileKey>(key: K): Promise<ProfileValues[K] | undefined>
@@ -409,8 +426,14 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     switch (table) {
       case 'profiles':
         return mergeProfile(rows)
-      case 'creatures':
-        return mergeKeyed('creatures', (await b.creatures.all()).map(creatureToRow), rows, (m) => b.creatures.put(creatureFromRow(m)))
+      case 'creatures': {
+        // `met:` の 行は「であった」の 記録（端末では べつの 表）
+        const [caught, met] = await Promise.all([b.creatures.all(), b.met.all()])
+        const local = [...caught.filter((c) => !isMetRowId(c.id)).map(creatureToRow), ...met.map(metToRow)]
+        return mergeKeyed('creatures', local, rows, (m) =>
+          isMetRowId(m.id) ? b.met.put(metFromRow(m)) : b.creatures.put(creatureFromRow(m)),
+        )
+      }
       case 'stage_progress':
         return mergeKeyed('stage_progress', (await b.stages.all()).map(stageToRow), rows, (m) => b.stages.put(stageFromRow(m)))
       case 'question_stats':
@@ -434,7 +457,16 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       const m = (await b.tx(() => ensureStarter(species, now))) as MonsterProfile
       return { ...m, exp: (await b.creatures.get(m.species))?.exp ?? 0 }
     },
-    allCreatures: () => b.creatures.all(),
+    allCreatures: async () => (await b.creatures.all()).filter((c) => !isMetRowId(c.id)),
+    markMet: (id, now) =>
+      b.tx(async () => {
+        if (await b.met.get(id)) return false
+        const m: MetRecord = { id, at: now }
+        await b.met.put(m)
+        await enqueue('creatures', metToRow(m))
+        return true
+      }),
+    allMet: () => b.met.all(),
     async getCreature(id) {
       return (await b.creatures.get(id)) ?? null
     },
@@ -589,6 +621,7 @@ function memoryBackend(): Backend {
   const stats = memoryKV<QuestionStat>()
   const stages = memoryKV<StageProgress>()
   const creatures = memoryKV<CreatureRecord>()
+  const met = memoryKV<MetRecord>()
   const tests: TestRecord[] = []
   const profile = new Map<ProfileKey, unknown>()
   let outbox: OutboxEntry[] = []
@@ -602,6 +635,7 @@ function memoryBackend(): Backend {
     stats,
     stages,
     creatures,
+    met,
     tests: {
       all: async () => tests.slice(),
       add: async (r) => {
@@ -638,6 +672,7 @@ function memoryBackend(): Backend {
       stats.map.clear()
       stages.map.clear()
       creatures.map.clear()
+      met.map.clear()
       tests.length = 0
       profile.clear()
       outbox = []
@@ -657,6 +692,7 @@ type KanzyDb = Dexie & {
   profile: EntityTable<{ key: ProfileKey }, 'key'>
   stageProgress: EntityTable<StageProgress, 'id'>
   creatures: EntityTable<CreatureRecord, 'id'>
+  met: EntityTable<MetRecord, 'id'>
   outbox: EntityTable<OutboxEntry, 'seq'>
   deadletter: EntityTable<DeadLetter, 'id'>
 }
@@ -681,11 +717,12 @@ function dexieKV<T extends { id: string }>(table: EntityTable<T, 'id'>): KV<T> {
 }
 
 function dexieBackend(db: KanzyDb): Backend {
-  const all = [db.stats, db.tests, db.profile, db.stageProgress, db.creatures, db.outbox, db.deadletter]
+  const all = [db.stats, db.tests, db.profile, db.stageProgress, db.creatures, db.met, db.outbox, db.deadletter]
   return {
     stats: dexieKV<QuestionStat>(db.stats),
     stages: dexieKV<StageProgress>(db.stageProgress),
     creatures: dexieKV<CreatureRecord>(db.creatures),
+    met: dexieKV<MetRecord>(db.met),
     tests: {
       all: () => db.tests.toArray(),
       add: async (r) => {
@@ -775,6 +812,17 @@ export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Pr
       profile: 'key',
       stageProgress: 'id',
       creatures: 'id',
+      outbox: '++seq, [table+key]',
+      deadletter: '++id',
+    })
+    // バトルで であった子（サーバーでは creatures 表の `met:` の 行）
+    db.version(7).stores({
+      stats: 'id, char',
+      tests: '++id, at, uid',
+      profile: 'key',
+      stageProgress: 'id',
+      creatures: 'id',
+      met: 'id',
       outbox: '++seq, [table+key]',
       deadletter: '++id',
     })

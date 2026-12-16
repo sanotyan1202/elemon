@@ -1,7 +1,7 @@
 import type { Species } from '../core/monster'
 import type { Grade, QuestionType } from '../core/types'
 import type { QuestionStat } from '../core/weakness'
-import type { CreatureRecord, SoundSettings, StageProgress, TestRecord } from '../storage/db'
+import type { CreatureRecord, MetRecord, SoundSettings, StageProgress, TestRecord } from '../storage/db'
 
 /** サーバー（Supabase）の表。user_id・updated_at・created_at はサーバー側で付く */
 export const TABLES = ['profiles', 'creatures', 'stage_progress', 'question_stats', 'test_records'] as const
@@ -133,7 +133,22 @@ export const creatureFromRow = (r: CreatureRow): CreatureRecord => ({
   firstCaughtAt: r.first_caught_at ?? 0,
 })
 
-export const stageToRow = (s: StageProgress): StageRow => ({
+/**
+ * 「であった」（バトルで 敵として 出た）の 記録は、サーバーの 表を かえずに creatures 表に 入れる:
+ * id が `met:<その子の id>`、exp・count は 0、first_caught_at が はじめて であった 日時（ms）。
+ * 合わせ方は ふつうの creatures 行と おなじ（count・exp は 0 の まま、日時は 早いほう）なので、
+ * どの 端末で であっても のこる（合わせると「どちらかで であった」）。
+ * 古い アプリは この id の 子を 対応表で 見つけられないので、なかまとしては 出さない
+ */
+export const MET_PREFIX = 'met:'
+
+export const isMetRowId = (id: string): boolean => id.startsWith(MET_PREFIX)
+
+export const metToRow = (m: MetRecord): CreatureRow => ({ id: MET_PREFIX + m.id, exp: 0, count: 0, first_caught_at: m.at })
+
+export const metFromRow = (r: CreatureRow): MetRecord => ({ id: r.id.slice(MET_PREFIX.length), at: r.first_caught_at ?? 0 })
+
+export const stageToRow =(s: StageProgress): StageRow => ({
   id: s.id,
   best_read: s.bestRead,
   best_write: s.bestWrite,

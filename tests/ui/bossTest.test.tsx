@@ -376,3 +376,11 @@ test('records show the boss test', async () => {
 function recordLabel(text: string) {
   return (_: string, el: Element | null) => !!el?.classList.contains('records__label') && el.textContent === text
 }
+
+test('the boss is recorded as met when the battle starts (its shiny variants are not)', async () => {
+  const store = await readyStore()
+  const { user } = await open(store)
+  await goWithCompanion(user)
+  await screen.findByText(/もんめ/)
+  await waitFor(async () => expect((await store.allMet()).map((m) => m.id)).toEqual(['g1-boss']))
+})

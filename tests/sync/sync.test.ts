@@ -263,6 +263,42 @@ describe('two devices', () => {
   })
 })
 
+describe('met creatures sync', () => {
+  it('round-trips as met: creatures rows; the union reaches both devices; caught creatures stay separate', async () => {
+    const remote = createMemoryRemote()
+    const a = createMemoryStore()
+    const b = createMemoryStore()
+    const syncA = createSync({ store: a, remote, online: () => true })
+    const syncB = createSync({ store: b, remote, online: () => true })
+
+    await a.markMet('g1-01', 10)
+    await a.markMet('g1-boss', 11)
+    await b.markMet('g1-01', 5)
+    await b.markMet('g2-03', 12)
+    await b.catchCreature('g2-03', 0, 13)
+    expect(await syncA.flush()).toMatchObject({ ok: true })
+    expect(await syncB.flush()).toMatchObject({ ok: true })
+    // サーバーの 表は かわらない: creatures 表の `met:` の 行（count 0）
+    expect(remote.rows('creatures').filter((r) => r.id.startsWith('met:')).sort((x, y) => (x.id < y.id ? -1 : 1))).toEqual([
+      { id: 'met:g1-01', exp: 0, count: 0, first_caught_at: 5 },
+      { id: 'met:g1-boss', exp: 0, count: 0, first_caught_at: 11 },
+      { id: 'met:g2-03', exp: 0, count: 0, first_caught_at: 12 },
+    ])
+
+    await syncA.pullAndMerge()
+    await syncB.pullAndMerge()
+    for (const s of [a, b]) {
+      expect((await s.allMet()).sort((x, y) => (x.id < y.id ? -1 : 1))).toEqual([
+        { id: 'g1-01', at: 5 },
+        { id: 'g1-boss', at: 11 },
+        { id: 'g2-03', at: 12 },
+      ])
+      expect((await s.allCreatures()).map((c) => c.id)).toEqual(['g2-03'])
+      expect(await s.outboxCount()).toBe(0)
+    }
+  })
+})
+
 describe('memory remote', () => {
   it('merges on upsert like the server triggers (a stale row does not lower values)', async () => {
     const remote: Remote = createMemoryRemote()

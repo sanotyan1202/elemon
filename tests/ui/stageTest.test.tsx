@@ -412,3 +412,12 @@ test('records show stage battles with the stage number and せいかい ○も�
 function recordLabel(text: string) {
   return (_: string, el: Element | null) => !!el?.classList.contains('records__label') && el.textContent === text
 }
+
+test('the enemy of a stage battle is recorded as met when the battle starts', async () => {
+  const store = await newStore()
+  expect(await store.allMet()).toEqual([])
+  await open(store)
+  await waitFor(async () => expect((await store.allMet()).map((m) => m.id)).toEqual(['g1-01']))
+  // 同期の 送る待ちにも 積む（サーバーでは creatures 表の met: の 行）
+  expect((await store.outboxEntries()).some((e) => e.table === 'creatures' && e.key === 'met:g1-01')).toBe(true)
+})

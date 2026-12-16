@@ -287,6 +287,77 @@ describe.each([
   })
 })
 
+describe.each([
+  ['IndexedDB', async (): Promise<Store> => openStore(uniqueName())],
+  ['memory', async (): Promise<Store> => createMemoryStore()],
+])('met creatures (%s)', (_label, make) => {
+  it('records a creature once (keeps the first time) and queues a met: creatures row', async () => {
+    const store = await make()
+    expect(await store.allMet()).toEqual([])
+    expect(await store.markMet('g1-01', 5)).toBe(true)
+    expect(await store.markMet('g1-01', 9)).toBe(false)
+    expect(await store.markMet('g1-boss', 7)).toBe(true)
+    expect((await store.allMet()).sort((a, b) => a.at - b.at)).toEqual([
+      { id: 'g1-01', at: 5 },
+      { id: 'g1-boss', at: 7 },
+    ])
+    const rows = (await store.outboxEntries()).map((e) => [e.table, e.row])
+    expect(rows).toEqual([
+      ['creatures', { id: 'met:g1-01', exp: 0, count: 0, first_caught_at: 5 }],
+      ['creatures', { id: 'met:g1-boss', exp: 0, count: 0, first_caught_at: 7 }],
+    ])
+    // なかまの 記録には まざらない
+    expect(await store.allCreatures()).toEqual([])
+  })
+
+  it('remote met: rows go to the met records, not to the caught creatures', async () => {
+    const store = await make()
+    await store.markMet('g1-01', 5)
+    await store.catchCreature('g1-02', 0, 6)
+    await store.mergeRemote('creatures', [
+      { id: 'met:g1-01', exp: 0, count: 0, first_caught_at: 3, user_id: 'u' },
+      { id: 'met:g2-01', exp: 0, count: 0, first_caught_at: 4, user_id: 'u' },
+      { id: 'g1-03', exp: 2, count: 1, first_caught_at: 8, user_id: 'u' },
+    ])
+    expect((await store.allMet()).sort((a, b) => a.at - b.at)).toEqual([
+      { id: 'g1-01', at: 3 },
+      { id: 'g2-01', at: 4 },
+    ])
+    expect((await store.allCreatures()).map((c) => c.id).sort()).toEqual(['g1-02', 'g1-03'])
+  })
+
+  it('resetAll clears the met records', async () => {
+    const store = await make()
+    await store.markMet('g1-01', 5)
+    await store.resetAll()
+    expect(await store.allMet()).toEqual([])
+  })
+})
+
+describe('openStore (v7 upgrade)', () => {
+  it('adds the met table and keeps the old records', async () => {
+    const name = uniqueName()
+    const old = new Dexie(name)
+    old.version(6).stores({
+      stats: 'id, char',
+      tests: '++id, at, uid',
+      profile: 'key',
+      stageProgress: 'id',
+      creatures: 'id',
+      outbox: '++seq, [table+key]',
+      deadletter: '++id',
+    })
+    await old.open()
+    await old.table('creatures').put({ id: 'g1-01', exp: 3, count: 1, firstCaughtAt: 1 })
+    old.close()
+    const store = await openStore(name)
+    expect(store.available).toBe(true)
+    expect(await store.getCreature('g1-01')).toEqual({ id: 'g1-01', exp: 3, count: 1, firstCaughtAt: 1 })
+    expect(await store.markMet('g1-02', 2)).toBe(true)
+    expect(await store.allMet()).toEqual([{ id: 'g1-02', at: 2 }])
+  })
+})
+
 describe('openStore (v2 upgrade)', () => {
   it('reads a v2 monster without exp as exp 0 and keeps v2 records', async () => {
     const name = uniqueName()
