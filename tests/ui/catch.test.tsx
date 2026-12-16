@@ -104,10 +104,10 @@ test('with no miss the defeated enemy always joins (100%)', { timeout: 25000 }, 
   expect(await store.getCreature('g1-01')).toMatchObject({ count: 1 })
 })
 
-test('the catch chance goes down 30% per miss (2 misses: 40%)', { timeout: 25000 }, async () => {
+test('the catch chance goes down 20% per miss (2 misses: 60%)', { timeout: 25000 }, async () => {
   const store = await newStore()
   const { user, roll } = await open(store, '#/stages/g1-01/battle')
-  roll.force = 0.39
+  roll.force = 0.59
   await defeat(user, 2)
   await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
 })
@@ -122,10 +122,10 @@ async function noFriend(played: Se[]) {
   expect(played).not.toContain('heart')
 }
 
-test('with one miss, at 0.7 or more the enemy does not join: just クリア！ with no sad message', { timeout: 25000 }, async () => {
+test('with one miss, at 0.8 or more the enemy does not join: just クリア！ with no sad message', { timeout: 25000 }, async () => {
   const store = await newStore()
   const { user, played, roll } = await open(store, '#/stages/g1-01/battle')
-  roll.force = 0.7
+  roll.force = 0.8
   await defeat(user, 1)
   await noFriend(played)
 })

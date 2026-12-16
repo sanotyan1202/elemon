@@ -73,12 +73,13 @@ export function growthProgress(
 
 /**
  * なかまに なる確率。倒せない（にげられた・やられた）ときは 0。
- * ステージ: 100% から ミス 1回ごとに 30% へる（1ミス 70%、2ミス 40%、3ミス 10%、4ミス以上 0%）。ボス: 25%
+ * ステージ: 100% から ミス 1回ごとに 20% へる（1ミス 80%、2ミス 60%、3ミス 40%、4ミス 20%、5ミス以上 0%）。
+ * ボス: 80% から おなじく 20% ずつ へる（1ミス 60%、2ミス 40%、3ミス 20%、4ミス以上 0%）
  */
 export function catchChance(mode: 'stage' | 'boss', r: { defeated: boolean; misses: number }): number {
   if (!r.defeated) return 0
-  if (mode === 'boss') return 0.25
-  return Math.max(0, 10 - 3 * Math.max(0, Math.floor(r.misses))) / 10
+  const start = mode === 'boss' ? 8 : 10
+  return Math.max(0, start - 2 * Math.max(0, Math.floor(r.misses))) / 10
 }
 
 /** 書く問題の 1問正解の 経験値の 倍率 */
