@@ -13,6 +13,8 @@ export type RawCreature = {
   /** Lv.1 の こうげき・たいりょく */
   stats?: { atk: number; hp: number }
   description?: string
+  /** しんかで なにが かわったか（forms の数 - 1 こ） */
+  evolveNotes?: string[]
 }
 export type RawArea = { name: string; mapBg: string; battleBg: string }
 export type RawManifest = {
@@ -30,6 +32,7 @@ export type Options = {
   model: string
   quality: string
   concurrency: number
+  fromPrev: boolean
   help: boolean
 }
 export type Job = {
@@ -41,9 +44,14 @@ export type Job = {
   form: number
   total: number
   target: string
-  mode: 'copy' | 'base' | 'evolve'
+  mode: 'copy' | 'base' | 'evolve' | 'from-prev'
+  /** from-prev: もとにする ひとつ前の form（public/art/ からの相対パス） */
+  prev?: string
+  /** from-prev: その しんかで くわえる 変化 */
+  change?: string
 }
 export type Skipped = Omit<Job, 'mode'> & { reason: 'exists' | 'no-base' | 'limit' }
+export type Evolutions = Record<string, { redo?: number[]; notes?: string[]; changes?: string[] } | string>
 export type PromptCreature = { name: string; kind: string; grade?: number; exclusiveTo?: string }
 
 export const EDITS_URL: string
@@ -67,6 +75,12 @@ export function planJobs(
   opts: { exists: (rel: string) => boolean; only?: string[] | null; forms?: number[] | null; limit?: number },
 ): { jobs: Job[]; skipped: Skipped[]; apiCount: number }
 export function buildBasePrompt(c: PromptCreature, description: string, total: number): string
+export function planFromPrev(
+  manifest: RawManifest,
+  evolutions: Evolutions,
+  opts?: { only?: string[] | null; forms?: number[] | null; limit?: number },
+): { jobs: Job[]; skipped: Skipped[]; apiCount: number }
+export function buildFromPrevPrompt(c: PromptCreature, description: string, form: number, total: number, change: string): string
 export function buildEvolvePrompt(c: PromptCreature, description: string, form: number, total: number): string
 export function jobInputs(job: Job, refs: string[], generatedPath: (rel: string) => string): string[]
 export function promptFor(job: Job, description: string): string | null

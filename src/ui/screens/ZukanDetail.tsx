@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { baseStatsOf, creature, formArt, type Creature } from '../../core/art'
+import { baseStatsOf, creature, evolveNoteOf, formArt, type Creature } from '../../core/art'
 import { evolutionLevels, formOf, levelOfExp } from '../../core/growth'
 import { HABITAT_TITLE, habitatOf } from '../../core/habitat'
 import { shownStats, statsAt } from '../../core/monster'
@@ -19,11 +19,12 @@ const dateText = (t: number) => {
 
 /**
  * しんかの ならび。今の すがた（form、0 なら まだ なかまでない）より先は 黒い影と ？？？。
- * 2段階目からは しんかする レベル（影でも 見せる）。1つだけの子は「しんかしない」
+ * 2段階目からは しんかする レベル（影でも 見せる）と、見た すがたなら なにが かわったか。1つだけの子は「しんかしない」
  */
 function EvolutionRow({ c, form }: { c: Creature; form: number }) {
   // その子の しんかレベル（モンスターごと）
   const levels = evolutionLevels(c)
+  const note = (f: number) => evolveNoteOf(c, f)
   return (
     <section className="zukan-evo">
       <h2>しんか</h2>
@@ -49,6 +50,8 @@ function EvolutionRow({ c, form }: { c: Creature; form: number }) {
               {i > 0 && levels[i] !== undefined && (
                 <span className="evo-row__level">{`Lv.${levels[i]} で しんか`}</span>
               )}
+              {/* なにが かわったか（見た すがただけ。影の すがたは ひみつ） */}
+              {seen && note(i + 1) && <span className="evo-row__note">{note(i + 1)}</span>}
             </li>
           )
         })}

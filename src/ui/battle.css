@@ -528,6 +528,18 @@
   animation: result-pop 0.6s ease-out 2s both;
 }
 
+/* しんかで なにが かわったか（あたらしい すがたが 出てから） */
+.evolve__note {
+  margin: 4px 0 0;
+  padding: 4px 10px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #1b2a5e;
+  background: #fff3bf;
+  border-radius: 10px;
+  animation: result-pop 0.6s ease-out 2.6s both;
+}
+
 .stage-clear {
   margin: 14px 0 8px;
   padding: 8px 12px;
@@ -594,7 +606,8 @@
   .levelup,
   .exp-gain,
   .stage-clear,
-  .evolve__text {
+  .evolve__text,
+  .evolve__note {
     animation: none;
   }
   .ending--win .ending__enemy,

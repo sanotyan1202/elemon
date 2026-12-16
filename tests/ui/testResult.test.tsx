@@ -128,6 +128,22 @@ test('crossing the creature own level shows the evolution', async () => {
   expect(document.querySelector('.evolve__new img')).toHaveAttribute('src', 'art/enemies/g1-01-2.svg')
 }, 10000)
 
+test('the evolution scene tells what changed (evolveNotes of the new form)', async () => {
+  const own = { ...creature(artFixture, 'g1-01')!, evolveAt: [14, 30], evolveNotes: ['つのが はえた！', 'つばさが はえた！'] }
+  await show(10, 10, cleared(1250, 1350), own, 1250)
+  expect(await screen.findByText('enemy1が しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
+  expect(screen.getByText('しんか！ つのが はえた！')).toHaveClass('evolve__note')
+  expect(screen.queryByText(/つばさが はえた/)).not.toBeInTheDocument()
+}, 10000)
+
+test('no note line when the creature has no evolveNotes', async () => {
+  const own = { ...creature(artFixture, 'g1-01')!, evolveAt: [14, 30] }
+  delete (own as Creature).evolveNotes
+  await show(10, 10, cleared(1250, 1350), own, 1250)
+  expect(await screen.findByText('enemy1が しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
+  expect(document.querySelector('.evolve__note')).toBeNull()
+}, 10000)
+
 test('does not show the stage clear when not cleared now', async () => {
   await show(10, 10, { kind: 'stage', clearedNow: false, growth: { expBefore: 0, expAfter: 50 }, catch: null })
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()

@@ -7,6 +7,7 @@ import {
   bossOf,
   creature,
   enemiesOf,
+  evolveNoteOf,
   formArt,
   parseArtManifest,
   pickEnemy,
@@ -399,6 +400,45 @@ describe('art manifest', () => {
       b.creatures[0] = { ...b.creatures[0], evolveAt: bad }
       expect(() => parseArtManifest(b), JSON.stringify(bad)).toThrow(/evolveAt/)
     }
+  })
+
+  it('parses optional evolveNotes (forms - 1 non-empty strings)', () => {
+    const r = raw()
+    r.creatures[0] = { ...r.creatures[0], evolveNotes: ['つのが はえた！', 'つばさが はえた！'] }
+    const m = parseArtManifest(r)
+    const s = creature(m, 'seiryu')!
+    expect(s.evolveNotes).toEqual(['つのが はえた！', 'つばさが はえた！'])
+    expect(evolveNoteOf(s, 1)).toBeNull()
+    expect(evolveNoteOf(s, 2)).toBe('つのが はえた！')
+    expect(evolveNoteOf(s, 3)).toBe('つばさが はえた！')
+    expect('evolveNotes' in creature(m, 'g1-02')!).toBe(false)
+    expect(evolveNoteOf(creature(m, 'g1-02')!, 2)).toBeNull()
+    for (const bad of [['a'], ['a', 'b', 'c'], ['a', ''], ['a', '  '], ['a', 3], 'x']) {
+      const b = raw()
+      b.creatures[0] = { ...b.creatures[0], evolveNotes: bad }
+      expect(() => parseArtManifest(b), JSON.stringify(bad)).toThrow(/evolveNotes/)
+    }
+  })
+
+  it('the real manifest describes every evolution step (variants follow their boss)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const m = parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
+    let steps = 0
+    for (const c of m.creatures) {
+      if (c.forms.length === 1) {
+        expect(c.evolveNotes ?? [], c.id).toEqual([])
+        continue
+      }
+      expect(c.evolveNotes, c.id).toHaveLength(c.forms.length - 1)
+      for (const n of c.evolveNotes!) {
+        expect(n.trim().length, c.id).toBeGreaterThan(0)
+        // 子ども向けの みじかい ことば
+        expect(n.length, `${c.id}: ${n}`).toBeLessThanOrEqual(40)
+      }
+      if (c.variantOf) expect(c.evolveNotes).toEqual(creature(m, c.variantOf)!.evolveNotes)
+      steps += c.forms.length - 1
+    }
+    expect(steps).toBeGreaterThan(100)
   })
 
   it('the real manifest gives every multi-form creature its own evolution levels', async () => {

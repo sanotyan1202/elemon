@@ -19,6 +19,8 @@ const creatureLine = (c) => {
   // Lv.1 の こうげき・たいりょく（バトル v4）
   if (c.stats !== undefined) parts.push(`"stats": ${inline(c.stats)}`)
   if (c.description !== undefined) parts.push(`"description": ${JSON.stringify(c.description)}`)
+  // しんかで なにが かわったか（forms の数 - 1 こ）
+  if (c.evolveNotes !== undefined) parts.push(`"evolveNotes": [${c.evolveNotes.map((n) => JSON.stringify(n)).join(', ')}]`)
   return `    { ${parts.join(', ')} }`
 }
 

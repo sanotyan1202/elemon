@@ -38,6 +38,7 @@ export { EDITS_URL, DEFAULT_MODEL, DEFAULT_QUALITY, QUALITIES, STYLE_REFS, callI
 export { formatManifest } from './lib/art-manifest.mjs'
 
 const DESCRIPTIONS = join(SOURCE, 'descriptions.json')
+const EVOLUTIONS = join(SOURCE, 'evolutions.json')
 
 export const REQUEST_SIZE = '1536x1024'
 export const OUT_W = 600
@@ -60,7 +61,9 @@ const USAGE = `usage: npm run generate-art -- [options]
   --dry-run           print the plan and prompts; no network, no file writes
   --model <name>      image model (default: env IMAGE_MODEL or ${DEFAULT_MODEL})
   --quality <q>       ${QUALITIES.join('|')} (default: ${DEFAULT_QUALITY})
-  --concurrency <n>   parallel API calls (default: 2)`
+  --concurrency <n>   parallel API calls (default: 2)
+  --from-prev         redraw the forms listed in art-source/evolutions.json "redo" (overwrites them):
+                      each one is made from the PREVIOUS form's image plus that step's "change"`
 
 /** CLI 引数を読む。まちがいは Error を投げる */
 export function parseArgs(argv, env = {}) {
@@ -72,6 +75,7 @@ export function parseArgs(argv, env = {}) {
     model: env.IMAGE_MODEL || DEFAULT_MODEL,
     quality: DEFAULT_QUALITY,
     concurrency: 2,
+    fromPrev: false,
     help: false,
   }
   const args = []
@@ -110,6 +114,9 @@ export function parseArgs(argv, env = {}) {
       }
       case '--dry-run':
         opts.dryRun = true
+        break
+      case '--from-prev':
+        opts.fromPrev = true
         break
       case '--model':
         opts.model = value(i, a)
@@ -196,6 +203,48 @@ export function planJobs(manifest, { exists, only = null, forms = null, limit = 
   return { jobs, skipped, apiCount }
 }
 
+/**
+ * --from-prev の予定。evolutions[id].redo にある form を、ひとつ前の form の絵から かきなおす（あるファイルも上書き）。
+ * 順番は「全員の form 2 → 全員の form 3」なので、form 2 を かきなおしてから form 3 を つくる。
+ */
+export function planFromPrev(manifest, evolutions, { only = null, forms = null, limit = Infinity } = {}) {
+  const creatures = manifest.creatures
+  if (only) {
+    const known = new Set(creatures.map((c) => c.id))
+    const unknown = only.filter((id) => !known.has(id))
+    if (unknown.length) throw new Error(`unknown id(s) in --only: ${unknown.join(', ')}`)
+  }
+  const picked = creatures.filter((c) => !c.variantOf && c.id !== STYLE_ID && (!only || only.includes(c.id)))
+  const jobs = []
+  const skipped = []
+  for (let form = 2; form <= 3; form++) {
+    if (forms && !forms.includes(form)) continue
+    for (const c of picked) {
+      const evo = evolutions[c.id]
+      const total = formCount(c)
+      if (!evo || form > total || !(evo.redo ?? []).includes(form)) continue
+      const change = evo.changes?.[form - 2]
+      if (!change) throw new Error(`art-source/evolutions.json: ${c.id} has no change for form ${form}`)
+      const base = {
+        id: c.id,
+        name: c.name,
+        kind: c.kind,
+        grade: c.grade,
+        ...(c.exclusiveTo ? { exclusiveTo: c.exclusiveTo } : {}),
+        form,
+        total,
+        target: targetRel(c.id, form),
+      }
+      if (jobs.length >= limit) {
+        skipped.push({ ...base, reason: 'limit' })
+        continue
+      }
+      jobs.push({ ...base, mode: 'from-prev', prev: targetRel(c.id, form - 1), change })
+    }
+  }
+  return { jobs, skipped, apiCount: jobs.length }
+}
+
 const COMMON_RULES = (facing) => [
   `Full body, side view, facing ${facing} (head and body turned toward the ${facing.toLowerCase()} edge of the image).`,
   'Transparent background: no scenery, no ground, no cast-shadow box, no frame, no border.',
@@ -261,9 +310,28 @@ export function buildEvolvePrompt(c, description, form, total) {
   return lines.join('\n')
 }
 
+/** --from-prev: ひとつ前の すがたの絵から、決めた 変化だけを くわえる プロンプト */
+export function buildFromPrevPrompt(c, description, form, total, change) {
+  const facing = facingOf(c.kind)
+  return [
+    `The image shows the monster "${c.name}" at stage ${form - 1} of ${total}.`,
+    `Draw the SAME character evolved to ${stageWords(form, total)}.`,
+    `THE EVOLUTION CHANGE (must be big and obvious at a glance, even as a small thumbnail): ${change}.`,
+    'This change must be the main, clearly visible difference from the input image, and it must be drawn large and unmistakable.',
+    'Keep everything else the same: same species, same face and eyes, same main colors and markings, same body pose (unless the change says otherwise),',
+    `same facing direction (facing ${facing}), same art style, line weight, shading and level of detail as the input image.`,
+    'It may look a little bigger and stronger, but do not add other big new features besides the change above.',
+    `Design (for reference): ${description}`,
+    roleLine(c),
+    '',
+    ...COMMON_RULES(facing),
+  ].join('\n')
+}
+
 /** API に送る画像（パス）を決める */
 export function jobInputs(job, refs, generatedPath) {
   if (job.mode === 'copy') return [refs[job.form - 1]]
+  if (job.mode === 'from-prev') return [generatedPath(job.prev)]
   if (job.mode === 'base') return [...refs]
   const own = generatedPath(targetRel(job.id, 1))
   return job.kind === 'starter' ? [own, refs[job.form - 1]] : [own]
@@ -272,6 +340,7 @@ export function jobInputs(job, refs, generatedPath) {
 export function promptFor(job, description) {
   if (job.mode === 'base') return buildBasePrompt(job, description, job.total)
   if (job.mode === 'evolve') return buildEvolvePrompt(job, description, job.form, job.total)
+  if (job.mode === 'from-prev') return buildFromPrevPrompt(job, description, job.form, job.total, job.change)
   return null
 }
 
@@ -323,12 +392,18 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const descriptions = JSON.parse(readFileSync(DESCRIPTIONS, 'utf8'))
   let plan
   try {
-    plan = planJobs(manifest, {
-      exists: (rel) => existsSync(join(ART, rel)),
-      only: opts.only,
-      forms: opts.forms,
-      limit: opts.limit,
-    })
+    plan = opts.fromPrev
+      ? planFromPrev(manifest, JSON.parse(readFileSync(EVOLUTIONS, 'utf8')), {
+          only: opts.only,
+          forms: opts.forms,
+          limit: opts.limit,
+        })
+      : planJobs(manifest, {
+          exists: (rel) => existsSync(join(ART, rel)),
+          only: opts.only,
+          forms: opts.forms,
+          limit: opts.limit,
+        })
   } catch (e) {
     console.error(e.message)
     return 1
@@ -341,7 +416,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     return 1
   }
   const { refs, missing } = findStyleRefs()
-  const needsRefs = jobs.some((j) => j.mode === 'copy' || j.mode === 'base' || j.kind === 'starter')
+  const needsRefs = jobs.some((j) => j.mode === 'copy' || j.mode === 'base' || (j.mode === 'evolve' && j.kind === 'starter'))
   const refsWarning =
     needsRefs && missing.length
       ? `art-source/seiryu/ is missing: ${missing.join(', ')}\n  Put the ${STYLE_REFS} seiryu reference images there (stage 1 = smallest … ${STYLE_REFS} = strongest).`
@@ -415,6 +490,11 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
       console.log(`x ${label}: skipped, form 1 failed`)
       return
     }
+    if (j.mode === 'from-prev' && failedBase.has(j.id)) {
+      stats.failed++
+      console.log(`x ${label}: skipped, the previous form failed`)
+      return
+    }
     try {
       let png
       if (j.mode === 'copy') {
@@ -438,7 +518,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
       console.log(`ok ${label} -> public/art/${j.target} (${kb(size)})${size > WARN_BYTES ? `  WARNING: larger than ${kb(WARN_BYTES)}` : ''}`)
     } catch (err) {
       stats.failed++
-      if (j.mode === 'base') failedBase.add(j.id)
+      if (j.mode === 'base' || j.mode === 'from-prev') failedBase.add(j.id)
       const msg = apiKey ? String(err.message).split(apiKey).join('[key]') : String(err.message)
       console.log(`x ${label}: ${err.status ? `HTTP ${err.status}: ` : ''}${msg}`)
       if (err.status === 401 || err.status === 403) aborted = `stopped: the API key was rejected (HTTP ${err.status})`

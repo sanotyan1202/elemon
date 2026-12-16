@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { ArtEntry } from '../../core/art'
+import { evolveNoteOf, type ArtEntry } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
 import { battleOutcome } from '../../core/monster'
 import type { SessionState } from '../../core/testSession'
@@ -61,6 +61,8 @@ export default function TestResult({ state, tally, saveFailed = false, companion
   const leveledUp = growth !== null && levelOfExp(growth.expAfter) > levelOfExp(growth.expBefore)
   // しんかは その子の しんかレベル（evolveAt）を こえたとき
   const evolved = growth !== null && formOf(companion.creature, growth.expAfter) > formOf(companion.creature, growth.expBefore)
+  // しんかした すがたで なにが かわったか（なければ 出さない）
+  const evolveNote = evolved && growth ? evolveNoteOf(companion.creature, formOf(companion.creature, growth.expAfter)) : null
   const caught = report?.catch ?? null
   // なかまに なったときだけ 場面を出す（ならなかったら ふつうの クリア）
   const friend = caught?.success && outcome !== 'ko' ? caught : null
@@ -166,6 +168,8 @@ export default function TestResult({ state, tally, saveFailed = false, companion
             </span>
           </div>
           <p className="evolve__text">{`${companion.creature.name}が しんかした！`}</p>
+          {/* なにが かわったか（manifest の evolveNotes） */}
+          {evolveNote && <p className="evolve__note">{`しんか！ ${evolveNote}`}</p>}
         </div>
       )}
       <ol className="result-list">

@@ -29,6 +29,11 @@ export interface Creature {
   description?: string
   /** Lv.1 の こうげき・たいりょく（なければ 種類ごとの きまった値。baseStatsOf） */
   stats?: Stats
+  /**
+   * しんかで なにが かわったか（子ども向け、ひらがな中心）。evolveNotes[i] は form i+1 → i+2 の 変化。
+   * forms の数 - 1 こ。いろちがいは なければ 元の ボスのを つかう
+   */
+  evolveNotes?: string[]
   /** いろちがいの 影の いろ（'#rrggbb'）。ビルドで form 1 の 絵から きめて 配る manifest に 入る（なければ きまった いろ） */
   tint?: string
 }
@@ -156,6 +161,18 @@ function parseCreature(v: any, i: number): Creature {
     if (!s || typeof s !== 'object' || !ok(s.atk) || !ok(s.hp)) fail(`${where}: stats must be { atk, hp } positive integers`)
     stats = { atk: s.atk, hp: s.hp }
   }
+  let evolveNotes: string[] | undefined
+  if (v.evolveNotes !== undefined) {
+    const n = v.evolveNotes
+    if (
+      !Array.isArray(n) ||
+      n.length !== forms.length - 1 ||
+      !n.every((s) => typeof s === 'string' && s.trim().length > 0)
+    ) {
+      fail(`${where}: evolveNotes must be ${forms.length - 1} non-empty strings`)
+    }
+    evolveNotes = (n as string[]).slice()
+  }
   let tint: string | undefined
   if (v.tint !== undefined) {
     if (typeof v.tint !== 'string' || !/^#[0-9a-f]{6}$/i.test(v.tint)) fail(`${where}: tint must be #rrggbb`)
@@ -172,8 +189,16 @@ function parseCreature(v: any, i: number): Creature {
     ...(evolveAt ? { evolveAt } : {}),
     ...(description ? { description } : {}),
     ...(stats ? { stats } : {}),
+    ...(evolveNotes ? { evolveNotes } : {}),
     ...(tint ? { tint } : {}),
   }
+}
+
+/** form（1 始まり）に しんかした ときの 変化の ことば。form 1・ことばが ない ときは null */
+export function evolveNoteOf(c: Creature, form: number): string | null {
+  const f = Math.floor(form)
+  if (!(f >= 2)) return null
+  return c.evolveNotes?.[f - 2] ?? null
 }
 
 export function parseArtManifest(json: unknown): ArtManifest {
@@ -191,6 +216,10 @@ export function parseArtManifest(json: unknown): ArtManifest {
     const base = byId.get(c.variantOf)
     if (!base || base.kind !== 'boss' || base.variantOf) fail(`"${c.id}": variantOf must be an existing non-variant boss`)
     if (base!.grade !== c.grade) fail(`"${c.id}": variant grade must match "${c.variantOf}"`)
+    // いろちがいの しんかの ことばは 元の ボスと おなじ
+    if (!c.evolveNotes && base!.evolveNotes && base!.evolveNotes.length === c.forms.length - 1) {
+      c.evolveNotes = base!.evolveNotes.slice()
+    }
   }
   for (const s of SPECIES) {
     if (byId.get(s)?.kind !== 'starter') fail(`starter "${s}" required`)

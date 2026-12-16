@@ -5,10 +5,12 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   buildBasePrompt,
   buildEvolvePrompt,
+  buildFromPrevPrompt,
   callImageEdit,
   formatManifest,
   jobInputs,
   parseArgs,
+  planFromPrev,
   planJobs,
   processImage,
   targetRel,
@@ -115,6 +117,44 @@ describe('generate-art planning', () => {
   })
 })
 
+describe('generate-art --from-prev', () => {
+  const evolutions = {
+    _comment: 'x',
+    seiryu: { redo: [2], changes: ['a', 'b'] },
+    'g1-01': { redo: [2, 3], changes: ['two horns grow', 'big wings grow'] },
+    'g1-02': { redo: [], changes: ['a cape'] },
+    'g1-boss': { redo: [3], changes: ['x', 'a crown'] },
+  }
+
+  it('parses the flag', () => {
+    expect(parseArgs([]).fromPrev).toBe(false)
+    expect(parseArgs(['--from-prev']).fromPrev).toBe(true)
+  })
+
+  it('plans only the redo forms (never seiryu), form 2 before form 3, each from the previous form', () => {
+    const { jobs, apiCount } = planFromPrev(manifest(), evolutions)
+    expect(keys(jobs)).toEqual(['g1-01-2', 'g1-01-3', 'g1-boss-3'])
+    expect(apiCount).toBe(3)
+    const j = jobs[1]
+    expect(j).toMatchObject({ mode: 'from-prev', prev: 'generated/g1-01-2.webp', target: 'generated/g1-01-3.webp', change: 'big wings grow' })
+    expect(jobInputs(j, [], (r) => `ART/${r}`)).toEqual(['ART/generated/g1-01-2.webp'])
+    expect(keys(planFromPrev(manifest(), evolutions, { only: ['g1-boss'] }).jobs)).toEqual(['g1-boss-3'])
+    expect(keys(planFromPrev(manifest(), evolutions, { forms: [2] }).jobs)).toEqual(['g1-01-2'])
+    expect(keys(planFromPrev(manifest(), evolutions, { limit: 1 }).jobs)).toEqual(['g1-01-2'])
+    expect(() => planFromPrev(manifest(), evolutions, { only: ['nope'] })).toThrow(/unknown id/)
+    expect(() => planFromPrev(manifest(), { 'g1-01': { redo: [3], changes: ['a'] } })).toThrow(/no change/)
+  })
+
+  it('the prompt asks for exactly the described change and keeps identity and facing', () => {
+    const p = buildFromPrevPrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime', 2, 3, 'two horns grow')
+    expect(p).toMatch(/two horns grow/)
+    expect(p).toMatch(/obvious at a glance/)
+    expect(p).toMatch(/same face/)
+    expect(p).toMatch(/facing LEFT/)
+    expect(buildFromPrevPrompt({ name: 'x', kind: 'starter' }, 'd', 3, 3, 'c')).toMatch(/facing RIGHT/)
+  })
+})
+
 describe('generate-art prompts', () => {
   it('form 1 uses the refs only as style, faces by kind, and forbids text', () => {
     const enemy = buildBasePrompt({ name: 'ぷるりん', kind: 'enemy', grade: 1 }, 'a green slime', 3)
@@ -164,6 +204,16 @@ describe('generate-art prompts', () => {
     expect(s2).toContain('stage 2 of 3')
     expect(s2).toContain('facing RIGHT')
     expect(s2).toMatch(/second image shows a DIFFERENT character/)
+  })
+})
+
+describe('generate-art manifest evolveNotes', () => {
+  it('formatManifest keeps evolveNotes', () => {
+    const m = manifest()
+    m.creatures[2] = { ...m.creatures[2], evolveNotes: ['つのが はえた！', 'つばさが はえた！'] }
+    const back = JSON.parse(formatManifest(m))
+    expect(back.creatures[2].evolveNotes).toEqual(['つのが はえた！', 'つばさが はえた！'])
+    expect(back).toEqual(JSON.parse(JSON.stringify(m)))
   })
 })
 

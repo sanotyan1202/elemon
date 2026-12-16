@@ -358,6 +358,26 @@ test('after evolving, the forms so far are shown in order', async () => {
   expect(evoItems()[1]).toHaveClass('evo-row__item--now')
 })
 
+test('the evolution row tells what changed, only under the forms already seen', async () => {
+  const store = await newStore()
+  await store.catchCreature('g1-06', 0, FIRST)
+  await store.addExp('g1-06', 1400)
+  await open(store, '#/zukan/g1-06')
+  await screen.findByRole('heading', { name: nameOf('g1-06') })
+  const notes = art.byId.get('g1-06')!.evolveNotes!
+  expect(notes).toHaveLength(2)
+  expect(evoItems().map((li) => li.querySelector('.evo-row__note')?.textContent ?? null)).toEqual([null, notes[0], null])
+  // まだ 見ていない すがたの 変化は ひみつ
+  expect(screen.queryByText(notes[1])).not.toBeInTheDocument()
+})
+
+test('an unknown creature shows no evolution notes', async () => {
+  const store = await newStore()
+  await open(store, '#/zukan/g1-06')
+  await screen.findByRole('heading', { name: '？？？' })
+  expect(document.querySelectorAll('.evo-row__note')).toHaveLength(0)
+})
+
 test('a one-form creature says しんかしない', async () => {
   const store = await newStore()
   await store.catchCreature('g1-03', 0, FIRST)

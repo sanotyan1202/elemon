@@ -389,6 +389,7 @@ h2 { font-size: 1.15rem; font-weight: 800; color: var(--wood-ink); }
 .evo-row__art .monster-image { height: 64px; width: auto; max-width: 100%; object-fit: contain; }
 .evo-row__name { margin-top: 2px; font-size: 0.75rem; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
 .evo-row__level { margin-top: 2px; padding: 0 6px; font-size: 0.7rem; font-weight: 800; color: #fff; background: var(--accent); border-radius: 999px; white-space: nowrap; }
+.evo-row__note { margin-top: 3px; font-size: 0.68rem; font-weight: 700; line-height: 1.35; text-align: center; color: var(--ink-soft); overflow-wrap: anywhere; }
 .zukan-stats { display: flex; gap: 8px; list-style: none; padding: 0; margin: 8px 0; }
 .zukan-stats li { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 10px; background: var(--panel); border: 3px solid var(--panel-edge); border-radius: var(--r); box-shadow: 0 3px 0 var(--panel-shadow); font-weight: 800; }
 .zukan-stats b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
