@@ -2,7 +2,6 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Grade, QuestionType } from '../core/types'
 import type { Species } from '../core/monster'
 import { applyAnswer, emptyStat, type QuestionStat } from '../core/weakness'
-import { requestPersist } from './persist'
 import {
   creatureFromRow,
   creatureToRow,
@@ -123,38 +122,10 @@ export interface DeadLetter {
   error: string
 }
 
-/** この端末の記録の持ち主（ログインした人。ログインしないで あそぶ ときは GUEST_OWNER） */
+/** この端末の記録の持ち主（ログインした人） */
 export interface LocalOwner {
   id: string
   email: string | null
-}
-
-/**
- * ログインしないで あそぶ ときの 持ち主（この 端末の ゲスト）。Supabase の ユーザー id（uuid）とは 重ならない。
- * ゲストの 記録は サーバーに 送らない。保護者が ログインした ときに、その アカウントに むすびつける
- */
-export const GUEST_OWNER: LocalOwner = { id: 'guest:device', email: null }
-
-export const isGuestOwner = (o: LocalOwner | null | undefined): boolean => o?.id === GUEST_OWNER.id
-
-/** ゲストとして はじめられるか（claimForGuest の けっか） */
-export type GuestClaim =
-  /** 持ち主は ゲスト（いま ゲストに した ものも ふくむ） */
-  | { kind: 'guest' }
-  /** ログインして いた 人の 記録が ある（ログインが 切れた）。まぜない・かってに けさない */
-  | { kind: 'owned'; owner: LocalOwner; pending: number }
-  /** 一度 ログインに 使われた 端末の、持ち主の ない まだ 送れて いない 残り（ログアウトの あとに 古いタブが 書いた） */
-  | { kind: 'leftover'; pending: number }
-
-/** 書きこみの まえの 確かめ（タブを またいで 持ち主が かわって いたら 書かない） */
-export type WriteGuard = (owner: LocalOwner | null) => boolean
-
-/** 書きこみの 確かめに とおらなかった（ほかの タブで ログイン・ログアウト した など） */
-export class WriteBlockedError extends Error {
-  constructor() {
-    super('the local records now belong to someone else; not writing')
-    this.name = 'WriteBlockedError'
-  }
 }
 
 export interface WipeOptions {
@@ -222,7 +193,7 @@ export interface Store {
   setCompanion(id: string): Promise<void>
   getSound(): Promise<SoundSettings>
   saveSound(s: SoundSettings): Promise<void>
-  /** 答え・テスト記録・モンスター・設定・送る待ちをすべて消す（端末だけ。サーバーはそのまま。持ち主は のこす） */
+  /** 答え・テスト記録・モンスター・設定・送る待ちをすべて消す（端末だけ。サーバーはそのまま） */
   resetAll(): Promise<void>
   getStats(ids: string[]): Promise<Map<string, QuestionStat>>
   recordAnswer(id: string, char: string, type: QuestionType, correct: boolean, now: number): Promise<QuestionStat>
@@ -275,19 +246,6 @@ export interface Store {
    * 一度使われた端末の「持ち主のない記録」は、ログアウト後に古いタブが書いた残りなので、「うつす？」の対象にしない
    */
   wasEverLoggedIn(): Promise<boolean>
-  /**
-   * ログインしないで あそぶ ために、持ち主を ゲストに する（1つの tx で 確かめて 書く）。
-   * - 持ち主が ゲスト → そのまま
-   * - 持ち主なし: 記録が ない・ログインを 入れる まえの 記録 → ゲストに する。
-   *   一度 ログインに 使われた 端末の 持ち主の ない 残り → 送る待ちが なければ 消して ゲストに、あれば leftover
-   * - ログインした 人が 持ち主 → owned（何も かえない）
-   */
-  claimForGuest(): Promise<GuestClaim>
-  /**
-   * 記録を 書く まえに 呼ぶ 確かめ（いまの 持ち主を わたす）。false なら 書かずに WriteBlockedError。
-   * 返すのは 解除。ログインの しくみが ないとき（テスト・ログインなしの ビルド）は 設定しない
-   */
-  setWriteGuard(guard: WriteGuard): () => void
 }
 
 type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner' | 'device'
@@ -350,26 +308,6 @@ const pickSound = (s: Partial<SoundSettings>): Partial<SoundSettings> => {
 function createStore(b: Backend, available: boolean, clock: () => number = Date.now): Store {
   const enqueue = <T extends TableName>(table: T, row: RowOf[T]) => b.outbox.put({ table, key: keyOf(table, row), row, at: clock() })
 
-  let guard: WriteGuard | null = null
-  const ownerOf = (o: LocalOwner | undefined): LocalOwner | null =>
-    o && typeof o.id === 'string' ? { id: o.id, email: o.email ?? null } : null
-  const readOwner = async (): Promise<LocalOwner | null> => ownerOf(await b.profile.get('owner'))
-  /**
-   * 遊びの 記録を 書く まえの 確かめ（tx の中で呼ぶ）。
-   * 注意: Dexie の tx の 中では async 関数を ふかく 重ねて 待たない（tx を 見うしなって 早く コミットされる）。
-   * なので 持ち主は b.profile.get を じかに 待って 読む
-   */
-  const checkWrite = async () => {
-    const owner = ownerOf(await b.profile.get('owner'))
-    if (guard && !guard(owner)) throw new WriteBlockedError()
-  }
-  /** 遊びの 記録を 書く tx（はじめに 持ち主を 確かめる） */
-  const wtx = <R>(fn: () => Promise<R>) =>
-    b.tx(async () => {
-      await checkWrite()
-      return fn()
-    })
-
   const readLocalProfile = async (): Promise<LocalProfile> => {
     const [m, c, s] = await Promise.all([b.profile.get('monster'), b.profile.get('companion'), b.profile.get('sound')])
     const out: LocalProfile = {}
@@ -392,29 +330,20 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
    * species があれば未選択のときだけ選ぶ。monster 行があるのに記録や相棒が欠けていれば補う（途中で壊れた古いデータの修復）。
    */
   const ensureStarter = async (species: Species | undefined, now: number): Promise<MonsterProfile | undefined> => {
-    // 書く ときだけ 持ち主を 確かめる（読むだけの getMonster は 止めない）
-    // 書く ときだけ 持ち主を 確かめる（読むだけの getMonster は 止めない）
-    const owner = ownerOf(await b.profile.get('owner'))
-    const beforeWrite = () => {
-      if (guard && !guard(owner)) throw new WriteBlockedError()
-    }
     let m = await b.profile.get('monster')
     let profileChanged = false
     if (!m) {
       if (!species) return undefined
-      beforeWrite()
       m = { species, maxLearned: 0, chosenAt: now, exp: 0 }
       await b.profile.put('monster', m)
       profileChanged = true
     }
     if (!(await b.creatures.get(m.species))) {
-      beforeWrite()
       const c: CreatureRecord = { id: m.species, exp: 0, count: 1, firstCaughtAt: m.chosenAt }
       await b.creatures.put(c)
       await enqueue('creatures', creatureToRow(c))
     }
     if (!(await b.profile.get('companion'))) {
-      beforeWrite()
       await b.profile.put('companion', { id: m.species, updatedAt: species ? now : clock() })
       profileChanged = true
     }
@@ -423,7 +352,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
   }
 
   const updateStage = <R>(id: string, fn: (cur: StageProgress | undefined) => { stage: StageProgress; result: R }) =>
-    wtx(async () => {
+    b.tx(async () => {
       const out = fn(await b.stages.get(id))
       await b.stages.put(out.stage)
       await enqueue('stage_progress', stageToRow(out.stage))
@@ -431,7 +360,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     })
 
   const updateCreature = <R>(id: string, fn: (cur: CreatureRecord | undefined) => { row?: CreatureRecord; result: R }) =>
-    wtx(async () => {
+    b.tx(async () => {
       const out = fn(await b.creatures.get(id))
       if (out.row) {
         await b.creatures.put(out.row)
@@ -530,7 +459,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     },
     allCreatures: async () => (await b.creatures.all()).filter((c) => !isMetRowId(c.id)),
     markMet: (id, now) =>
-      wtx(async () => {
+      b.tx(async () => {
         if (await b.met.get(id)) return false
         const m: MetRecord = { id, at: now }
         await b.met.put(m)
@@ -557,7 +486,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       return (await b.profile.get('companion'))?.id ?? null
     },
     async setCompanion(id) {
-      await wtx(async () => {
+      await b.tx(async () => {
         await b.profile.put('companion', { id, updatedAt: clock() })
         await enqueueProfile()
       })
@@ -589,7 +518,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       return { ...DEFAULT_SOUND, ...pickSound(s ?? {}) }
     },
     async saveSound(s) {
-      await wtx(async () => {
+      await b.tx(async () => {
         await b.profile.put('sound', {
           bgmOn: s.bgmOn,
           seOn: s.seOn,
@@ -600,12 +529,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
         await enqueueProfile()
       })
     },
-    resetAll: () =>
-      wtx(async () => {
-        const owner = await b.profile.get('owner')
-        await clearKeepingDevice()
-        if (owner) await b.profile.put('owner', owner)
-      }),
+    resetAll: () => b.tx(() => clearKeepingDevice()),
     async getStats(ids) {
       const found = await b.stats.bulkGet(ids)
       const map = new Map<string, QuestionStat>()
@@ -613,7 +537,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       return map
     },
     recordAnswer: (id, char, type, correct, now) =>
-      wtx(async () => {
+      b.tx(async () => {
         const next = applyAnswer((await b.stats.get(id)) ?? emptyStat(id, char, type), correct, now)
         await b.stats.put(next)
         await enqueue('question_stats', statToRow(next))
@@ -623,7 +547,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     async saveTestRecord(r) {
       const { id: _localId, ...rest } = r
       const withUid: TestRecord = { ...rest, uid: r.uid ?? newUid() }
-      await wtx(async () => {
+      await b.tx(async () => {
         await b.tests.add(withUid)
         await enqueue('test_records', testToRow(withUid))
       })
@@ -652,7 +576,10 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       }),
     deadLetters: () => b.deadletter.all(),
     deadLetterCount: () => b.deadletter.count(),
-    getOwner: readOwner,
+    async getOwner() {
+      const o = await b.profile.get('owner')
+      return o && typeof o.id === 'string' ? { id: o.id, email: o.email ?? null } : null
+    },
     async setOwner(owner) {
       await b.tx(async () => {
         await b.profile.put('owner', { id: owner.id, email: owner.email })
@@ -661,29 +588,6 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     },
     async wasEverLoggedIn() {
       return !!(await b.profile.get('device'))?.everLoggedIn
-    },
-    claimForGuest: () =>
-      b.tx(async (): Promise<GuestClaim> => {
-        // （tx の 中なので async 関数を 重ねずに じかに 待つ）
-        const owner = ownerOf(await b.profile.get('owner'))
-        const device = await b.profile.get('device')
-        const pending = (await b.outbox.count()) + (await b.deadletter.count())
-        if (owner) return isGuestOwner(owner) ? { kind: 'guest' } : { kind: 'owned', owner, pending }
-        // 一度 ログインに 使われた 端末の 持ち主の ない 残りは、ゲストの 記録に しない（送れて いれば 消す）。
-        // ログインを 入れる まえに あそんだ 記録（印が ない）は この 端末の ゲストの 記録
-        if (device?.everLoggedIn) {
-          if (pending > 0) return { kind: 'leftover', pending }
-          await clearKeepingDevice()
-        }
-        // ゲストの 持ち主は「ログインに 使われた」の 印を つけない（setOwner とは べつ）
-        await b.profile.put('owner', { ...GUEST_OWNER })
-        return { kind: 'guest' }
-      }),
-    setWriteGuard(g) {
-      guard = g
-      return () => {
-        if (guard === g) guard = null
-      }
     },
     async localPresence() {
       const [monster, creatures, stages, stats, tests] = await Promise.all([
@@ -930,8 +834,12 @@ export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Pr
     // 書き込めない環境（プライベートブラウズ等）を検出するための書き込み確認
     await db.stats.put(emptyStat(PROBE_ID, '', 'read'))
     await db.stats.delete(PROBE_ID)
-    // 永続ストレージを要求（ブラウザによる自動削除を避ける）。待たない。けっかは persist.ts が 記録する
-    void requestPersist()
+    // 永続ストレージを要求（ブラウザによる自動削除を避ける）。待たず、結果も問わない
+    try {
+      void navigator.storage?.persist?.()?.catch(() => {})
+    } catch {
+      // 未対応環境では何もしない
+    }
     return createStore(dexieBackend(db), true)
   } catch (e) {
     console.warn('IndexedDB is unavailable; using in-memory store', e)
