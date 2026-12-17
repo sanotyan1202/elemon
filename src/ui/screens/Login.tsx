@@ -73,7 +73,8 @@ function PolicyLinks() {
 }
 
 /** 中立的な 年齢確認: 年と 月を えらぶ（初期値なし。何歳なら どう なるかは 出さない） */
-export function AgeScreen({ onAnswer, now = new Date() }: { onAnswer: (b: AgeBand) => void; now?: Date }) {
+export function AgeScreen({ onAnswer, now: nowProp }: { onAnswer: (b: AgeBand) => void; now?: Date }) {
+  const [now] = useState(() => nowProp ?? new Date())
   const [year, setYear] = useState('')
   const [month, setMonth] = useState('')
   const ready = year !== '' && month !== ''

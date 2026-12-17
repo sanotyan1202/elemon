@@ -185,6 +185,18 @@ test('two or more players: だれが あそぶ？ picks whose records to play', 
   expect(remote.rows('creatures', alice.id)).toEqual([])
 })
 
+test('the player choice can go back to the login screen without wiping anything', async () => {
+  localStorage.setItem('elemon-age-band', '13plus')
+  const store = await openStore('test-login-' + Math.random())
+  const auth = createFakeAuth({ user: alice })
+  const remote = createMemoryRemote()
+  const user = userEvent.setup()
+  render(<App context={makeTestContext(store, { account: { auth, remote, online: () => true } })} />)
+  await user.click(await screen.findByRole('button', { name: 'べつの アカウントで ログイン' }))
+  expect(await screen.findByRole('button', { name: 'Googleで ログイン' })).toBeInTheDocument()
+  expect(auth.calls.signOut).toBe(1)
+})
+
 describe('settings: players', () => {
   async function atSettings() {
     window.location.hash = '#/settings'

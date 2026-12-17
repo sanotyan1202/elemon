@@ -7,11 +7,14 @@ export default function PlayerSelect({
   players,
   onPick,
   onCreate,
+  onSignOut,
 }: {
   players: PlayerInfo[]
   onPick: (id: string) => void
   /** つくって その子で はじめる（失敗は 投げる） */
   onCreate: (name: string) => Promise<void>
+  /** べつの アカウントで ログインしなおす（端末の 記録は 消さない） */
+  onSignOut?: () => void
 }) {
   const [adding, setAdding] = useState(players.length === 0)
 
@@ -36,6 +39,13 @@ export default function PlayerSelect({
             </button>
           </div>
         </>
+      )}
+      {onSignOut && (
+        <p className="players-signout">
+          <button type="button" className="btn" onClick={onSignOut}>
+            べつの アカウントで ログイン
+          </button>
+        </p>
       )}
     </main>
   )

@@ -387,7 +387,7 @@ export function RequireAccount() {
     case 'other-owner':
       return <OtherOwner previous={phase.previous} pending={phase.pending} onRelogin={a.signOutOnly} onDiscard={a.discardOther} />
     case 'players':
-      return <PlayerSelect players={phase.players} onPick={a.pickPlayer} onCreate={a.createAndPick} />
+      return <PlayerSelect players={phase.players} onPick={a.pickPlayer} onCreate={a.createAndPick} onSignOut={() => void a.signOutOnly()} />
     case 'pulling':
       return <p className="screen">サーバーの きろくと あわせて いるよ…</p>
     case 'players-failed':

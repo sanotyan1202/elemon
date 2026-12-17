@@ -327,8 +327,10 @@ function PlayersSection({ busy: accountBusy }: { busy: boolean }) {
 
   const { listPlayers } = account
   const load = useCallback(() => {
-    setListFailed(false)
-    listPlayers().then(setPlayers, (e) => {
+    listPlayers().then((ps) => {
+      setListFailed(false)
+      setPlayers(ps)
+    }, (e) => {
       console.warn('list players failed', e)
       setListFailed(true)
     })
