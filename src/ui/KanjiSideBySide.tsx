@@ -1,4 +1,5 @@
 import type { KanjiStrokes, Point } from '../core/strokes'
+import { useKanjiText } from './KanjiText'
 
 export interface KanjiSideBySideProps {
   model: KanjiStrokes
@@ -54,6 +55,7 @@ const boxStyle: React.CSSProperties = {
 
 /** 左に書いた字、右にお手本。ずれた画は左右とも赤。 */
 export function KanjiSideBySide({ model, drawn, badStrokes, matches, numbered = false }: KanjiSideBySideProps): React.JSX.Element {
+  const kt = useKanjiText()
   const badModel = new Set(badStrokes)
   const badDrawn = new Set<number>()
   for (const t of badStrokes) {
@@ -94,7 +96,7 @@ export function KanjiSideBySide({ model, drawn, badStrokes, matches, numbered = 
               at ? <StrokeNumber key={`n${i}`} at={at} n={i + 1} bad={badDrawn.has(i)} /> : null,
             )}
         </svg>
-        <figcaption>かいた じ</figcaption>
+        <figcaption>{kt('{書|か}いた {字|じ}')}</figcaption>
       </figure>
       <figure>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label="おてほん" style={boxStyle}>
@@ -115,7 +117,7 @@ export function KanjiSideBySide({ model, drawn, badStrokes, matches, numbered = 
               at ? <StrokeNumber key={`n${i}`} at={at} n={i + 1} bad={badModel.has(i)} /> : null,
             )}
         </svg>
-        <figcaption>{numbered ? 'かきじゅん' : 'おてほん'}</figcaption>
+        <figcaption>{kt(numbered ? '{書き順|かきじゅん}' : 'お{手本|てほん}')}</figcaption>
       </figure>
     </div>
   )

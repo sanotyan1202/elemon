@@ -4,6 +4,7 @@ import { formOf, levelOfExp } from '../../core/growth'
 import { SPECIES } from '../../core/monster'
 import type { Grade } from '../../core/types'
 import { useApp } from '../AppContext'
+import { useKanjiText } from '../KanjiText'
 import { worldName } from '../labels'
 import { MonsterImage, TintedSilhouette } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
@@ -15,7 +16,7 @@ import { companionFacing } from './CompanionSelect'
 export const ZUKAN_GRADES: Grade[] = [1, 2, 3, 4, 5, 6]
 
 export const UNKNOWN_NAME = '？？？'
-export const STARTERS_TITLE = 'さいしょの なかま'
+export const STARTERS_TITLE = '{最初|さいしょ}の {仲間|なかま}'
 
 /** カードの ふち: いろちがいは にじいろ、ボスは むらさき、レアは きんいろ */
 const frameOf = (c: Creature) =>
@@ -50,6 +51,7 @@ export default function Zukan() {
   const { art } = useApp()
   const data = useCreatures()
   const { profile } = useMonster()
+  const t = useKanjiText()
   useBgm('home')
 
   if (!data || profile === undefined) return <main className="screen"><p>よみこみちゅう…</p></main>
@@ -131,7 +133,7 @@ export default function Zukan() {
       <p className="zukan-count">{`ずかん ${got} / ${all.length}`}</p>
       {groups.map((g) => (
         <section key={g.title}>
-          <h2>{g.title}</h2>
+          <h2>{t(g.title)}</h2>
           <ul className="zukan-grid">{g.list.map(tile)}</ul>
         </section>
       ))}
@@ -157,7 +159,7 @@ export default function Zukan() {
                   <span className="zukan-sub__icon">
                     <MonsterImage art={icon} facing="right" className={known ? undefined : 'silhouette'} />
                   </span>
-                  {`${known ? starter.name : UNKNOWN_NAME}の ${RARE_TITLE}`}
+                  {t(`${known ? starter.name : UNKNOWN_NAME}の ${RARE_TITLE}`)}
                 </h3>
                 <ul className="zukan-grid">{list.map(tile)}</ul>
               </div>

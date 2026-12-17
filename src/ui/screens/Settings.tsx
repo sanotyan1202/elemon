@@ -5,6 +5,7 @@ import { useAccount } from '../AccountContext'
 import { useApp } from '../AppContext'
 import InstallButton from '../InstallButton'
 import { useInstall } from '../install'
+import { useKanjiText } from '../KanjiText'
 import { useMonster } from '../useMonster'
 
 type ResetStep = 'idle' | 'first' | 'last'
@@ -21,6 +22,7 @@ export default function Settings() {
   const [loaded, setLoaded] = useState(false)
   const [step, setStep] = useState<ResetStep>('idle')
   const [failed, setFailed] = useState(false)
+  const t = useKanjiText()
   // かくにんが でた直後の ダブルタップを むしする
   const shownAt = useRef(0)
 
@@ -70,10 +72,10 @@ export default function Settings() {
   return (
     <main className="screen settings">
       <Link className="back" to="/">ホームへ</Link>
-      <h1>せってい</h1>
+      <h1>{t('{設定|せってい}')}</h1>
 
       <section>
-        <h2>おと</h2>
+        <h2>{t('{音|おと}')}</h2>
         <div className="setting-row">
           <label>
             <input
@@ -82,10 +84,10 @@ export default function Settings() {
               disabled={!loaded}
               onChange={(e) => change({ bgmOn: e.target.checked })}
             />
-            おんがく
+            {t('{音楽|おんがく}')}
           </label>
           <label>
-            おんがくの おおきさ
+            {t('{音楽|おんがく}の {大|おお}きさ')}
             <input
               type="range"
               min={0}
@@ -105,10 +107,10 @@ export default function Settings() {
               disabled={!loaded}
               onChange={(e) => change({ seOn: e.target.checked })}
             />
-            こうかおん
+            {t('{効果音|こうかおん}')}
           </label>
           <label>
-            こうかおんの おおきさ
+            {t('{効果音|こうかおん}の {大|おお}きさ')}
             <input
               type="range"
               min={0}
@@ -125,7 +127,7 @@ export default function Settings() {
       {!installed && (
         <section className="settings-app">
           <h2>アプリ</h2>
-          <p>ホームがめんから すぐ あそべるよ</p>
+          <p>{t('ホーム{画面|がめん}から すぐ {遊|あそ}べるよ')}</p>
           <InstallButton />
         </section>
       )}

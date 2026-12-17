@@ -18,6 +18,7 @@ import type { Grade, QuestionType } from '../core/types'
 import { useApp } from './AppContext'
 import { HandwritingFeedback } from './HandwritingFeedback'
 import { HandwritingPad } from './HandwritingPad'
+import { useKanjiText } from './KanjiText'
 import { questionKindName } from './labels'
 import { prefersReducedMotion } from './motion'
 import { SentenceView } from './SentenceView'
@@ -35,10 +36,11 @@ export interface BackLink {
 }
 
 export function Notice({ back, children }: { back: BackLink; children: string }) {
+  const t = useKanjiText()
   return (
     <main className="screen">
-      <Link className="back" to={back.to}>{back.label}</Link>
-      <p className="notice">{children}</p>
+      <Link className="back" to={back.to}>{t(back.label)}</Link>
+      <p className="notice">{t(children)}</p>
     </main>
   )
 }
@@ -155,6 +157,7 @@ function TestRun({
   const enemyMaxHp = shownStats(enemyStats).hp
   // なぞり練習の 回復は 敵の こうげき 半分（2回で ミス 1回ぶん）
   const healHp = healSize(playerMaxHp, toFaint)
+  const t = useKanjiText()
   const { state, answer, next, nextFrom, practiced, saveFailed, tally, report } = useTestRunner(grade, type, questions, mode, {
     companionId: companion.creature.id,
     enemyId: enemy.creature?.id ?? null,
@@ -207,13 +210,13 @@ function TestRun({
   return (
     <main className="screen">
       <div className="test-head">
-        <Link className="back" to={back.to}>{back.label}</Link>
+        <Link className="back" to={back.to}>{t(back.label)}</Link>
         <p className="progress">
           {/* 敵を たおすまで つづくので、ぜんぶの 数は 出さない */}
-          {`${state.index + 1} もんめ`}
+          {t(`${state.index + 1} {問目|もんめ}`)}
           {/* いまの 問題が よみか かきか（なぞり練習・やられた ときは 出さない） */}
           {!knockedOut && state.phase !== 'practice' && (
-            <span className={`q-kind q-kind--${qType}`}>{questionKindName(qType)}</span>
+            <span className={`q-kind q-kind--${qType}`}>{t(questionKindName(qType))}</span>
           )}
         </p>
       </div>
@@ -258,7 +261,7 @@ function TestRun({
         ) : strokes?.[q.example.char] ? (
           <WriteQuestion key={state.index} grade={grade} q={q} state={state} strokes={strokes} answer={answer} next={next} />
         ) : (
-          <p className="notice">かきかたの てほんが ないよ</p>
+          <p className="notice">{t('{書き方|かきかた}の {手本|てほん}が ないよ')}</p>
         )}
       </section>
     </main>
@@ -284,11 +287,12 @@ function ReadQuestion({ grade, q, state, answer, next }: QuestionProps) {
   const correctReading = answerReading(q.example)
   const last = lastAnswer(state)
   const given = state.phase === 'feedback' && last ? last.given : null
+  const t = useKanjiText()
 
   return (
     <>
       <SentenceView parts={toDisplayParts(q.example, 'read', grade, gradeMap)} />
-      <p>この かんじの よみは？</p>
+      <p>{t('この {漢字|かんじ}の {読|よ}みは？')}</p>
       <div className="choices">
         {choices.map((c) => {
           let cls = 'btn choice'
@@ -311,10 +315,10 @@ function ReadQuestion({ grade, q, state, answer, next }: QuestionProps) {
       </div>
       {state.phase === 'feedback' && last && (
         <div className="feedback" role="status">
-          {last.correct ? <p className="ok">〇 せいかい！</p> : <p className="ng">✕ ざんねん</p>}
-          <p>せいかいは「{correctReading}」</p>
+          {last.correct ? <p className="ok">{t('〇 {正解|せいかい}！')}</p> : <p className="ng">{t('✕ {残念|ざんねん}')}</p>}
+          <p>{t(`{正解|せいかい}は「${correctReading}」`)}</p>
           <button type="button" className="btn primary" onClick={next}>
-            つぎへ
+            {t('{次|つぎ}へ')}
           </button>
         </div>
       )}
@@ -327,6 +331,7 @@ function WriteQuestion({ grade, q, state, strokes, answer, next }: QuestionProps
   const [attempt, setAttempt] = useState<{ drawn: Point[][]; result: JudgeResult } | null>(null)
   const model = strokes[q.example.char]
   const feedback = state.phase === 'feedback' ? attempt : null
+  const t = useKanjiText()
 
   const submit = (drawn: Point[][]) => {
     if (state.phase !== 'asking') return
@@ -339,18 +344,18 @@ function WriteQuestion({ grade, q, state, strokes, answer, next }: QuestionProps
   return (
     <>
       <SentenceView parts={toDisplayParts(q.example, 'write', grade, gradeMap)} />
-      <p>（ ）の かんじを かこう</p>
+      <p>{t('（ ）の {漢字|かんじ}を {書|か}こう')}</p>
       {feedback ? (
         <HandwritingFeedback
           result={feedback.result}
-          okText="〇 せいかい！"
-          ngText="✕ ざんねん"
+          okText="〇 {正解|せいかい}！"
+          ngText="✕ {残念|ざんねん}"
           model={model}
           drawn={feedback.drawn}
           answer={q.example.char}
         >
           <button type="button" className="btn primary" onClick={next}>
-            つぎへ
+            {t('{次|つぎ}へ')}
           </button>
         </HandwritingFeedback>
       ) : (
@@ -382,6 +387,7 @@ function HealPractice({
 }) {
   const { sound } = useApp()
   const [clean, setClean] = useState<boolean | null>(null)
+  const t = useKanjiText()
   const onDoneRef = useRef(onDone)
   onDoneRef.current = onDone
   useEffect(() => {
@@ -399,12 +405,12 @@ function HealPractice({
     <div className="heal-practice">
       <p className="heal-practice__title">
         <span className="heal-practice__char">{char}</span>
-        {`を なぞって かいふく！（まちがえずに なぞると HP +${heal}）`}
+        {t(`を なぞって {回復|かいふく}！（まちがえずに なぞると HP +${heal}）`)}
       </p>
       <TracePad model={model} onDone={done} compact />
       {clean !== null && (
         <p className={clean ? 'heal-practice__say ok' : 'heal-practice__say ng'} role="status">
-          {clean ? `かいふく！ HP +${heal}` : 'おしい！ かいふく できなかった'}
+          {clean ? t(`{回復|かいふく}！ HP +${heal}`) : t('おしい！ {回復|かいふく} できなかった')}
         </p>
       )}
     </div>

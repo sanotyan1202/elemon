@@ -4,6 +4,7 @@ import { resample } from '../core/handwriting/geometry'
 import { judgeTraceStroke, nextStrokes } from '../core/handwriting/trace'
 import type { KanjiStrokes, Point } from '../core/strokes'
 import { useApp } from './AppContext'
+import { useKanjiText } from './KanjiText'
 import { prefersReducedMotion } from './motion'
 import './HandwritingPad.css'
 import './TracePad.css'
@@ -50,6 +51,7 @@ interface Anim {
 
 export function TracePad({ model, onDone, snapMs = 200, compact = false }: TracePadProps): React.JSX.Element {
   const { sound } = useApp()
+  const t = useKanjiText()
   const total = model.pts.length
   const [done, setDone] = useState<number[]>([])
   const [miss, setMiss] = useState<Point[] | null>(null)
@@ -233,7 +235,7 @@ export function TracePad({ model, onDone, snapMs = 200, compact = false }: Trace
         {cur && cur.length === 1 && <circle className="hw-pad__dot" cx={cur[0][0]} cy={cur[0][1]} r={0.02} />}
       </svg>
       <p className="hw-pad__count">
-        {done.length}/{total}かく
+        {done.length}/{total}{t('{画|かく}')}
       </p>
     </div>
   )

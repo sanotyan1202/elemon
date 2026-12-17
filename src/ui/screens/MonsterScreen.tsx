@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { creature, formArt, type Creature } from '../../core/art'
 import { formOf, levelOfExp } from '../../core/growth'
 import { useApp } from '../AppContext'
+import { useKanjiText } from '../KanjiText'
 import { worldName } from '../labels'
 import { MonsterImage } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
@@ -19,6 +20,7 @@ export default function MonsterScreen() {
   const { art, stages, availableGrades } = useApp()
   const data = useCreatures()
   const progress = useStageProgress()
+  const t = useKanjiText()
   useBgm('home')
 
   if (!data || !progress) return <p className="screen">よみこみちゅう…</p>
@@ -60,7 +62,7 @@ export default function MonsterScreen() {
             const got = g.stages.filter((s) => isCleared(progress, s.id)).length
             return (
               <li key={g.grade}>
-                <span className="records__world">{worldName(g.grade)}</span>
+                <span className="records__world">{t(worldName(g.grade))}</span>
                 <span className="records__stars">{`★ ${got}/${g.stages.length}`}</span>
                 <span className="records__boss">{isCleared(progress, g.bossId) ? 'ボス ★' : 'ボス まだ'}</span>
               </li>

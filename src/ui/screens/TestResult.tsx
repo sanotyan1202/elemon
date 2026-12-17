@@ -7,6 +7,7 @@ import type { SessionState } from '../../core/testSession'
 import { useApp } from '../AppContext'
 import { FriendScene } from '../FriendScene'
 import { ExpBar } from '../ExpBar'
+import { useKanjiText } from '../KanjiText'
 import { MonsterImage } from '../MonsterImage'
 import { useBgm } from '../useSound'
 import type { TestReport } from '../useTestRunner'
@@ -54,6 +55,7 @@ interface Props {
 
 export default function TestResult({ state, tally, saveFailed = false, companion, enemy, hits, report, onRetry, back, boss = false, background = null, rare = false }: Props) {
   const { sound } = useApp()
+  const t = useKanjiText()
   // こちらが たおれたら（やられた…）クリアにも なかまにも ならない
   const outcome = state.knockedOut ? 'ko' : battleOutcome(state.answers.filter((a) => a.correct).length, hits)
   const growth = report?.growth ?? null
@@ -100,7 +102,7 @@ export default function TestResult({ state, tally, saveFailed = false, companion
 
   return (
     <main className="screen">
-      <h1>けっか</h1>
+      <h1>{t('{結果|けっか}')}</h1>
       <div
         className={`ending ending--${outcome}${boss ? ' ending--boss' : ''}${friendStarted ? ' ending--friend' : ''}${background ? ' battle--scene' : ''}`}
         style={background ? { backgroundImage: `url(${background})` } : undefined}
@@ -129,8 +131,8 @@ export default function TestResult({ state, tally, saveFailed = false, companion
       {friend && friendDone && (
         <>
           {friend.variant && <p className="friend-note">{friend.variant.name}</p>}
-          {friend.first && <p className="friend-note">ずかんに とうろく！</p>}
-          {!friend.first && friend.bonus > 0 && <p className="friend-note">{`ボーナス ＋${friend.bonus} けいけんち`}</p>}
+          {friend.first && <p className="friend-note">{t('ずかんに {登録|とうろく}！')}</p>}
+          {!friend.first && friend.bonus > 0 && <p className="friend-note">{t(`ボーナス ＋${friend.bonus} {経験値|けいけんち}`)}</p>}
         </>
       )}
       {/* けいけんちは 目が行く 場面の すぐ下に（バーが のびる） */}
@@ -145,12 +147,12 @@ export default function TestResult({ state, tally, saveFailed = false, companion
           onDone={() => setBarDone(true)}
         />
       )}
-      <p className="score score--compact">{tallyText(tally.correct, tally.total)}</p>
-      {saveFailed && <p className="notice">きろくを のこせなかったよ</p>}
+      <p className="score score--compact">{t(tallyText(tally.correct, tally.total))}</p>
+      {saveFailed && <p className="notice">{t('{記録|きろく}を {残|のこ}せなかったよ')}</p>}
       {/* 進化や捕まえる演出が高いので、ボタンは その前に置く（360x640 でスクロールなしに見える） */}
       <nav className="menu result-actions">
-        {onRetry && <button type="button" className="btn" onClick={onRetry}>もういちど</button>}
-        <Link className="btn" to={back?.to ?? '/'}>{back?.label ?? 'ホームへ'}</Link>
+        {onRetry && <button type="button" className="btn" onClick={onRetry}>{t('もう{一度|いちど}')}</button>}
+        <Link className="btn" to={back?.to ?? '/'}>{t(back?.label ?? 'ホームへ')}</Link>
       </nav>
       {clearedNow && outcome !== 'ko' && (
         <div className="stage-clear" role="status">
@@ -167,9 +169,9 @@ export default function TestResult({ state, tally, saveFailed = false, companion
               <MonsterImage art={artOf(growth.expAfter)} facing={facingOf(growth.expAfter)} />
             </span>
           </div>
-          <p className="evolve__text">{`${companion.creature.name}が しんかした！`}</p>
+          <p className="evolve__text">{t(`${companion.creature.name}が {進化|しんか}した！`)}</p>
           {/* なにが かわったか（manifest の evolveNotes） */}
-          {evolveNote && <p className="evolve__note">{`しんか！ ${evolveNote}`}</p>}
+          {evolveNote && <p className="evolve__note">{t(`{進化|しんか}！ ${evolveNote}`)}</p>}
         </div>
       )}
       <ol className="result-list">

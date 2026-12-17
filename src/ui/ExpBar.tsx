@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { levelOfExp, levelProgress } from '../core/growth'
+import { useKanjiText } from './KanjiText'
 
 /** ぜんぶで この時間（ms）を こえない。レベルが 上がるほど ながく、3秒で 頭打ち */
 const BASE_MS = 1200
@@ -159,6 +160,7 @@ export function ExpBar({ exp, fromExp, name, showGain = false, delayMs = 0, onLe
   const animate = fromExp !== undefined
   const plan = useMemo(() => planExp(animate ? fromExp : exp, exp), [animate, fromExp, exp])
   const f = useExpAnimation(plan, animate, delayMs, onLevelUp, onDone)
+  const t = useKanjiText()
   const percent = Math.round(f.ratio * 100)
   const leveled = animate && plan.levels > 0
   const range = leveled ? { a: plan.startLevel, b: plan.startLevel + plan.levels } : null
@@ -175,7 +177,7 @@ export function ExpBar({ exp, fromExp, name, showGain = false, delayMs = 0, onLe
             <p className="exp-gain" aria-hidden="true">
               <span>＋</span>
               <b>{f.gained}</b>
-              <span> けいけんち</span>
+              <span>{t(' {経験値|けいけんち}')}</span>
             </p>
           )}
         </div>
@@ -184,8 +186,8 @@ export function ExpBar({ exp, fromExp, name, showGain = false, delayMs = 0, onLe
       <div className="exp-track" role="progressbar" aria-label="つぎの レベルまでの けいけんち" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
         <div className="exp-fill" style={{ width: `${percent}%` }} />
       </div>
-      <p className="exp-note">{`つぎの レベルまで あと ${f.toNextLevel} けいけんち`}</p>
-      {gain && <span className="exp-sr">{`＋${plan.gain} けいけんち`}</span>}
+      <p className="exp-note">{t(`{次|つぎ}の レベルまで あと ${f.toNextLevel} {経験値|けいけんち}`)}</p>
+      {gain && <span className="exp-sr">{t(`＋${plan.gain} {経験値|けいけんち}`)}</span>}
       {range && <span className="exp-sr" role="status">{`レベルアップ！ Lv.${range.a} → Lv.${range.b}`}</span>}
       {pop && (
         <p className="exp-pop" aria-hidden="true" key={`${pop.a}-${pop.b}`}>

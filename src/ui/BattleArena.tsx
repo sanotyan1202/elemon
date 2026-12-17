@@ -1,5 +1,6 @@
 import type { ArtEntry } from '../core/art'
 import { enemyHp, shownHp } from '../core/monster'
+import { useKanjiText } from './KanjiText'
 import { MonsterImage } from './MonsterImage'
 import './battle.css'
 
@@ -60,6 +61,7 @@ export function BattleArena({
   rare = false,
   rareIntro = false,
 }: Props) {
+  const t = useKanjiText()
   const hp = enemyHp(correct, hits)
   const myHp = playerMaxHp > 0 ? Math.max(0, Math.min(1, playerHp / playerMaxHp)) : 0
   const attack = event?.kind === 'attack'
@@ -161,7 +163,7 @@ export function BattleArena({
         <div className="battle__rare-intro">
           <span className="battle__rare-flash" aria-hidden="true" />
           <p className="battle__rare-banner" role="status">
-            レアモンスター あらわる！
+            {t('レアモンスター {現|あらわ}る！')}
           </p>
         </div>
       )}

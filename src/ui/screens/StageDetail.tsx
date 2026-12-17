@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { areaOf } from '../../core/art'
 import { isStageLocked } from '../../core/roads'
 import { useApp } from '../AppContext'
+import { useKanjiText } from '../KanjiText'
 import { worldName } from '../labels'
 import { clearedSet, useStageProgress } from '../useStages'
 
@@ -18,6 +19,7 @@ export default function StageDetail() {
   const { stages, art } = useApp()
   const id = useParams().id ?? ''
   const progress = useStageProgress()
+  const t = useKanjiText()
   const bossGrade = stages.find((g) => g.bossId === id)
   const stage = stages.flatMap((g) => g.stages).find((s) => s.id === id)
   if (!bossGrade && !stage) return <Navigate to="/stages" replace />
@@ -31,8 +33,8 @@ export default function StageDetail() {
       <main className="screen stage-detail">
         {backdrop}
         <Link className="back" to="/stages">ステージへ</Link>
-        <h1>{`${worldName(bossGrade.grade)}の ボス`}</h1>
-        <p className="boss-locked">ステージを ぜんぶ クリアすると ちょうせん できるよ（あと {left}こ）</p>
+        <h1>{t(`${worldName(bossGrade.grade)}の ボス`)}</h1>
+        <p className="boss-locked">{t(`ステージを ぜんぶ クリアすると ちょうせん できるよ（あと ${left}{個|こ}）`)}</p>
       </main>
     )
   }
@@ -42,8 +44,8 @@ export default function StageDetail() {
     <main className="screen stage-detail">
       {backdrop}
       <Link className="back" to="/stages">ステージへ</Link>
-      <h1>{`${worldName(stage!.grade)} ステージ ${stage!.index + 1}`}</h1>
-      <p className="boss-locked stage-locked">まえの ステージを クリアすると いけるよ</p>
+      <h1>{t(`${worldName(stage!.grade)} ステージ ${stage!.index + 1}`)}</h1>
+      <p className="boss-locked stage-locked">{t('{前|まえ}の ステージを クリアすると {行|い}けるよ')}</p>
     </main>
   )
 }

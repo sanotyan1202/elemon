@@ -4,6 +4,7 @@ import { creature, formArt, type ArtEntry, type ArtManifest, type Creature } fro
 import { formOf, levelOfExp } from '../../core/growth'
 import type { Store } from '../../storage/db'
 import { useApp } from '../AppContext'
+import { useKanjiText } from '../KanjiText'
 import { MonsterImage } from '../MonsterImage'
 
 /** テストに連れていく子（種類と、テストを始めたときの経験値） */
@@ -65,6 +66,7 @@ interface Props {
 export function CompanionSelect({ back, onStart }: Props) {
   const { store, art } = useApp()
   const [choices, setChoices] = useState<Choices | null | 'failed'>(null)
+  const t = useKanjiText()
 
   useEffect(() => {
     let cancelled = false
@@ -102,7 +104,7 @@ export function CompanionSelect({ back, onStart }: Props) {
   return (
     <main className="screen companion-select">
       <Link className="back" to={back.to}>{back.label}</Link>
-      <h1>だれを つれていく？</h1>
+      <h1>{t('だれを {連|つ}れて{行|い}く？')}</h1>
       <div className="companion-grid">
         {list.map((c) => {
           const level = levelOfExp(c.exp)
@@ -125,7 +127,7 @@ export function CompanionSelect({ back, onStart }: Props) {
       </div>
       <div className="companion-go">
         <button type="button" className="btn primary" onClick={start}>
-          これで いく！
+          {t('これで {行|い}く！')}
         </button>
       </div>
     </main>

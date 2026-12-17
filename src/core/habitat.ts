@@ -3,16 +3,16 @@ import type { GradeStages } from './stages'
 import type { Grade } from './types'
 
 /** ずかんの「であえる ばしょ」の みだし */
-export const HABITAT_TITLE = 'であえる ばしょ'
+export const HABITAT_TITLE = 'であえる {場所|ばしょ}'
 
 /** さいしょの 3匹 */
-export const STARTER_HABITAT = 'さいしょに えらべる なかま'
+export const STARTER_HABITAT = '{最初|さいしょ}に {選|えら}べる {仲間|なかま}'
 
 /** ずかんの 中での ワールドの よびかた（みじかい。「ワールド2」） */
 const world = (g: Grade | string) => `ワールド${g}`
 
 /**
- * その子に であえる ばしょ（記録では なく、きまりから 出す）。
+ * その子に であえる ばしょ（記録では なく、きまりから 出す）。文は 印つき（core/kanjiText）。
  * - ふつうの敵: その子が 出る ステージの くみ（「ワールド2 ステージ 5・6」。いくつか あれば「、」で つなぐ）
  * - ボス: 「ワールド2の ボス」、いろちがい: 「ワールド2の ボス（まれに）」
  * - レアモンスター: 「ワールド1の ステージ（まれに）」（ワールドごとに 1しゅるい）

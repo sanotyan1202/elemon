@@ -7,6 +7,7 @@ import { parseArtManifest } from '../../src/core/art'
 import type { Species } from '../../src/core/monster'
 import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
+import { plainText } from '../../src/core/kanjiText'
 import { friendSummary } from '../../src/ui/FriendScene'
 import { grade1Fixture } from '../fixtures'
 import { clearStages, makeTestContext, settled, withMonster, NO_STROKES } from './testContext'
@@ -141,9 +142,9 @@ test('befriending a rare one says レアモンスターの … and registers it'
 
 test('friendSummary words a rare repeat too', () => {
   const c = { success: true, first: false, count: 2, bonus: 0, variant: null }
-  expect(friendSummary('x', c, true)).toBe('レアモンスターの xが また なかまに なった！（2ひきめ）')
-  expect(friendSummary('x', { ...c, first: true }, true)).toBe('レアモンスターの xが なかまに なった！')
-  expect(friendSummary('x', { ...c, first: true })).toBe('xが なかまに なった！')
+  expect(plainText(friendSummary('x', c, true))).toBe('レアモンスターの xが また なかまに なった！（2ひきめ）')
+  expect(plainText(friendSummary('x', { ...c, first: true }, true))).toBe('レアモンスターの xが なかまに なった！')
+  expect(plainText(friendSummary('x', { ...c, first: true }))).toBe('xが なかまに なった！')
 })
 
 test('an owned exclusive can be taken along and faces right like other caught enemies', { timeout: 15000 }, async () => {

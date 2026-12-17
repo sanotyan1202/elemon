@@ -1,8 +1,8 @@
+// @vitest-environment node
 // 地の文の 印 `{漢字|よみ}` を ぜんぶ しらべる: 小学校の 漢字だけ・小学校の よみだけ。
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-// @ts-expect-error - .mjs の スクリプト（型なし）
 import { codeStrings } from '../../scripts/lib/font-chars.mjs'
 import { annotationsOf, plainText, readingFits } from '../../src/core/kanjiText'
 

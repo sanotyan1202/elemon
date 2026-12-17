@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Point } from '../core/strokes'
+import { useKanjiText } from './KanjiText'
 import './HandwritingPad.css'
 
 export interface HandwritingPadProps {
@@ -18,12 +19,13 @@ const toPointsAttr = (s: readonly Point[]) => s.map((p) => `${p[0]},${p[1]}`).jo
 export function HandwritingPad({
   disabled = false,
   onSubmit,
-  submitLabel = 'こたえあわせ',
+  submitLabel = '{答え合わせ|こたえあわせ}',
   compact = false,
 }:HandwritingPadProps): React.JSX.Element {
   // Finished strokes live in state; the in-progress stroke is a mutable buffer
   // so a pointermove does not copy every stroke.
   const [done, setDone] = useState<Point[][]>([])
+  const t = useKanjiText()
   const doneRef = useRef<Point[][]>([])
   const curRef = useRef<Point[] | null>(null)
   const activeId = useRef<number | null>(null)
@@ -134,7 +136,7 @@ export function HandwritingPad({
             <polyline className="hw-pad__stroke" points={toPointsAttr(cur)} />
           ))}
       </svg>
-      <p className="hw-pad__count">{count}かく</p>
+      <p className="hw-pad__count">{count}{t('{画|かく}')}</p>
       <div className="hw-pad__buttons">
         <button
           type="button"
@@ -146,7 +148,7 @@ export function HandwritingPad({
             commitDone([])
           }}
         >
-          けす
+          {t('{消|け}す')}
         </button>
         <button
           type="button"
@@ -168,7 +170,7 @@ export function HandwritingPad({
           disabled={empty}
           onClick={() => onSubmit(done.map((s) => [...s]))}
         >
-          {submitLabel}
+          {t(submitLabel)}
         </button>
       </div>
     </div>
