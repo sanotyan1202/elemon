@@ -148,7 +148,7 @@ export function createSupabaseRemote(client: SupabaseLike): Remote {
         }
         continue
       }
-      throw new RemoteError(kind === 'permanent' ? 'permanent' : 'temporary', message, { auth: kind === 'auth' })
+      throw new RemoteError(kind === 'permanent' ? 'permanent' : 'temporary', message, { auth: kind === 'auth', code: res.error.code })
     }
   }
 
@@ -188,6 +188,12 @@ export function createSupabaseRemote(client: SupabaseLike): Remote {
       )
       return ((res.data ?? []) as { id: string; name?: string | null; created_at?: unknown }[]).map(
         (r): PlayerInfo => ({ id: r.id, name: r.name ?? null, createdAt: toMs(r.created_at) }),
+      )
+    },
+    async ensurePlayer(id, opts = {}) {
+      // user_id と id だけの upsert（ある 行は 何も 変わらない。無ければ なまえなしで できる。消した プレイヤーは 23503）
+      await call('ensure player', opts.expectedUserId, (uid) =>
+        client.from('players').upsert([{ user_id: uid, id }], { onConflict: CONFLICT.profiles }),
       )
     },
     async savePlayer(p, opts = {}) {

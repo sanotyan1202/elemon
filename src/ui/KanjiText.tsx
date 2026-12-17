@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { clearedBossGrades, kanjify, learnedKanji, NO_KANJI } from '../core/kanjiText'
+import { useAccount } from './AccountContext'
 import { useApp } from './AppContext'
 
 interface LearnedKanjiValue {
@@ -20,6 +21,10 @@ const LearnedKanjiContext = createContext<LearnedKanjiValue>({ learned: NO_KANJI
 export function LearnedKanjiProvider({ children }: { children: ReactNode }) {
   const { store, stages, gradeMap } = useApp()
   const { pathname } = useLocation()
+  // プレイヤーが かわった・サーバーの 記録を 読みおえた ときも 計算しなおす（同じ 画面の まま でも）
+  const account = useAccount()
+  const playerId = account?.phase.name === 'ready' ? account.phase.playerId : null
+  const dataVersion = account?.dataVersion ?? 0
   const [state, setState] = useState<{ key: string; learned: ReadonlySet<string> }>({ key: '', learned: NO_KANJI })
   const [tick, setTick] = useState(0)
   const refresh = useCallback(() => setTick((n) => n + 1), [])
@@ -39,7 +44,7 @@ export function LearnedKanjiProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [store, stages, gradeMap, pathname, tick])
+  }, [store, stages, gradeMap, pathname, tick, playerId, dataVersion])
 
   const { learned } = state
   const value = useMemo(() => ({ learned, refresh }), [learned, refresh])

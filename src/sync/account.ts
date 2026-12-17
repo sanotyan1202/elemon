@@ -100,6 +100,11 @@ export function createAccount({ store, auth, sync, remote }: { store: Store; aut
     let reason: string | undefined
     for (let attempt = 0; attempt < 2; attempt++) {
       reason = (await sync.flush({ force: true })).reason
+      if (reason === 'deleted') {
+        // その プレイヤーは サーバーで 消されている。送れない 記録は もう 行き先が ないので 消してよい
+        await store.wipeLocal()
+        return 'done'
+      }
       const r = await store.wipeLocal({ onlyIfOutboxEmpty: true, discardDeadLetters: opts.discardDeadLetters })
       if (r.wiped) return 'done'
       if (r.outbox === 0) return 'dead-letter'

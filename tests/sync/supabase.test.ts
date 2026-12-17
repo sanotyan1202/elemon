@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { RemoteError } from '../../src/sync/sync'
+import { isPlayerDeleted, RemoteError } from '../../src/sync/sync'
 import { classifyError, createSupabaseAuth, createSupabaseRemote, readSupabaseEnv, type SupabaseLike } from '../../src/sync/supabase'
 
 type Result = { data: unknown[] | null; error: { code?: string; message: string } | null; status: number }
@@ -154,6 +154,17 @@ describe('createSupabaseRemote', () => {
     expect(f.calls.deletes).toEqual([['players', 'id', 'p3']])
     await remote.recordConsent({ kind: 'parent', policyVersion: '2026-12-17' })
     expect(f.calls.inserts).toEqual([{ table: 'consents', rows: [{ kind: 'parent', policy_version: '2026-12-17' }] }])
+  })
+
+  it('ensures the player row and reports a deleted player with its code', async () => {
+    const f = fakeClient()
+    const remote = createSupabaseRemote(f.client)
+    await remote.ensurePlayer('p2')
+    expect(f.calls.upserts.at(-1)).toEqual({ table: 'players', rows: [{ user_id: 'u1', id: 'p2' }], onConflict: 'user_id,id' })
+    f.upsertResults.push({ data: null, error: { code: '23503', message: 'player p2 was deleted' }, status: 409 })
+    const err = await remote.ensurePlayer('p2').catch((e) => e)
+    expect(err).toMatchObject({ kind: 'permanent', code: '23503' })
+    expect(isPlayerDeleted(err)).toBe(true)
   })
 
   it('a missing new table (app deployed before the SQL) is a temporary error, so rows wait in the outbox', async () => {

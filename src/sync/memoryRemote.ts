@@ -1,5 +1,5 @@
 import { TABLES, keyOf, mergeRow, normalizeRow, type AnyRow, type ProfileRow, type RowOf, type TableName } from './rows'
-import { RemoteError, type PlayerInfo, type Remote, type RemoteCallOptions } from './sync'
+import { PLAYER_DELETED_CODE, RemoteError, type PlayerInfo, type Remote, type RemoteCallOptions } from './sync'
 
 /** playerId を わたさない 呼び出し（ログインの ない テスト）の プレイヤー */
 export const DEFAULT_PLAYER = 'default-player'
@@ -29,7 +29,7 @@ export function createMemoryRemote() {
   const playerOf = (opts?: RemoteCallOptions) => opts?.playerId ?? DEFAULT_PLAYER
   const profileOf = (player: string) => data.get(player)?.get('profiles')?.get('profile') as ProfileRow | undefined
   const ensurePlayer = (player: string) => {
-    if (deleted.has(player)) throw new RemoteError('permanent', `player ${player} was deleted`)
+    if (deleted.has(player)) throw new RemoteError('permanent', `player ${player} was deleted`, { code: PLAYER_DELETED_CODE })
     if (!created.has(player)) created.set(player, ++clock)
   }
 
@@ -90,6 +90,8 @@ export function createMemoryRemote() {
       const bad = rejected.get(table)
       if (bad && rows.some((r) => bad.has(keyOf(table, r)))) throw new RemoteError('permanent', `upsert ${table}: check violation`)
       const player = playerOf(opts)
+      // 本物と 同じ: 消した プレイヤーの 行は 外部キーで 通らない
+      if (deleted.has(player) && rows.length > 0) throw new RemoteError('permanent', `upsert ${table}: player deleted`, { code: PLAYER_DELETED_CODE })
       if (table === 'profiles' && rows.length > 0) ensurePlayer(player)
       remote.upserts.push({ table, rows: rows.slice(), playerId: player })
       const t = tablesOf(player).get(table) as Map<string, RowOf[T]>
@@ -111,6 +113,13 @@ export function createMemoryRemote() {
       return [...created.entries()]
         .sort((a, b) => a[1] - b[1])
         .map(([id, at]) => ({ id, name: profileOf(id)?.name ?? null, createdAt: at }))
+    },
+    /** ensurePlayer の 呼び出し記録 */
+    ensured: [] as string[],
+    async ensurePlayer(id: string, opts?: RemoteCallOptions) {
+      remote.checkSession('ensure player', opts)
+      ensurePlayer(id)
+      remote.ensured.push(id)
     },
     async savePlayer(p: { id: string; name: string; nameAt: number }, opts?: RemoteCallOptions) {
       if (remote.failPlayers) throw new RemoteError('temporary', 'save player failed')

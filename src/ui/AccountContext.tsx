@@ -5,7 +5,7 @@ import { cleanPlayerName, createAccount, type LogoutResult, type MigrateChoice, 
 import type { AccountServices, AuthInitResult, AuthUser } from '../sync/auth'
 import { startSyncLoop } from '../sync/loop'
 import { createSync, type PlayerInfo } from '../sync/sync'
-import { clearPendingConsent, getPendingConsent } from './ageGate'
+import { clearPendingConsent, getPendingConsent, setPendingConsentRaw } from './ageGate'
 import { useApp } from './AppContext'
 import LoginFlow from './screens/Login'
 import MigrateQuestion from './screens/MigrateQuestion'
@@ -69,9 +69,12 @@ export interface AccountValue {
   deleteAccount(): Promise<void>
   /** いまサーバーに送れない（受けつけられなかった）行の数 */
   deadLetterCount(): Promise<number>
+  /** サーバーの 記録を 読んで 合わせた 回数（ふえたら 表示を 計算しなおす） */
+  dataVersion: number
 }
 
 export const OTHER_WIPED_NOTICE = 'まえの ひとの きろくは サーバーに あるので、この たんまつから けしたよ'
+export const PLAYER_DELETED_NOTICE = 'この プレイヤーは ほかの たんまつで けされたよ。あそぶ ひとを えらんでね'
 
 const AccountContext = createContext<AccountValue | null>(null)
 
@@ -121,8 +124,18 @@ export function AccountProvider({ services, children }: { services: AccountServi
     }
   }, [])
 
+  const [dataVersion, setDataVersion] = useState(0)
+  const onPlayerDeleted = useRef<() => void>(() => {})
   const sync = useMemo(
-    () => createSync({ store, remote, online, sessionUserId: () => userOf(phaseRef.current)?.id ?? null }),
+    () =>
+      createSync({
+        store,
+        remote,
+        online,
+        sessionUserId: () => userOf(phaseRef.current)?.id ?? null,
+        onPulled: () => setDataVersion((n) => n + 1),
+        onPlayerDeleted: () => onPlayerDeleted.current(),
+      }),
     [store, remote, online],
   )
   const account = useMemo(() => createAccount({ store, auth, sync, remote }), [store, auth, sync, remote])
@@ -161,15 +174,19 @@ export function AccountProvider({ services, children }: { services: AccountServi
     [account, adopt, setPhase, online],
   )
 
-  /** 保護者の 同意を サーバーに 記録する（その メールで ログインした ときだけ。できなければ つぎの 起動で もう一度） */
+  /**
+   * 保護者の 同意を サーバーに 記録する（その メールで ログインした ときだけ。できなければ つぎの 起動で もう一度）。
+   * begin が 2回 よばれても（コードの ログインと SIGNED_IN の 知らせ）1行だけに なるよう、送る まえに 消して 失敗したら もどす
+   */
   const recordConsent = useCallback(
     (user: AuthUser) => {
       const c = getPendingConsent()
       if (!c || !user.email || c.email !== user.email.trim().toLowerCase()) return
-      remote
-        .recordConsent({ kind: 'parent', policyVersion: c.policyVersion })
-        .then(() => clearPendingConsent())
-        .catch((e) => console.warn('record consent failed; will retry', e))
+      clearPendingConsent()
+      remote.recordConsent({ kind: 'parent', policyVersion: c.policyVersion }).catch((e) => {
+        console.warn('record consent failed; will retry', e)
+        if (!getPendingConsent()) setPendingConsentRaw(c)
+      })
     },
     [remote],
   )
@@ -218,6 +235,31 @@ export function AccountProvider({ services, children }: { services: AccountServi
 
   useEffect(() => auth.onSignedOut(() => setPhase({ name: 'signed-out' })), [auth, setPhase])
 
+  // いまの プレイヤーが ほかの 端末で 消されていた → 端末の 記録（もう 送れない）を 消して えらびなおす
+  useEffect(() => {
+    let handling = false
+    onPlayerDeleted.current = () => {
+      const p = phaseRef.current
+      // 切りかえ・ログアウトの 途中は そちらで あつかう
+      if (handling || paused.current || p.name !== 'ready') return
+      handling = true
+      paused.current = true
+      const user = p.user
+      store
+        .wipeLocal()
+        .then(() => {
+          setNotice(PLAYER_DELETED_NOTICE)
+          announce()
+          return choosePlayer(user, 'move')
+        })
+        .catch((e) => console.warn('handling a deleted player failed', e))
+        .finally(() => {
+          handling = false
+          paused.current = false
+        })
+    }
+  }, [store, choosePlayer, announce])
+
   // ほかのタブでログインした（ちがう人なら最初から決めなおす。同じ人のセッション更新は何もしない）
   useEffect(
     () =>
@@ -253,11 +295,16 @@ export function AccountProvider({ services, children }: { services: AccountServi
   }, [store, begin])
 
   // あそんでいる 間は、この タブの プレイヤーの 記録にしか 書かない（ほかの タブが 切りかえた あとの 書きこみを とめる）
-  useEffect(() => {
-    if (phase.name !== 'ready') return
-    const { user, playerId } = phase
-    return store.setWriteGuard((o) => !!o && o.id === user.id && o.playerId === playerId)
-  }, [phase, store])
+  // いまの phase を その場で 読む（effect の 順番で 古い 確かめが 残らないように）。
+  // ゲームの 画面が ない あいだ（ready 以外）は とめない
+  useEffect(
+    () =>
+      store.setWriteGuard((o) => {
+        const p = phaseRef.current
+        return p.name !== 'ready' || (!!o && o.id === p.user.id && o.playerId === p.playerId)
+      }),
+    [store],
+  )
 
   useEffect(() => {
     if (phase.name !== 'ready') return
@@ -343,7 +390,13 @@ export function AccountProvider({ services, children }: { services: AccountServi
       },
       deletePlayer: (playerId) => account.deletePlayer(ready().user, playerId),
       async logout(opts) {
-        const r = await account.logout(opts)
+        paused.current = true
+        let r: LogoutResult
+        try {
+          r = await account.logout(opts)
+        } finally {
+          paused.current = false
+        }
         if (r === 'done') {
           setNotice(null)
           announce()
@@ -363,8 +416,9 @@ export function AccountProvider({ services, children }: { services: AccountServi
         setPhase({ name: 'signed-out' })
       },
       deadLetterCount: () => store.deadLetterCount(),
+      dataVersion,
     }
-  }, [phase, online, notice, auth, adopt, choosePlayer, begin, account, store, sound, setPhase, announce])
+  }, [dataVersion, phase, online, notice, auth, adopt, choosePlayer, begin, account, store, sound, setPhase, announce])
 
   if (phase.name === 'starting') return <p className="screen">よみこみちゅう…</p>
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>

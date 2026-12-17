@@ -93,7 +93,14 @@ describe('supabase/players.sql', () => {
     expect(flat).toContain("select u.user_id, u.user_id, 'プレイヤー1', 0")
     for (const t of ['creatures', 'stage_progress', 'question_stats', 'test_records'])
       expect(flat).toMatch(new RegExp(`insert into public\\.player_${t} \\([^)]*\\) select \\w\\.user_id, \\w\\.user_id, `))
-    expect(flat).toContain("raise exception 'player % was deleted', new.id using errcode = '23514'")
+    expect(flat).toContain("raise exception 'player % was deleted', new.id using errcode = '23503'")
+    // 記録の 行は プレイヤーの 行が ないと 入らない（消した プレイヤーの 記録が よみがえらない）
+    for (const t of ['creatures', 'stage_progress', 'question_stats', 'test_records']) {
+      expect(flat).toContain(`alter table public.player_${t} drop constraint if exists player_${t}_player_fk;`)
+      expect(flat).toContain(
+        `alter table public.player_${t} add constraint player_${t}_player_fk foreign key (user_id, player_id) references public.players (user_id, id) on delete cascade;`,
+      )
+    }
     expect(flat).toContain('create or replace trigger players_not_deleted before insert on public.players')
   })
 

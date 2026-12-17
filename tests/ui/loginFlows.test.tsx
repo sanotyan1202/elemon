@@ -272,3 +272,84 @@ describe('settings: players', () => {
     expect(remote.rows('creatures', 'p2')).toEqual([])
   })
 })
+
+describe('a player deleted on another device', () => {
+  it('sends the device back to the player choice with a notice (no ghost rows on the server)', async () => {
+    localStorage.setItem('elemon-age-band', '13plus')
+    const store = await withMonster(await openStore('test-login-' + Math.random()))
+    await store.setOwner({ ...alice, playerId: 'p2' })
+    await store.recordAnswer('q1', '日', 'read', true, 1)
+    const auth = createFakeAuth({ user: alice })
+    const remote = createMemoryRemote()
+    remote.seedPlayer(alice.id, 'たろう')
+    remote.seedPlayer('p2', 'はな')
+    remote.seedPlayer('p3', 'じろう')
+    await remote.deletePlayer('p2') // ほかの 端末で 消した
+    const user = userEvent.setup()
+    render(<App context={makeTestContext(store, { account: { auth, remote, online: () => true } })} />)
+    expect(await screen.findByRole('heading', { name: 'だれが あそぶ？' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'はな' })).not.toBeInTheDocument()
+    expect(await store.outboxCount()).toBe(0)
+    expect(await store.deadLetterCount()).toBe(0)
+    expect(remote.rows('question_stats', 'p2')).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'たろう' }))
+    expect(await screen.findByText('この プレイヤーは ほかの たんまつで けされたよ。あそぶ ひとを えらんでね')).toBeInTheDocument()
+    expect((await store.getOwner())?.playerId).toBe(alice.id)
+  })
+})
+
+describe('learned kanji follow the player', () => {
+  const bossRow = { id: 'g1-boss', best_read: 0, best_write: 0, best_practice: 0, boss_best: 10, cleared_at: 5 }
+  const starter = { name: 'はな', name_at: 0, starter: 'byakko', starter_at: 1, companion: 'byakko', companion_at: 1, sound: null, sound_at: null }
+
+  it('first login on an empty device: recomputed after the records are read', async () => {
+    localStorage.setItem('elemon-age-band', '13plus')
+    const store = await openStore('test-login-' + Math.random())
+    const auth = createFakeAuth({ user: alice })
+    const remote = createMemoryRemote()
+    remote.seedPlayer(alice.id, 'はな')
+    remote.seed('profiles', [starter], alice.id)
+    remote.seed('stage_progress', [bossRow], alice.id)
+    render(<App context={makeTestContext(store, { gradeMap: { 記: 1, 録: 1 }, account: { auth, remote, online: () => true } })} />)
+    expect(await screen.findByRole('link', { name: '記録' })).toBeInTheDocument()
+  })
+
+  it('switching player in settings (after a failed read and a retry) recomputes on the same screen', async () => {
+    window.location.hash = '#/settings'
+    localStorage.setItem('elemon-age-band', '13plus')
+    const store = await withMonster(await openStore('test-login-' + Math.random()))
+    await store.setOwner(alice)
+    const auth = createFakeAuth({ user: alice })
+    const remote = createMemoryRemote()
+    remote.seedPlayer(alice.id, 'たろう')
+    remote.seedPlayer('p2', 'はな')
+    remote.seed('profiles', [starter], 'p2')
+    remote.seed('stage_progress', [bossRow], 'p2')
+    const user = userEvent.setup()
+    render(<App context={makeTestContext(store, { gradeMap: { 設: 1, 定: 1 }, account: { auth, remote, online: () => true } })} />)
+    expect(await screen.findByRole('heading', { name: 'せってい' })).toBeInTheDocument()
+    const sw = await screen.findByRole('button', { name: 'はなに きりかえる' })
+    remote.failSelect = true
+    await user.click(sw)
+    const failed = await screen.findByText('サーバーと つながらなかったよ。ネットに つながって いるか たしかめてね')
+    const retry = within(failed.parentElement!).getByRole('button', { name: 'もういちど' })
+    remote.failSelect = false
+    await user.click(retry)
+    await waitFor(() => expect(screen.getByRole('heading', { name: '設定' })).toBeInTheDocument())
+    expect(window.location.hash).toBe('#/settings')
+  })
+})
+
+test('the parental consent is recorded once even when the login starts twice', async () => {
+  localStorage.setItem('elemon-age-band', 'under13')
+  const { remote, user } = await renderApp()
+  await user.click(await screen.findByRole('button', { name: 'おうちの人の メールで はじめる' }))
+  await user.click(screen.getByLabelText('ほごしゃです。ないようを 読んで どういします'))
+  await user.type(screen.getByLabelText('ほごしゃの メールアドレス'), 'parent@example.com')
+  await user.click(screen.getByRole('button', { name: 'コードを おくる' }))
+  await user.type(await screen.findByLabelText('コード'), '123456')
+  await user.click(screen.getByRole('button', { name: 'ログイン' }))
+  await screen.findByLabelText('なまえ（ニックネーム）')
+  await new Promise((r) => setTimeout(r, 50))
+  expect(remote.consents).toHaveLength(1)
+})

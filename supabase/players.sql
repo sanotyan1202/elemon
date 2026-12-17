@@ -122,6 +122,38 @@ create table if not exists public.consents (
   primary key (user_id, id)
 );
 
+-- ---------- プレイヤーの 記録は プレイヤーの 行が ないと 入らない（外部キー） ----------
+-- 消した プレイヤーの 記録を、古い 端末の 送る待ちが よみがえらせない（23503。アプリは「消された」と わかる）。
+-- プレイヤーを 消すと 記録も いっしょに 消える（on delete cascade）。
+-- 前に この SQL を 流した あとに できた「プレイヤーの 行の ない 記録」があれば、先に かたづける:
+-- 消した プレイヤーの 分は 消し、それ以外は なまえなしの プレイヤーを 作る（何度 流しても 同じ）
+
+delete from public.player_creatures r using public.deleted_players d where d.user_id = r.user_id and d.id = r.player_id;
+delete from public.player_stage_progress r using public.deleted_players d where d.user_id = r.user_id and d.id = r.player_id;
+delete from public.player_question_stats r using public.deleted_players d where d.user_id = r.user_id and d.id = r.player_id;
+delete from public.player_test_records r using public.deleted_players d where d.user_id = r.user_id and d.id = r.player_id;
+insert into public.players (user_id, id)
+select distinct r.user_id, r.player_id from (
+  select user_id, player_id from public.player_creatures
+  union select user_id, player_id from public.player_stage_progress
+  union select user_id, player_id from public.player_question_stats
+  union select user_id, player_id from public.player_test_records
+) r
+on conflict (user_id, id) do nothing;
+
+alter table public.player_creatures drop constraint if exists player_creatures_player_fk;
+alter table public.player_creatures add constraint player_creatures_player_fk
+  foreign key (user_id, player_id) references public.players (user_id, id) on delete cascade;
+alter table public.player_stage_progress drop constraint if exists player_stage_progress_player_fk;
+alter table public.player_stage_progress add constraint player_stage_progress_player_fk
+  foreign key (user_id, player_id) references public.players (user_id, id) on delete cascade;
+alter table public.player_question_stats drop constraint if exists player_question_stats_player_fk;
+alter table public.player_question_stats add constraint player_question_stats_player_fk
+  foreign key (user_id, player_id) references public.players (user_id, id) on delete cascade;
+alter table public.player_test_records drop constraint if exists player_test_records_player_fk;
+alter table public.player_test_records add constraint player_test_records_player_fk
+  foreign key (user_id, player_id) references public.players (user_id, id) on delete cascade;
+
 -- ---------- 権限（anon は 何も できない。authenticated も RLS で 自分の 行だけ） ----------
 
 revoke all on public.players from anon;
@@ -264,12 +296,12 @@ begin
   return new;
 end $$;
 
--- 墓標の ある プレイヤーは 作れない（古い 端末の 送る待ちは「送れない 行」になる。23514 なので アプリは 送りなおさない）
+-- 墓標の ある プレイヤーは 作れない。外部キーと 同じ 23503 にして、アプリが「この プレイヤーは 消された」と わかるように する
 create or replace function public.players_not_deleted() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if exists (select 1 from public.deleted_players d where d.user_id = new.user_id and d.id = new.id) then
-    raise exception 'player % was deleted', new.id using errcode = '23514';
+    raise exception 'player % was deleted', new.id using errcode = '23503';
   end if;
   return new;
 end $$;

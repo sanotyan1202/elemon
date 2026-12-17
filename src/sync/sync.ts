@@ -12,15 +12,22 @@ export class RemoteError extends Error {
   readonly kind: 'temporary' | 'permanent' | 'blocked'
   /** ログインが切れている（更新もできなかった）。temporary のときだけ意味がある */
   readonly auth: boolean
-  constructor(kind: 'temporary' | 'permanent' | 'blocked', message: string, opts: { auth?: boolean } = {}) {
+  /** Postgres の エラーコード（わかる とき） */
+  readonly code?: string
+  constructor(kind: 'temporary' | 'permanent' | 'blocked', message: string, opts: { auth?: boolean; code?: string } = {}) {
     super(message)
     this.name = 'RemoteError'
     this.kind = kind
     this.auth = !!opts.auth
+    this.code = opts.code
   }
 }
 
 const isPermanent = (e: unknown) => e instanceof RemoteError && e.kind === 'permanent'
+
+/** その プレイヤーは サーバーで 消されている（23503: 消した プレイヤーへの 行・消した プレイヤーを 作りなおそうとした） */
+export const PLAYER_DELETED_CODE = '23503'
+export const isPlayerDeleted = (e: unknown) => isPermanent(e) && (e as RemoteError).code === PLAYER_DELETED_CODE
 
 /** サーバーの差し替え口。本物は supabase-js（user_id・player_id を付けて upsert する）、テストはメモリのにせもの */
 export interface RemoteCallOptions {
@@ -49,6 +56,11 @@ export interface Remote {
   selectAll<T extends TableName>(table: T, opts?: RemoteCallOptions): Promise<unknown[]>
   /** このアカウントの プレイヤー（つくった 順） */
   listPlayers(opts?: RemoteCallOptions): Promise<PlayerInfo[]>
+  /**
+   * 送る まえに プレイヤーの 行が サーバーに あるように する（無ければ 作る。ほかの 列は そのまま）。
+   * 消された プレイヤーなら RemoteError（permanent, code 23503）
+   */
+  ensurePlayer(playerId: string, opts?: RemoteCallOptions): Promise<void>
   /** プレイヤーを つくる（なまえを 変えるのにも 使える。ほかの 列は そのまま） */
   savePlayer(p: { id: string; name: string; nameAt: number }, opts?: RemoteCallOptions): Promise<void>
   /** プレイヤーと その記録を 消す（サーバーでは もう よみがえらない） */
@@ -71,7 +83,7 @@ export interface FlushResult {
    * offline: ネットがない／待ち時間中、auth: ログインが切れている、error: そのほかの一時的な失敗、
    * blocked: 端末の記録の持ち主と、いまログインしている人がちがう（送らない）
    */
-  reason?: 'offline' | 'auth' | 'error' | 'blocked'
+  reason?: 'offline' | 'auth' | 'error' | 'blocked' | 'deleted'
 }
 
 export interface Sync {
@@ -124,12 +136,18 @@ export function createSync(opts: {
    * 送る・読む 相手の プレイヤーは 持ち主の playerId（持ち主が まだ ないときは pullAndMerge に わたした プレイヤー）
    */
   sessionUserId?: () => string | null
+  /** いまの プレイヤーが サーバーで 消されていた（送る待ちは 消さずに 止める。どうするかは 呼んだ がわ） */
+  onPlayerDeleted?: () => void
+  /** サーバーの 記録を 読んで 合わせ終えた（表示の 計算しなおし用） */
+  onPulled?: () => void
 }): Sync {
   const { store, remote, online } = opts
   const now = opts.now ?? Date.now
   let failures = 0
   let nextAttemptAt = 0
   let lastReason: FlushResult['reason'] = 'error'
+  /** 行が ある ことを 確かめた プレイヤー（人/プレイヤー） */
+  const ensured = new Set<string>()
   let running: Promise<FlushResult> | null = null
   let forcedAfter: Promise<FlushResult> | null = null
 
@@ -179,6 +197,13 @@ export function createSync(opts: {
 
     // 1回分ごとに持ち主を確かめなおし、その人の記録としてだけ送る（Remote もセッションの人を送る直前に確かめる）
     let expected: Target | undefined
+    const ensure = async (t: Target | undefined) => {
+      if (!t) return
+      const k = `${t.userId}/${t.playerId}`
+      if (ensured.has(k)) return
+      await remote.ensurePlayer(t.playerId, callOpts(t))
+      ensured.add(k)
+    }
     const upsert = (entries: OutboxEntry[]) =>
       remote.upsert(entries[0].table, entries.map((e) => e.row) as RowOf[TableName][], callOpts(expected))
     const done = async (entries: OutboxEntry[]) => {
@@ -197,7 +222,7 @@ export function createSync(opts: {
         await done(batch)
         return
       } catch (e) {
-        if (!isPermanent(e)) throw e
+        if (!isPermanent(e) || isPlayerDeleted(e)) throw e
         if (batch.length === 1) return setAside(batch[0], e)
       }
       // なおせない失敗: どの行が悪いか分からないので1行ずつ送りなおす
@@ -206,7 +231,7 @@ export function createSync(opts: {
           await upsert([entry])
           await done([entry])
         } catch (e) {
-          if (!isPermanent(e)) throw e
+          if (!isPermanent(e) || isPlayerDeleted(e)) throw e
           await setAside(entry, e)
         }
       }
@@ -220,6 +245,7 @@ export function createSync(opts: {
           const who = await expectedTarget(false)
           if (who === null) throw new RemoteError('blocked', 'the local records belong to another user')
           expected = who
+          await ensure(who)
           await sendBatch(batch)
         }
       }
@@ -228,6 +254,13 @@ export function createSync(opts: {
       if (e instanceof RemoteError && e.kind === 'blocked') {
         console.warn('sync: not sending; the session user is not the owner of the local records', e)
         return stopped('blocked')
+      }
+      if (isPlayerDeleted(e)) {
+        // 送る待ちは そのまま（消すかは 呼んだ がわ）。送りなおしても 通らないので 待ち時間も ふやさない
+        console.warn('sync: the player was deleted on the server; not sending', e)
+        if (expected) ensured.delete(`${expected.userId}/${expected.playerId}`)
+        opts.onPlayerDeleted?.()
+        return stopped('deleted')
       }
       failures++
       nextAttemptAt = now() + retryDelay()
@@ -278,6 +311,7 @@ export function createSync(opts: {
     // 読んでいる間に持ち主・ログインが変わっていたら混ぜない
     if (!sameTarget(await expectedTarget(true, playerId), who)) return false
     for (const [t, rows] of all) await store.mergeRemote(t, rows)
+    opts.onPulled?.()
     await flush({ force: true })
     return true
   }

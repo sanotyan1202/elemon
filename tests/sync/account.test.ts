@@ -337,6 +337,39 @@ describe('players', () => {
     expect(remote.deletedPlayers()).toEqual(['p2'])
   })
 
+  it('a player deleted on the server: rows are neither sent nor set aside, and the caller is told', async () => {
+    const store = createMemoryStore()
+    const remote = createMemoryRemote()
+    let told = 0
+    const sync = createSync({ store, remote, online: () => true, sessionUserId: () => alice.id, onPlayerDeleted: () => told++ })
+    remote.seedPlayer('p2', 'はな')
+    await store.setOwner({ ...alice, playerId: 'p2' })
+    await store.recordAnswer('q1', '日', 'read', true, 1)
+    expect(await sync.flush({ force: true })).toMatchObject({ ok: true })
+    expect(remote.ensured).toEqual(['p2'])
+    await sync.flush({ force: true })
+    expect(remote.ensured).toEqual(['p2']) // 1回 確かめたら つぎからは しない
+    await remote.deletePlayer('p2')
+    await store.recordAnswer('q2', '日', 'read', true, 1)
+    expect(await sync.flush({ force: true })).toMatchObject({ ok: false, reason: 'deleted', pending: 1 })
+    expect(told).toBe(1)
+    expect(await store.deadLetterCount()).toBe(0)
+    expect(remote.rows('question_stats', 'p2')).toEqual([])
+    expect(sync.retryDelay()).toBe(0)
+  })
+
+  it('switching away from a deleted player discards its unsendable rows', async () => {
+    const { store, remote, account } = setup()
+    remote.seedPlayer('p2', 'はな')
+    remote.seedPlayer('p3', 'じろう')
+    expect(await account.adopt(alice, 'p2', 'move')).toBe(true)
+    await remote.deletePlayer('p2')
+    await store.recordAnswer('q1', '日', 'read', true, 1)
+    expect(await account.switchPlayer(alice, 'p3')).toBe('done')
+    expect((await store.getOwner())?.playerId).toBe('p3')
+    expect(await store.outboxCount()).toBe(0)
+  })
+
   it('cleans nicknames', () => {
     expect(cleanPlayerName('  a   b ')).toBe('a b')
     expect(cleanPlayerName('')).toBeNull()

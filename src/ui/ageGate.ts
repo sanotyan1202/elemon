@@ -65,6 +65,15 @@ export function setPendingConsent(email: string): void {
   }
 }
 
+/** 記録に 失敗した 同意を もどす */
+export function setPendingConsentRaw(c: PendingConsent): void {
+  try {
+    storage()?.setItem(CONSENT_KEY, JSON.stringify(c))
+  } catch {
+    // なにもしない
+  }
+}
+
 export function getPendingConsent(): PendingConsent | null {
   try {
     const raw = storage()?.getItem(CONSENT_KEY)
