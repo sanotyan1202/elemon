@@ -8,6 +8,6 @@ test('the names the child sees live in one place', () => {
   expect(battleName('write')).toBe('かきバトル')
   expect(questionKindName('read')).toBe('よみ')
   expect(questionKindName('write')).toBe('かき')
-  expect(worldName(1)).toBe('ワールド1（1ねんせい）')
-  expect(worldName(4)).toBe('ワールド4（4ねんせい）')
+  expect(worldName(1)).toBe('ワールド1（10きゅう）')
+  expect(worldName(4)).toBe('ワールド4（7きゅう）')
 })

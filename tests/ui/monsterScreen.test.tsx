@@ -41,7 +41,7 @@ test('monster screen shows stars per grade', async () => {
   await store.recordStageTest('g1-02', 'read', 100, 3)
   window.location.hash = '#/monster'
   render(<App context={makeTestContext(store, { availableGrades: [1, 2] })} />)
-  expect(await screen.findByText('ワールド1（1ねんせい）')).toBeInTheDocument()
+  expect(await screen.findByText('ワールド1（10きゅう）')).toBeInTheDocument()
   expect(screen.getByText('★ 1/2')).toBeInTheDocument()
   expect(screen.getByText('ボス まだ')).toBeInTheDocument()
   expect(screen.queryByText(/ワールド2/)).not.toBeInTheDocument()

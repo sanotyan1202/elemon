@@ -64,12 +64,12 @@ test('picture book shows caught creatures and silhouettes for the rest with a co
   expect(screen.getByRole('img', { name: nameOf('g1-01') })).not.toHaveClass('silhouette')
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
     'さいしょの なかま',
-    'ワールド1（1ねんせい）',
-    'ワールド2（2ねんせい）',
-    'ワールド3（3ねんせい）',
-    'ワールド4（4ねんせい）',
-    'ワールド5（5ねんせい）',
-    'ワールド6（6ねんせい）',
+    'ワールド1（10きゅう）',
+    'ワールド2（9きゅう）',
+    'ワールド3（8きゅう）',
+    'ワールド4（7きゅう）',
+    'ワールド5（6きゅう）',
+    'ワールド6（5きゅう）',
     'レア',
   ])
 })
@@ -140,7 +140,7 @@ test('the レア section lists the 3 common rares and the 9 exclusives grouped b
   }
   for (const id of ['ex-byakko-1', 'ex-suzaku-3']) expect(sec.textContent).not.toContain(nameOf(id))
   // ふつうの 学年の ところには 入らない
-  for (const g of ['ワールド1（1ねんせい）', 'ワールド4（4ねんせい）']) {
+  for (const g of ['ワールド1（10きゅう）', 'ワールド4（7きゅう）']) {
     const sec = screen.getByRole('heading', { name: g }).closest('section')!
     expect(sec.innerHTML).not.toMatch(/ex-seiryu/)
   }
@@ -207,7 +207,7 @@ test('an unseen shiny variant is a silhouette in its own color with いろちが
   render(<App context={makeTestContext(store, { art: tinted })} />)
   await settled()
   await screen.findByText('ずかん 1 / 163')
-  const sec = screen.getByRole('heading', { name: 'ワールド2（2ねんせい）' }).closest('section')!
+  const sec = screen.getByRole('heading', { name: 'ワールド2（9きゅう）' }).closest('section')!
   const tiles = tilesIn(sec)
   const [boss, s1, s2] = tiles.slice(-3)
   // ボスは くろい 影のまま
@@ -489,7 +489,7 @@ test('a met but not caught creature is a gray tile with ？？？ that links to 
   // なかまに した子は いままでどおり、であって いない子は 影
   expect(screen.getByRole('link', { name: new RegExp(nameOf('g1-01')) })).toHaveAttribute('href', '#/zukan/g1-01')
   expect(screen.getAllByRole('link', { name: '？？？（であった）' })).toHaveLength(1)
-  const unmet = tilesIn(screen.getByRole('heading', { name: 'ワールド1（1ねんせい）' }).closest('section')!).filter((li) =>
+  const unmet = tilesIn(screen.getByRole('heading', { name: 'ワールド1（10きゅう）' }).closest('section')!).filter((li) =>
     li.classList.contains('zukan-tile--unknown'),
   )
   // ワールド1: ふつうの敵（なかまの g1-01・であった g1-02 を のぞく）＋ ボス ＋ いろちがい

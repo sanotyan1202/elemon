@@ -35,7 +35,7 @@ const clear = async (store: Store, ...ids: string[]) => {
 const open = (store: Store, availableGrades: Grade[] = [1, 2]) =>
   render(<App context={makeTestContext(store, { availableGrades, stages: twoGrades })} />)
 
-const area = async (grade: number) => screen.findByRole('region', { name: new RegExp(`^ワールド${grade}（${grade}ねんせい）`) })
+const area = async (grade: number) => screen.findByRole('region', { name: new RegExp(`^ワールド${grade}（${11 - grade}きゅう）`) })
 
 test('each playable grade is an area with one node per stage plus the boss', async () => {
   const store = await newStore()
@@ -53,7 +53,7 @@ test('the area banner shows the grade and the area name from the art manifest', 
   const store = await newStore()
   const art = { ...artFixture, areas: { 1: { name: 'はじまりの そうげん', mapBg: 'art/bg/map-1.webp', battleBg: 'art/bg/battle-1.webp' } } }
   render(<App context={makeTestContext(store, { availableGrades: [1], art })} />)
-  expect(await screen.findByRole('heading', { name: 'ワールド1（1ねんせい） はじまりの そうげん' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'ワールド1（10きゅう） はじまりの そうげん' })).toBeInTheDocument()
   expect((await area(1)).querySelector('img.map-area__bg')).toHaveAttribute('loading', 'lazy')
 })
 

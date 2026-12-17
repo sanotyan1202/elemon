@@ -10,8 +10,8 @@ export const LABELS = {
   battle: 'バトル',
 } as const
 
-/** 学年の よびかた: 「ワールド1（1ねんせい）」 */
-export const worldName = (grade: number): string => `ワールド${grade}（${grade}ねんせい）`
+/** 学年の よびかた: 「ワールド1（10きゅう）」。漢字検定の 級（1年=10級 … 6年=5級） */
+export const worldName = (grade: number): string => `ワールド${grade}（${11 - grade}きゅう）`
 
 /** 前の よみ・かき の バトルの よびかた（きろくの 古い行） */
 export const battleName = (t: QuestionType): string => (t === 'read' ? LABELS.read : LABELS.write)
