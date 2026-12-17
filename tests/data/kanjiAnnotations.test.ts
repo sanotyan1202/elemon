@@ -9,6 +9,7 @@ import { annotationsOf, plainText, readingFits } from '../../src/core/kanjiText'
 /** 小学校で ならう 熟字訓など（1字ずつの よみでは 説明できない 語）。つかう ものだけ */
 const JUKUJIKUN: Record<string, string> = {
   今日: 'きょう',
+  大人: 'おとな',
   一人: 'ひとり',
   二人: 'ふたり',
   上手: 'じょうず',

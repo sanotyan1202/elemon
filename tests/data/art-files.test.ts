@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { areaOf, bossOf, enemiesOf, parseArtManifest, rareEnemyFor, variantsOf, type Creature } from '../../src/core/art'
+import { plainText } from '../../src/core/kanjiText'
 import { SPECIES } from '../../src/core/monster'
 
 const ROOT = 'public/'
@@ -129,7 +130,7 @@ describe('art files', () => {
     for (const g of [1, 2, 3, 4, 5, 6] as const) {
       const a = areaOf(m, g)!
       expect(a, `grade ${g}`).toBeTruthy()
-      expect(a.name).toBe(names[g - 1])
+      expect(plainText(a.name)).toBe(names[g - 1])
       check(a.mapBg, 200)
       check(a.battleBg, 120)
     }

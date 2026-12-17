@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import App from '../../src/App'
 import { parseArtManifest, type ArtManifest, type Creature } from '../../src/core/art'
+import { plainText } from '../../src/core/kanjiText'
 import { openStore, type Store } from '../../src/storage/db'
 import { companionFacing } from '../../src/ui/screens/CompanionSelect'
 import manifestJson from '../../public/art/art-manifest.json'
@@ -291,7 +292,8 @@ test('detail of a creature not caught yet is a silhouette', async () => {
   expect(screen.getByText('まだ なかまに なって いないよ')).toBeInTheDocument()
 })
 
-const descOf = (id: string) => art.byId.get(id)!.description!
+// 印 `{漢字|よみ}` を よみに もどした 文（ボスを たおす前の 画面の 文）
+const descOf = (id: string) => plainText(art.byId.get(id)!.description!)
 const evoItems = () => [...document.querySelectorAll('.evo-row li')]
 const evoNames = () => evoItems().map((li) => li.querySelector('.evo-row__name')?.textContent)
 
@@ -381,7 +383,7 @@ test('the evolution row tells what changed, only under the forms already seen', 
   await store.addExp('g1-06', 1400)
   await open(store, '#/zukan/g1-06')
   await screen.findByRole('heading', { name: nameOf('g1-06') })
-  const notes = art.byId.get('g1-06')!.evolveNotes!
+  const notes = art.byId.get('g1-06')!.evolveNotes!.map(plainText)
   expect(notes).toHaveLength(2)
   expect(evoItems().map((li) => li.querySelector('.evo-row__note')?.textContent ?? null)).toEqual([null, notes[0], null])
   // まだ 見ていない すがたの 変化は ひみつ
@@ -509,7 +511,7 @@ test('the detail of a met creature shows only the gray picture and であえる 
   expect(screen.queryByRole('list', { name: 'のうりょく' })).toBeNull()
   expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
   expect(screen.queryByText('しんか')).toBeNull()
-  const desc = art.byId.get('g1-02')!.description
+  const desc = plainText(art.byId.get('g1-02')!.description ?? '')
   if (desc) expect(screen.queryByText(desc)).toBeNull()
 })
 

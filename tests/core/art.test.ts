@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { plainText } from '../../src/core/kanjiText'
 import {
   areaOf,
   baseStatsOf,
@@ -138,8 +139,8 @@ describe('art manifest', () => {
     const m = parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
     for (const c of m.creatures) {
       expect(c.description, c.id).toBeTruthy()
-      // 1〜2文で みじかく
-      expect(c.description!.length, c.id).toBeLessThanOrEqual(60)
+      // 1〜2文で みじかく（印 `{漢字|よみ}` を よみに もどした 長さ）
+      expect(plainText(c.description!).length, c.id).toBeLessThanOrEqual(60)
       expect(c.description!.split('。').filter(Boolean).length, c.id).toBeLessThanOrEqual(2)
     }
     // いろちがいも 元の子とは べつの 説明
@@ -502,7 +503,7 @@ describe('art manifest', () => {
       for (const n of c.evolveNotes!) {
         expect(n.trim().length, c.id).toBeGreaterThan(0)
         // 子ども向けの みじかい ことば
-        expect(n.length, `${c.id}: ${n}`).toBeLessThanOrEqual(40)
+        expect(plainText(n).length, `${c.id}: ${n}`).toBeLessThanOrEqual(40)
       }
       if (c.variantOf) expect(c.evolveNotes).toEqual(creature(m, c.variantOf)!.evolveNotes)
       steps += c.forms.length - 1
