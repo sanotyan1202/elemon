@@ -45,7 +45,7 @@
 3. Callback URL（`https://sfqiuntimsqhoyepfvhr.supabase.co/auth/v1/callback`）が、Google 側のリダイレクト URI と同じことを確かめる。
 4. **Anonymous sign-ins（匿名ログイン）は OFF のまま** にする（Authentication → Sign In / Providers の設定）。
    schema.sql のポリシーは匿名ユーザーを拒否しますが、使わない入口は閉じておく。
-5. メール＋パスワードのログインは使わない（ログインは Google だけ）。Email プロバイダーは無効にしてよい。
+5. **Email プロバイダーは有効にする**（2026-12-17 から、メールに届く6けたのコードでもログインできる。パスワードは使わない）。設定・カスタム SMTP・メールの文面は `docs/elemon-accounts-setup.md`。
 
 ## 4. URL の設定（戻り先）
 
@@ -75,7 +75,9 @@ Authentication → URL Configuration:
    大きさの制約（`question_stats_char_len`・`test_records_kind_len`・`test_records_stage_id_len`・`test_records_items_size`。
    drop → add なので、すでにある表にも入る）を足したので、前に実行していれば再実行が要ります。
 
-作られるもの: `profiles`・`creatures`・`stage_progress`・`question_stats`・`test_records`（全部 user_id 付き・RLS で自分の行だけ）、
+2026-12-17 から、続けて `supabase/players.sql` も実行します（プレイヤーごとの表。手順と順番は `docs/elemon-accounts-setup.md`）。
+
+作られるもの（schema.sql）: `profiles`・`creatures`・`stage_progress`・`question_stats`・`test_records`（全部 user_id 付き・RLS で自分の行だけ）、
 値を減らさないための合わせ方のトリガー（`merge_*`）、`updated_at` のトリガー、アカウント削除の関数 `delete_my_account()`。
 
 ## 6. `.env.local`
