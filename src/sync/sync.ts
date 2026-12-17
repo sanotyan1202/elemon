@@ -22,20 +22,39 @@ export class RemoteError extends Error {
 
 const isPermanent = (e: unknown) => e instanceof RemoteError && e.kind === 'permanent'
 
-/** サーバーの差し替え口。本物は supabase-js（user_id を付けて upsert する）、テストはメモリのにせもの */
+/** サーバーの差し替え口。本物は supabase-js（user_id・player_id を付けて upsert する）、テストはメモリのにせもの */
 export interface RemoteCallOptions {
   /**
    * この人の記録として送る・読む。いまのセッションの人がちがえば（別のタブで別の人がログインしたなど）
    * 送らずに RemoteError('blocked') を投げる。確かめは1回ごとの送信の直前
    */
   expectedUserId?: string
+  /** どの プレイヤーの 記録か（本物では いる。1人目の プレイヤーの id は アカウントの id） */
+  playerId?: string
+}
+
+/** サーバーの プレイヤー（players 表の 1行） */
+export interface PlayerInfo {
+  id: string
+  /** なまえ（ニックネーム）。古い アプリから 来た 行などで 無いことがある */
+  name: string | null
+  /** つくった 日時（ms。ならべる ため） */
+  createdAt: number
 }
 
 export interface Remote {
-  /** 主キー（user_id, id）で upsert する。失敗は RemoteError で投げる */
+  /** 主キー（user_id, player_id, id）で upsert する。失敗は RemoteError で投げる */
   upsert<T extends TableName>(table: T, rows: RowOf[T][], opts?: RemoteCallOptions): Promise<void>
-  /** 自分の行をすべて読む（RLS で自分の行だけ） */
+  /** そのプレイヤーの行をすべて読む（RLS で自分の行だけ） */
   selectAll<T extends TableName>(table: T, opts?: RemoteCallOptions): Promise<unknown[]>
+  /** このアカウントの プレイヤー（つくった 順） */
+  listPlayers(opts?: RemoteCallOptions): Promise<PlayerInfo[]>
+  /** プレイヤーを つくる（なまえを 変えるのにも 使える。ほかの 列は そのまま） */
+  savePlayer(p: { id: string; name: string; nameAt: number }, opts?: RemoteCallOptions): Promise<void>
+  /** プレイヤーと その記録を 消す（サーバーでは もう よみがえらない） */
+  deletePlayer(id: string, opts?: RemoteCallOptions): Promise<void>
+  /** 保護者の 同意を 記録する（日時は サーバーの 時刻） */
+  recordConsent(c: { kind: 'parent'; policyVersion: string }): Promise<void>
 }
 
 export interface FlushResult {
@@ -58,8 +77,11 @@ export interface FlushResult {
 export interface Sync {
   /** 送る待ちを積んだ順に送る。失敗したら残して、指数で待ってから再試行（force なら待たない） */
   flush(opts?: { force?: boolean }): Promise<FlushResult>
-  /** サーバーの全行を読んで端末と合わせ、合わせた結果を送る。読めなければ false（端末はそのまま） */
-  pullAndMerge(): Promise<boolean>
+  /**
+   * サーバーの全行（その プレイヤーの 分）を読んで端末と合わせ、合わせた結果を送る。読めなければ false（端末はそのまま）。
+   * playerId は 持ち主が まだ ないときに 読む プレイヤー（はぶくと 持ち主の プレイヤー、持ち主も なければ 1人目）
+   */
+  pullAndMerge(playerId?: string): Promise<boolean>
   pendingCount(): Promise<number>
   /** 次に送ってよいまでの待ち時間（ms、失敗が続いていなければ 0） */
   retryDelay(): number
@@ -98,7 +120,8 @@ export function createSync(opts: {
   maxDelayMs?: number
   /**
    * いまログインしている人の id。渡すと、ほかの人の記録をまちがって送らないよう
-   * flush は「端末の記録の持ち主 = この人」のときだけ、pullAndMerge は「持ち主なし か この人」のときだけ動く
+   * flush は「端末の記録の持ち主 = この人」のときだけ、pullAndMerge は「持ち主なし か この人（と その プレイヤー）」のときだけ動く。
+   * 送る・読む 相手の プレイヤーは 持ち主の playerId（持ち主が まだ ないときは pullAndMerge に わたした プレイヤー）
    */
   sessionUserId?: () => string | null
 }): Sync {
@@ -112,20 +135,28 @@ export function createSync(opts: {
 
   const retryDelay = () => backoffDelay(failures, opts.baseDelayMs, opts.maxDelayMs)
 
+  type Target = { userId: string; playerId: string }
   /**
-   * 持ち主の確かめ。送る・読む相手の id を返す（null は止める）。
-   * sessionUserId がなければ（テスト・ログインなし）確かめずに undefined
+   * 持ち主の確かめ。送る・読む相手（人と プレイヤー）を返す（null は止める）。
+   * sessionUserId がなければ（テスト・ログインなし）確かめずに undefined。
+   * pullPlayer: 持ち主が まだ ないとき（はじめて この端末で あそぶ）に 読む プレイヤー。持ち主が いれば その プレイヤーと 同じで ないと 止める
    */
-  const expectedUser = async (allowNoOwner: boolean): Promise<string | null | undefined> => {
+  const expectedTarget = async (allowNoOwner: boolean, pullPlayer?: string): Promise<Target | null | undefined> => {
     if (!opts.sessionUserId) return undefined
     const me = opts.sessionUserId()
     if (!me) return null
     const owner = await store.getOwner()
-    if (owner) return owner.id === me ? me : null
-    return allowNoOwner ? me : null
+    if (owner) {
+      if (owner.id !== me) return null
+      if (pullPlayer !== undefined && owner.playerId !== pullPlayer) return null
+      return { userId: me, playerId: owner.playerId }
+    }
+    return allowNoOwner ? { userId: me, playerId: pullPlayer ?? me } : null
   }
-  const ownerCheck = async (allowNoOwner: boolean) => (await expectedUser(allowNoOwner)) !== null
-  const callOpts = (id: string | undefined) => (id === undefined ? undefined : { expectedUserId: id })
+  const sameTarget = (a: Target | null | undefined, b: Target | null | undefined) =>
+    a === b || (!!a && !!b && a.userId === b.userId && a.playerId === b.playerId)
+  const ownerCheck = async (allowNoOwner: boolean) => (await expectedTarget(allowNoOwner)) !== null
+  const callOpts = (t: Target | undefined) => (t === undefined ? undefined : { expectedUserId: t.userId, playerId: t.playerId })
 
   async function run(force: boolean): Promise<FlushResult> {
     let sent = 0
@@ -147,7 +178,7 @@ export function createSync(opts: {
     }
 
     // 1回分ごとに持ち主を確かめなおし、その人の記録としてだけ送る（Remote もセッションの人を送る直前に確かめる）
-    let expected: string | undefined
+    let expected: Target | undefined
     const upsert = (entries: OutboxEntry[]) =>
       remote.upsert(entries[0].table, entries.map((e) => e.row) as RowOf[TableName][], callOpts(expected))
     const done = async (entries: OutboxEntry[]) => {
@@ -186,7 +217,7 @@ export function createSync(opts: {
         const entries = await store.outboxEntries()
         if (entries.length === 0) break
         for (const batch of batches(entries)) {
-          const who = await expectedUser(false)
+          const who = await expectedTarget(false)
           if (who === null) throw new RemoteError('blocked', 'the local records belong to another user')
           expected = who
           await sendBatch(batch)
@@ -228,10 +259,10 @@ export function createSync(opts: {
     return running
   }
 
-  async function pullAndMerge(): Promise<boolean> {
+  async function pullAndMerge(playerId?: string): Promise<boolean> {
     if (!online()) return false
-    // ほかの人の記録が入った端末に、この人のサーバーの記録を混ぜない
-    const who = await expectedUser(true)
+    // ほかの人（ほかの プレイヤー）の記録が入った端末に、この人のサーバーの記録を混ぜない
+    const who = await expectedTarget(true, playerId)
     if (who === null) {
       console.warn('sync: the local records belong to another user; not pulling')
       return false
@@ -245,7 +276,7 @@ export function createSync(opts: {
       return false
     }
     // 読んでいる間に持ち主・ログインが変わっていたら混ぜない
-    if ((await expectedUser(true)) !== who) return false
+    if (!sameTarget(await expectedTarget(true, playerId), who)) return false
     for (const [t, rows] of all) await store.mergeRemote(t, rows)
     await flush({ force: true })
     return true

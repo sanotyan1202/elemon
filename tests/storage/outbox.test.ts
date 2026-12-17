@@ -159,7 +159,10 @@ describe.each([
     const store = await make()
     expect(await store.getOwner()).toBeNull()
     await store.setOwner({ id: 'user-1', email: 'a@example.com' })
-    expect(await store.getOwner()).toEqual({ id: 'user-1', email: 'a@example.com' })
+    // プレイヤーを はぶくと 1人目（id = アカウントの id）
+    expect(await store.getOwner()).toEqual({ id: 'user-1', email: 'a@example.com', playerId: 'user-1' })
+    await store.setOwner({ id: 'user-1', email: 'a@example.com', playerId: 'p2' })
+    expect(await store.getOwner()).toEqual({ id: 'user-1', email: 'a@example.com', playerId: 'p2' })
     expect(await store.outboxCount()).toBe(0)
     expect((await store.localPresence()).hasAny).toBe(false)
     await store.wipeLocal()

@@ -122,10 +122,29 @@ export interface DeadLetter {
   error: string
 }
 
-/** この端末の記録の持ち主（ログインした人） */
+/** この端末の記録の持ち主（ログインした人と、あそんでいる プレイヤー） */
 export interface LocalOwner {
   id: string
   email: string | null
+  /**
+   * あそんでいる プレイヤーの id。1人目の プレイヤーの id は アカウントの id と 同じ
+   * （プレイヤーを 入れる まえの 端末の 記録は 1人目のもの。Dexie v8 で 入れる。無い 古い 行も id とみなす）
+   */
+  playerId: string
+}
+
+/** setOwner に わたす 持ち主（playerId を はぶくと 1人目） */
+export type OwnerInput = Omit<LocalOwner, 'playerId'> & { playerId?: string }
+
+/** 書きこみの まえの 確かめ（タブを またいで 持ち主が かわって いたら 書かない） */
+export type WriteGuard = (owner: LocalOwner | null) => boolean
+
+/** 書きこみの 確かめに とおらなかった（ほかの タブで プレイヤーを 切りかえた・ログアウトした など） */
+export class WriteBlockedError extends Error {
+  constructor() {
+    super('the local records now belong to someone else; not writing')
+    this.name = 'WriteBlockedError'
+  }
 }
 
 export interface WipeOptions {
@@ -237,10 +256,19 @@ export interface Store {
   moveToDeadLetter(seqs: number[], error: string): Promise<void>
   deadLetters(): Promise<DeadLetter[]>
   deadLetterCount(): Promise<number>
-  /** この端末の記録の持ち主（ログインしたユーザーの id）。まだなければ null */
+  /** この端末の記録の持ち主（ログインしたユーザーの id と プレイヤー）。まだなければ null */
   getOwner(): Promise<LocalOwner | null>
   /** 持ち主を記録する。あわせて「この端末は一度ログインに使われた」も記録する（消しても残る） */
-  setOwner(owner: LocalOwner): Promise<void>
+  setOwner(owner: OwnerInput): Promise<void>
+  /** いまの プレイヤーの なまえ（まだ なければ null） */
+  getPlayerName(): Promise<string | null>
+  /** いまの プレイヤーの なまえを 変える（同期する。新しいほうが のこる） */
+  setPlayerName(name: string): Promise<void>
+  /**
+   * あそびの 記録を 書く まえに 呼ぶ 確かめ（いまの 持ち主を わたす）。false なら 書かずに WriteBlockedError。
+   * 返すのは 解除。ログインの しくみが ないとき（テスト）は 設定しない
+   */
+  setWriteGuard(guard: WriteGuard): () => void
   /**
    * この端末で一度でもだれかがログインしたか。wipeLocal・resetAll でも消えない。
    * 一度使われた端末の「持ち主のない記録」は、ログアウト後に古いタブが書いた残りなので、「うつす？」の対象にしない
@@ -248,15 +276,17 @@ export interface Store {
   wasEverLoggedIn(): Promise<boolean>
 }
 
-type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner' | 'device'
+type ProfileKey = 'monster' | 'sound' | 'companion' | 'owner' | 'device' | 'name'
 
 /** profile 表の行の中身（companion・sound の updatedAt は同期の「新しいほう」に使う。古い行には無い） */
 interface ProfileValues {
   monster: MonsterProfile
   companion: { id: string; updatedAt?: number }
   sound: SoundSettings & { updatedAt?: number }
-  owner: LocalOwner
+  /** 古い 行には playerId が ない */
+  owner: Omit<LocalOwner, 'playerId'> & { playerId?: string }
   device: { everLoggedIn: boolean }
+  name: { name: string; updatedAt: number }
 }
 
 interface KV<T> {
@@ -308,9 +338,32 @@ const pickSound = (s: Partial<SoundSettings>): Partial<SoundSettings> => {
 function createStore(b: Backend, available: boolean, clock: () => number = Date.now): Store {
   const enqueue = <T extends TableName>(table: T, row: RowOf[T]) => b.outbox.put({ table, key: keyOf(table, row), row, at: clock() })
 
+  let guard: WriteGuard | null = null
+  const ownerOf = (o: ProfileValues['owner'] | undefined): LocalOwner | null =>
+    o && typeof o.id === 'string'
+      ? { id: o.id, email: o.email ?? null, playerId: typeof o.playerId === 'string' && o.playerId ? o.playerId : o.id }
+      : null
+  /**
+   * あそびの 記録を 書く まえの 確かめ（tx の中で呼ぶ）。
+   * 注意: Dexie の tx の 中では async 関数を ふかく 重ねて 待たない（tx を 見うしなって 早く コミットされる）。
+   * なので 持ち主は b.profile.get を じかに 待って 読む
+   */
+  const checkWrite = async () => {
+    if (!guard) return
+    const owner = ownerOf(await b.profile.get('owner'))
+    if (!guard(owner)) throw new WriteBlockedError()
+  }
+  /** あそびの 記録を 書く tx（はじめに 持ち主を 確かめる） */
+  const wtx = <R>(fn: () => Promise<R>) =>
+    b.tx(async () => {
+      await checkWrite()
+      return fn()
+    })
+
   const readLocalProfile = async (): Promise<LocalProfile> => {
-    const [m, c, s] = await Promise.all([b.profile.get('monster'), b.profile.get('companion'), b.profile.get('sound')])
+    const [m, c, s, n] = await Promise.all([b.profile.get('monster'), b.profile.get('companion'), b.profile.get('sound'), b.profile.get('name')])
     const out: LocalProfile = {}
+    if (n && typeof n.name === 'string') out.name = { name: n.name, updatedAt: n.updatedAt ?? 0 }
     if (m) out.monster = { species: m.species, chosenAt: m.chosenAt }
     if (c) out.companion = { id: c.id, updatedAt: c.updatedAt ?? 0 }
     if (s) out.sound = { ...DEFAULT_SOUND, ...pickSound(s), updatedAt: s.updatedAt ?? 0 }
@@ -330,20 +383,28 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
    * species があれば未選択のときだけ選ぶ。monster 行があるのに記録や相棒が欠けていれば補う（途中で壊れた古いデータの修復）。
    */
   const ensureStarter = async (species: Species | undefined, now: number): Promise<MonsterProfile | undefined> => {
+    // 書く ときだけ 持ち主を 確かめる（読むだけの getMonster は 止めない）
+    const owner = guard ? ownerOf(await b.profile.get('owner')) : null
+    const beforeWrite = () => {
+      if (guard && !guard(owner)) throw new WriteBlockedError()
+    }
     let m = await b.profile.get('monster')
     let profileChanged = false
     if (!m) {
       if (!species) return undefined
+      beforeWrite()
       m = { species, maxLearned: 0, chosenAt: now, exp: 0 }
       await b.profile.put('monster', m)
       profileChanged = true
     }
     if (!(await b.creatures.get(m.species))) {
+      beforeWrite()
       const c: CreatureRecord = { id: m.species, exp: 0, count: 1, firstCaughtAt: m.chosenAt }
       await b.creatures.put(c)
       await enqueue('creatures', creatureToRow(c))
     }
     if (!(await b.profile.get('companion'))) {
+      beforeWrite()
       await b.profile.put('companion', { id: m.species, updatedAt: species ? now : clock() })
       profileChanged = true
     }
@@ -352,7 +413,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
   }
 
   const updateStage = <R>(id: string, fn: (cur: StageProgress | undefined) => { stage: StageProgress; result: R }) =>
-    b.tx(async () => {
+    wtx(async () => {
       const out = fn(await b.stages.get(id))
       await b.stages.put(out.stage)
       await enqueue('stage_progress', stageToRow(out.stage))
@@ -360,7 +421,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     })
 
   const updateCreature = <R>(id: string, fn: (cur: CreatureRecord | undefined) => { row?: CreatureRecord; result: R }) =>
-    b.tx(async () => {
+    wtx(async () => {
       const out = fn(await b.creatures.get(id))
       if (out.row) {
         await b.creatures.put(out.row)
@@ -412,6 +473,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     const merged = mergeRow('profiles', localRow, remoteRow)
     if (!localRow || !rowsEqual(merged, localRow)) {
       const p = profileFromRow(merged)
+      if (p.name && !rowsEqual(p.name, local.name)) await b.profile.put('name', p.name)
       if (p.monster && (p.monster.species !== local.monster?.species || p.monster.chosenAt !== local.monster.chosenAt)) {
         const old = await b.profile.get('monster')
         await b.profile.put('monster', { maxLearned: 0, exp: 0, ...old, species: p.monster.species, chosenAt: p.monster.chosenAt })
@@ -459,7 +521,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     },
     allCreatures: async () => (await b.creatures.all()).filter((c) => !isMetRowId(c.id)),
     markMet: (id, now) =>
-      b.tx(async () => {
+      wtx(async () => {
         if (await b.met.get(id)) return false
         const m: MetRecord = { id, at: now }
         await b.met.put(m)
@@ -486,7 +548,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       return (await b.profile.get('companion'))?.id ?? null
     },
     async setCompanion(id) {
-      await b.tx(async () => {
+      await wtx(async () => {
         await b.profile.put('companion', { id, updatedAt: clock() })
         await enqueueProfile()
       })
@@ -518,7 +580,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       return { ...DEFAULT_SOUND, ...pickSound(s ?? {}) }
     },
     async saveSound(s) {
-      await b.tx(async () => {
+      await wtx(async () => {
         await b.profile.put('sound', {
           bgmOn: s.bgmOn,
           seOn: s.seOn,
@@ -537,7 +599,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
       return map
     },
     recordAnswer: (id, char, type, correct, now) =>
-      b.tx(async () => {
+      wtx(async () => {
         const next = applyAnswer((await b.stats.get(id)) ?? emptyStat(id, char, type), correct, now)
         await b.stats.put(next)
         await enqueue('question_stats', statToRow(next))
@@ -547,7 +609,7 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     async saveTestRecord(r) {
       const { id: _localId, ...rest } = r
       const withUid: TestRecord = { ...rest, uid: r.uid ?? newUid() }
-      await b.tx(async () => {
+      await wtx(async () => {
         await b.tests.add(withUid)
         await enqueue('test_records', testToRow(withUid))
       })
@@ -577,14 +639,29 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
     deadLetters: () => b.deadletter.all(),
     deadLetterCount: () => b.deadletter.count(),
     async getOwner() {
-      const o = await b.profile.get('owner')
-      return o && typeof o.id === 'string' ? { id: o.id, email: o.email ?? null } : null
+      return ownerOf(await b.profile.get('owner'))
     },
     async setOwner(owner) {
       await b.tx(async () => {
-        await b.profile.put('owner', { id: owner.id, email: owner.email })
+        await b.profile.put('owner', { id: owner.id, email: owner.email, playerId: owner.playerId || owner.id })
         await b.profile.put('device', { everLoggedIn: true })
       })
+    },
+    async getPlayerName() {
+      const n = await b.profile.get('name')
+      return n && typeof n.name === 'string' ? n.name : null
+    },
+    async setPlayerName(name) {
+      await wtx(async () => {
+        await b.profile.put('name', { name, updatedAt: clock() })
+        await enqueueProfile()
+      })
+    },
+    setWriteGuard(g) {
+      guard = g
+      return () => {
+        if (guard === g) guard = null
+      }
     },
     async wasEverLoggedIn() {
       return !!(await b.profile.get('device'))?.everLoggedIn
@@ -826,6 +903,22 @@ export async function openStore(name = 'kanzy', timeoutMs = OPEN_TIMEOUT_MS): Pr
       outbox: '++seq, [table+key]',
       deadletter: '++id',
     })
+    // プレイヤー（1アカウントに なんにんも）。端末の 記録は 今の 持ち主の 1人目の プレイヤーのもの
+    db.version(8)
+      .stores({
+        stats: 'id, char',
+        tests: '++id, at, uid',
+        profile: 'key',
+        stageProgress: 'id',
+        creatures: 'id',
+        met: 'id',
+        outbox: '++seq, [table+key]',
+        deadletter: '++id',
+      })
+      .upgrade(async (tx) => {
+        const owner = (await tx.table('profile').get('owner')) as ({ key: 'owner' } & Partial<LocalOwner>) | undefined
+        if (owner && typeof owner.id === 'string' && !owner.playerId) await tx.table('profile').put({ ...owner, playerId: owner.id })
+      })
     // open() が応答しない環境でアプリが固まらないよう時間切れでメモリに切り替える
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error(`IndexedDB open timed out after ${timeoutMs}ms`)), timeoutMs)

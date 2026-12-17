@@ -80,6 +80,8 @@ describe('row conversion round trips', () => {
     }
     const row = profileToRow(local)
     expect(row).toEqual({
+      name: null,
+      name_at: null,
       starter: 'byakko',
       starter_at: 10,
       companion: 'x',
@@ -88,7 +90,10 @@ describe('row conversion round trips', () => {
       sound_at: 30,
     })
     expect(profileFromRow(row)).toEqual(local)
-    expect(profileToRow({})).toEqual({ starter: null, starter_at: null, companion: null, companion_at: null, sound: null, sound_at: null })
+    expect(profileToRow({})).toEqual({ name: null, name_at: null, starter: null, starter_at: null, companion: null, companion_at: null, sound: null, sound_at: null })
+    const named = { name: { name: 'たろう', updatedAt: 5 } }
+    expect(profileToRow(named)).toMatchObject({ name: 'たろう', name_at: 5 })
+    expect(profileFromRow(profileToRow(named))).toEqual(named)
     expect(profileFromRow(profileToRow({}))).toEqual({})
   })
 
@@ -140,9 +145,11 @@ describe('mergeRow', () => {
   })
 
   it('profiles: earlier starter, newer companion and sound', () => {
-    const local: ProfileRow = { starter: 'suzaku', starter_at: 50, companion: 'a', companion_at: 100, sound: { bgmOn: true, seOn: true, bgmVolume: 1, seVolume: 1 }, sound_at: 10 }
-    const remote: ProfileRow = { starter: 'byakko', starter_at: 20, companion: 'b', companion_at: 90, sound: { bgmOn: false, seOn: false, bgmVolume: 0, seVolume: 0 }, sound_at: 20 }
+    const local: ProfileRow = { name: 'a', name_at: 3, starter: 'suzaku', starter_at: 50, companion: 'a', companion_at: 100, sound: { bgmOn: true, seOn: true, bgmVolume: 1, seVolume: 1 }, sound_at: 10 }
+    const remote: ProfileRow = { name: 'b', name_at: 2, starter: 'byakko', starter_at: 20, companion: 'b', companion_at: 90, sound: { bgmOn: false, seOn: false, bgmVolume: 0, seVolume: 0 }, sound_at: 20 }
     expect(mergeRow('profiles', local, remote)).toEqual({
+      name: 'a',
+      name_at: 3,
       starter: 'byakko',
       starter_at: 20,
       companion: 'a',
@@ -150,16 +157,17 @@ describe('mergeRow', () => {
       sound: remote.sound,
       sound_at: 20,
     })
-    const empty: ProfileRow = { starter: null, starter_at: null, companion: null, companion_at: null, sound: null, sound_at: null }
+    const empty: ProfileRow = { name: null, name_at: null, starter: null, starter_at: null, companion: null, companion_at: null, sound: null, sound_at: null }
     expect(mergeRow('profiles', empty, remote)).toEqual(remote)
     expect(mergeRow('profiles', local, empty)).toEqual(local)
   })
 
   it('profiles: companion and sound with no update time on both sides (old rows) prefer the server', () => {
-    const local: ProfileRow = { starter: 's', starter_at: 1, companion: 'a', companion_at: 0, sound: { bgmOn: true, seOn: true, bgmVolume: 1, seVolume: 1 }, sound_at: null }
-    const remote: ProfileRow = { starter: 's', starter_at: 1, companion: 'b', companion_at: 0, sound: { bgmOn: false, seOn: false, bgmVolume: 0, seVolume: 0 }, sound_at: 0 }
+    const local: ProfileRow = { name: 'a', name_at: 0, starter: 's', starter_at: 1, companion: 'a', companion_at: 0, sound: { bgmOn: true, seOn: true, bgmVolume: 1, seVolume: 1 }, sound_at: null }
+    const remote: ProfileRow = { name: 'b', name_at: null, starter: 's', starter_at: 1, companion: 'b', companion_at: 0, sound: { bgmOn: false, seOn: false, bgmVolume: 0, seVolume: 0 }, sound_at: 0 }
     const merged = mergeRow('profiles', local, remote)
     expect(merged.companion).toBe('b')
+    expect(merged.name).toBe('b')
     expect(merged.sound).toEqual(remote.sound)
     // 同じ（0 でない）日時なら今までどおり端末
     expect(mergeRow('profiles', { ...local, companion_at: 5 }, { ...remote, companion_at: 5 }).companion).toBe('a')

@@ -3,11 +3,30 @@ import type { Grade, QuestionType } from '../core/types'
 import type { QuestionStat } from '../core/weakness'
 import type { CreatureRecord, MetRecord, SoundSettings, StageProgress, TestRecord } from '../storage/db'
 
-/** サーバー（Supabase）の表。user_id・updated_at・created_at はサーバー側で付く */
+/**
+ * 同期する表（端末の 送る待ちで 使う 名前）。user_id・player_id・updated_at・created_at はサーバー側で付く。
+ * サーバーの 表の 名前は SERVER_TABLES（プレイヤーごとの 表）。名前を 変えると 端末に 残った 送る待ちが 読めなくなるので 変えない
+ */
 export const TABLES = ['profiles', 'creatures', 'stage_progress', 'question_stats', 'test_records'] as const
 export type TableName = (typeof TABLES)[number]
 
+/**
+ * サーバーの プレイヤーごとの 表（supabase/players.sql）。profiles は players（プレイヤー1人1行）。
+ * 古い 表（profiles・creatures…。古い アプリが 使う）は 新しい アプリでは 読み書き しない
+ */
+export const SERVER_TABLES: Record<TableName, string> = {
+  profiles: 'players',
+  creatures: 'player_creatures',
+  stage_progress: 'player_stage_progress',
+  question_stats: 'player_question_stats',
+  test_records: 'player_test_records',
+}
+
 export interface ProfileRow {
+  /** プレイヤーの なまえ（ニックネーム）。古い 送る待ちの 行には ない（null） */
+  name: string | null
+  /** なまえを 変えた 日時（ms）。0 / null は 日時なし */
+  name_at: number | null
   starter: string | null
   /** 最初の1匹を決めた日時（ms） */
   starter_at: number | null
@@ -68,7 +87,7 @@ export type AnyRow = RowOf[TableName]
 
 /** 同期する列（user_id などサーバーだけの列は含めない） */
 export const COLUMNS: { [T in TableName]: readonly (keyof RowOf[T])[] } = {
-  profiles: ['starter', 'starter_at', 'companion', 'companion_at', 'sound', 'sound_at'],
+  profiles: ['name', 'name_at', 'starter', 'starter_at', 'companion', 'companion_at', 'sound', 'sound_at'],
   creatures: ['id', 'exp', 'count', 'first_caught_at'],
   stage_progress: ['id', 'best_read', 'best_write', 'best_practice', 'boss_best', 'cleared_at'],
   question_stats: ['id', 'char', 'type', 'wrong', 'right', 'weakness', 'last_correct', 'last_at'],
@@ -94,6 +113,7 @@ export function normalizeRow<T extends TableName>(table: T, row: unknown): RowOf
 
 /** 端末の profile 表（'monster' / 'companion' / 'sound' の行）をまとめたもの */
 export interface LocalProfile {
+  name?: { name: string; updatedAt: number }
   monster?: { species: Species; chosenAt: number }
   companion?: { id: string; updatedAt: number }
   sound?: SoundSettings & { updatedAt: number }
@@ -102,6 +122,8 @@ export interface LocalProfile {
 export function profileToRow(p: LocalProfile): ProfileRow {
   const { updatedAt: soundAt, ...sound } = p.sound ?? { updatedAt: null }
   return {
+    name: p.name?.name ?? null,
+    name_at: p.name ? p.name.updatedAt : null,
     starter: p.monster?.species ?? null,
     starter_at: p.monster ? p.monster.chosenAt : null,
     companion: p.companion?.id ?? null,
@@ -113,6 +135,7 @@ export function profileToRow(p: LocalProfile): ProfileRow {
 
 export function profileFromRow(row: ProfileRow): LocalProfile {
   const out: LocalProfile = {}
+  if (row.name !== null && row.name !== undefined) out.name = { name: row.name, updatedAt: row.name_at ?? 0 }
   if (row.starter !== null) out.monster = { species: row.starter as Species, chosenAt: row.starter_at ?? 0 }
   if (row.companion !== null) out.companion = { id: row.companion, updatedAt: row.companion_at ?? 0 }
   if (row.sound !== null) out.sound = { ...row.sound, updatedAt: row.sound_at ?? 0 }
@@ -229,7 +252,11 @@ function mergeProfile(l: ProfileRow, r: ProfileRow): ProfileRow {
   const takeRemoteCompanion =
     r.companion !== null && (l.companion === null || newer(r.companion_at, l.companion_at) || bothUnknown(r.companion_at, l.companion_at))
   const takeRemoteSound = r.sound !== null && (l.sound === null || newer(r.sound_at, l.sound_at) || bothUnknown(r.sound_at, l.sound_at))
+  // name: companion と 同じ（新しいほう。両方 日時なしなら サーバー）
+  const takeRemoteName = r.name !== null && (l.name === null || newer(r.name_at, l.name_at) || bothUnknown(r.name_at, l.name_at))
   return {
+    name: takeRemoteName ? r.name : l.name,
+    name_at: takeRemoteName ? r.name_at : l.name_at,
     starter: takeRemoteStarter ? r.starter : l.starter,
     starter_at: takeRemoteStarter ? r.starter_at : l.starter_at,
     companion: takeRemoteCompanion ? r.companion : l.companion,

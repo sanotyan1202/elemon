@@ -9,7 +9,14 @@ function fakeClient(opts: { rows?: Record<string, unknown[]>; maxRows?: number }
   const rows = opts.rows ?? {}
   const maxRows = opts.maxRows ?? 1000
   const upsertResults: Result[] = []
-  const calls = { upserts: [] as { table: string; rows: object[]; onConflict: string }[], ranges: [] as [string, number, number][], refresh: 0 }
+  const calls = {
+    upserts: [] as { table: string; rows: object[]; onConflict: string }[],
+    ranges: [] as [string, number, number][],
+    filters: [] as [string, string, string][],
+    inserts: [] as { table: string; rows: object[] }[],
+    deletes: [] as [string, string, string][],
+    refresh: 0,
+  }
   let session: { user: { id: string; email?: string } } | null = { user: { id: 'u1', email: 'a@example.com' } }
   const client = {
     from(table: string) {
@@ -18,8 +25,20 @@ function fakeClient(opts: { rows?: Record<string, unknown[]>; maxRows?: number }
           calls.upserts.push({ table, rows: r, onConflict: o.onConflict })
           return Promise.resolve(upsertResults.shift() ?? { data: null, error: null, status: 201 })
         },
-        select() {
+        insert(r: object[]) {
+          calls.inserts.push({ table, rows: r })
+          return Promise.resolve({ data: null, error: null, status: 201 })
+        },
+        delete() {
           return {
+            eq(col: string, v: string) {
+              calls.deletes.push([table, col, v])
+              return Promise.resolve({ data: null, error: null, status: 204 })
+            },
+          }
+        },
+        select() {
+          const ordered = {
             order() {
               return {
                 range(from: number, to: number) {
@@ -29,6 +48,13 @@ function fakeClient(opts: { rows?: Record<string, unknown[]>; maxRows?: number }
                   return Promise.resolve({ data: all.slice(from, from + n), error: null, status: 200 })
                 },
               }
+            },
+          }
+          return {
+            ...ordered,
+            eq(col: string, v: string) {
+              calls.filters.push([table, col, v])
+              return ordered
             },
           }
         },
@@ -42,6 +68,8 @@ function fakeClient(opts: { rows?: Record<string, unknown[]>; maxRows?: number }
         return { data: { session }, error: null }
       }),
       signInWithOAuth: vi.fn(async () => ({ data: {}, error: null })),
+      signInWithOtp: vi.fn(async (): Promise<{ data: object; error: unknown }> => ({ data: {}, error: null })),
+      verifyOtp: vi.fn(async (): Promise<{ data: { session: unknown }; error: unknown }> => ({ data: { session }, error: null })),
       signOut: vi.fn(async () => ({ error: null })),
       onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: () => {} } } })),
     },
@@ -76,13 +104,65 @@ describe('classifyError', () => {
 })
 
 describe('createSupabaseRemote', () => {
-  it('upserts with the user id and the right conflict target', async () => {
+  it('upserts into the per-player tables with the user id, the player id and the right conflict target', async () => {
     const f = fakeClient()
     const remote = createSupabaseRemote(f.client)
-    await remote.upsert('creatures', [{ id: 'x', exp: 1, count: 1, first_caught_at: 1 }])
-    await remote.upsert('profiles', [{ starter: null, starter_at: null, companion: null, companion_at: null, sound: null, sound_at: null }])
-    expect(f.calls.upserts[0]).toEqual({ table: 'creatures', rows: [{ id: 'x', exp: 1, count: 1, first_caught_at: 1, user_id: 'u1' }], onConflict: 'user_id,id' })
-    expect(f.calls.upserts[1].onConflict).toBe('user_id')
+    await remote.upsert('creatures', [{ id: 'x', exp: 1, count: 1, first_caught_at: 1 }], { playerId: 'p2' })
+    const profile = { name: 'たろう', name_at: 5, starter: null, starter_at: null, companion: null, companion_at: null, sound: null, sound_at: null }
+    await remote.upsert('profiles', [profile], { playerId: 'p2' })
+    expect(f.calls.upserts[0]).toEqual({
+      table: 'player_creatures',
+      rows: [{ id: 'x', exp: 1, count: 1, first_caught_at: 1, user_id: 'u1', player_id: 'p2' }],
+      onConflict: 'user_id,player_id,id',
+    })
+    expect(f.calls.upserts[1]).toEqual({ table: 'players', rows: [{ ...profile, user_id: 'u1', id: 'p2' }], onConflict: 'user_id,id' })
+    // プレイヤーを わたさなければ 1人目（id = アカウントの id）
+    await remote.upsert('stage_progress', [])
+    expect(f.calls.upserts[2]).toMatchObject({ table: 'player_stage_progress', onConflict: 'user_id,player_id,id' })
+  })
+
+  it('never touches the old shared tables (old cached apps keep using them)', async () => {
+    const f = fakeClient()
+    const remote = createSupabaseRemote(f.client)
+    for (const t of ['profiles', 'creatures', 'stage_progress', 'question_stats', 'test_records'] as const) {
+      await remote.upsert(t, [], { playerId: 'p' })
+      await remote.selectAll(t, { playerId: 'p' })
+    }
+    const touched = new Set([...f.calls.upserts.map((u) => u.table), ...f.calls.ranges.map((r) => r[0])])
+    expect([...touched].sort()).toEqual(['player_creatures', 'player_question_stats', 'player_stage_progress', 'player_test_records', 'players'])
+  })
+
+  it('reads only the rows of the player', async () => {
+    const f = fakeClient({ rows: { player_creatures: [{ id: 'x' }], players: [{ id: 'p2', name: 'a' }] } })
+    const remote = createSupabaseRemote(f.client)
+    await remote.selectAll('creatures', { playerId: 'p2' })
+    await remote.selectAll('profiles', { playerId: 'p2' })
+    // ページごとに 同じ しぼりこみ
+    expect([...new Set(f.calls.filters.map((x) => x.join(' ')))]).toEqual(['player_creatures player_id p2', 'players id p2'])
+  })
+
+  it('lists, saves and deletes players and records the parental consent', async () => {
+    const f = fakeClient({ rows: { players: [{ id: 'u1', name: null, created_at: '2026-12-01T00:00:00Z' }, { id: 'p2', name: 'じろう', created_at: '2026-12-02T00:00:00Z' }] } })
+    const remote = createSupabaseRemote(f.client)
+    expect(await remote.listPlayers()).toEqual([
+      { id: 'u1', name: null, createdAt: Date.parse('2026-12-01T00:00:00Z') },
+      { id: 'p2', name: 'じろう', createdAt: Date.parse('2026-12-02T00:00:00Z') },
+    ])
+    await remote.savePlayer({ id: 'p3', name: 'さぶ', nameAt: 9 })
+    expect(f.calls.upserts.at(-1)).toEqual({ table: 'players', rows: [{ user_id: 'u1', id: 'p3', name: 'さぶ', name_at: 9 }], onConflict: 'user_id,id' })
+    await remote.deletePlayer('p3')
+    expect(f.calls.deletes).toEqual([['players', 'id', 'p3']])
+    await remote.recordConsent({ kind: 'parent', policyVersion: '2026-12-17' })
+    expect(f.calls.inserts).toEqual([{ table: 'consents', rows: [{ kind: 'parent', policy_version: '2026-12-17' }] }])
+  })
+
+  it('a missing new table (app deployed before the SQL) is a temporary error, so rows wait in the outbox', async () => {
+    const f = fakeClient()
+    f.upsertResults.push({ data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.player_creatures'" }, status: 404 })
+    const err = await createSupabaseRemote(f.client).upsert('creatures', []).catch((e) => e)
+    expect(err).toMatchObject({ kind: 'temporary' })
+    expect(classifyError({ status: 400, code: '42P10', message: 'no unique constraint matching ON CONFLICT' })).toBe('temporary')
+    expect(classifyError({ status: 400, code: '42703', message: 'column does not exist' })).toBe('temporary')
   })
 
   it('throws a permanent RemoteError for a constraint violation', async () => {
@@ -147,7 +227,7 @@ describe('createSupabaseRemote', () => {
 
   it('selectAll pages through more than 1000 rows', async () => {
     const stats = Array.from({ length: 2345 }, (_, i) => ({ id: `q${i}` }))
-    const f = fakeClient({ rows: { question_stats: stats } })
+    const f = fakeClient({ rows: { player_question_stats: stats } })
     const got = await createSupabaseRemote(f.client).selectAll('question_stats')
     expect(got).toHaveLength(2345)
     expect(f.calls.ranges.map(([, a, b]) => [a, b])).toEqual([
@@ -160,7 +240,7 @@ describe('createSupabaseRemote', () => {
 
   it('selectAll keeps paging when the server caps pages below 1000', async () => {
     const stats = Array.from({ length: 1200 }, (_, i) => ({ id: `q${i}` }))
-    const f = fakeClient({ rows: { question_stats: stats }, maxRows: 500 })
+    const f = fakeClient({ rows: { player_question_stats: stats }, maxRows: 500 })
     expect(await createSupabaseRemote(f.client).selectAll('question_stats')).toHaveLength(1200)
   })
 })
@@ -245,6 +325,26 @@ describe('createSupabaseAuth', () => {
       return { data: { session: null }, error: new AuthRetryableFetchError('Failed to fetch', 0) }
     })
     expect(await createSupabaseAuth(f.client).init()).toEqual({ user: { id: 'u1', email: 'a@example.com' }, offline: true })
+  })
+
+  it('sends an email code and logs in with it', async () => {
+    const f = fakeClient()
+    const auth = createSupabaseAuth(f.client)
+    await auth.sendEmailCode('kid@example.com')
+    expect(f.raw.auth.signInWithOtp).toHaveBeenCalledWith({ email: 'kid@example.com', options: { shouldCreateUser: true } })
+    expect(await auth.verifyEmailCode('kid@example.com', '123456')).toEqual({ id: 'u1', email: 'a@example.com' })
+    expect(f.raw.auth.verifyOtp).toHaveBeenCalledWith({ email: 'kid@example.com', token: '123456', type: 'email' })
+  })
+
+  it('tells why an email code failed', async () => {
+    const f = fakeClient()
+    const auth = createSupabaseAuth(f.client)
+    f.raw.auth.signInWithOtp.mockResolvedValueOnce({ data: {}, error: { status: 429, code: 'over_email_send_rate_limit', message: 'rate limit' } })
+    expect(await auth.sendEmailCode('a@example.com').catch((e) => e)).toMatchObject({ name: 'AuthCodeError', reason: 'rate' })
+    f.raw.auth.verifyOtp.mockResolvedValueOnce({ data: { session: null }, error: { status: 403, code: 'otp_expired', message: 'Token has expired or is invalid' } })
+    expect(await auth.verifyEmailCode('a@example.com', '000000').catch((e) => e)).toMatchObject({ reason: 'invalid' })
+    f.raw.auth.verifyOtp.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    expect(await auth.verifyEmailCode('a@example.com', '000000').catch((e) => e)).toMatchObject({ reason: 'network' })
   })
 
   it('signs in with Google and comes back to this page', async () => {

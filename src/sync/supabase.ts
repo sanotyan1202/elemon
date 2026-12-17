@@ -1,7 +1,7 @@
 import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js'
-import type { AccountServices, Auth, AuthUser } from './auth'
-import type { TableName } from './rows'
-import { RemoteError, type Remote } from './sync'
+import { AuthCodeError, type AccountServices, type Auth, type AuthUser } from './auth'
+import { SERVER_TABLES, type TableName } from './rows'
+import { RemoteError, type PlayerInfo, type Remote } from './sync'
 
 export interface SupabaseConfig {
   url: string
@@ -35,18 +35,24 @@ interface SessionLike {
   user: { id: string; email?: string | null }
 }
 
+interface Ordered {
+  order(column: string, opts: { ascending: boolean }): { range(from: number, to: number): PromiseLike<PgResult> }
+}
+
 export interface SupabaseLike {
   from(table: string): {
     upsert(rows: object[], opts: { onConflict: string }): PromiseLike<PgResult>
-    select(columns: string): {
-      order(column: string, opts: { ascending: boolean }): { range(from: number, to: number): PromiseLike<PgResult> }
-    }
+    insert(rows: object[]): PromiseLike<PgResult>
+    select(columns: string): Ordered & { eq(column: string, value: string): Ordered }
+    delete(): { eq(column: string, value: string): PromiseLike<PgResult> }
   }
   rpc(fn: string): PromiseLike<PgResult>
   auth: {
     getSession(): Promise<{ data: { session: SessionLike | null }; error: unknown }>
     refreshSession(): Promise<{ error: unknown }>
     signInWithOAuth(o: { provider: 'google'; options: { redirectTo: string } }): Promise<{ error: unknown }>
+    signInWithOtp(o: { email: string; options: { shouldCreateUser: boolean } }): Promise<{ error: unknown }>
+    verifyOtp(o: { email: string; token: string; type: 'email' }): Promise<{ data: { session: SessionLike | null }; error: unknown }>
     signOut(o: { scope: 'local' }): Promise<{ error: unknown }>
     onAuthStateChange(cb: (event: string, session: SessionLike | null) => void): { data: { subscription: { unsubscribe(): void } } }
   }
@@ -74,15 +80,27 @@ export function classifyError(e: { status: number; code?: string; message?: stri
   return 'temporary'
 }
 
+/**
+ * サーバーの プレイヤーごとの 表（supabase/players.sql）。
+ * profiles は players 表（主キー user_id, id。id が プレイヤー）、ほかは 主キー user_id, player_id, id
+ */
 const CONFLICT: Record<TableName, string> = {
-  profiles: 'user_id',
-  creatures: 'user_id,id',
-  stage_progress: 'user_id,id',
-  question_stats: 'user_id,id',
-  test_records: 'user_id,id',
+  profiles: 'user_id,id',
+  creatures: 'user_id,player_id,id',
+  stage_progress: 'user_id,player_id,id',
+  question_stats: 'user_id,player_id,id',
+  test_records: 'user_id,player_id,id',
+}
+/** その プレイヤーの 行だけに しぼる 列 */
+const PLAYER_COLUMN: Record<TableName, string> = {
+  profiles: 'id',
+  creatures: 'player_id',
+  stage_progress: 'player_id',
+  question_stats: 'player_id',
+  test_records: 'player_id',
 }
 const ORDER: Record<TableName, string> = {
-  profiles: 'user_id',
+  profiles: 'id',
   creatures: 'id',
   stage_progress: 'id',
   question_stats: 'id',
@@ -90,6 +108,11 @@ const ORDER: Record<TableName, string> = {
 }
 /** 1回で読む行の数（PostgREST の max-rows の既定と同じ） */
 export const PAGE_SIZE = 1000
+
+const toMs = (v: unknown): number => {
+  const t = typeof v === 'string' ? Date.parse(v) : typeof v === 'number' ? v : NaN
+  return Number.isFinite(t) ? t : 0
+}
 
 export function createSupabaseRemote(client: SupabaseLike): Remote {
   const userId = async (): Promise<string> => {
@@ -131,26 +154,53 @@ export function createSupabaseRemote(client: SupabaseLike): Remote {
 
   return {
     async upsert(table, rows, opts = {}) {
-      // セッションの人の行として送る（その人が端末の記録の持ち主＝expectedUserId であることを直前に確かめる）
-      await call(`upsert ${table}`, opts.expectedUserId, (uid) =>
-        client.from(table).upsert(
-          rows.map((r) => ({ ...r, user_id: uid })),
+      // セッションの人の行として送る（その人が端末の記録の持ち主＝expectedUserId であることを直前に確かめる）。
+      // プレイヤーを わたさなければ 1人目（id = アカウントの id）
+      await call(`upsert ${table}`, opts.expectedUserId, (uid) => {
+        const player = opts.playerId ?? uid
+        return client.from(SERVER_TABLES[table]).upsert(
+          rows.map((r) => (table === 'profiles' ? { ...r, user_id: uid, id: player } : { ...r, user_id: uid, player_id: player })),
           { onConflict: CONFLICT[table] },
-        ),
-      )
+        )
+      })
     },
     async selectAll(table, opts = {}) {
       // max-rows より多くても全部読めるよう、行がなくなるまでページを進める
       const out: unknown[] = []
       for (;;) {
         const from = out.length
-        const res = await call(`select ${table}`, opts.expectedUserId, () =>
-          client.from(table).select('*').order(ORDER[table], { ascending: true }).range(from, from + PAGE_SIZE - 1),
+        const res = await call(`select ${table}`, opts.expectedUserId, (uid) =>
+          client
+            .from(SERVER_TABLES[table])
+            .select('*')
+            .eq(PLAYER_COLUMN[table], opts.playerId ?? uid)
+            .order(ORDER[table], { ascending: true })
+            .range(from, from + PAGE_SIZE - 1),
         )
         const page = (res.data ?? []) as unknown[]
         if (page.length === 0) return out
         out.push(...page)
       }
+    },
+    async listPlayers(opts = {}) {
+      const res = await call('list players', opts.expectedUserId, () =>
+        client.from('players').select('id,name,created_at').order('created_at', { ascending: true }).range(0, PAGE_SIZE - 1),
+      )
+      return ((res.data ?? []) as { id: string; name?: string | null; created_at?: unknown }[]).map(
+        (r): PlayerInfo => ({ id: r.id, name: r.name ?? null, createdAt: toMs(r.created_at) }),
+      )
+    },
+    async savePlayer(p, opts = {}) {
+      await call('save player', opts.expectedUserId, (uid) =>
+        client.from('players').upsert([{ user_id: uid, id: p.id, name: p.name, name_at: p.nameAt }], { onConflict: CONFLICT.profiles }),
+      )
+    },
+    async deletePlayer(id, opts = {}) {
+      // RLS で 自分の 行だけ。記録と 墓標は サーバーの トリガー（players_after_delete）が あつかう
+      await call('delete player', opts.expectedUserId, () => client.from('players').delete().eq('id', id))
+    },
+    async recordConsent(c) {
+      await call('record consent', undefined, () => client.from('consents').insert([{ kind: c.kind, policy_version: c.policyVersion }]))
     },
   }
 }
@@ -241,6 +291,29 @@ export function createSupabaseAuth(client: SupabaseLike): Auth {
       const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
       if (error) throw error
     },
+    async sendEmailCode(email) {
+      let error: unknown
+      try {
+        ;({ error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }))
+      } catch (e) {
+        error = e
+      }
+      if (error) throw toCodeError(error)
+    },
+    async verifyEmailCode(email, code) {
+      let res: Awaited<ReturnType<SupabaseLike['auth']['verifyOtp']>>
+      try {
+        res = await client.auth.verifyOtp({ email, token: code, type: 'email' })
+      } catch (e) {
+        throw toCodeError(e)
+      }
+      if (res.error) throw toCodeError(res.error)
+      const s = res.data.session
+      if (!s) throw new AuthCodeError('invalid', 'verifyOtp gave no session')
+      const user = { id: s.user.id, email: s.user.email ?? null }
+      remember(user)
+      return user
+    },
     async signOut() {
       forget()
       const { error } = await client.auth.signOut({ scope: 'local' })
@@ -270,6 +343,18 @@ export function createSupabaseAuth(client: SupabaseLike): Auth {
       return () => data.subscription.unsubscribe()
     },
   }
+}
+
+/** supabase-js の エラーを メールの コードの エラーに（ネット・回数・まちがい・そのほか） */
+function toCodeError(e: unknown): AuthCodeError {
+  if (isAuthRetryableFetchError(e) || (e instanceof TypeError && /fetch/i.test(e.message))) return new AuthCodeError('network', String(e))
+  const err = e as { status?: number; code?: string; message?: string }
+  const code = err?.code ?? ''
+  const message = err?.message ?? String(e)
+  if (err?.status === 429 || /rate_limit/.test(code) || /rate limit/i.test(message)) return new AuthCodeError('rate', message)
+  if (/otp_expired|invalid|expired/i.test(code + ' ' + message) || err?.status === 403) return new AuthCodeError('invalid', message)
+  if (/email_address/.test(code)) return new AuthCodeError('email', message)
+  return new AuthCodeError('other', message)
 }
 
 /** .env.local から本物のログインとサーバーを作る。設定がなければ null */

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryStore } from '../../src/storage/db'
-import { createAccount, maskEmail } from '../../src/sync/account'
+import { cleanPlayerName, createAccount, maskEmail } from '../../src/sync/account'
 import { startSyncLoop } from '../../src/sync/loop'
 import { createMemoryRemote } from '../../src/sync/memoryRemote'
 import { createSync, RemoteError } from '../../src/sync/sync'
@@ -13,7 +13,7 @@ function setup(opts: { online?: boolean } = {}) {
   const session = { id: alice.id as string | null }
   const sync = createSync({ store, remote, online: () => net.online, sessionUserId: () => session.id })
   const auth = createFakeAuth({ user: alice })
-  const account = createAccount({ store, auth, sync })
+  const account = createAccount({ store, auth, sync, remote })
   return { store, remote, net, sync, auth, account, session }
 }
 
@@ -23,49 +23,50 @@ describe('first login', () => {
     expect(await account.decide(alice)).toEqual({ kind: 'fresh' })
     await store.chooseMonster('seiryu', 1)
     expect(await account.decide(alice)).toEqual({ kind: 'ask' })
-    await account.adopt(alice, 'move')
+    await account.adopt(alice, alice.id, 'move')
     expect(await account.decide(alice)).toEqual({ kind: 'owner' })
-    expect(await store.getOwner()).toEqual({ id: alice.id, email: alice.email })
+    expect(await store.getOwner()).toEqual({ id: alice.id, email: alice.email, playerId: alice.id })
   })
 
   it("never offers another account's records: sent ones are wiped from the device", async () => {
     const { store, remote, account, session } = setup()
     // A の記録（送り終わっている）が残ったまま、セッションが切れて B がログインした場面
-    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.setOwner({ id: alice.id, email: alice.email, playerId: alice.id })
     await store.catchCreature('alice-only', 0, 1)
     await store.removeOutbox((await store.outboxEntries()).map((e) => e.seq))
     session.id = bob.id
     const d = await account.decide(bob)
-    expect(d).toEqual({ kind: 'other-wiped', previous: { id: alice.id, email: alice.email } })
+    expect(d).toEqual({ kind: 'other-wiped', previous: { id: alice.id, email: alice.email, playerId: alice.id } })
     expect(await store.allCreatures()).toEqual([])
     expect(await store.getOwner()).toBeNull()
     const before = remote.upserts.length
-    expect(await account.adopt(bob, 'move')).toBe(true)
+    expect(await account.adopt(bob, bob.id, 'move')).toBe(true)
     expect(remote.upserts.slice(before).flatMap((u) => u.rows)).not.toContainEqual(expect.objectContaining({ id: 'alice-only' }))
   })
 
   it("another account's unsent rows block: nothing is sent, moved or wiped", async () => {
     const { store, remote, account, session, sync } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.setOwner({ id: alice.id, email: alice.email, playerId: alice.id })
     await store.catchCreature('alice-only', 0, 1)
     session.id = bob.id
-    expect(await account.decide(bob)).toEqual({ kind: 'other-owner', previous: { id: alice.id, email: alice.email }, pending: 1 })
+    expect(await account.decide(bob)).toEqual({ kind: 'other-owner', previous: { id: alice.id, email: alice.email, playerId: alice.id }, pending: 1 })
     // 同期係も送らない・読まない（持ち主とちがう）
     expect(await sync.flush({ force: true })).toMatchObject({ ok: false, reason: 'blocked', pending: 1 })
     expect(await sync.pullAndMerge()).toBe(false)
-    expect(await account.adopt(bob, 'move')).toBe(false)
+    expect(await account.adopt(bob, bob.id, 'move')).toBe(false)
     expect(remote.upserts).toEqual([])
     expect(remote.selects).toEqual([])
     expect(await store.outboxCount()).toBe(1)
     // 確認のあとで捨てれば B で始められる
-    expect(await account.discardOtherAndAdopt(bob)).toBe(true)
-    expect(await store.getOwner()).toEqual({ id: bob.id, email: bob.email })
+    await account.discardOther()
+    expect(await account.adopt(bob, bob.id, 'move')).toBe(true)
+    expect(await store.getOwner()).toEqual({ id: bob.id, email: bob.email, playerId: bob.id })
     expect(remote.rows('creatures')).toEqual([])
   })
 
   it('a stale tab: phase user A but the browser session is B — nothing is sent or pulled, rows are kept', async () => {
     const { store, remote, sync } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.setOwner({ id: alice.id, email: alice.email, playerId: alice.id })
     await store.catchCreature('alice-only', 0, 1)
     remote.sessionUserId = bob.id // 別のタブで B がログインした
     expect(await sync.flush({ force: true })).toMatchObject({ ok: false, reason: 'blocked', pending: 1 })
@@ -78,7 +79,7 @@ describe('first login', () => {
 
   it('the owner is checked again for every batch of a running send', async () => {
     const { store, remote, sync, session } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.setOwner({ id: alice.id, email: alice.email, playerId: alice.id })
     await store.recordAnswer('q1', '日', 'read', true, 1)
     await store.catchCreature('x', 0, 1)
     remote.onUpsert = async () => {
@@ -91,7 +92,7 @@ describe('first login', () => {
 
   it('unowned leftovers on a device that was used for login are never offered to move', async () => {
     const { store, account } = setup()
-    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.setOwner({ id: alice.id, email: alice.email, playerId: alice.id })
     await store.wipeLocal() // A がログアウトした
     expect(await store.wasEverLoggedIn()).toBe(true)
     await store.catchCreature('stale-tab', 0, 1) // 古いタブが書いた残り（送れていない）
@@ -109,9 +110,9 @@ describe('first login', () => {
 
   it('move: merges the device records into the account and sends them', async () => {
     const { store, remote, account } = setup()
-    remote.seed('creatures', [{ id: 'x', exp: 50, count: 2, first_caught_at: 5 }])
+    remote.seed('creatures', [{ id: 'x', exp: 50, count: 2, first_caught_at: 5 }], alice.id)
     await store.chooseMonster('seiryu', 1)
-    expect(await account.adopt(alice, 'move')).toBe(true)
+    expect(await account.adopt(alice, alice.id, 'move')).toBe(true)
     expect(remote.rows('creatures').map((c) => c.id).sort()).toEqual(['seiryu', 'x'])
     expect((await store.allCreatures()).map((c) => c.id).sort()).toEqual(['seiryu', 'x'])
     expect(await store.outboxCount()).toBe(0)
@@ -119,9 +120,9 @@ describe('first login', () => {
 
   it('discard: wipes the device and starts from the server records', async () => {
     const { store, remote, account } = setup()
-    remote.seed('creatures', [{ id: 'x', exp: 50, count: 2, first_caught_at: 5 }])
+    remote.seed('creatures', [{ id: 'x', exp: 50, count: 2, first_caught_at: 5 }], alice.id)
     await store.chooseMonster('seiryu', 1)
-    expect(await account.adopt(alice, 'discard')).toBe(true)
+    expect(await account.adopt(alice, alice.id, 'discard')).toBe(true)
     expect(remote.rows('creatures').map((c) => c.id)).toEqual(['x'])
     expect((await store.allCreatures()).map((c) => c.id)).toEqual(['x'])
     expect(await store.getMonster()).toBeNull()
@@ -130,7 +131,7 @@ describe('first login', () => {
   it('offline: does not become the owner, so it can be tried again', async () => {
     const { store, account } = setup({ online: false })
     await store.chooseMonster('seiryu', 1)
-    expect(await account.adopt(alice, 'move')).toBe(false)
+    expect(await account.adopt(alice, alice.id, 'move')).toBe(false)
     expect(await store.getOwner()).toBeNull()
     expect(await store.getMonster()).not.toBeNull()
   })
@@ -139,7 +140,7 @@ describe('first login', () => {
 describe('logout', () => {
   it('sends what is left, wipes the device, then signs out', async () => {
     const { store, remote, auth, account } = setup()
-    await account.adopt(alice, 'move')
+    await account.adopt(alice, alice.id, 'move')
     await store.chooseMonster('seiryu', 1)
     expect(await account.logout()).toBe('done')
     expect(remote.rows('creatures')).toHaveLength(1)
@@ -150,7 +151,7 @@ describe('logout', () => {
 
   it('offline: keeps everything and stays logged in', async () => {
     const { store, net, auth, account } = setup()
-    await account.adopt(alice, 'move')
+    await account.adopt(alice, alice.id, 'move')
     net.online = false
     await store.chooseMonster('seiryu', 1)
     expect(await account.logout()).toBe('offline')
@@ -161,7 +162,7 @@ describe('logout', () => {
 
   it('an expired login says so instead of "offline"', async () => {
     const { store, remote, account } = setup()
-    await account.adopt(alice, 'move')
+    await account.adopt(alice, alice.id, 'move')
     await store.recordAnswer('q1', '日', 'read', true, 1)
     remote.onBeforeUpsert = () => {
       throw new RemoteError('temporary', 'JWT expired', { auth: true })
@@ -172,7 +173,7 @@ describe('logout', () => {
 
   it('a record saved during the logout send is sent too (not lost)', async () => {
     const { store, remote, account } = setup()
-    await account.adopt(alice, 'move')
+    await account.adopt(alice, alice.id, 'move')
     await store.recordAnswer('q1', '日', 'read', true, 1)
     remote.onUpsert = async () => {
       remote.onUpsert = undefined
@@ -184,7 +185,7 @@ describe('logout', () => {
 
   it('only rows the server rejects are left: asks before throwing them away', async () => {
     const { store, remote, auth, account } = setup()
-    await account.adopt(alice, 'move')
+    await account.adopt(alice, alice.id, 'move')
     await store.recordAnswer('bad', '日', 'read', true, 1)
     remote.reject('question_stats', 'bad')
     expect(await account.logout()).toBe('dead-letter')
@@ -233,7 +234,7 @@ describe('startSyncLoop', () => {
   it('pulls first, sends every 5 s when something waits, on online and when hidden', async () => {
     vi.useFakeTimers()
     const { store, remote, net, sync } = setup({ online: false })
-    await store.setOwner({ id: alice.id, email: alice.email })
+    await store.setOwner({ id: alice.id, email: alice.email, playerId: alice.id })
     const target = new EventTarget()
     const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' as DocumentVisibilityState })
     const stop = startSyncLoop({ sync, pullFirst: true, target: target as never, doc: doc as never })
@@ -261,5 +262,84 @@ describe('startSyncLoop', () => {
     await store.recordAnswer('q3', '日', 'read', true, 1)
     await vi.advanceTimersByTimeAsync(20_000)
     expect(remote.rows('question_stats')).toHaveLength(2)
+  })
+})
+
+describe('players', () => {
+  it('sends and reads only the rows of the player in the owner record', async () => {
+    const { store, remote, sync } = setup()
+    await store.setOwner({ id: alice.id, email: alice.email, playerId: 'p2' })
+    await store.recordAnswer('q1', '日', 'read', true, 1)
+    await sync.flush({ force: true })
+    expect(remote.rows('question_stats', 'p2')).toHaveLength(1)
+    expect(remote.rows('question_stats', alice.id)).toHaveLength(0)
+    remote.seed('creatures', [{ id: 'p2-only', exp: 1, count: 1, first_caught_at: 1 }], 'p2')
+    remote.seed('creatures', [{ id: 'p1-only', exp: 1, count: 1, first_caught_at: 1 }], alice.id)
+    expect(await sync.pullAndMerge()).toBe(true)
+    expect((await store.allCreatures()).map((c) => c.id)).toEqual(['p2-only'])
+    // 持ち主と ちがう プレイヤーは 読まない
+    expect(await sync.pullAndMerge(alice.id)).toBe(false)
+  })
+
+  it('creates players with a cleaned nickname and lists them in order', async () => {
+    const { account } = setup()
+    const a = await account.createPlayer(alice, '  たろう  ')
+    const b = await account.createPlayer(alice, 'はなこはなこはなこ')
+    expect(a.name).toBe('たろう')
+    expect(b.name).toBe('はなこはなこはな')
+    expect((await account.listPlayers(alice)).map((p) => p.name)).toEqual(['たろう', 'はなこはなこはな'])
+    await expect(account.createPlayer(alice, '   ')).rejects.toThrow()
+  })
+
+  it('switching sends everything first, wipes, then reads the other player', async () => {
+    const { store, remote, account } = setup()
+    remote.seedPlayer(alice.id, 'たろう')
+    remote.seedPlayer('p2', 'じろう')
+    remote.seed('creatures', [{ id: 'byakko', exp: 9, count: 1, first_caught_at: 1 }], 'p2')
+    expect(await account.adopt(alice, alice.id, 'move')).toBe(true)
+    await store.chooseMonster('seiryu', 1)
+    expect(await account.switchPlayer(alice, 'p2')).toBe('done')
+    expect(remote.rows('creatures', alice.id).map((c) => c.id)).toEqual(['seiryu'])
+    expect((await store.allCreatures()).map((c) => c.id)).toEqual(['byakko'])
+    expect(await store.getOwner()).toEqual({ id: alice.id, email: alice.email, playerId: 'p2' })
+    expect(await store.getPlayerName()).toBe('じろう')
+  })
+
+  it('switching offline keeps everything (nothing is wiped)', async () => {
+    const { store, net, account } = setup()
+    expect(await account.adopt(alice, alice.id, 'move')).toBe(true)
+    net.online = false
+    await store.chooseMonster('seiryu', 1)
+    expect(await account.switchPlayer(alice, 'p2')).toBe('offline')
+    expect(await store.getMonster()).not.toBeNull()
+    expect((await store.getOwner())?.playerId).toBe(alice.id)
+  })
+
+  it('switching: when the other player cannot be read, the device is empty and it can be tried again', async () => {
+    const { store, remote, account } = setup()
+    remote.seedPlayer('p2', 'じろう')
+    expect(await account.adopt(alice, alice.id, 'move')).toBe(true)
+    remote.failSelect = true
+    expect(await account.switchPlayer(alice, 'p2')).toBe('pull-failed')
+    expect(await store.getOwner()).toBeNull()
+    remote.failSelect = false
+    expect(await account.adopt(alice, 'p2', 'move')).toBe(true)
+  })
+
+  it('deletes another player on the server, never the one in use', async () => {
+    const { remote, account } = setup()
+    remote.seedPlayer(alice.id, 'たろう')
+    remote.seedPlayer('p2', 'じろう')
+    expect(await account.adopt(alice, alice.id, 'move')).toBe(true)
+    await expect(account.deletePlayer(alice, alice.id)).rejects.toThrow()
+    await account.deletePlayer(alice, 'p2')
+    expect((await account.listPlayers(alice)).map((p) => p.id)).toEqual([alice.id])
+    expect(remote.deletedPlayers()).toEqual(['p2'])
+  })
+
+  it('cleans nicknames', () => {
+    expect(cleanPlayerName('  a   b ')).toBe('a b')
+    expect(cleanPlayerName('')).toBeNull()
+    expect(cleanPlayerName('123456789')).toBe('12345678')
   })
 })

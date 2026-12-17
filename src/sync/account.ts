@@ -1,6 +1,6 @@
-import type { LocalOwner, Store } from '../storage/db'
+import { newUid, type LocalOwner, type Store } from '../storage/db'
 import type { Auth, AuthUser } from './auth'
-import type { Sync } from './sync'
+import type { PlayerInfo, Remote, Sync } from './sync'
 
 export type MigrateChoice = 'move' | 'discard'
 
@@ -13,6 +13,25 @@ export type LogoutResult =
   | 'auth'
   /** 送る待ちは空だが、サーバーが受けつけない行が残っている。discardDeadLetters で捨ててログアウトできる */
   | 'dead-letter'
+
+export type SwitchResult =
+  /** 前の プレイヤーの 記録を 送り終えて 消し、新しい プレイヤーの 記録を 読んだ */
+  | 'done'
+  /** 前の プレイヤーの 記録は 消したが、新しい プレイヤーの 記録を 読めなかった（もう一度 adopt でためせる） */
+  | 'pull-failed'
+  | Exclude<LogoutResult, 'done'>
+
+/** ニックネームの 長さ（文字）の 上限 */
+export const PLAYER_NAME_MAX = 8
+
+/** なまえを ととのえる（前後の 空白を とり、8文字まで）。空なら null */
+export function cleanPlayerName(raw: string): string | null {
+  const name = [...raw.trim().replace(/\s+/g, ' ')].slice(0, PLAYER_NAME_MAX).join('')
+  return name ? name : null
+}
+
+/** なまえの 出しかた（なまえの ない 古い プレイヤーは「プレイヤー」） */
+export const playerLabel = (p: { name: string | null } | null | undefined): string => p?.name || 'プレイヤー'
 
 /** ログインした人が、この端末でどう始めるか */
 export type StartDecision =
@@ -34,14 +53,25 @@ export interface Account {
    */
   decide(user: AuthUser): Promise<StartDecision>
   /**
-   * この端末で初めてこの人として始める。discard なら端末の記録を消してから、サーバーの記録を読んで合わせる。
-   * 読めたら持ち主を記録して送り、true。読めなければ false（もう一度ためせる）
+   * この端末で初めてこの人（の この プレイヤー）として始める。discard なら端末の記録を消してから、
+   * サーバーの記録を読んで合わせる。読めたら持ち主を記録して送り、true。読めなければ false（もう一度ためせる）
    */
-  adopt(user: AuthUser, choice: MigrateChoice): Promise<boolean>
-  /** 前の人のまだ送れていない記録を捨てて、この人として始める（確認のあとで呼ぶ） */
-  discardOtherAndAdopt(user: AuthUser): Promise<boolean>
+  adopt(user: AuthUser, playerId: string, choice: MigrateChoice): Promise<boolean>
+  /** 前の人のまだ送れていない記録を捨てる（確認のあとで呼ぶ）。このあと プレイヤーを えらんで adopt する */
+  discardOther(): Promise<void>
   /** 送る待ちを送りきってから、端末を消してログアウト。送れなければ消さない */
   logout(opts?: { discardDeadLetters?: boolean }): Promise<LogoutResult>
+  /** このアカウントの プレイヤー（つくった 順）。読めなければ 投げる */
+  listPlayers(user: AuthUser): Promise<PlayerInfo[]>
+  /** プレイヤーを つくる（サーバーに。ネットが いる） */
+  createPlayer(user: AuthUser, name: string): Promise<PlayerInfo>
+  /**
+   * プレイヤーを 切りかえる。ログアウトと 同じく 送り終えてから 端末を 消し、新しい プレイヤーの 記録を 読む。
+   * 送れなければ 何も 消さない
+   */
+  switchPlayer(user: AuthUser, playerId: string, opts?: { discardDeadLetters?: boolean }): Promise<SwitchResult>
+  /** ほかの プレイヤーを 消す（サーバーの 記録ごと）。いま あそんでいる プレイヤーは 消さない（投げる） */
+  deletePlayer(user: AuthUser, playerId: string): Promise<void>
   /** 端末は消さずにログアウトだけ（別の人がログインしなおすため） */
   signOutOnly(): Promise<void>
   /**
@@ -51,18 +81,30 @@ export interface Account {
   deleteAccount(): Promise<void>
 }
 
-export function createAccount({ store, auth, sync }: { store: Store; auth: Auth; sync: Sync }): Account {
-  const ownerOf = (user: AuthUser): LocalOwner => ({ id: user.id, email: user.email })
+export function createAccount({ store, auth, sync, remote }: { store: Store; auth: Auth; sync: Sync; remote: Remote }): Account {
+  const ownerOf = (user: AuthUser, playerId: string): LocalOwner => ({ id: user.id, email: user.email, playerId })
 
-  const adopt = async (user: AuthUser, choice: MigrateChoice) => {
+  const adopt = async (user: AuthUser, playerId: string, choice: MigrateChoice) => {
     if (choice === 'discard') await store.wipeLocal()
     const owner = await store.getOwner()
-    if (owner && owner.id !== user.id) return false
+    if (owner && (owner.id !== user.id || owner.playerId !== playerId)) return false
     // 読んで合わせる（持ち主がまだ無いので、ここでは送らない）→ 持ち主を記録 → 送る
-    if (!(await sync.pullAndMerge())) return false
-    await store.setOwner(ownerOf(user))
+    if (!(await sync.pullAndMerge(playerId))) return false
+    await store.setOwner(ownerOf(user, playerId))
     await sync.flush({ force: true })
     return true
+  }
+
+  /** 送る → 「送る待ちが空なら消す」を1つの tx で。まだ残っていれば（送っている間に積まれた分）もう1回 */
+  const sendAndWipe = async (opts: { discardDeadLetters?: boolean }): Promise<LogoutResult> => {
+    let reason: string | undefined
+    for (let attempt = 0; attempt < 2; attempt++) {
+      reason = (await sync.flush({ force: true })).reason
+      const r = await store.wipeLocal({ onlyIfOutboxEmpty: true, discardDeadLetters: opts.discardDeadLetters })
+      if (r.wiped) return 'done'
+      if (r.outbox === 0) return 'dead-letter'
+    }
+    return reason === 'auth' ? 'auth' : 'offline'
   }
 
   return {
@@ -82,23 +124,33 @@ export function createAccount({ store, auth, sync }: { store: Store; auth: Auth;
       return { kind: 'other-owner', previous: owner, pending: r.outbox + r.deadLetters }
     },
     adopt,
-    async discardOtherAndAdopt(user) {
+    async discardOther() {
       await store.wipeLocal()
-      return adopt(user, 'move')
     },
     async logout(opts = {}) {
-      // 送る → 「送る待ちが空なら消す」を1つの tx で。まだ残っていれば（送っている間に積まれた分）もう1回
-      let reason: string | undefined
-      for (let attempt = 0; attempt < 2; attempt++) {
-        reason = (await sync.flush({ force: true })).reason
-        const r = await store.wipeLocal({ onlyIfOutboxEmpty: true, discardDeadLetters: opts.discardDeadLetters })
-        if (r.wiped) {
-          await auth.signOut()
-          return 'done'
-        }
-        if (r.outbox === 0) return 'dead-letter'
-      }
-      return reason === 'auth' ? 'auth' : 'offline'
+      const r = await sendAndWipe(opts)
+      if (r === 'done') await auth.signOut()
+      return r
+    },
+    listPlayers: (user) => remote.listPlayers({ expectedUserId: user.id }),
+    async createPlayer(user, raw) {
+      const name = cleanPlayerName(raw)
+      if (!name) throw new Error('empty player name')
+      const p = { id: newUid(), name, nameAt: Date.now() }
+      await remote.savePlayer(p, { expectedUserId: user.id })
+      return { id: p.id, name, createdAt: p.nameAt }
+    },
+    async switchPlayer(user, playerId, opts = {}) {
+      const owner = await store.getOwner()
+      if (owner && owner.id === user.id && owner.playerId === playerId) return 'done'
+      const r = await sendAndWipe(opts)
+      if (r !== 'done') return r
+      return (await adopt(user, playerId, 'move')) ? 'done' : 'pull-failed'
+    },
+    async deletePlayer(user, playerId) {
+      const owner = await store.getOwner()
+      if (owner?.playerId === playerId) throw new Error('cannot delete the player in use')
+      await remote.deletePlayer(playerId, { expectedUserId: user.id })
     },
     signOutOnly: () => auth.signOut(),
     async deleteAccount() {

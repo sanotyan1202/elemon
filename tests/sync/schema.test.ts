@@ -25,10 +25,12 @@ describe('supabase/schema.sql', () => {
     expect(createdTables.sort()).toEqual([...TABLES].sort())
   })
 
-  it.each(TABLES)('%s has every synced column, user_id and updated_at', (t) => {
+  it.each(TABLES)('%s has every column the old app syncs, user_id and updated_at', (t) => {
     const body = tableBody(t)
     expect(body).not.toBe('')
-    for (const col of [...COLUMNS[t], 'user_id', 'updated_at']) {
+    // 古い 表（古い アプリが 使う）。プレイヤーの なまえは 新しい players 表だけ
+    const legacy = (COLUMNS[t] as readonly string[]).filter((c) => !(t === 'profiles' && (c === 'name' || c === 'name_at')))
+    for (const col of [...legacy, 'user_id', 'updated_at']) {
       expect(body, `${t}.${col}`).toMatch(new RegExp(`(^|, )"?${col}"? `))
     }
     expect(body).toMatch(/user_id uuid not null default auth\.uid\(\) references auth\.users ?\(id\) on delete cascade/)
