@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Outlet } from 'react-router-dom'
 import type { LocalOwner } from '../storage/db'
 import { cleanPlayerName, createAccount, type LogoutResult, type MigrateChoice, type SwitchResult } from '../sync/account'
@@ -411,7 +411,10 @@ export function RequireAccount() {
               </button>
             </div>
           )}
-          <Outlet />
+          {/* プレイヤーが かわったら ゲームの 画面を 作りなおす（前の 子の 読みこみを のこさない） */}
+          <Fragment key={phase.playerId}>
+            <Outlet />
+          </Fragment>
         </>
       )
   }
