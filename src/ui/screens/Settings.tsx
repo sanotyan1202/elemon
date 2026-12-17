@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DEFAULT_SOUND, type SoundSettings } from '../../storage/db'
+import { playerLabel, type SwitchResult } from '../../sync/account'
+import type { PlayerInfo } from '../../sync/sync'
 import { useAccount } from '../AccountContext'
 import { useApp } from '../AppContext'
 import InstallButton from '../InstallButton'
 import { useInstall } from '../install'
 import { useMonster } from '../useMonster'
+import { PlayerNameForm } from './PlayerSelect'
 
 type ResetStep = 'idle' | 'first' | 'last'
 
@@ -231,6 +234,8 @@ function AccountSection() {
   }
 
   return (
+    <>
+    <PlayersSection busy={logout === 'busy' || deleting} />
     <section className="account">
       <h2>アカウント</h2>
       {email && <p className="account-email">{email}</p>}
@@ -293,6 +298,183 @@ function AccountSection() {
           </button>
           <button type="button" className="btn" disabled={deleting} onClick={() => setStep('idle')}>やめる</button>
         </div>
+      )}
+    </section>
+    </>
+  )
+}
+
+type SwitchState = 'idle' | 'busy' | Exclude<SwitchResult, 'done'> | 'error'
+
+/** プレイヤー（きょうだい）: いまの 子の なまえ・きりかえ・ふやす・ほかの 子を けす */
+function PlayersSection({ busy: accountBusy }: { busy: boolean }) {
+  const account = useAccount()!
+  const { store, sound } = useApp()
+  const { reload } = useMonster()
+  const navigate = useNavigate()
+  const current = account.phase.name === 'ready' ? account.phase.playerId : null
+  const [name, setName] = useState<string | null>(null)
+  const [players, setPlayers] = useState<PlayerInfo[] | null>(null)
+  const [listFailed, setListFailed] = useState(false)
+  const [renaming, setRenaming] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [switching, setSwitching] = useState<SwitchState>('idle')
+  const [target, setTarget] = useState<string | null>(null)
+  const [deadLetters, setDeadLetters] = useState(0)
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [deleteFailed, setDeleteFailed] = useState(false)
+  const shownAt = useRef(0)
+
+  const { listPlayers } = account
+  const load = useCallback(() => {
+    setListFailed(false)
+    listPlayers().then(setPlayers, (e) => {
+      console.warn('list players failed', e)
+      setListFailed(true)
+    })
+  }, [listPlayers])
+  useEffect(() => {
+    store.getPlayerName().then(setName, () => {})
+  }, [store, current])
+  useEffect(() => {
+    if (current) load()
+  }, [load, current])
+
+  const busy = accountBusy || switching === 'busy'
+
+  const doSwitch = async (id: string, discardDeadLetters = false) => {
+    setTarget(id)
+    setSwitching('busy')
+    try {
+      const r = await account.switchPlayer(id, { discardDeadLetters })
+      if (r === 'done') {
+        setSwitching('idle')
+        store.getSound().then((s) => sound.apply(s), () => sound.apply(DEFAULT_SOUND))
+        reload()
+        navigate('/', { replace: true })
+        return
+      }
+      if (r === 'dead-letter') setDeadLetters(await account.deadLetterCount())
+      setSwitching(r)
+    } catch (e) {
+      console.warn('switch player failed', e)
+      setSwitching('error')
+    }
+  }
+
+  const others = (players ?? []).filter((p) => p.id !== current)
+
+  return (
+    <section className="players-settings">
+      <h2>プレイヤー</h2>
+      <p className="player-current">
+        いま あそんで いるのは <strong>{name ?? playerLabel(players?.find((p) => p.id === current))}</strong>
+      </p>
+      {renaming ? (
+        <PlayerNameForm
+          submitLabel="かえる"
+          initial={name ?? ''}
+          onSubmit={async (n) => {
+            await account.renamePlayer(n)
+            setName(n)
+            setRenaming(false)
+          }}
+          onCancel={() => setRenaming(false)}
+        />
+      ) : (
+        <button type="button" className="btn" disabled={busy} onClick={() => setRenaming(true)}>
+          なまえを かえる
+        </button>
+      )}
+
+      {switching === 'offline' && <p role="alert">ネットに つながってから きりかえてね</p>}
+      {switching === 'error' && <p role="alert">きりかえ られなかったよ。もういちど ためしてね</p>}
+      {switching === 'auth' && <p role="alert">ログインが きれて いて、きろくを おくれないよ。ログアウトして もういちど ログインしてね</p>}
+      {switching === 'pull-failed' && <p role="alert">サーバーと つながらなかったよ</p>}
+      {switching === 'dead-letter' && target && (
+        <div role="alert">
+          <p>サーバーに おくれない きろくが {deadLetters}こ あるよ。きりかえると その きろくは きえるよ</p>
+          <button type="button" className="btn danger" onClick={() => doSwitch(target, true)}>
+            おくれない きろくを すてて きりかえる
+          </button>
+        </div>
+      )}
+
+      {listFailed && (
+        <p role="alert">
+          ほかの プレイヤーを よめなかったよ{' '}
+          <button type="button" className="btn" onClick={load}>
+            もういちど
+          </button>
+        </p>
+      )}
+      {others.length > 0 && (
+        <ul className="player-others">
+          {others.map((p) => (
+            <li key={p.id}>
+              <span className="player-name">{playerLabel(p)}</span>
+              <button type="button" className="btn primary" disabled={busy} onClick={() => doSwitch(p.id)}>
+                {switching === 'busy' && target === p.id ? 'おくって いるよ…' : `${playerLabel(p)}に きりかえる`}
+              </button>
+              {deleteId === p.id ? (
+                <span role="alertdialog" aria-label="かくにん">
+                  <span>{playerLabel(p)}の きろくが ぜんぶ きえて、もとに もどせないよ</span>
+                  <button type="button" className="btn" onClick={() => setDeleteId(null)}>
+                    やめる
+                  </button>
+                  <button
+                    type="button"
+                    className="btn danger"
+                    onClick={async () => {
+                      if (Date.now() - shownAt.current < CONFIRM_GUARD_MS) return
+                      setDeleteFailed(false)
+                      try {
+                        await account.deletePlayer(p.id)
+                        setDeleteId(null)
+                        load()
+                      } catch (e) {
+                        console.warn('delete player failed', e)
+                        setDeleteFailed(true)
+                      }
+                    }}
+                  >
+                    {playerLabel(p)}を けす
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="btn danger"
+                  disabled={busy}
+                  onClick={() => {
+                    shownAt.current = Date.now()
+                    setDeleteId(p.id)
+                  }}
+                >
+                  けす
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {deleteFailed && <p role="alert">けせなかったよ。ネットに つながって いるか たしかめてね</p>}
+
+      {adding ? (
+        <PlayerNameForm
+          submitLabel="ふやして きりかえる"
+          onSubmit={async (n) => {
+            const p = await account.addPlayer(n)
+            setAdding(false)
+            setPlayers((cur) => [...(cur ?? []), p])
+            await doSwitch(p.id)
+          }}
+          onCancel={() => setAdding(false)}
+        />
+      ) : (
+        <button type="button" className="btn" disabled={busy} onClick={() => setAdding(true)}>
+          プレイヤーを ふやす
+        </button>
       )}
     </section>
   )

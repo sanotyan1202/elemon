@@ -10,7 +10,17 @@ import { makeTestContext, settled, withMonster } from './testContext'
 
 beforeEach(() => {
   window.location.hash = '#/'
+  localStorage.clear()
+  // 年齢は 答えずみ（13歳以上）。年齢の 画面の テストは ageGate.test.tsx
+  localStorage.setItem('elemon-age-band', '13plus')
 })
+
+/** なまえを きめて はじめる（プレイヤーが いない アカウントの 最初） */
+async function createFirstPlayer(user: { click(el: Element): Promise<void>; type(el: Element, s: string): Promise<void> }, name = 'たろう') {
+  expect(await screen.findByRole('heading', { name: 'なまえを きめよう' })).toBeInTheDocument()
+  await user.type(screen.getByLabelText('なまえ（ニックネーム）'), name)
+  await user.click(screen.getByRole('button', { name: 'はじめる' }))
+}
 
 async function renderApp(opts: { store?: Store; init?: AuthInitResult; online?: boolean } = {}) {
   const store = opts.store ?? (await openStore('test-account-' + Math.random()))
@@ -29,20 +39,22 @@ test('without a login only the login screen is shown', async () => {
   mount()
   expect(await screen.findByRole('button', { name: 'Googleで ログイン' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'エレメンタリーモンスターズ' })).toBeInTheDocument()
-  expect(screen.getByText(/ほごしゃの かたへ：Google アカウントで ログインします。あそびの きろくを サーバーに ほぞんします/)).toBeInTheDocument()
+  expect(screen.getByText(/ログインに つかう アカウント（Google か メールアドレス）と、あそびの きろくを サーバーに ほぞんします/)).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'ステージ' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Googleで ログイン' }))
   expect(auth.calls.signIn).toBe(1)
 })
 
-test('the login screen has a big install button right under the Google login', async () => {
+test('the login screen has a big install button right under the login buttons', async () => {
   const { mount } = await renderApp()
   mount()
   const google = await screen.findByRole('button', { name: 'Googleで ログイン' })
+  const email = screen.getByRole('button', { name: 'メールで ログイン' })
   const install = screen.getByRole('button', { name: 'アプリを インストール' })
   expect(install).toHaveClass('login-install')
-  // ならびは ログインの すぐ あと
-  expect(google.nextElementSibling).toBe(install)
+  // ならびは ログインの ボタンの すぐ あと
+  expect(google.nextElementSibling).toBe(email)
+  expect(email.nextElementSibling).toBe(install)
 })
 
 test('the install button is hidden on the login screen when opened as the installed app', async () => {
@@ -118,14 +130,16 @@ test('a returning user goes straight to the game and syncs in the background', a
 test('first login with records on the device: はい moves them to the account', async () => {
   const store = await withMonster(await openStore('test-account-' + Math.random()))
   const { remote, user, mount } = await renderApp({ store, init: { user: alice } })
-  remote.seed('creatures', [{ id: 'g1-01', exp: 30, count: 1, first_caught_at: 5 }])
+  remote.seedPlayer(alice.id, 'たろう')
+  remote.seed('creatures', [{ id: 'g1-01', exp: 30, count: 1, first_caught_at: 5 }], alice.id)
   mount()
   expect(await screen.findByRole('heading', { name: 'この きろくを このアカウントに うつす？' })).toBeInTheDocument()
   expect(screen.getByText('alice@example.com')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'はい、うつす' }))
   expect(await screen.findByRole('link', { name: 'ステージ' })).toBeInTheDocument()
-  expect(remote.rows('creatures').map((c) => c.id).sort()).toEqual(['g1-01', 'seiryu'])
-  expect(await store.getOwner()).toEqual(alice)
+  // プレイヤーが 1人だけなので えらぶ 画面は とばす
+  expect(remote.rows('creatures', alice.id).map((c) => c.id).sort()).toEqual(['g1-01', 'seiryu'])
+  expect(await store.getOwner()).toEqual({ ...alice, playerId: alice.id })
 })
 
 test('first login with records on the device: いいえ wipes them and starts from the account', async () => {
@@ -133,30 +147,36 @@ test('first login with records on the device: いいえ wipes them and starts fr
   const { remote, user, mount } = await renderApp({ store, init: { user: alice } })
   mount()
   await user.click(await screen.findByRole('button', { name: 'いいえ、この たんまつの きろくは けす' }))
+  await createFirstPlayer(user)
   // サーバーにも記録がない新しいアカウントなので、モンスター選びから
   await waitFor(() => expect(window.location.hash).toBe('#/choose'))
   expect(await store.getMonster()).toBeNull()
   expect(remote.rows('creatures')).toHaveLength(0)
 })
 
-test('first login on an empty device with a new account starts with the monster choice', async () => {
-  const { store, mount } = await renderApp({ init: { user: alice } })
+test('first login on an empty device with a new account: name the first player, then the monster choice', async () => {
+  const { store, remote, user, mount } = await renderApp({ init: { user: alice } })
   mount()
+  await createFirstPlayer(user, '  たろう  ')
   await waitFor(() => expect(window.location.hash).toBe('#/choose'))
   expect(screen.queryByRole('heading', { name: 'この きろくを このアカウントに うつす？' })).not.toBeInTheDocument()
-  expect(await store.getOwner()).toEqual(alice)
+  const players = await remote.listPlayers()
+  expect(players.map((p) => p.name)).toEqual(['たろう'])
+  expect(await store.getOwner()).toEqual({ ...alice, playerId: players[0].id })
+  expect(await store.getPlayerName()).toBe('たろう')
 })
 
 test("another account's sent records are wiped without asking, and none reach the new account", async () => {
   const store = await withMonster(await openStore('test-account-' + Math.random()))
   await store.setOwner(alice)
   await store.removeOutbox((await store.outboxEntries()).map((e) => e.seq)) // A のぶんは送り終わっている
-  const { remote, mount } = await renderApp({ store, init: { user: bob } })
+  const { remote, user, mount } = await renderApp({ store, init: { user: bob } })
   mount()
+  await createFirstPlayer(user)
   expect(await screen.findByText('まえの ひとの きろくは サーバーに あるので、この たんまつから けしたよ')).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'この きろくを このアカウントに うつす？' })).not.toBeInTheDocument()
   await waitFor(() => expect(window.location.hash).toBe('#/choose'))
-  expect(await store.getOwner()).toEqual(bob)
+  expect(await store.getOwner()).toMatchObject(bob)
   expect(await store.getMonster()).toBeNull()
   expect(remote.upserts.flatMap((u) => u.rows)).not.toContainEqual(expect.objectContaining({ id: 'seiryu' }))
 })
@@ -172,7 +192,7 @@ test("another account's unsent records block: nothing is moved, sent or wiped un
   expect(remote.upserts).toEqual([])
   expect(remote.selects).toEqual([])
   expect(await store.outboxCount()).toBe(pending)
-  expect(await store.getOwner()).toEqual(alice)
+  expect(await store.getOwner()).toEqual({ ...alice, playerId: alice.id })
 
   // 前の人でログインしなおす → 端末はそのまま、ログイン画面へ
   await user.click(screen.getByRole('button', { name: 'al***@example.comで ログインしなおす' }))
@@ -191,8 +211,9 @@ test("another account's unsent records can be thrown away after a confirmation s
   await user.click(await screen.findByRole('button', { name: 'おくれて いない きろくを すてる…' }))
   await pastGuard()
   await user.click(screen.getByRole('button', { name: `おくれて いない きろく ${pending}こを すてて つづける` }))
+  await createFirstPlayer(user)
   await waitFor(() => expect(window.location.hash).toBe('#/choose'))
-  expect(await store.getOwner()).toEqual(bob)
+  expect(await store.getOwner()).toMatchObject(bob)
   expect(remote.rows('creatures')).toEqual([])
 })
 
@@ -213,7 +234,7 @@ test('the iPhone home-screen app shows how to log in with Safari', async () => {
   try {
     const { mount } = await renderApp()
     mount()
-    expect(await screen.findByText(/iPhone の ホームがめんから ログインできない ときは、Safari で ひらいて ログインしてね/)).toBeInTheDocument()
+    expect(await screen.findByText(/iPhone の ホームがめんから Google で ログインできない ときは、「メールで ログイン」を つかうか、Safari で ひらいて ログインしてね/)).toBeInTheDocument()
   } finally {
     delete (window.navigator as { standalone?: boolean }).standalone
   }
@@ -225,6 +246,7 @@ test('first login while the server cannot be reached offers to try again', async
   expect(await screen.findByRole('alert')).toHaveTextContent('サーバーと つながらなかったよ')
   net.online = true
   await user.click(screen.getByRole('button', { name: 'もういちど' }))
+  await createFirstPlayer(user)
   await waitFor(() => expect(window.location.hash).toBe('#/choose'))
   expect(remote.selects).toHaveLength(5)
 })
