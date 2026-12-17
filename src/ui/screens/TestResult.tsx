@@ -16,7 +16,7 @@ import '../battle.css'
 export type { TestReport }
 
 /** 「せいかい ○もん / ○もん」（きろくも 同じ） */
-export const tallyText = (correct: number, total: number) => `せいかい ${correct}もん / ${total}もん`
+export const tallyText = (correct: number, total: number) => `{正解|せいかい} ${correct}{問|もん} / ${total}{問|もん}`
 
 /** たおした音のあと、ステージクリア → レベルアップ → 進化 → なかまに なる場面 の順（ms） */
 const CLEAR_SE_AT = 800
