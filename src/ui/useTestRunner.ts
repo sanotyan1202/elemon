@@ -143,7 +143,7 @@ export function useTestRunner(
       } catch (e) {
         console.warn('failed to read the stage progress', e)
       }
-      // クリアずみの ステージ・ボスを もう一度 やると 10%
+      // クリアずみの ステージ・ボスを もう一度 やると 30%
       const repeat = before?.clearedAt != null
 
       let clearedNow = false
@@ -157,7 +157,7 @@ export function useTestRunner(
         console.warn('failed to record the stage test', e)
       }
 
-      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 10%。
+      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 30%。
       // ステージは 問題ごと（書く問題は 1.2 倍）。ボスは 今までどおり 1問 同じ
       const bonus = !clearedNow ? 0 : m.kind === 'boss' ? bossBonus(grade) : CLEAR_BONUS[grade]
       const correctTypes = state.answers.flatMap((a, i) => (a.correct ? [questionType(state.questions[i], type)] : []))

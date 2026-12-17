@@ -26,11 +26,11 @@ const c1 = { forms: ['a'] }
 
 describe('growth', () => {
   it('has the exp tables', () => {
-    expect(Object.values(EXP_PER_CORRECT)).toEqual([5, 10, 20, 35, 55, 80])
-    expect(Object.values(CLEAR_BONUS)).toEqual([50, 100, 200, 350, 550, 800])
+    expect(Object.values(EXP_PER_CORRECT)).toEqual([5, 8, 12, 16, 20, 25])
+    expect(Object.values(CLEAR_BONUS)).toEqual([50, 80, 120, 160, 200, 250])
     expect(bossBonus(1)).toBe(250)
-    expect(bossBonus(6)).toBe(4000)
-    expect(duplicateBonus(3)).toBe(200)
+    expect(bossBonus(6)).toBe(1250)
+    expect(duplicateBonus(3)).toBe(120)
   })
 
   it('levels up every 100 exp without a cap', () => {
@@ -114,24 +114,26 @@ describe('growth', () => {
   it('writing battles give 1.2x exp per correct answer (rounded up)', () => {
     expect(expPerCorrect(1, 'read')).toBe(5)
     expect(expPerCorrect(1, 'write')).toBe(6)
-    expect(expPerCorrect(2, 'write')).toBe(12)
-    expect(expPerCorrect(4, 'write')).toBe(42)
-    expect(expPerCorrect(5, 'write')).toBe(66)
-    expect(expPerCorrect(6, 'read')).toBe(80)
-    expect(expPerCorrect(6, 'write')).toBe(96)
+    expect(expPerCorrect(2, 'write')).toBe(10)
+    expect(expPerCorrect(4, 'write')).toBe(20)
+    expect(expPerCorrect(5, 'write')).toBe(24)
+    expect(expPerCorrect(6, 'read')).toBe(25)
+    expect(expPerCorrect(6, 'write')).toBe(30)
   })
 
   it('a mixed battle gives exp per correct answer by question type (writing 1.2x)', () => {
     expect(correctExp(1, [])).toBe(0)
     // 1年: よみ 5、かき 6
     expect(correctExp(1, ['read', 'write', 'write'])).toBe(5 + 6 + 6)
-    expect(correctExp(4, ['read', 'write'])).toBe(35 + 42)
+    expect(correctExp(4, ['read', 'write'])).toBe(16 + 20)
   })
 
-  it('repeatExp is 10% rounded up, at least 1', () => {
-    expect(repeatExp(100)).toBe(10)
-    expect(repeatExp(24)).toBe(3)
-    expect(repeatExp(5)).toBe(1)
+  it('repeatExp is 30% rounded up, at least 1', () => {
+    expect(repeatExp(100)).toBe(30)
+    expect(repeatExp(24)).toBe(8)
+    expect(repeatExp(55)).toBe(17)
+    expect(repeatExp(5)).toBe(2)
+    expect(repeatExp(3)).toBe(1)
     expect(repeatExp(1)).toBe(1)
     expect(repeatExp(0)).toBe(1)
   })

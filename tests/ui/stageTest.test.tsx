@@ -241,21 +241,21 @@ test('a stage where only the old reading battle was won is cleared by winning th
   expect((await store.getStageProgress(['g1-01'])).get('g1-01')).toMatchObject({ bestRead: 100, bestWrite: 100 })
 })
 
-test('a cleared stage gives only 10% of the exp (rounded up) and stays cleared', async () => {
+test('a cleared stage gives only 30% of the exp (rounded up) and stays cleared', async () => {
   const store = await clearStages(await newStore(), 'g1-01')
   const clearedAt = (await store.getStageProgress(['g1-01'])).get('g1-01')?.clearedAt
   const { user, played } = await open(store)
   const kinds = await defeat(user)
   expect(kinds).toHaveLength(HITS)
-  // よみ 5 × 5 ＋ かき 6 × 5 = 55 → 10% で 6
-  expect(await screen.findByText('＋6 けいけんち')).toBeInTheDocument()
+  // よみ 5 × 5 ＋ かき 6 × 5 = 55 → 30% で 17
+  expect(await screen.findByText('＋17 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText('ステージクリア！')).not.toBeInTheDocument()
   expect(played).not.toContain('stageClear')
-  expect((await store.getMonster())?.exp).toBe(6)
+  expect((await store.getMonster())?.exp).toBe(17)
   expect((await store.getStageProgress(['g1-01'])).get('g1-01')?.clearedAt).toBe(clearedAt)
 })
 
-test('the run that first clears the stage is full; the next runs are 10%', async () => {
+test('the run that first clears the stage is full; the next runs are 30%', async () => {
   const store = await newStore()
   const first = await open(store)
   await defeat(first.user)
@@ -264,7 +264,7 @@ test('the run that first clears the stage is full; the next runs are 10%', async
   await goWithCompanion(first.user)
   await screen.findByText('1 もんめ')
   const kinds = await defeat(first.user)
-  const repeat = Math.ceil(expOf(kinds) * 0.1)
+  const repeat = Math.ceil(expOf(kinds) * 0.3 - 1e-9)
   expect(await screen.findByText(`＋${repeat} けいけんち`)).toBeInTheDocument()
   await waitFor(async () => expect((await store.getMonster())?.exp).toBe(105 + repeat))
 })

@@ -2,9 +2,9 @@ import type { Rng } from './random'
 import type { Grade, QuestionType } from './types'
 
 /** 1問正解ごとの経験値 */
-export const EXP_PER_CORRECT: Record<Grade, number> = { 1: 5, 2: 10, 3: 20, 4: 35, 5: 55, 6: 80 }
+export const EXP_PER_CORRECT: Record<Grade, number> = { 1: 5, 2: 8, 3: 12, 4: 16, 5: 20, 6: 25 }
 /** ステージ初クリアのボーナス */
-export const CLEAR_BONUS: Record<Grade, number> = { 1: 50, 2: 100, 3: 200, 4: 350, 5: 550, 6: 800 }
+export const CLEAR_BONUS: Record<Grade, number> = { 1: 50, 2: 80, 3: 120, 4: 160, 5: 200, 6: 250 }
 /** ボス初クリアのボーナス */
 export const bossBonus = (g: Grade): number => CLEAR_BONUS[g] * 5
 /** 同じ子を2回目以降に捕まえたときのボーナス */
@@ -94,8 +94,10 @@ export const correctExp = (grade: Grade, correctTypes: readonly QuestionType[]):
 
 export const rollCatch =(chance: number, rng: Rng): boolean => rng() < chance
 
-/** 2回目以降の経験値（10%、切り上げ、最低1） */
-export const repeatExp = (amount: number): number => Math.max(1, Math.ceil(amount * 0.1))
+/** クリアずみを もう一度 やったときの 経験値の わりあい */
+export const REPEAT_RATE = 0.3
+/** 2回目以降の経験値（30%、切り上げ、最低1） */
+export const repeatExp = (amount: number): number => Math.max(1, Math.ceil(amount * REPEAT_RATE - 1e-9))
 
 /** ボスを捕まえたとき、色ちがいになる確率 */
 export const SHINY_CHANCE = 0.1

@@ -304,13 +304,13 @@ async function winBoss(store: Store, force: number) {
   return r
 }
 
-test('a cleared boss gives only 10% of the exp the second time', async () => {
+test('a cleared boss gives only 30% of the exp the second time', async () => {
   const store = await clearedBossStore()
   await winBoss(store, 0.99)
-  // 13問 × 5 = 65 → 10% で 7。ボーナスもなし
-  expect(await screen.findByText('＋7 けいけんち')).toBeInTheDocument()
+  // 13問 × 5 = 65 → 30% で 20。ボーナスもなし
+  expect(await screen.findByText('＋20 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText('ボス クリア！')).not.toBeInTheDocument()
-  expect((await store.getMonster())?.exp).toBe(207)
+  expect((await store.getMonster())?.exp).toBe(220)
 })
 
 test('a shiny boss (s1) is revealed only on the result after a successful catch', { timeout: 20000 }, async () => {
