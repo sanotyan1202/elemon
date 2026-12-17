@@ -94,12 +94,15 @@ test('the privacy policy and terms can be read before logging in', async () => {
     'https://github.com/sanotyan1202/elemon/issues',
   )
   expect(screen.getAllByRole('link', { name: 'sanosgames2026@gmail.com' })[0]).toHaveAttribute('href', 'mailto:sanosgames2026@gmail.com')
-  expect(screen.getByText(/日本（東京）に ある サーバー/)).toBeInTheDocument()
-  expect(screen.getByText(/表示名と プロフィール しゃしん/)).toBeInTheDocument()
+  expect(screen.getByText(/日本（東京）にあるサーバー/)).toBeInTheDocument()
+  expect(screen.getByText(/表示名と\s*プロフィール写真/)).toBeInTheDocument()
   expect(screen.getByText(/IP アドレス/)).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '4. 保護者の方の同意（13歳未満のお子さま）' })).toBeInTheDocument()
+  expect(screen.getByText(/Gmail/)).toBeInTheDocument()
+  expect(screen.getByText(/生年月日そのものは保存せず/)).toBeInTheDocument()
   await user.click(screen.getByRole('link', { name: 'もどる' }))
   await user.click(await screen.findByRole('link', { name: 'りようきやく' }))
-  expect(screen.getByRole('heading', { name: 'りようきやく' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '利用規約' })).toBeInTheDocument()
 })
 
 test('offline: the login button asks to connect first', async () => {
