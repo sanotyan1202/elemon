@@ -474,6 +474,34 @@ h1.logo .logo__line { display: block; white-space: nowrap; }
 .install-page .login-google { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .login-parents { font-size: 0.8rem; color: var(--ink); text-align: left; background: rgba(255, 253, 247, 0.94); border: 2px solid var(--panel-edge); border-radius: var(--r-sm); padding: 8px 12px; margin: 20px 0 10px; line-height: 1.6; }
 .login-links { font-size: 0.875rem; margin: 0; }
+/* メールで ログイン・おうちの人の メール（Google と おなじ 大きさ） */
+.login-email, .login-parent { width: 100%; margin-top: 12px; min-height: 60px; font-size: 1.35rem; }
+/* 年齢・メールの コード・保護者への 説明は 白い 板の 上に */
+.age-fields, .email-code, .parent-info, .consent-check { text-align: left; background: rgba(255, 253, 247, 0.96); border: 2px solid var(--panel-edge); border-radius: var(--r-sm); padding: 10px 12px; margin: 0 0 12px; }
+.age-fields { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.age-fields label, .email-code label, .player-name label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; }
+.age-fields select { min-width: 9em; min-height: 48px; font-size: 1.15rem; }
+.email-code { display: flex; flex-direction: column; gap: 10px; }
+.email-code p { margin: 0; overflow-wrap: anywhere; }
+.email-code input, .player-name input { min-height: 48px; font-size: 1.2rem; padding: 4px 10px; }
+.parent-info { font-size: 0.85rem; line-height: 1.6; max-height: 42vh; overflow-y: auto; }
+.parent-info h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.parent-info h3 { margin: 10px 0 2px; font-size: 0.95rem; }
+.parent-info p, .parent-info ul { margin: 0 0 6px; }
+.parent-info ul { padding-left: 1.2em; }
+.consent-check { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.consent-check input { width: 28px; height: 28px; flex: none; accent-color: var(--primary); }
+/* だれが あそぶ？・プレイヤー */
+.players h1 { text-align: center; }
+.player-list .btn { min-height: 56px; font-size: 1.25rem; }
+.player-name { display: flex; flex-direction: column; gap: 10px; }
+.player-name .hint { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+.players-settings { display: flex; flex-direction: column; gap: 10px; }
+.player-current { margin: 0; }
+.player-others { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.player-others li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 2px dashed var(--line); }
+.player-other-name { font-weight: 800; flex: 1 1 100%; }
+.player-others [role='alertdialog'] { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .migrate-email { font-weight: 800; overflow-wrap: anywhere; }
 .migrate-summary { padding-left: 1.2em; }
 .migrate-note { font-size: 0.875rem; color: var(--ink-soft); margin-top: 16px; }

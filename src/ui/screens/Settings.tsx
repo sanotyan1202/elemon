@@ -412,7 +412,7 @@ function PlayersSection({ busy: accountBusy }: { busy: boolean }) {
         <ul className="player-others">
           {others.map((p) => (
             <li key={p.id}>
-              <span className="player-name">{playerLabel(p)}</span>
+              <span className="player-other-name">{playerLabel(p)}</span>
               <button type="button" className="btn primary" disabled={busy} onClick={() => doSwitch(p.id)}>
                 {switching === 'busy' && target === p.id ? 'おくって いるよ…' : `${playerLabel(p)}に きりかえる`}
               </button>
