@@ -163,6 +163,8 @@ function TestRun({
     enemyId: enemy.creature?.id ?? null,
     hits,
     toFaint,
+    companionLevel: levelOfExp(companion.exp),
+    enemyLevel,
   })
   // やられたら、たおれる ところを 少し 見せてから 結果へ
   const knockedOut = state.phase === 'finished' && state.knockedOut

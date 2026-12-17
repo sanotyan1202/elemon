@@ -192,13 +192,13 @@ test('the boss mixes reading and writing questions and is defeated with the need
 
   expect(await screen.findByText(/^(たおした！|クリア！)$/)).toBeInTheDocument()
   expect(await screen.findByText('ボス クリア！')).toBeInTheDocument()
-  // 13問 × 5 ＋ ボスの ボーナス 250
-  expect(screen.getByText('＋315 けいけんち')).toBeInTheDocument()
-  expect(screen.getByText('レベルアップ！ Lv.3 → Lv.6')).toBeInTheDocument()
+  // (13問 × 5 ＋ ボスの ボーナス 250) × レベルの差（Lv.3 と Lv.10 で 7 → 1.35 倍）= 425.25 → 426
+  expect(screen.getByText('＋426 けいけんち')).toBeInTheDocument()
+  expect(screen.getByText('レベルアップ！ Lv.3 → Lv.7')).toBeInTheDocument()
   expect(screen.getByText('せいかい 13もん / 13もん')).toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
   await waitFor(() => expect(played).toContain('stageClear'))
-  expect((await store.getMonster())?.exp).toBe(515)
+  expect((await store.getMonster())?.exp).toBe(626)
   const p = (await store.getStageProgress(['g1-boss'])).get('g1-boss')
   expect(p).toMatchObject({ bossBest: 13 })
   expect(p?.clearedAt).not.toBeNull()
@@ -229,8 +229,8 @@ test('a miss does not end the boss battle; being knocked out does, with only the
   expect(screen.getByText('せいかい 4もん / 7もん')).toBeInTheDocument()
   await new Promise((r) => setTimeout(r, 50))
   expect(screen.queryByText('ボス クリア！')).not.toBeInTheDocument()
-  // 4問 × 5
-  await waitFor(async () => expect((await store.getMonster())?.exp).toBe(220))
+  // 4問 × 5 = 20 × 1.35（Lv.3 と ボス Lv.10）→ 27
+  await waitFor(async () => expect((await store.getMonster())?.exp).toBe(227))
   expect((await store.getStageProgress(['g1-boss'])).get('g1-boss')).toMatchObject({ bossBest: 4, clearedAt: null })
 
   await user.click(screen.getByRole('button', { name: 'もういちど' }))
@@ -304,13 +304,13 @@ async function winBoss(store: Store, force: number) {
   return r
 }
 
-test('a cleared boss gives only 30% of the exp the second time', async () => {
+test('a cleared boss gives only 50% of the exp the second time', async () => {
   const store = await clearedBossStore()
   await winBoss(store, 0.99)
-  // 13問 × 5 = 65 → 30% で 20。ボーナスもなし
-  expect(await screen.findByText('＋20 けいけんち')).toBeInTheDocument()
+  // 13問 × 5 = 65 × 1.35（Lv.3 と ボス Lv.10）× 50% = 43.875 → 44。ボーナスもなし
+  expect(await screen.findByText('＋44 けいけんち')).toBeInTheDocument()
   expect(screen.queryByText('ボス クリア！')).not.toBeInTheDocument()
-  expect((await store.getMonster())?.exp).toBe(220)
+  expect((await store.getMonster())?.exp).toBe(244)
 })
 
 test('a shiny boss (s1) is revealed only on the result after a successful catch', { timeout: 20000 }, async () => {

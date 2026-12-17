@@ -95,9 +95,33 @@ export const correctExp = (grade: Grade, correctTypes: readonly QuestionType[]):
 export const rollCatch =(chance: number, rng: Rng): boolean => rng() < chance
 
 /** クリアずみを もう一度 やったときの 経験値の わりあい */
-export const REPEAT_RATE = 0.3
-/** 2回目以降の経験値（30%、切り上げ、最低1） */
+export const REPEAT_RATE = 0.5
+/** 2回目以降の経験値（50%、切り上げ、最低1） */
 export const repeatExp = (amount: number): number => Math.max(1, Math.ceil(amount * REPEAT_RATE - 1e-9))
+
+/** レベルの差 1 ごとの 経験値の かわりかた（敵が つよいほど ふえ、よわいほど へる） */
+export const LEVEL_GAP_STEP = 0.05
+/** レベルの差による 倍率の 下限・上限 */
+export const LEVEL_RATE_MIN = 0.2
+export const LEVEL_RATE_MAX = 1.5
+
+/**
+ * 連れていった子と 敵の レベルの差による 経験値の 倍率。
+ * 同じ レベルで 1 倍、敵が 1 つ 上なら +5%、1 つ 下なら -5%（20%〜150%）
+ */
+export function levelExpRate(myLevel: number, enemyLevel: number): number {
+  const r = 1 + LEVEL_GAP_STEP * (Math.floor(enemyLevel) - Math.floor(myLevel))
+  return Math.min(LEVEL_RATE_MAX, Math.max(LEVEL_RATE_MIN, Math.round(r * 100) / 100))
+}
+
+/**
+ * バトルで 入る 経験値: もとの 経験値 × レベルの差の 倍率（× クリアずみなら 50%）。切り上げ、もとが 1 以上なら 最低 1
+ */
+export function battleExp(base: number, o: { repeat: boolean; myLevel: number; enemyLevel: number }): number {
+  if (base <= 0) return 0
+  const rate = levelExpRate(o.myLevel, o.enemyLevel) * (o.repeat ? REPEAT_RATE : 1)
+  return Math.max(1, Math.ceil(base * rate - 1e-9))
+}
 
 /** ボスを捕まえたとき、色ちがいになる確率 */
 export const SHINY_CHANCE = 0.1

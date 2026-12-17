@@ -248,9 +248,9 @@ test('a KO ends the test early: やられた…, exp for the correct answers, on
   await screen.findByRole('heading', { name: 'けっか' }, { timeout: 3000 })
   expect(screen.getByText('やられた…')).toBeInTheDocument()
   expect(document.querySelector('.ending')).toHaveClass('ending--ko')
-  // 1問 正解 × 5
-  expect(await screen.findByText('＋5 けいけんち')).toBeInTheDocument()
-  expect((await store.getCreature('seiryu'))?.exp).toBe(5)
+  // 1問 正解 × 5 × 1.35（Lv.1 と 敵 Lv.8）= 6.75 → 7
+  expect(await screen.findByText('＋7 けいけんち')).toBeInTheDocument()
+  expect((await store.getCreature('seiryu'))?.exp).toBe(7)
   expect(screen.getByText('せいかい 1もん / 5もん')).toBeInTheDocument()
   expect(document.querySelectorAll('.result-list li')).toHaveLength(5)
   expect(screen.queryByText(/ステージクリア！|たおした！|にげられた…/)).not.toBeInTheDocument()

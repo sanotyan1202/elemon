@@ -14,6 +14,8 @@ import {
   levelOfExp,
   levelProgress,
   repeatExp,
+  battleExp,
+  levelExpRate,
   rollCatch,
   rollShiny,
   SHINY_CHANCE,
@@ -128,14 +130,33 @@ describe('growth', () => {
     expect(correctExp(4, ['read', 'write'])).toBe(16 + 20)
   })
 
-  it('repeatExp is 30% rounded up, at least 1', () => {
-    expect(repeatExp(100)).toBe(30)
-    expect(repeatExp(24)).toBe(8)
-    expect(repeatExp(55)).toBe(17)
-    expect(repeatExp(5)).toBe(2)
-    expect(repeatExp(3)).toBe(1)
+  it('repeatExp is 50% rounded up, at least 1', () => {
+    expect(repeatExp(100)).toBe(50)
+    expect(repeatExp(24)).toBe(12)
+    expect(repeatExp(55)).toBe(28)
+    expect(repeatExp(5)).toBe(3)
     expect(repeatExp(1)).toBe(1)
     expect(repeatExp(0)).toBe(1)
+  })
+
+  it('levelExpRate: +5% per level the enemy is above, -5% per level below, 20%..150%', () => {
+    expect(levelExpRate(10, 10)).toBe(1)
+    expect(levelExpRate(10, 12)).toBe(1.1)
+    expect(levelExpRate(10, 8)).toBe(0.9)
+    expect(levelExpRate(1, 10)).toBe(1.45)
+    expect(levelExpRate(1, 30)).toBe(1.5)
+    expect(levelExpRate(30, 14)).toBe(0.2)
+    expect(levelExpRate(50, 1)).toBe(0.2)
+  })
+
+  it('battleExp: base × level rate (× 50% when repeated), rounded up, at least 1, 0 stays 0', () => {
+    expect(battleExp(100, { repeat: false, myLevel: 5, enemyLevel: 5 })).toBe(100)
+    expect(battleExp(100, { repeat: false, myLevel: 5, enemyLevel: 9 })).toBe(120)
+    expect(battleExp(100, { repeat: false, myLevel: 9, enemyLevel: 5 })).toBe(80)
+    expect(battleExp(100, { repeat: true, myLevel: 5, enemyLevel: 5 })).toBe(50)
+    expect(battleExp(100, { repeat: true, myLevel: 9, enemyLevel: 5 })).toBe(40)
+    expect(battleExp(5, { repeat: true, myLevel: 50, enemyLevel: 1 })).toBe(1)
+    expect(battleExp(0, { repeat: false, myLevel: 1, enemyLevel: 10 })).toBe(0)
   })
 
   it('shiny: 10% chance, s1 / s2 evenly', () => {

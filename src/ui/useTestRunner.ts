@@ -6,8 +6,8 @@ import {
   CLEAR_BONUS,
   correctExp,
   duplicateBonus,
+  battleExp,
   EXP_PER_CORRECT,
-  repeatExp,
   rollCatch,
   rollShiny,
 } from '../core/growth'
@@ -32,6 +32,10 @@ export interface BattleSetup {
   hits: number
   /** こちらが 耐えられる まちがいの数（battleNumbers の toFaint）。この回数 まちがえると やられて おわる */
   toFaint: number
+  /** 連れていった子の レベル（バトルの はじめ）。敵との 差で 経験値が かわる。なければ 敵と 同じ あつかい */
+  companionLevel?: number
+  /** 敵の レベル */
+  enemyLevel?: number
 }
 
 /** 倒したあとの抽選の結果 */
@@ -143,7 +147,7 @@ export function useTestRunner(
       } catch (e) {
         console.warn('failed to read the stage progress', e)
       }
-      // クリアずみの ステージ・ボスを もう一度 やると 30%
+      // クリアずみの ステージ・ボスを もう一度 やると 50%
       const repeat = before?.clearedAt != null
 
       let clearedNow = false
@@ -157,13 +161,14 @@ export function useTestRunner(
         console.warn('failed to record the stage test', e)
       }
 
-      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 30%。
+      // 正解の分は逃げられても入る。初クリアならボーナスも。2回目以降は 50%。
       // ステージは 問題ごと（書く問題は 1.2 倍）。ボスは 今までどおり 1問 同じ
+      // 連れていった子と 敵の レベルの差で 倍率（敵が つよいほど ふえ、よわいほど へる）
       const bonus = !clearedNow ? 0 : m.kind === 'boss' ? bossBonus(grade) : CLEAR_BONUS[grade]
       const correctTypes = state.answers.flatMap((a, i) => (a.correct ? [questionType(state.questions[i], type)] : []))
       const earned = m.kind === 'boss' ? correct * EXP_PER_CORRECT[grade] : correctExp(grade, correctTypes)
-      const base = earned + bonus
-      const amount = repeat && base > 0 ? repeatExp(base) : base
+      const enemyLv = b.enemyLevel ?? b.companionLevel ?? 1
+      const amount = battleExp(earned + bonus, { repeat, myLevel: b.companionLevel ?? enemyLv, enemyLevel: enemyLv })
       let growth: Growth | null = null
       try {
         growth = await store.addExp(b.companionId, amount)
