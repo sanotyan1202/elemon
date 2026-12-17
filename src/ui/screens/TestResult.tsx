@@ -19,6 +19,10 @@ export type { TestReport }
 /** 「せいかい ○もん / ○もん」（きろくも 同じ） */
 export const tallyText = (correct: number, total: number) => `{正解|せいかい} ${correct}{問|もん} / ${total}{問|もん}`
 
+/** 進化の ことば。なまえが かわれば「○○は △△に 進化した！」、かわらなければ「○○が 進化した！」 */
+export const evolveText = (before: string, after: string) =>
+  before === after ? `${before}が {進化|しんか}した！` : `${before}は ${after}に {進化|しんか}した！`
+
 /** たおした音のあと、ステージクリア → レベルアップ → 進化 → なかまに なる場面 の順（ms） */
 const CLEAR_SE_AT = 800
 /** バーが のびはじめるまで（ステージクリアの音が 先に鳴る） */
@@ -138,7 +142,7 @@ export default function TestResult({ state, tally, saveFailed = false, companion
       {/* けいけんちは 目が行く 場面の すぐ下に（バーが のびる） */}
       {growth && (
         <ExpBar
-          name={companion.creature.name}
+          name={artOf(growth.expBefore).name}
           fromExp={growth.expBefore}
           exp={growth.expAfter}
           showGain
@@ -169,7 +173,7 @@ export default function TestResult({ state, tally, saveFailed = false, companion
               <MonsterImage art={artOf(growth.expAfter)} facing={facingOf(growth.expAfter)} />
             </span>
           </div>
-          <p className="evolve__text">{t(`${companion.creature.name}が {進化|しんか}した！`)}</p>
+          <p className="evolve__text">{t(evolveText(artOf(growth.expBefore).name, artOf(growth.expAfter).name))}</p>
           {/* なにが かわったか（manifest の evolveNotes） */}
           {evolveNote && <p className="evolve__note">{t(`{進化|しんか}！ ${evolveNote}`)}</p>}
         </div>

@@ -10,6 +10,7 @@ import {
   enemiesOf,
   evolveNoteOf,
   formArt,
+  nameOf,
   parseArtManifest,
   pickEnemy,
   pairCountOf,
@@ -487,6 +488,49 @@ describe('art manifest', () => {
       const b = raw()
       b.creatures[0] = { ...b.creatures[0], evolveNotes: bad }
       expect(() => parseArtManifest(b), JSON.stringify(bad)).toThrow(/evolveNotes/)
+    }
+  })
+
+  it('parses optional formNames (forms - 1 non-empty strings); each form shows its own name', () => {
+    const r = raw()
+    r.creatures[0] = { ...r.creatures[0], formNames: ['あおりゅう', 'おおりゅう'] }
+    const m = parseArtManifest(r)
+    const s = creature(m, 'seiryu')!
+    expect(nameOf(s, 1)).toBe('seiryu')
+    expect(nameOf(s, 2)).toBe('あおりゅう')
+    expect(nameOf(s, 3)).toBe('おおりゅう')
+    expect(nameOf(s, 9)).toBe('おおりゅう')
+    expect(formArt(s, 2)).toEqual({ src: 'art/monsters/seiryu-2.svg', name: 'あおりゅう' })
+    // formNames が ない子は どの すがたも name
+    expect(formArt(creature(m, 'g1-02')!, 3).name).toBe('g1-02')
+    for (const bad of [['a'], ['a', 'b', 'c'], ['a', ''], ['a', 3], 'x']) {
+      const b = raw()
+      b.creatures[0] = { ...b.creatures[0], formNames: bad }
+      expect(() => parseArtManifest(b), JSON.stringify(bad)).toThrow(/formNames/)
+    }
+  })
+
+  it('a shiny variant takes its boss form names plus its own suffix', () => {
+    const r = raw()
+    r.creatures[7] = { ...r.creatures[7], formNames: ['おおボス', 'だいボス'] }
+    r.creatures.push({ id: 'g1-boss-s1', name: 'ボス・ひかり', kind: 'boss', grade: 1, variantOf: 'g1-boss', forms: ['a.svg', 'b.svg', 'c.svg'] })
+    const m = parseArtManifest(r)
+    expect(creature(m, 'g1-boss-s1')!.formNames).toEqual(['おおボス・ひかり', 'だいボス・ひかり'])
+    expect(formArt(creature(m, 'g1-boss-s1')!, 3).name).toBe('だいボス・ひかり')
+  })
+
+  it('the real manifest names every evolved form, and no two forms share a name', async () => {
+    const { readFileSync } = await import('node:fs')
+    const m = parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
+    const all = m.creatures.flatMap((c) => [c.name, ...(c.formNames ?? [])])
+    expect(new Set(all).size).toBe(all.length)
+    for (const c of m.creatures) {
+      if (c.forms.length === 1) continue
+      expect(c.formNames, c.id).toHaveLength(c.forms.length - 1)
+      for (const n of c.formNames!) {
+        expect(n, c.id).toMatch(/^[ぁ-んァ-ヶー・]+$/)
+        expect(n.length, `${c.id}: ${n}`).toBeLessThanOrEqual(c.variantOf ? 13 : 9)
+      }
     }
   })
 

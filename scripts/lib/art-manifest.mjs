@@ -22,6 +22,8 @@ const creatureLine = (c) => {
   if (c.description !== undefined) parts.push(`"description": ${JSON.stringify(c.description)}`)
   // しんかで なにが かわったか（forms の数 - 1 こ）
   if (c.evolveNotes !== undefined) parts.push(`"evolveNotes": [${c.evolveNotes.map((n) => JSON.stringify(n)).join(', ')}]`)
+  // しんかした すがたの なまえ（forms の数 - 1 こ）
+  if (c.formNames !== undefined) parts.push(`"formNames": [${c.formNames.map((n) => JSON.stringify(n)).join(', ')}]`)
   return `    { ${parts.join(', ')} }`
 }
 

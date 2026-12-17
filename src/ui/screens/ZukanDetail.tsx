@@ -143,7 +143,7 @@ export default function ZukanDetail() {
         <MonsterImage art={now} facing={companionFacing(c, now)} className="monster-hero" />
       </div>
       {c.rare &&<p className="zukan-rare-badge">レアモンスター</p>}
-      <h1>{c.name}</h1>
+      <h1>{now.name}</h1>
       <ExpBar exp={rec.exp} />
       <ul className="zukan-stats" aria-label="のうりょく">
         <li>

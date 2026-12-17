@@ -17,6 +17,8 @@ export type RawCreature = {
   description?: string
   /** しんかで なにが かわったか（forms の数 - 1 こ） */
   evolveNotes?: string[]
+  /** しんかした すがたの なまえ（forms の数 - 1 こ） */
+  formNames?: string[]
 }
 export type RawArea = { name: string; mapBg: string; battleBg: string }
 export type RawManifest = {

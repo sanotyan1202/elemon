@@ -39,6 +39,11 @@ export interface Creature {
    * forms の数 - 1 こ。いろちがいは なければ 元の ボスのを つかう
    */
   evolveNotes?: string[]
+  /**
+   * しんかした すがたの なまえ。formNames[i] は form i+2 の なまえ（forms の数 - 1 こ）。
+   * なければ どの すがたも name。いろちがいは なければ 元の ボスの なまえ ＋ 「・ひかり」など（name の うしろの ぶぶん）
+   */
+  formNames?: string[]
   /** いろちがいの 影の いろ（'#rrggbb'）。ビルドで form 1 の 絵から きめて 配る manifest に 入る（なければ きまった いろ） */
   tint?: string
 }
@@ -182,6 +187,18 @@ function parseCreature(v: any, i: number): Creature {
     }
     evolveNotes = (n as string[]).slice()
   }
+  let formNames: string[] | undefined
+  if (v.formNames !== undefined) {
+    const n = v.formNames
+    if (
+      !Array.isArray(n) ||
+      n.length !== forms.length - 1 ||
+      !n.every((s) => typeof s === 'string' && s.trim().length > 0)
+    ) {
+      fail(`${where}: formNames must be ${forms.length - 1} non-empty strings`)
+    }
+    formNames = (n as string[]).slice()
+  }
   let tint: string | undefined
   if (v.tint !== undefined) {
     if (typeof v.tint !== 'string' || !/^#[0-9a-f]{6}$/i.test(v.tint)) fail(`${where}: tint must be #rrggbb`)
@@ -199,6 +216,7 @@ function parseCreature(v: any, i: number): Creature {
     ...(description ? { description } : {}),
     ...(stats ? { stats } : {}),
     ...(evolveNotes ? { evolveNotes } : {}),
+    ...(formNames ? { formNames } : {}),
     ...(tint ? { tint } : {}),
   }
 }
@@ -228,6 +246,11 @@ export function parseArtManifest(json: unknown): ArtManifest {
     // いろちがいの しんかの ことばは 元の ボスと おなじ
     if (!c.evolveNotes && base!.evolveNotes && base!.evolveNotes.length === c.forms.length - 1) {
       c.evolveNotes = base!.evolveNotes.slice()
+    }
+    // いろちがいの しんかした なまえは 元の ボスの なまえ ＋ うしろの ぶぶん（「おにのおやぶん・ひかり」なら「・ひかり」）
+    if (!c.formNames && base!.formNames && base!.formNames.length === c.forms.length - 1 && c.name.startsWith(base!.name)) {
+      const suffix = c.name.slice(base!.name.length)
+      c.formNames = base!.formNames.map((n) => n + suffix)
     }
   }
   for (const s of SPECIES) {
@@ -294,9 +317,17 @@ export async function loadArtManifest(): Promise<ArtManifest> {
 }
 
 /** form は 1 始まり。範囲外は端に丸める */
+const formIndex = (c: Creature, form: number): number => Math.min(c.forms.length, Math.max(1, Math.floor(form) || 1)) - 1
+
+/** その すがたの なまえ（form 1 と formNames が ない子は name） */
+export function nameOf(c: Creature, form: number): string {
+  const i = formIndex(c, form)
+  return i === 0 ? c.name : (c.formNames?.[i - 1] ?? c.name)
+}
+
+/** form は 1 始まり。範囲外は端に丸める。name は その すがたの なまえ */
 export function formArt(c: Creature, form: number): ArtEntry {
-  const i = Math.min(c.forms.length, Math.max(1, Math.floor(form) || 1)) - 1
-  return { src: c.forms[i], name: c.name }
+  return { src: c.forms[formIndex(c, form)], name: nameOf(c, form) }
 }
 
 export function creature(m: ArtManifest, id: string): Creature | null {

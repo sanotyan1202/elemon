@@ -43,11 +43,11 @@ export default function MonsterScreen() {
           const level = levelOfExp(exp)
           return (
             <li key={c.id}>
-              <Link className="zukan-tile" to={`/zukan/${c.id}`} aria-label={`${c.name} Lv.${level}`}>
+              <Link className="zukan-tile" to={`/zukan/${c.id}`} aria-label={`${now.name} Lv.${level}`}>
                 <span className="zukan-art">
                   <MonsterImage art={now} facing={companionFacing(c, now)} />
                 </span>
-                <span className="companion-tile__name">{c.name}</span>
+                <span className="companion-tile__name">{now.name}</span>
                 <span className="companion-tile__level">Lv.{level}</span>
               </Link>
             </li>

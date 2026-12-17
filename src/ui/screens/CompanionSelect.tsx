@@ -109,17 +109,18 @@ export function CompanionSelect({ back, onStart }: Props) {
         {list.map((c) => {
           const level = levelOfExp(c.exp)
           const on = c.creature.id === selected
+          const a = companionArt(c)
           return (
             <button
               key={c.creature.id}
               type="button"
               className={on ? 'companion-tile companion-tile--on' : 'companion-tile'}
               aria-pressed={on}
-              aria-label={`${c.creature.name} Lv.${level}`}
+              aria-label={`${a.name} Lv.${level}`}
               onClick={() => setChoices({ list, selected: c.creature.id })}
             >
-              <MonsterImage art={companionArt(c)} facing={companionFacing(c.creature, companionArt(c))} />
-              <span className="companion-tile__name">{c.creature.name}</span>
+              <MonsterImage art={a} facing={companionFacing(c.creature, a)} />
+              <span className="companion-tile__name">{a.name}</span>
               <span className="companion-tile__level">Lv.{level}</span>
             </button>
           )

@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import App from '../../src/App'
-import { parseArtManifest, type ArtManifest, type Creature } from '../../src/core/art'
+import { nameOf as formNameOfCreature, parseArtManifest, type ArtManifest, type Creature } from '../../src/core/art'
 import { plainText } from '../../src/core/kanjiText'
 import { openStore, type Store } from '../../src/storage/db'
 import { companionFacing } from '../../src/ui/screens/CompanionSelect'
@@ -27,6 +27,8 @@ async function open(store: Store, hash: string) {
 }
 
 const nameOf = (id: string) => art.byId.get(id)!.name
+/** しんかした すがたの なまえ（form は 1 始まり） */
+const formNameOf = (id: string, form: number) => formNameOfCreature(art.byId.get(id)!, form)
 
 test('shiny variants sit right after their boss and count in the total', async () => {
   const store = await newStore()
@@ -273,10 +275,12 @@ test('detail shows level, count, first caught date and the bar', async () => {
   // しんかの レベルは モンスターごと（evolveAt）。ちょうど しんかする けいけんち
   await store.addExp('g1-01', (art.byId.get('g1-01')!.evolveAt![0] - 1) * 100)
   await open(store, '#/zukan/g1-01')
-  const first = (await screen.findAllByRole('img', { name: nameOf('g1-01') }))[0]
+  // しんかしたので なまえも form 2 の なまえ
+  expect(formNameOf('g1-01', 2)).not.toBe(nameOf('g1-01'))
+  const first = (await screen.findAllByRole('img', { name: formNameOf('g1-01', 2) }))[0]
   // 絵は さしかえられるので、いまの manifest の form 2 を みる
   expect(first).toHaveAttribute('src', expect.stringContaining(art.byId.get('g1-01')!.forms[1]))
-  expect(screen.getByRole('heading', { name: nameOf('g1-01') })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: formNameOf('g1-01', 2) })).toBeInTheDocument()
   expect(document.querySelector('.exp-bar')?.textContent).toMatch(/Lv\.\d+/)
   expect(screen.getByText(/なかまに なった かず：2/)).toBeInTheDocument()
   expect(screen.getByText(/はじめて なかまに なった ひ：2026ねん12がつ16にち/)).toBeInTheDocument()
@@ -366,9 +370,10 @@ test('after evolving, the forms so far are shown in order', async () => {
   await store.catchCreature('g1-06', 0, FIRST)
   await store.addExp('g1-06', 1400)
   await open(store, '#/zukan/g1-06')
-  await screen.findByRole('heading', { name: nameOf('g1-06') })
+  await screen.findByRole('heading', { name: formNameOf('g1-06', 2) })
   const forms = art.byId.get('g1-06')!.forms
-  expect(evoNames()).toEqual([nameOf('g1-06'), nameOf('g1-06'), '？？？'])
+  // すがたごとの なまえ（まだの すがたは ひみつ）
+  expect(evoNames()).toEqual([nameOf('g1-06'), formNameOf('g1-06', 2), '？？？'])
   const imgs = evoItems().map((li) => li.querySelector('img')!)
   expect(imgs[0]).toHaveAttribute('src', expect.stringContaining(forms[0]))
   expect(imgs[1]).toHaveAttribute('src', expect.stringContaining(forms[1]))
@@ -382,7 +387,7 @@ test('the evolution row tells what changed, only under the forms already seen', 
   await store.catchCreature('g1-06', 0, FIRST)
   await store.addExp('g1-06', 1400)
   await open(store, '#/zukan/g1-06')
-  await screen.findByRole('heading', { name: nameOf('g1-06') })
+  await screen.findByRole('heading', { name: formNameOf('g1-06', 2) })
   const notes = art.byId.get('g1-06')!.evolveNotes!.map(plainText)
   expect(notes).toHaveLength(2)
   expect(evoItems().map((li) => li.querySelector('.evo-row__note')?.textContent ?? null)).toEqual([null, notes[0], null])
