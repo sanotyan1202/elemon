@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { creature, enemiesOf, parseArtManifest } from '../../src/core/art'
 import { habitatOf, STARTER_HABITAT } from '../../src/core/habitat'
+import { plainText } from '../../src/core/kanjiText'
 import type { GradeStages } from '../../src/core/stages'
 import type { Grade } from '../../src/core/types'
 import manifestJson from '../../public/art/art-manifest.json'
@@ -57,7 +58,7 @@ describe('habitatOf (であえる ばしょ)', () => {
     expect(at('ex-seiryu-1')).toBe('ワールド1・2の ステージ（まれに）')
     expect(at('rare-g3')).toBe('ワールド3の ステージ（まれに）')
     expect(at('byakko')).toBe(STARTER_HABITAT)
-    expect(STARTER_HABITAT).toBe('さいしょに えらべる なかま')
+    expect(plainText(STARTER_HABITAT)).toBe('さいしょに えらべる なかま')
   })
 
   it('is null when the stages of the world are unknown', () => {

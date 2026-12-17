@@ -5,6 +5,7 @@ import type { QuestionType } from '../../core/types'
 import type { TestRecord } from '../../storage/db'
 import { useApp } from '../AppContext'
 import { battleName, LABELS, worldName } from '../labels'
+import { useKanjiText } from '../KanjiText'
 import { Phrases } from '../Phrases'
 import { tallyText } from './TestResult'
 
@@ -16,7 +17,7 @@ export function formatAt(at: number): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-const typeName = (t: QuestionType) => (t === 'read' ? 'よみ' : 'かき')
+const typeName = (t: QuestionType) => (t === 'read' ? '{読|よ}み' : '{書|か}き')
 
 /**
  * ステージ・ボスの きろくは「せいかい ○もん / ○もん」。答えの ならび（items）から 数えるので、
@@ -48,6 +49,7 @@ export default function Records() {
   const { store, stages } = useApp()
   const [records, setRecords] = useState<TestRecord[] | null>(null)
   const [failed, setFailed] = useState(false)
+  const t = useKanjiText()
 
   useEffect(() => {
     let cancelled = false
@@ -67,13 +69,13 @@ export default function Records() {
   return (
     <main className="screen">
       <Link className="back" to="/">ホームへ</Link>
-      <h1>きろく</h1>
+      <h1>{t('{記録|きろく}')}</h1>
       {failed ? (
-        <p>きろくが よみこめませんでした</p>
+        <p>{t('{記録|きろく}が よみこめませんでした')}</p>
       ) : records === null ? (
         <p>よみこみちゅう…</p>
       ) : records.length === 0 ? (
-        <p>まだ きろくが ないよ</p>
+        <p>{t('まだ {記録|きろく}が ないよ')}</p>
       ) : (
         <ul className="records">
           {records.map((r) =>
@@ -81,7 +83,7 @@ export default function Records() {
               <li key={r.id}>
                 <span className="records__at">{formatAt(r.at)}</span>
                 <span className="records__label"><Phrases text={`${worldName(r.grade)} ボス`} /></span>
-                <strong>{recordTally(r)}</strong>
+                <strong>{t(recordTally(r))}</strong>
               </li>
             ) : r.kind === 'stage' && r.stageId ? (
               <li key={r.id}>
@@ -89,13 +91,13 @@ export default function Records() {
                 <span className="records__label">
                   <Phrases text={`${worldName(r.grade)} ステージ${stageNumber(stages, r.stageId)} ${stageBattleLabel(r)}`} />
                 </span>
-                <strong>{recordTally(r)}</strong>
+                <strong>{t(recordTally(r))}</strong>
               </li>
             ) : (
               <li key={r.id}>
                 <span className="records__at">{formatAt(r.at)}</span>
                 <span className="records__label"><Phrases text={`${worldName(r.grade)} ${typeName(r.type)}`} /></span>
-                <strong>{r.score}/{r.max}てん</strong>
+                <strong>{r.score}/{r.max}{t('{点|てん}')}</strong>
               </li>
             ),
           )}

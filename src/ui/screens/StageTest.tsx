@@ -107,8 +107,8 @@ function MixedLoader({ stage, back, children }: LoaderProps) {
     }
   }, [data, strokes, strokesLoading, stage, store, rng])
 
-  if (dataFailed || result.failed) return <Notice back={back}>もんだいを よみこめなかったよ</Notice>
+  if (dataFailed || result.failed) return <Notice back={back}>{'{問題|もんだい}を よみこめなかったよ'}</Notice>
   if (!result.questions) return <Loading />
-  if (result.questions.length === 0) return <Notice back={back}>もんだいが まだ ないよ</Notice>
+  if (result.questions.length === 0) return <Notice back={back}>{'{問題|もんだい}が まだ ないよ'}</Notice>
   return <>{children(result.questions, strokes)}</>
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ArtEntry } from '../core/art'
 import { useApp } from './AppContext'
+import { useKanjiText } from './KanjiText'
 import { MonsterImage } from './MonsterImage'
 import type { CatchReport } from './useTestRunner'
 import './FriendScene.css'
@@ -16,7 +17,7 @@ type Phase = 'wait' | 'intro' | 'reveal' | 'done'
 /** なかまに なったときの1行（結果画面の上の場面の下にも出す）。色ちがいなら name は元のボスの名前 */
 export function friendSummary(name: string, c: CatchReport, rare = false): string {
   const who = rare ? `レアモンスターの ${name}` : c.variant ? `いろちがいの ${name}` : name
-  return c.first ? `${who}が なかまに なった！` : `${who}が また なかまに なった！（${c.count}ひきめ）`
+  return c.first ? `${who}が {仲間|なかま}に なった！` : `${who}が また {仲間|なかま}に なった！（${c.count}ひきめ）`
 }
 
 interface Props {
@@ -41,6 +42,7 @@ const HEARTS = [0, 1, 2, 3, 4]
  */
 export function FriendScene({ enemy, result, delay, rare = false, onStart, onDone }: Props) {
   const { sound } = useApp()
+  const t = useKanjiText()
   const [phase, setPhase] = useState<Phase>('wait')
   const cb = useRef({ onStart, onDone })
   cb.current = { onStart, onDone }
@@ -76,7 +78,7 @@ export function FriendScene({ enemy, result, delay, rare = false, onStart, onDon
   const art = variant && phase !== 'intro' ? variant : enemy
   // はじめ（ハートが 出る あいだ）は 文を 出さない
   const text =
-    phase === 'intro' ? null : phase === 'reveal' ? '…あれ？ いろが ちがう！' : friendSummary(enemy.name, result, rare)
+    phase === 'intro' ? null : t(phase === 'reveal' ? '…あれ？ {色|いろ}が ちがう！' : friendSummary(enemy.name, result, rare))
 
   return (
     <div className={`friend friend--${phase}${shiny && phase !== 'intro' ? ' friend--shiny' : ''}`} aria-live="polite">

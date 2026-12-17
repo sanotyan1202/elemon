@@ -13,6 +13,7 @@ import { createSupabaseServices } from './sync/supabase'
 import { AccountProvider, RequireAccount } from './ui/AccountContext'
 import { AppContext, useApp, type AppContextValue } from './ui/AppContext'
 import { preloadFonts } from './ui/fonts'
+import { LearnedKanjiProvider } from './ui/KanjiText'
 import { useMonster } from './ui/useMonster'
 import { WarmOwnedArt } from './ui/useArtWarm'
 import BossTest from './ui/screens/BossTest'
@@ -121,6 +122,8 @@ function RequireMonster() {
 function AppRoutes() {
   return (
     <HashRouter>
+      {/* ならった 漢字（ボスを たおした ワールドの 漢字）を 地の文で 漢字に する */}
+      <LearnedKanjiProvider>
       <Routes>
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
@@ -147,6 +150,7 @@ function AppRoutes() {
           </Route>
         </Route>
       </Routes>
+      </LearnedKanjiProvider>
     </HashRouter>
   )
 }

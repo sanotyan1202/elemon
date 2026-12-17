@@ -8,6 +8,7 @@ import type { GradeStages } from '../../core/stages'
 import type { Grade } from '../../core/types'
 import type { StageProgress } from '../../storage/db'
 import { useApp } from '../AppContext'
+import { useKanjiText } from '../KanjiText'
 import { worldName } from '../labels'
 import { FOG_H, layoutArea, MAP_W, type MapPoint } from '../mapLayout'
 import { MonsterImage } from '../MonsterImage'
@@ -81,6 +82,7 @@ interface AreaProps {
 
 function Area({ grade, name, bg, data, progress, currentId, companion, currentRef, starter }: AreaProps) {
   const { art } = useApp()
+  const t = useKanjiText()
   // この ワールドが 見えたら 敵・ボス・背景の 絵を 先に 読んでおく
   const sectionRef = useRef<HTMLElement | null>(null)
   const warmUrls = useMemo(() => (data ? gradeArtUrls(art, grade, starter) : []), [art, grade, starter, data])
@@ -155,7 +157,7 @@ function Area({ grade, name, bg, data, progress, currentId, companion, currentRe
                   {cleared && <span className="map-node__star" aria-hidden="true">★</span>}
                 </Link>
                 <span className="map-boss__label" aria-hidden="true">
-                  {locked ? `ボス（あと ${left}こ）` : 'ボス'}
+                  {locked ? t(`ボス（あと ${left}{個|こ}）`) : 'ボス'}
                 </span>
               </li>
             )
@@ -165,14 +167,14 @@ function Area({ grade, name, bg, data, progress, currentId, companion, currentRe
 
       {!data && (
         <div className="map-fog">
-          <p className="map-fog__text">じゅんびちゅう</p>
+          <p className="map-fog__text">{t('{準備中|じゅんびちゅう}')}</p>
         </div>
       )}
 
       <h2 className="map-banner" id={titleId}>
-        <span className="map-banner__grade">{worldName(grade)}</span>
+        <span className="map-banner__grade">{t(worldName(grade))}</span>
         {name && ' '}
-        {name && <span className="map-banner__name">{name}</span>}
+        {name && <span className="map-banner__name">{t(name)}</span>}
       </h2>
     </section>
   )

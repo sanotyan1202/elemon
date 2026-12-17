@@ -8,13 +8,14 @@ import { ExpBar } from '../ExpBar'
 import { MonsterImage } from '../MonsterImage'
 import { useCreatures } from '../useCreatures'
 import { useMonster } from '../useMonster'
+import { useKanjiText } from '../KanjiText'
 import { useBgm } from '../useSound'
 import { companionFacing } from './CompanionSelect'
 import { MET_CLASS, UNKNOWN_NAME, ZUKAN_GRADES } from './Zukan'
 
 const dateText = (t: number) => {
   const d = new Date(t)
-  return `${d.getFullYear()}ねん${d.getMonth() + 1}がつ${d.getDate()}にち`
+  return `${d.getFullYear()}{年|ねん}${d.getMonth() + 1}{月|がつ}${d.getDate()}{日|にち}`
 }
 
 /**
@@ -25,9 +26,10 @@ function EvolutionRow({ c, form }: { c: Creature; form: number }) {
   // その子の しんかレベル（モンスターごと）
   const levels = evolutionLevels(c)
   const note = (f: number) => evolveNoteOf(c, f)
+  const t = useKanjiText()
   return (
     <section className="zukan-evo">
-      <h2>しんか</h2>
+      <h2>{t('{進化|しんか}')}</h2>
       <ol className="evo-row">
         {c.forms.map((_, i) => {
           const seen = i + 1 <= form
@@ -48,15 +50,15 @@ function EvolutionRow({ c, form }: { c: Creature; form: number }) {
               </span>
               <span className="evo-row__name">{shown.name}</span>
               {i > 0 && levels[i] !== undefined && (
-                <span className="evo-row__level">{`Lv.${levels[i]} で しんか`}</span>
+                <span className="evo-row__level">{t(`Lv.${levels[i]} で {進化|しんか}`)}</span>
               )}
               {/* なにが かわったか（見た すがただけ。影の すがたは ひみつ） */}
-              {seen && note(i + 1) && <span className="evo-row__note">{note(i + 1)}</span>}
+              {seen && note(i + 1) && <span className="evo-row__note">{t(note(i + 1)!)}</span>}
             </li>
           )
         })}
       </ol>
-      {c.forms.length === 1 && <p className="evo-none">しんかしない</p>}
+      {c.forms.length === 1 && <p className="evo-none">{t('{進化|しんか}しない')}</p>}
     </section>
   )
 }
@@ -65,11 +67,12 @@ function EvolutionRow({ c, form }: { c: Creature; form: number }) {
 function Habitat({ c }: { c: Creature }) {
   const { art, stages } = useApp()
   const place = habitatOf(art, stages, c)
+  const t = useKanjiText()
   if (!place) return null
   return (
-    <section className="zukan-habitat" aria-label={HABITAT_TITLE}>
-      <h2>{HABITAT_TITLE}</h2>
-      <p className="zukan-habitat__place">{place}</p>
+    <section className="zukan-habitat" aria-label={t(HABITAT_TITLE)}>
+      <h2>{t(HABITAT_TITLE)}</h2>
+      <p className="zukan-habitat__place">{t(place)}</p>
     </section>
   )
 }
@@ -79,6 +82,7 @@ export default function ZukanDetail() {
   const id = useParams().id ?? ''
   const data = useCreatures()
   const { profile } = useMonster()
+  const t = useKanjiText()
   useBgm('home')
 
   if (!data || profile === undefined) return <main className="screen"><p>よみこみちゅう…</p></main>
@@ -121,7 +125,7 @@ export default function ZukanDetail() {
           <MonsterImage art={{ ...formArt(c, 1), name: UNKNOWN_NAME }} facing="right" className="monster-hero silhouette" />
         </div>
         <h1>{UNKNOWN_NAME}</h1>
-        <p>まだ なかまに なって いないよ</p>
+        <p>{t('まだ {仲間|なかま}に なって いないよ')}</p>
         <p className="zukan-desc">{UNKNOWN_NAME}</p>
         <EvolutionRow c={c} form={0} />
       </main>
@@ -147,16 +151,16 @@ export default function ZukanDetail() {
           <b>{stats.atk}</b>
         </li>
         <li>
-          <span>たいりょく</span>
+          <span>{t('{体力|たいりょく}')}</span>
           <b>{stats.hp}</b>
         </li>
       </ul>
-      {c.description && <p className="zukan-desc">{c.description}</p>}
+      {c.description && <p className="zukan-desc">{t(c.description)}</p>}
       <Habitat c={c} />
       {!isStarter && (
         <ul className="zukan-facts">
-          <li>{`なかまに なった かず：${rec.count}`}</li>
-          <li>{`はじめて なかまに なった ひ：${dateText(rec.firstCaughtAt)}`}</li>
+          <li>{t(`{仲間|なかま}に なった {数|かず}：${rec.count}`)}</li>
+          <li>{t(`{初|はじ}めて {仲間|なかま}に なった {日|ひ}：${dateText(rec.firstCaughtAt)}`)}</li>
         </ul>
       )}
       <EvolutionRow c={c} form={form} />
