@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
+import { expOfLevel } from '../../src/core/growth'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import App from '../../src/App'
@@ -44,14 +45,14 @@ const playerName = () => document.querySelector('.battle__side--player .battle__
 test('shows the companion picker with the last companion selected and starts with one tap', async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, 1)
-  await store.addExp('g1-01', 950)
+  await store.addExp('g1-01', expOfLevel(10))
   await store.catchCreature('g1-boss', 0, 2)
   await store.catchCreature('g1-02', 0, 3)
   await store.setCompanion('g1-01')
   const user = await open(store, '#/stages/g1-01/battle')
 
   // 最初の1匹が先頭、あとは学年・id の順（ボスは敵のあと）
-  expect(tiles().map((t) => t.getAttribute('aria-label'))).toEqual(['seiryu Lv.1', 'enemy1 Lv.10', 'enemy2 Lv.1', 'おにおやぶん Lv.1'])
+  expect(tiles().map((t) => t.getAttribute('aria-label'))).toEqual(['seiryu Lv.1', 'enemy1 Lv.10', 'enemy2 Lv.1', 'おにおやぶん Lv.10'])
   expect(screen.getByRole('button', { name: 'enemy1 Lv.10' })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByRole('button', { name: 'seiryu Lv.1' })).toHaveAttribute('aria-pressed', 'false')
   // 敵の絵は今のすがた（Lv.10 → 2段階目）で、右を向くよう反転

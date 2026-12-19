@@ -8,6 +8,7 @@ import {
   duplicateBonus,
   battleExp,
   EXP_PER_CORRECT,
+  expOfLevel,
   rollCatch,
   rollShiny,
 } from '../core/growth'
@@ -187,7 +188,8 @@ export function useTestRunner(
           const v = shiny ? creature(artRef.current, `${b.enemyId}-${shiny}`) : null
           const caughtId = v ? v.id : b.enemyId
           try {
-            const r = await store.catchCreature(caughtId, duplicateBonus(grade), Date.now())
+            // 敵として 出た レベルの まま なかまに なる
+            const r = await store.catchCreature(caughtId, duplicateBonus(grade), Date.now(), expOfLevel(enemyLv))
             const bonusGained = r.expAfter - r.expBefore
             caught = { success: true, first: r.first, count: r.count, bonus: bonusGained, variant: v ? formArt(v, 1) : null }
             // 連れていった子と同じ子を捕まえたら、ボーナスも成長に入れる（レベル・進化・バーに反映）

@@ -158,7 +158,7 @@ async function defeatBoss(user: ReturnType<typeof userEvent.setup>): Promise<num
 }
 
 /**
- * ボス（stats なし → こうげき 12・たいりょく 130）は Lv.10: たいりょく 185。こちらは Lv.3（こうげき 10.8）
+ * ボス（stats なし → こうげき 12・たいりょく 130）は Lv.10: たいりょく 185。こちらは Lv.3（経験値 200。こうげき 10.8）
  * → 17 回 → 上限 13 回。耐えられる ミスは 108 ÷ (12 × 1.42 × 2.5) → 3 回
  */
 const BOSS_HITS = 13
@@ -194,7 +194,7 @@ test('the boss mixes reading and writing questions and is defeated with the need
   expect(await screen.findByText('ボス クリア！')).toBeInTheDocument()
   // (13問 × 5 ＋ ボスの ボーナス 250) × レベルの差（Lv.3 と Lv.10 で 7 → 1.35 倍）= 425.25 → 426
   expect(screen.getByText('＋426 けいけんち')).toBeInTheDocument()
-  expect(screen.getByText('レベルアップ！ Lv.3 → Lv.7')).toBeInTheDocument()
+  expect(screen.getByText('レベルアップ！ Lv.3 → Lv.6')).toBeInTheDocument()
   expect(screen.getByText('せいかい 13もん / 13もん')).toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
   await waitFor(() => expect(played).toContain('stageClear'))

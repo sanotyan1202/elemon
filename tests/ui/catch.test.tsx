@@ -5,6 +5,7 @@ import { expect, test } from 'vitest'
 import App from '../../src/App'
 import type { Se, SoundEngine } from '../../src/audio/sound'
 import { parseArtManifest, type ArtManifest } from '../../src/core/art'
+import { expOfLevel } from '../../src/core/growth'
 import { seededRng } from '../../src/core/random'
 import { openStore, type Store } from '../../src/storage/db'
 import { grade1Fixture } from '../fixtures'
@@ -102,6 +103,19 @@ test('with no miss the defeated enemy always joins (100%)', { timeout: 25000 }, 
   await defeat(user)
   await waitFor(() => expect(summary()).toBe('enemy1が なかまに なった！'), SCENE_WAIT)
   expect(await store.getCreature('g1-01')).toMatchObject({ count: 1 })
+})
+
+test('a caught enemy joins at the level it had as the enemy', { timeout: 25000 }, async () => {
+  const store = await clearStages(await newStore(), 'g1-01')
+  await store.addExp('seiryu', expOfLevel(8))
+  // 2つめの ステージは 敵 Lv.8
+  const { user, roll } = await open(store, '#/stages/g1-02/battle')
+  roll.force = 0.99
+  await defeat(user)
+  await waitFor(() => expect(summary()).toMatch(/が なかまに なった！$/), SCENE_WAIT)
+  const caught = (await store.allCreatures()).filter((c) => c.id !== 'seiryu')
+  expect(caught).toHaveLength(1)
+  expect(caught[0]).toMatchObject({ count: 1, exp: expOfLevel(8) })
 })
 
 test('the catch chance goes down 20% per miss (2 misses: 60%)', { timeout: 25000 }, async () => {

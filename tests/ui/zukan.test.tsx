@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import { expOfLevel } from '../../src/core/growth'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import App from '../../src/App'
@@ -94,7 +95,7 @@ test('さいしょの なかま lists all 3 starters: the own one shown, the oth
 test('the detail shows attack and HP at the current level', async () => {
   const store = await newStore()
   await store.catchCreature('g1-01', 0, FIRST)
-  await store.addExp('g1-01', 1000) // Lv.11
+  await store.addExp('g1-01', expOfLevel(11)) // Lv.11
   await open(store, '#/zukan/g1-01')
   await screen.findByRole('heading', { name: nameOf('g1-01') })
   const base = art.byId.get('g1-01')!.stats!
@@ -273,7 +274,7 @@ test('detail shows level, count, first caught date and the bar', async () => {
   await store.catchCreature('g1-01', 0, FIRST)
   await store.catchCreature('g1-01', 0, FIRST + 86400000)
   // しんかの レベルは モンスターごと（evolveAt）。ちょうど しんかする けいけんち
-  await store.addExp('g1-01', (art.byId.get('g1-01')!.evolveAt![0] - 1) * 100)
+  await store.addExp('g1-01', expOfLevel(art.byId.get('g1-01')!.evolveAt![0]))
   await open(store, '#/zukan/g1-01')
   // しんかしたので なまえも form 2 の なまえ
   expect(formNameOf('g1-01', 2)).not.toBe(nameOf('g1-01'))
@@ -335,7 +336,7 @@ test('the evolution row shows the forms up to now and silhouettes for the later 
   expect(imgs[2]).toHaveClass('silhouette')
   // しんかの レベルは 2段階目から（影でも 見せる）。モンスターごとの evolveAt
   const [lv2, lv3] = art.byId.get('g1-06')!.evolveAt!
-  expect(lv2).not.toBe(10)
+  expect([lv2, lv3]).not.toEqual([10, 25])
   expect(evoItems().map((li) => li.querySelector('.evo-row__level')?.textContent ?? null)).toEqual([
     null,
     `Lv.${lv2} で しんか`,
@@ -350,7 +351,8 @@ test('a creature that evolves only once shows its own (late) level', async () =>
   await open(store, '#/zukan/g1-01')
   await screen.findByRole('heading', { name: nameOf('g1-01') })
   const [lv] = art.byId.get('g1-01')!.evolveAt!
-  expect(lv).toBeGreaterThanOrEqual(20)
+  // 敵として 出る Lv.2 より 11 いじょう あと
+  expect(lv).toBeGreaterThanOrEqual(13)
   expect(evoItems().map((li) => li.querySelector('.evo-row__level')?.textContent ?? null)).toEqual([null, `Lv.${lv} で しんか`])
 })
 
@@ -359,7 +361,7 @@ test('the forms seen follow the creature own levels (one below: not yet)', async
   await store.catchCreature('g1-01', 0, FIRST)
   const [lv] = art.byId.get('g1-01')!.evolveAt!
   // Lv.(lv-1) の さいご。まだ しんかしていない
-  await store.addExp('g1-01', (lv - 1) * 100 - 1)
+  await store.addExp('g1-01', expOfLevel(lv) - 1)
   await open(store, '#/zukan/g1-01')
   await screen.findByRole('heading', { name: nameOf('g1-01') })
   expect(evoNames()).toEqual([nameOf('g1-01'), '？？？'])
@@ -368,7 +370,7 @@ test('the forms seen follow the creature own levels (one below: not yet)', async
 test('after evolving, the forms so far are shown in order', async () => {
   const store = await newStore()
   await store.catchCreature('g1-06', 0, FIRST)
-  await store.addExp('g1-06', 1400)
+  await store.addExp('g1-06', expOfLevel(art.byId.get('g1-06')!.evolveAt![0]))
   await open(store, '#/zukan/g1-06')
   await screen.findByRole('heading', { name: formNameOf('g1-06', 2) })
   const forms = art.byId.get('g1-06')!.forms
@@ -385,7 +387,7 @@ test('after evolving, the forms so far are shown in order', async () => {
 test('the evolution row tells what changed, only under the forms already seen', async () => {
   const store = await newStore()
   await store.catchCreature('g1-06', 0, FIRST)
-  await store.addExp('g1-06', 1400)
+  await store.addExp('g1-06', expOfLevel(art.byId.get('g1-06')!.evolveAt![0]))
   await open(store, '#/zukan/g1-06')
   await screen.findByRole('heading', { name: formNameOf('g1-06', 2) })
   const notes = art.byId.get('g1-06')!.evolveNotes!.map(plainText)

@@ -4,6 +4,7 @@ import { createSoundEngine } from './audio/sound'
 import { loadArtManifest } from './core/art'
 import { browserArtFetcher, createArtWarmer } from './core/artCache'
 import { loadAvailableGrades, loadGradeData, loadGradeMap } from './core/data'
+import { liftsFor } from './core/liftLevels'
 import { memoByGrade } from './core/memoByGrade'
 import { loadStages } from './core/stages'
 import { loadStrokes } from './core/strokes'
@@ -105,6 +106,25 @@ function SoundBridge() {
   return null
 }
 
+/** 前に Lv.1 で なかまに なった 子を、敵として 出る レベルまで 上げる（ひらく たびに たしかめる。上げたあとは 何も しない） */
+function LiftCaughtLevels() {
+  const { store, art, stages } = useApp()
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      const lifts = liftsFor(art, stages, await store.allCreatures())
+      for (const l of lifts) {
+        if (cancelled) return
+        await store.addExp(l.id, l.amount)
+      }
+    })().catch((e) => console.warn('failed to lift caught levels', e))
+    return () => {
+      cancelled = true
+    }
+  }, [store, art, stages])
+  return null
+}
+
 /** モンスターをまだ選んでいなければ /choose へ。 */
 function RequireMonster() {
   const { profile } = useMonster()
@@ -112,6 +132,7 @@ function RequireMonster() {
   if (profile === null) return <Navigate to="/choose" replace />
   return (
     <>
+      <LiftCaughtLevels />
       {/* なかまの 絵は はじめの ダウンロードに 入れないので、うしろで 読んでおく */}
       <WarmOwnedArt />
       <Outlet />

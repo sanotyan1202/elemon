@@ -10,14 +10,38 @@ export const bossBonus = (g: Grade): number => CLEAR_BONUS[g] * 5
 /** 同じ子を2回目以降に捕まえたときのボーナス */
 export const duplicateBonus = (g: Grade): number => CLEAR_BONUS[g]
 
-/** レベル = 1 + floor(経験値 ÷ 100)。上限なし */
-export const levelOfExp = (exp: number): number => Math.floor(exp / 100) + 1
+/**
+ * Lv.L から Lv.L+1 に 要る 経験値（2026-12-19 から。レベルが 上がるほど 多く 要る）。
+ * Lv.1→2 は 75、Lv.10→11 は 300、Lv.50→51 は 1300
+ */
+export const LEVEL_STEP = 25
+export const LEVEL_BASE = 50
+export const expToNext = (level: number): number => LEVEL_STEP * Math.max(1, Math.floor(level)) + LEVEL_BASE
 
-/** つぎの レベルまで（100 けいけんちごと）。しんかの レベルは 見せない */
+/** そのレベルに なった ときの 経験値（Lv.1 は 0）= Σ expToNext(1..L-1) */
+export function expOfLevel(level: number): number {
+  const n = Math.max(1, Math.floor(level)) - 1
+  return (LEVEL_STEP * n * (n + 1)) / 2 + LEVEL_BASE * n
+}
+
+/** 経験値から レベル。上限なし */
+export function levelOfExp(exp: number): number {
+  const e = Math.max(0, exp)
+  // expOfLevel(L) <= e と なる いちばん 大きい L（2次式の 解から 近くを 見て あわせる）
+  const n = Math.floor((-(LEVEL_STEP / 2 + LEVEL_BASE) + Math.sqrt((LEVEL_STEP / 2 + LEVEL_BASE) ** 2 + 2 * LEVEL_STEP * e)) / LEVEL_STEP)
+  let level = Math.max(1, n + 1)
+  while (level > 1 && expOfLevel(level) > e) level--
+  while (expOfLevel(level + 1) <= e) level++
+  return level
+}
+
+/** つぎの レベルまで。しんかの レベルは 見せない */
 export function levelProgress(exp: number): { level: number; toNextLevel: number; ratio: number } {
   const e = Math.max(0, Math.floor(exp))
-  const into = e % 100
-  return { level: levelOfExp(e), toNextLevel: 100 - into, ratio: into / 100 }
+  const level = levelOfExp(e)
+  const into = e - expOfLevel(level)
+  const need = expToNext(level)
+  return { level, toNextLevel: need - into, ratio: into / need }
 }
 
 /** しんかに つかう モンスターの かたち（Creature が そのまま 入る） */
@@ -39,7 +63,6 @@ export const DEFAULT_EVOLVE_AT: Record<number, readonly number[]> = { 1: [], 2: 
 
 /** そのすがたの数（1〜3）に丸める */
 const clampCount = (formCount: number): number => Math.min(MAX_FORMS, Math.max(1, Math.floor(formCount) || 1))
-const expOfLevel = (level: number): number => (level - 1) * 100
 
 /** 各すがたになるレベル（添字0は1段階目 = Lv.1）。モンスターごとの evolveAt、なければ DEFAULT_EVOLVE_AT */
 export function evolutionLevels(c: Evolving): number[] {

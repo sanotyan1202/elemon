@@ -12,6 +12,8 @@ import {
   formOf,
   growthProgress,
   levelOfExp,
+  expOfLevel,
+  expToNext,
   levelProgress,
   repeatExp,
   battleExp,
@@ -35,11 +37,25 @@ describe('growth', () => {
     expect(duplicateBonus(3)).toBe(120)
   })
 
-  it('levels up every 100 exp without a cap', () => {
+  it('levels need more exp as they go up: Lv.L → L+1 needs 25 × L + 50, no cap', () => {
+    expect(expToNext(1)).toBe(75)
+    expect(expToNext(10)).toBe(300)
+    expect(expToNext(50)).toBe(1300)
+    expect(expOfLevel(1)).toBe(0)
+    expect(expOfLevel(2)).toBe(75)
+    expect(expOfLevel(3)).toBe(175)
+    expect(expOfLevel(10)).toBe(1575)
+    expect(expOfLevel(60)).toBe(47200)
+    for (let lv = 1; lv < 200; lv++) expect(expOfLevel(lv + 1) - expOfLevel(lv)).toBe(expToNext(lv))
     expect(levelOfExp(0)).toBe(1)
-    expect(levelOfExp(99)).toBe(1)
-    expect(levelOfExp(100)).toBe(2)
-    expect(levelOfExp(27680)).toBe(277)
+    expect(levelOfExp(74)).toBe(1)
+    expect(levelOfExp(75)).toBe(2)
+    expect(levelOfExp(174)).toBe(2)
+    expect(levelOfExp(175)).toBe(3)
+    for (let lv = 1; lv < 300; lv++) {
+      expect(levelOfExp(expOfLevel(lv))).toBe(lv)
+      expect(levelOfExp(expOfLevel(lv) - 1)).toBe(Math.max(1, lv - 1))
+    }
   })
 
   it('without evolveAt: 3 forms evolve at Lv.10 / Lv.25, 2 forms late at Lv.25, and stop at the last form', () => {
@@ -47,53 +63,52 @@ describe('growth', () => {
     expect(evolutionLevels(c3)).toEqual([1, 10, 25])
     expect(evolutionLevels(c2)).toEqual([1, 25])
     expect(evolutionLevels(c1)).toEqual([1])
-    // Lv.10 は経験値 900、Lv.25 は 2400
-    expect(formOf(c3, 899)).toBe(1)
-    expect(formOf(c3, 900)).toBe(2)
-    expect(formOf(c3, 2399)).toBe(2)
-    expect(formOf(c3, 2400)).toBe(3)
-    expect(formOf(c3, 99999)).toBe(3)
-    expect(formOf(c2, 900)).toBe(1)
-    expect(formOf(c2, 2399)).toBe(1)
-    expect(formOf(c2, 2400)).toBe(2)
-    expect(formOf(c2, 99999)).toBe(2)
-    expect(formOf(c1, 99999)).toBe(1)
+    const lv10 = expOfLevel(10)
+    const lv25 = expOfLevel(25)
+    expect(formOf(c3, lv10 - 1)).toBe(1)
+    expect(formOf(c3, lv10)).toBe(2)
+    expect(formOf(c3, lv25 - 1)).toBe(2)
+    expect(formOf(c3, lv25)).toBe(3)
+    expect(formOf(c3, 999999)).toBe(3)
+    expect(formOf(c2, lv10)).toBe(1)
+    expect(formOf(c2, lv25 - 1)).toBe(1)
+    expect(formOf(c2, lv25)).toBe(2)
+    expect(formOf(c2, 999999)).toBe(2)
+    expect(formOf(c1, 999999)).toBe(1)
   })
 
   it('uses the creature own evolveAt (and ignores one of the wrong length)', () => {
     const own3 = { forms: ['a', 'b', 'c'], evolveAt: [8, 24] }
     expect(evolutionLevels(own3)).toEqual([1, 8, 24])
-    // Lv.8 は 700、Lv.24 は 2300
-    expect(formOf(own3, 699)).toBe(1)
-    expect(formOf(own3, 700)).toBe(2)
-    expect(formOf(own3, 2299)).toBe(2)
-    expect(formOf(own3, 2300)).toBe(3)
+    expect(formOf(own3, expOfLevel(8) - 1)).toBe(1)
+    expect(formOf(own3, expOfLevel(8))).toBe(2)
+    expect(formOf(own3, expOfLevel(24) - 1)).toBe(2)
+    expect(formOf(own3, expOfLevel(24))).toBe(3)
     const own2 = { forms: ['a', 'b'], evolveAt: [30] }
-    expect(formOf(own2, 2799)).toBe(1)
-    expect(formOf(own2, 2900)).toBe(2)
+    expect(formOf(own2, expOfLevel(30) - 1)).toBe(1)
+    expect(formOf(own2, expOfLevel(30))).toBe(2)
     expect(evolutionLevels({ forms: ['a', 'b'], evolveAt: [12, 30] })).toEqual([1, 25])
   })
 
   it('growthProgress gives the exp left to the next form and null at the last form', () => {
     const p = growthProgress(c3, 500)
-    expect(p).toMatchObject({ form: 1, level: 6, toNextForm: 400 })
-    expect(p.ratio).toBeCloseTo(500 / 900, 5)
-    expect(growthProgress(c3, 900)).toMatchObject({ form: 2, toNextForm: 1500, ratio: 0 })
-    expect(growthProgress(c3, 2400)).toMatchObject({ form: 3, toNextForm: null, ratio: 1 })
-    expect(growthProgress(c2, 2400)).toMatchObject({ form: 2, toNextForm: null, ratio: 1 })
-    expect(growthProgress(c2, 500)).toMatchObject({ form: 1, toNextForm: 1900 })
-    expect(growthProgress({ forms: ['a', 'b'], evolveAt: [20] }, 500)).toMatchObject({ form: 1, toNextForm: 1400 })
+    expect(p).toMatchObject({ form: 1, level: levelOfExp(500), toNextForm: expOfLevel(10) - 500 })
+    expect(p.ratio).toBeCloseTo(500 / expOfLevel(10), 5)
+    expect(growthProgress(c3, expOfLevel(10))).toMatchObject({ form: 2, toNextForm: expOfLevel(25) - expOfLevel(10), ratio: 0 })
+    expect(growthProgress(c3, expOfLevel(25))).toMatchObject({ form: 3, toNextForm: null, ratio: 1 })
+    expect(growthProgress(c2, expOfLevel(25))).toMatchObject({ form: 2, toNextForm: null, ratio: 1 })
+    expect(growthProgress(c2, 500)).toMatchObject({ form: 1, toNextForm: expOfLevel(25) - 500 })
+    expect(growthProgress({ forms: ['a', 'b'], evolveAt: [20] }, 500)).toMatchObject({ form: 1, toNextForm: expOfLevel(20) - 500 })
     expect(growthProgress(c1, 0)).toMatchObject({ form: 1, level: 1, toNextForm: null, ratio: 1 })
     expect(growthProgress(c1, 99999)).toMatchObject({ form: 1, toNextForm: null, ratio: 1 })
   })
 
-  it('levelProgress shows the way to the next level (every 100 exp)', () => {
-    expect(levelProgress(0)).toEqual({ level: 1, toNextLevel: 100, ratio: 0 })
-    expect(levelProgress(1400)).toEqual({ level: 15, toNextLevel: 100, ratio: 0 })
-    expect(levelProgress(1475)).toEqual({ level: 15, toNextLevel: 25, ratio: 0.75 })
-    expect(levelProgress(99)).toEqual({ level: 1, toNextLevel: 1, ratio: 0.99 })
+  it('levelProgress shows the way to the next level', () => {
+    expect(levelProgress(0)).toEqual({ level: 1, toNextLevel: 75, ratio: 0 })
+    expect(levelProgress(74)).toEqual({ level: 1, toNextLevel: 1, ratio: 74 / 75 })
+    expect(levelProgress(1575)).toEqual({ level: 10, toNextLevel: 300, ratio: 0 })
+    expect(levelProgress(1575 + 225)).toEqual({ level: 10, toNextLevel: 75, ratio: 0.75 })
   })
-
   it('catch chance: stage 100% minus 20% per miss, boss the same as stage, 0 when not defeated', () => {
     expect(catchChance('stage', { defeated: true, misses: 0 })).toBe(1)
     expect(catchChance('stage', { defeated: true, misses: 1 })).toBe(0.8)

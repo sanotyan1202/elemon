@@ -202,8 +202,11 @@ export interface Store {
   getCreature(id: string): Promise<CreatureRecord | null>
   /** 行がなければ何もしない（{0,0}） */
   addExp(id: string, amount: number): Promise<{ expBefore: number; expAfter: number }>
-  /** 初回は count 1・exp 0 で作る。2回目以降は count+1 と bonusExp */
-  catchCreature(id: string, bonusExp: number, now: number): Promise<CatchOutcome>
+  /**
+   * 初回は count 1・exp = minExp（敵として 出た レベルの 経験値）で 作る。
+   * 2回目以降は count+1、exp は minExp より ひくければ minExp まで 上げてから bonusExp を 足す
+   */
+  catchCreature(id: string, bonusExp: number, now: number, minExp?: number): Promise<CatchOutcome>
   /** バトルで 敵として であった ことを 記録する（はじめての ときだけ 書いて true。同期もする） */
   markMet(id: string, now: number): Promise<boolean>
   /** であった 子（なかまに した子は ふくまない。ふくめるのは 見る がわ） */
@@ -538,10 +541,11 @@ function createStore(b: Backend, available: boolean, clock: () => number = Date.
           ? { row: { ...cur, exp: cur.exp + amount }, result: { expBefore: cur.exp, expAfter: cur.exp + amount } }
           : { result: { expBefore: 0, expAfter: 0 } },
       ),
-    catchCreature: (id, bonusExp, now) =>
+    catchCreature: (id, bonusExp, now, minExp = 0) =>
       updateCreature<CatchOutcome>(id, (cur) => {
-        if (!cur) return { row: { id, exp: 0, count: 1, firstCaughtAt: now }, result: { first: true, count: 1, expBefore: 0, expAfter: 0 } }
-        const expAfter = cur.exp + bonusExp
+        const start = Math.max(0, Math.floor(minExp))
+        if (!cur) return { row: { id, exp: start, count: 1, firstCaughtAt: now }, result: { first: true, count: 1, expBefore: start, expAfter: start } }
+        const expAfter = Math.max(cur.exp, start) + bonusExp
         return { row: { ...cur, exp: expAfter, count: cur.count + 1 }, result: { first: false, count: cur.count + 1, expBefore: cur.exp, expAfter } }
       }),
     async getCompanion() {

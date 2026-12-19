@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { expOfLevel } from '../../src/core/growth'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../../src/App'
@@ -223,7 +224,7 @@ test('a wrong writing question is followed by the tracing heal; a wrong reading 
 
 test('7 correct answers are enough when the companion is 10+ levels above the enemy', async () => {
   const store = await newStore()
-  await seedExp(store, 1000) // Lv.11、敵は Lv.1
+  await seedExp(store, expOfLevel(11)) // Lv.11、敵は Lv.1
   const { user } = await open(store)
   await answer(user, true)
   expect(screen.getByRole('meter', { name: 'てきの たいりょく' })).toHaveAttribute('aria-valuenow', '86')
@@ -295,7 +296,7 @@ test('no じゅんび is needed: a new stage starts the battle right away', asyn
 
 test('shows level up and evolution from exp before and after', async () => {
   const store = await newStore()
-  await seedExp(store, 850)
+  await seedExp(store, expOfLevel(10) - 50)
   const { user, played } = await open(store)
   // Lv.9（こうげき 13.7）なので 8 回で たおせる
   const kinds = await defeat(user)
@@ -306,8 +307,8 @@ test('shows level up and evolution from exp before and after', async () => {
   await waitFor(() => expect(played).toEqual(expect.arrayContaining(['stageClear', 'levelUp', 'evolve'])), { timeout: 4000 })
   // ステージクリア → レベルアップ → 進化 の順
   expect(played.filter((s) => ['stageClear', 'levelUp', 'evolve'].includes(s))).toEqual(['stageClear', 'levelUp', 'evolve'])
-  // 850 ＋ (8問（よみ 4・かき 4）＋ 初クリア 50) × 0.6（Lv.9 と 敵 Lv.1 で 8 つ 下）
-  expect((await store.getMonster())?.exp).toBe(850 + Math.ceil((expOf(kinds) + 50) * 0.6 - 1e-9))
+  // Lv.9 の さいご ＋ (8問（よみ 4・かき 4）＋ 初クリア 50) × 0.6（Lv.9 と 敵 Lv.1 で 8 つ 下）
+  expect((await store.getMonster())?.exp).toBe(expOfLevel(10) - 50 + Math.ceil((expOf(kinds) + 50) * 0.6 - 1e-9))
 })
 
 test('records the stage battle only after every answer is written', async () => {

@@ -14,17 +14,16 @@ export function battleOutcome(correct: number, hits: number): 'win' | 'flee' {
 }
 
 /**
- * 学年ごとの 敵のレベル（最初のステージ・最後のステージ・ボス）。
- * 1〜4年は 設計書の表のとおり。5・6年は まだ決まっていないので、4年までの ながれ
- * （ステージは 20 あがる、ボスは 最後のステージ +4、つぎの学年は ボス +1 から）を のばした 仮の値。
+ * 学年（ワールド）ごとの 敵のレベル（最初のステージ・最後のステージ・ボス）。
+ * 2026-12-19 から: ボスは ワールドの 番号 × 10、ステージは その前の ボス +1 〜 ボス −2
  */
 export const ENEMY_LEVELS: Record<Grade, { first: number; last: number; boss: number }> = {
   1: { first: 1, last: 8, boss: 10 },
-  2: { first: 10, last: 25, boss: 28 },
-  3: { first: 25, last: 44, boss: 48 },
-  4: { first: 45, last: 64, boss: 68 },
-  5: { first: 69, last: 88, boss: 92 },
-  6: { first: 93, last: 112, boss: 116 },
+  2: { first: 11, last: 18, boss: 20 },
+  3: { first: 21, last: 28, boss: 30 },
+  4: { first: 31, last: 38, boss: 40 },
+  5: { first: 41, last: 48, boss: 50 },
+  6: { first: 51, last: 58, boss: 60 },
 }
 
 /** 敵のレベル。ステージは 最初から最後まで 均等に上がる（stageIndex は 0 始まり、範囲外は端に丸める） */

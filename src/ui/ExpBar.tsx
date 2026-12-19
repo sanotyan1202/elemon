@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { levelOfExp, levelProgress } from '../core/growth'
+import { expOfLevel, expToNext, levelOfExp, levelProgress } from '../core/growth'
 import { useKanjiText } from './KanjiText'
 
 /** ぜんぶで この時間（ms）を こえない。レベルが 上がるほど ながく、3秒で 頭打ち */
@@ -33,7 +33,7 @@ export function planExp(fromExp: number, toExp: number): Plan {
   const total = Math.min(MAX_MS, BASE_MS + PER_LEVEL_MS * levels)
   const holdMs = levels > 0 ? Math.min(HOLD_MS, total / (levels * 4)) : 0
   const stops = Array.from({ length: levels }, (_, i) => {
-    const boundary = (startLevel + i) * 100
+    const boundary = expOfLevel(startLevel + i + 1)
     return 1 - Math.sqrt(1 - (boundary - from) / gain)
   })
   return { from, to, gain, startLevel, levels, fillMs: total - holdMs * levels, holdMs, stops }
@@ -85,8 +85,9 @@ function running(p: Plan, u: number, ups: number, holding: boolean): ExpFrame {
     return { level: p.startLevel + ups, ratio: 1, toNextLevel: 0, gained, ups: ups + 1, holding: true, done: false }
   }
   const level = p.startLevel + ups
-  const into = Math.min(99.999, Math.max(0, exp - (level - 1) * 100))
-  return { level, ratio: into / 100, toNextLevel: 100 - Math.floor(into), gained, ups, holding: false, done: false }
+  const need = expToNext(level)
+  const into = Math.min(need - 0.001, Math.max(0, exp - expOfLevel(level)))
+  return { level, ratio: into / need, toNextLevel: need - Math.floor(into), gained, ups, holding: false, done: false }
 }
 
 function prefersReducedMotion(): boolean {

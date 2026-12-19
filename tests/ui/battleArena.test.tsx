@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
+import { expOfLevel } from '../../src/core/growth'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { expect, test } from 'vitest'
@@ -154,7 +155,7 @@ test('the second stage enemy (Lv.8) is tougher: more HP, more correct answers ne
 })
 
 test('a strong companion has more HP and takes more hits', async () => {
-  const { user } = await startRead('#/stages/g1-01/battle', (s) => s.addExp('seiryu', 2000))
+  const { user } = await startRead('#/stages/g1-01/battle', (s) => s.addExp('seiryu', expOfLevel(21)))
   // Lv.21: たいりょく 100 × 1.04^20 ≈ 219。敵 Lv.1 の こうげき 25 → 9回 → 上限 7回
   expect(hpText('player')).toBe('219/219')
   await user.click(wrongButton())

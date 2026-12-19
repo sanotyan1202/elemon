@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { expOfLevel } from '../../src/core/growth'
 import { frameAt, planExp } from '../../src/ui/ExpBar'
 import { ExpBar } from '../../src/ui/ExpBar'
 
@@ -18,14 +19,15 @@ function reduceMotion() {
 }
 
 test('static use: no animation props shows the exp as before', () => {
-  render(<ExpBar exp={70} />)
+  render(<ExpBar exp={45} />)
   expect(screen.getByText('Lv.1')).toBeInTheDocument()
   expect(screen.getByText('つぎの レベルまで あと 30 けいけんち')).toBeInTheDocument()
-  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '70')
+  // Lv.1 → 2 は 75 けいけんち。45 は 60%
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '60')
 })
 
 test('the plan keeps the whole animation within about 3 seconds', () => {
-  const p = planExp(0, 5000)
+  const p = planExp(0, expOfLevel(51))
   expect(p.levels).toBe(50)
   expect(p.fillMs + p.holdMs * p.levels).toBeLessThanOrEqual(3000)
   expect(frameAt(p, 3000).done).toBe(true)
@@ -33,7 +35,7 @@ test('the plan keeps the whole animation within about 3 seconds', () => {
 })
 
 test('fills from the old exp to the new exp and counts the gain up', () => {
-  render(<ExpBar exp={80} fromExp={20} name="あおい" showGain />)
+  render(<ExpBar exp={60} fromExp={15} name="あおい" showGain />)
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '20')
   run(400)
   const mid = Number(screen.getByRole('progressbar').getAttribute('aria-valuenow'))
@@ -41,16 +43,16 @@ test('fills from the old exp to the new exp and counts the gain up', () => {
   expect(mid).toBeLessThan(80)
   run(2000)
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '80')
-  expect(screen.getByText('つぎの レベルまで あと 20 けいけんち')).toBeInTheDocument()
-  expect(screen.getByText('＋60 けいけんち')).toBeInTheDocument()
-  expect(document.querySelector('.exp-gain b')?.textContent).toBe('60')
+  expect(screen.getByText('つぎの レベルまで あと 15 けいけんち')).toBeInTheDocument()
+  expect(screen.getByText('＋45 けいけんち')).toBeInTheDocument()
+  expect(document.querySelector('.exp-gain b')?.textContent).toBe('45')
   expect(screen.getByText('あおい')).toBeInTheDocument()
 })
 
 test('a level up flashes at 100%, calls onLevelUp once, then continues from 0', () => {
   const onLevelUp = vi.fn()
   const onDone = vi.fn()
-  render(<ExpBar exp={130} fromExp={80} showGain name="x" onLevelUp={onLevelUp} onDone={onDone} />)
+  render(<ExpBar exp={105} fromExp={60} showGain name="x" onLevelUp={onLevelUp} onDone={onDone} />)
   let flashed = false
   for (let i = 0; i < 200; i++) {
     run(16)
@@ -80,18 +82,18 @@ test('crossing several levels calls onLevelUp once per level, in order, within 3
   run(3100)
   expect(onLevelUp.mock.calls).toEqual([[1, 2], [2, 3], [3, 4]])
   expect(onDone).toHaveBeenCalledTimes(1)
-  expect(screen.getByText('つぎの レベルまで あと 50 けいけんち')).toBeInTheDocument()
+  expect(screen.getByText('つぎの レベルまで あと 100 けいけんち')).toBeInTheDocument()
   expect(screen.getByText('レベルアップ！ Lv.1 → Lv.4')).toBeInTheDocument()
   expect(screen.getByText('＋300 けいけんち')).toBeInTheDocument()
 })
 
 test('landing exactly on a level boundary ends at 0 of the next level', () => {
   const onLevelUp = vi.fn()
-  render(<ExpBar exp={200} fromExp={90} onLevelUp={onLevelUp} />)
+  render(<ExpBar exp={175} fromExp={50} onLevelUp={onLevelUp} />)
   run(3100)
   expect(onLevelUp).toHaveBeenCalledTimes(2)
   expect(screen.getByText('Lv.3')).toBeInTheDocument()
-  expect(screen.getByText('つぎの レベルまで あと 100 けいけんち')).toBeInTheDocument()
+  expect(screen.getByText('つぎの レベルまで あと 125 けいけんち')).toBeInTheDocument()
 })
 
 test('prefers-reduced-motion jumps to the final state with no count-up', () => {

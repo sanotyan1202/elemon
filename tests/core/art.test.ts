@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { appearLevels } from '../../src/core/habitat'
 import { plainText } from '../../src/core/kanjiText'
+import { parseStages } from '../../src/core/stages'
 import {
   areaOf,
   baseStatsOf,
@@ -558,6 +560,7 @@ describe('art manifest', () => {
   it('the real manifest gives every multi-form creature its own evolution levels', async () => {
     const { readFileSync } = await import('node:fs')
     const m = parseArtManifest(JSON.parse(readFileSync('public/art/art-manifest.json', 'utf8')))
+    const stages = parseStages(JSON.parse(readFileSync('public/data/stages.json', 'utf8')))
     const at = new Set<string>()
     for (const c of m.creatures) {
       if (c.forms.length === 1) {
@@ -573,16 +576,20 @@ describe('art manifest', () => {
         expect(e[0], c.id).toBeLessThanOrEqual(14)
         expect(e[1], c.id).toBeGreaterThanOrEqual(26)
         expect(e[1], c.id).toBeLessThanOrEqual(32)
-      } else if (c.forms.length === 3) {
-        expect(e[0], c.id).toBeGreaterThanOrEqual(8)
-        expect(e[0], c.id).toBeLessThanOrEqual(18)
-        expect(e[1], c.id).toBeGreaterThanOrEqual(24)
-        expect(e[1], c.id).toBeLessThanOrEqual(40)
-        expect(e[1] - e[0], c.id).toBeGreaterThanOrEqual(12)
       } else {
-        // 1かいしか しんかしない子は おそめ
-        expect(e[0], c.id).toBeGreaterThanOrEqual(20)
-        expect(e[0], c.id).toBeLessThanOrEqual(35)
+        // 敵として 出る いちばん 高い レベルより あとで しんかする（つかまえた ときは かならず さいしょの すがた）
+        const top = appearLevels(m, stages, c)!.max
+        if (c.forms.length === 3) {
+          expect(e[0] - top, c.id).toBeGreaterThanOrEqual(3)
+          expect(e[0] - top, c.id).toBeLessThanOrEqual(11)
+          expect(e[1] - top, c.id).toBeGreaterThanOrEqual(11)
+          expect(e[1] - top, c.id).toBeLessThanOrEqual(24)
+          expect(e[1] - e[0], c.id).toBeGreaterThanOrEqual(7)
+        } else {
+          // 1かいしか しんかしない子は おそめ
+          expect(e[0] - top, c.id).toBeGreaterThanOrEqual(11)
+          expect(e[0] - top, c.id).toBeLessThanOrEqual(21)
+        }
       }
       // いろちがいは もとの ボスと 同じ
       if (c.variantOf) expect(e).toEqual(creature(m, c.variantOf)!.evolveAt)

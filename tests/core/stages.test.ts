@@ -24,10 +24,10 @@ describe('parseStages', () => {
         },
       },
     })
-    expect(enemyLevelOf(all, 'g2-1')).toBe(10)
-    expect(enemyLevelOf(all, 'g2-8')).toBe(17)
-    expect(enemyLevelOf(all, 'g2-16')).toBe(25)
-    expect(enemyLevelOf(all, 'g2-boss')).toBe(28)
+    expect(enemyLevelOf(all, 'g2-1')).toBe(11)
+    expect(enemyLevelOf(all, 'g2-8')).toBe(14)
+    expect(enemyLevelOf(all, 'g2-16')).toBe(18)
+    expect(enemyLevelOf(all, 'g2-boss')).toBe(20)
     expect(enemyLevelOf(all, 'nope')).toBeNull()
   })
 
@@ -39,9 +39,11 @@ describe('parseStages', () => {
       return [enemyLevelOf(all, gs.stages[0].id), enemyLevelOf(all, gs.stages[gs.stages.length - 1].id), enemyLevelOf(all, gs.bossId)]
     }
     expect(levels(1)).toEqual([1, 8, 10])
-    expect(levels(2)).toEqual([10, 25, 28])
-    expect(levels(3)).toEqual([25, 44, 48])
-    expect(levels(4)).toEqual([45, 64, 68])
+    expect(levels(2)).toEqual([11, 18, 20])
+    expect(levels(3)).toEqual([21, 28, 30])
+    expect(levels(4)).toEqual([31, 38, 40])
+    expect(levels(5)).toEqual([41, 48, 50])
+    expect(levels(6)).toEqual([51, 58, 60])
   })
 
   it('rejects a stage without chars', () => {

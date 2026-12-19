@@ -178,6 +178,16 @@ describe.each([
     expect((await store.allCreatures()).map((c) => c.id)).toEqual(['x'])
   })
 
+  it('catches at the enemy level (minExp); a duplicate below it is raised first, then gets the bonus', async () => {
+    const store = await make()
+    expect(await store.catchCreature('x', 50, 10, 1575)).toEqual({ first: true, count: 1, expBefore: 1575, expAfter: 1575 })
+    expect(await store.getCreature('x')).toEqual({ id: 'x', exp: 1575, count: 1, firstCaughtAt: 10 })
+    // すでに たかい ときは そのまま ボーナスだけ
+    expect(await store.catchCreature('x', 50, 20, 1000)).toEqual({ first: false, count: 2, expBefore: 1575, expAfter: 1625 })
+    // ひくい ときは 敵の レベルまで 上げてから ボーナス
+    expect(await store.catchCreature('x', 50, 30, 3000)).toEqual({ first: false, count: 3, expBefore: 1625, expAfter: 3050 })
+  })
+
   it('adds exp only to an existing creature', async () => {
     const store = await make()
     expect(await store.addExp('x', 30)).toEqual({ expBefore: 0, expAfter: 0 })

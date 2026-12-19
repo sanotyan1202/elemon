@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
+import { expOfLevel } from '../../src/core/growth'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, test, vi } from 'vitest'
 import { creature, type Creature } from '../../src/core/art'
@@ -84,20 +85,20 @@ test('needs as many correct answers as hits', async () => {
 })
 
 test('shows the level up from exp before to after', async () => {
-  await show(10, 10, cleared(90, 190))
+  await show(10, 10, cleared(65, 165))
   expect(screen.getByText('ステージクリア！')).toBeInTheDocument()
   expect(screen.getByText('＋100 けいけんち')).toBeInTheDocument()
   expect(screen.getByText('レベルアップ！ Lv.1 → Lv.2')).toBeInTheDocument()
 })
 
 test('shows the evolution when the exp crosses the next stage', async () => {
-  await show(10, 10, cleared(850, 950))
+  await show(10, 10, cleared(expOfLevel(10) - 50, expOfLevel(10) + 50))
   // 進化は バーが のびきってから
   expect(await screen.findByText('seiryuが しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
 }, 10000)
 
 test('a caught monster evolves at its own levels and faces right', async () => {
-  await show(10, 10, cleared(2350, 2450), 'g1-01', 2350)
+  await show(10, 10, cleared(expOfLevel(25) - 50, expOfLevel(25) + 50), 'g1-01', expOfLevel(25) - 50)
   // 捕まえた子は Lv.25 で3段階目
   expect(await screen.findByText('enemy1が しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
   expect(document.querySelector('.evolve__new img')).toHaveAttribute('src', 'art/enemies/g1-01-3.svg')
@@ -111,7 +112,7 @@ test('evolution follows the creature own evolveAt, not the default Lv.10', async
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
   try {
     // Lv.10 を こえても しんかしない（レベルアップは する）
-    await show(10, 10, cleared(850, 950), own, 850)
+    await show(10, 10, cleared(expOfLevel(10) - 50, expOfLevel(10) + 50), own, expOfLevel(10) - 50)
     expect(await screen.findByText('レベルアップ！ Lv.9 → Lv.10')).toBeInTheDocument()
     await settled()
     expect(screen.queryByText(/しんかした/)).not.toBeInTheDocument()
@@ -122,15 +123,14 @@ test('evolution follows the creature own evolveAt, not the default Lv.10', async
 
 test('crossing the creature own level shows the evolution', async () => {
   const own = { ...creature(artFixture, 'g1-01')!, evolveAt: [14, 30] }
-  // Lv.14 は 1300
-  await show(10, 10, cleared(1250, 1350), own, 1250)
+  await show(10, 10, cleared(expOfLevel(14) - 50, expOfLevel(14) + 50), own, expOfLevel(14) - 50)
   expect(await screen.findByText('enemy1が しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
   expect(document.querySelector('.evolve__new img')).toHaveAttribute('src', 'art/enemies/g1-01-2.svg')
 }, 10000)
 
 test('the evolution scene tells what changed (evolveNotes of the new form)', async () => {
   const own = { ...creature(artFixture, 'g1-01')!, evolveAt: [14, 30], evolveNotes: ['つのが はえた！', 'つばさが はえた！'] }
-  await show(10, 10, cleared(1250, 1350), own, 1250)
+  await show(10, 10, cleared(expOfLevel(14) - 50, expOfLevel(14) + 50), own, expOfLevel(14) - 50)
   expect(await screen.findByText('enemy1が しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
   expect(screen.getByText('しんか！ つのが はえた！')).toHaveClass('evolve__note')
   expect(screen.queryByText(/つばさが はえた/)).not.toBeInTheDocument()
@@ -139,7 +139,7 @@ test('the evolution scene tells what changed (evolveNotes of the new form)', asy
 test('no note line when the creature has no evolveNotes', async () => {
   const own = { ...creature(artFixture, 'g1-01')!, evolveAt: [14, 30] }
   delete (own as Creature).evolveNotes
-  await show(10, 10, cleared(1250, 1350), own, 1250)
+  await show(10, 10, cleared(expOfLevel(14) - 50, expOfLevel(14) + 50), own, expOfLevel(14) - 50)
   expect(await screen.findByText('enemy1が しんかした！', undefined, { timeout: 4000 })).toBeInTheDocument()
   expect(document.querySelector('.evolve__note')).toBeNull()
 }, 10000)
@@ -153,7 +153,7 @@ test('does not show the stage clear when not cleared now', async () => {
 })
 
 test('the exp bar sits right under the top scene, above the score; the buttons stay above the clear box', async () => {
-  await show(10, 10, cleared(850, 950))
+  await show(10, 10, cleared(expOfLevel(10) - 50, expOfLevel(10) + 50))
   const order = ['.ending', '.exp-bar', '.score', '.menu', '.stage-clear'].map((s) => document.querySelector(s))
   order.forEach((el) => expect(el).not.toBeNull())
   for (let i = 1; i < order.length; i++) {
@@ -167,7 +167,7 @@ test('the exp bar sits right under the top scene, above the score; the buttons s
 test('the bar animates from the old exp; reduced motion jumps to the end', async () => {
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
   try {
-    await show(10, 10, cleared(90, 190))
+    await show(10, 10, cleared(65, 165))
     expect(screen.getByText('Lv.2')).toBeInTheDocument()
     expect(screen.getByText('つぎの レベルまで あと 10 けいけんち')).toBeInTheDocument()
     expect(document.querySelector('.exp-gain b')?.textContent).toBe('100')
@@ -179,8 +179,8 @@ test('the bar animates from the old exp; reduced motion jumps to the end', async
 })
 
 test('the bar starts from the old exp and ends at the new one', async () => {
-  await show(10, 10, cleared(90, 190))
-  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '90')
+  await show(10, 10, cleared(65, 165))
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '87')
   await waitFor(() => expect(screen.getByText('つぎの レベルまで あと 10 けいけんち')).toBeInTheDocument(), { timeout: 4000 })
 }, 10000)
 
