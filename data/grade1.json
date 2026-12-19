@@ -1,0 +1,8413 @@
+{
+  "grade": 1,
+  "kanji": [
+    {
+      "char": "一",
+      "grade": 1,
+      "readings": [
+        "いち",
+        "ひと",
+        "ひと.つ"
+      ],
+      "strokeCount": 1,
+      "extraReadings": [
+        "いつ"
+      ]
+    },
+    {
+      "char": "右",
+      "grade": 1,
+      "readings": [
+        "う",
+        "ゆう",
+        "みぎ"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "雨",
+      "grade": 1,
+      "readings": [
+        "う",
+        "あめ",
+        "あま"
+      ],
+      "strokeCount": 8
+    },
+    {
+      "char": "円",
+      "grade": 1,
+      "readings": [
+        "えん"
+      ],
+      "strokeCount": 4,
+      "extraReadings": [
+        "まる.い"
+      ]
+    },
+    {
+      "char": "王",
+      "grade": 1,
+      "readings": [
+        "おう"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "音",
+      "grade": 1,
+      "readings": [
+        "おん",
+        "おと",
+        "ね"
+      ],
+      "strokeCount": 9
+    },
+    {
+      "char": "下",
+      "grade": 1,
+      "readings": [
+        "か",
+        "げ",
+        "した",
+        "しも",
+        "さ.げる",
+        "さ.がる",
+        "くだ.る",
+        "くだ.す",
+        "くだ.さる",
+        "お.ろす",
+        "お.りる"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "火",
+      "grade": 1,
+      "readings": [
+        "か",
+        "ひ"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "花",
+      "grade": 1,
+      "readings": [
+        "か",
+        "はな"
+      ],
+      "strokeCount": 7
+    },
+    {
+      "char": "貝",
+      "grade": 1,
+      "readings": [
+        "かい"
+      ],
+      "strokeCount": 7
+    },
+    {
+      "char": "学",
+      "grade": 1,
+      "readings": [
+        "がく",
+        "まな.ぶ"
+      ],
+      "strokeCount": 8
+    },
+    {
+      "char": "気",
+      "grade": 1,
+      "readings": [
+        "き",
+        "け"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "九",
+      "grade": 1,
+      "readings": [
+        "きゅう",
+        "く",
+        "ここの",
+        "ここの.つ"
+      ],
+      "strokeCount": 2
+    },
+    {
+      "char": "休",
+      "grade": 1,
+      "readings": [
+        "きゅう",
+        "やす.む",
+        "やす.まる",
+        "やす.める"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "玉",
+      "grade": 1,
+      "readings": [
+        "たま"
+      ],
+      "strokeCount": 5,
+      "extraReadings": [
+        "ぎょく"
+      ]
+    },
+    {
+      "char": "金",
+      "grade": 1,
+      "readings": [
+        "きん",
+        "かね",
+        "かな"
+      ],
+      "strokeCount": 8,
+      "extraReadings": [
+        "こん"
+      ]
+    },
+    {
+      "char": "空",
+      "grade": 1,
+      "readings": [
+        "くう",
+        "そら",
+        "あ.く",
+        "あ.ける",
+        "から"
+      ],
+      "strokeCount": 8
+    },
+    {
+      "char": "月",
+      "grade": 1,
+      "readings": [
+        "げつ",
+        "がつ",
+        "つき"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "犬",
+      "grade": 1,
+      "readings": [
+        "けん",
+        "いぬ"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "見",
+      "grade": 1,
+      "readings": [
+        "けん",
+        "み.る",
+        "み.える",
+        "み.せる"
+      ],
+      "strokeCount": 7
+    },
+    {
+      "char": "五",
+      "grade": 1,
+      "readings": [
+        "ご",
+        "いつ",
+        "いつ.つ"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "口",
+      "grade": 1,
+      "readings": [
+        "こう",
+        "くち"
+      ],
+      "strokeCount": 3,
+      "extraReadings": [
+        "く"
+      ]
+    },
+    {
+      "char": "校",
+      "grade": 1,
+      "readings": [
+        "こう"
+      ],
+      "strokeCount": 10
+    },
+    {
+      "char": "左",
+      "grade": 1,
+      "readings": [
+        "さ",
+        "ひだり"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "三",
+      "grade": 1,
+      "readings": [
+        "さん",
+        "み",
+        "み.つ",
+        "みっ.つ"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "山",
+      "grade": 1,
+      "readings": [
+        "さん",
+        "やま"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "子",
+      "grade": 1,
+      "readings": [
+        "し",
+        "す",
+        "こ"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "四",
+      "grade": 1,
+      "readings": [
+        "し",
+        "よ",
+        "よ.つ",
+        "よっ.つ",
+        "よん"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "糸",
+      "grade": 1,
+      "readings": [
+        "いと"
+      ],
+      "strokeCount": 6,
+      "extraReadings": [
+        "し"
+      ]
+    },
+    {
+      "char": "字",
+      "grade": 1,
+      "readings": [
+        "じ"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "耳",
+      "grade": 1,
+      "readings": [
+        "みみ"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "七",
+      "grade": 1,
+      "readings": [
+        "しち",
+        "なな",
+        "なな.つ",
+        "なの"
+      ],
+      "strokeCount": 2
+    },
+    {
+      "char": "車",
+      "grade": 1,
+      "readings": [
+        "しゃ",
+        "くるま"
+      ],
+      "strokeCount": 7
+    },
+    {
+      "char": "手",
+      "grade": 1,
+      "readings": [
+        "しゅ",
+        "て"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "十",
+      "grade": 1,
+      "readings": [
+        "じゅう",
+        "とお"
+      ],
+      "strokeCount": 2,
+      "extraReadings": [
+        "じっ",
+        "と"
+      ]
+    },
+    {
+      "char": "出",
+      "grade": 1,
+      "readings": [
+        "しゅつ",
+        "で.る",
+        "だ.す"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "女",
+      "grade": 1,
+      "readings": [
+        "じょ",
+        "おんな"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "小",
+      "grade": 1,
+      "readings": [
+        "しょう",
+        "ちい.さい",
+        "こ",
+        "お"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "上",
+      "grade": 1,
+      "readings": [
+        "じょう",
+        "うえ",
+        "うわ",
+        "かみ",
+        "あ.げる",
+        "あ.がる",
+        "のぼ.る"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "森",
+      "grade": 1,
+      "readings": [
+        "しん",
+        "もり"
+      ],
+      "strokeCount": 12
+    },
+    {
+      "char": "人",
+      "grade": 1,
+      "readings": [
+        "じん",
+        "にん",
+        "ひと"
+      ],
+      "strokeCount": 2
+    },
+    {
+      "char": "水",
+      "grade": 1,
+      "readings": [
+        "すい",
+        "みず"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "正",
+      "grade": 1,
+      "readings": [
+        "せい",
+        "しょう",
+        "ただ.しい",
+        "ただ.す",
+        "まさ"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "生",
+      "grade": 1,
+      "readings": [
+        "せい",
+        "しょう",
+        "い.きる",
+        "い.かす",
+        "い.ける",
+        "う.まれる",
+        "う.む",
+        "は.える",
+        "は.やす",
+        "なま"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "青",
+      "grade": 1,
+      "readings": [
+        "せい",
+        "あお",
+        "あお.い"
+      ],
+      "strokeCount": 8
+    },
+    {
+      "char": "夕",
+      "grade": 1,
+      "readings": [
+        "ゆう"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "石",
+      "grade": 1,
+      "readings": [
+        "せき",
+        "しゃく",
+        "いし"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "赤",
+      "grade": 1,
+      "readings": [
+        "せき",
+        "あか",
+        "あか.い",
+        "あか.らむ",
+        "あか.らめる"
+      ],
+      "strokeCount": 7
+    },
+    {
+      "char": "千",
+      "grade": 1,
+      "readings": [
+        "せん",
+        "ち"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "川",
+      "grade": 1,
+      "readings": [
+        "かわ"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "先",
+      "grade": 1,
+      "readings": [
+        "せん",
+        "さき"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "早",
+      "grade": 1,
+      "readings": [
+        "そう",
+        "はや.い",
+        "はや.まる",
+        "はや.める"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "草",
+      "grade": 1,
+      "readings": [
+        "そう",
+        "くさ"
+      ],
+      "strokeCount": 9
+    },
+    {
+      "char": "足",
+      "grade": 1,
+      "readings": [
+        "そく",
+        "あし",
+        "た.りる",
+        "た.す"
+      ],
+      "strokeCount": 7,
+      "extraReadings": [
+        "た.る"
+      ]
+    },
+    {
+      "char": "村",
+      "grade": 1,
+      "readings": [
+        "そん",
+        "むら"
+      ],
+      "strokeCount": 7
+    },
+    {
+      "char": "大",
+      "grade": 1,
+      "readings": [
+        "だい",
+        "たい",
+        "おお",
+        "おお.きい",
+        "おお.いに"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "男",
+      "grade": 1,
+      "readings": [
+        "だん",
+        "なん",
+        "おとこ"
+      ],
+      "strokeCount": 7
+    },
+    {
+      "char": "竹",
+      "grade": 1,
+      "readings": [
+        "ちく",
+        "たけ"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "中",
+      "grade": 1,
+      "readings": [
+        "ちゅう",
+        "じゅう",
+        "なか"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "虫",
+      "grade": 1,
+      "readings": [
+        "ちゅう",
+        "むし"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "町",
+      "grade": 1,
+      "readings": [
+        "ちょう",
+        "まち"
+      ],
+      "strokeCount": 7
+    },
+    {
+      "char": "天",
+      "grade": 1,
+      "readings": [
+        "てん",
+        "あま"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "田",
+      "grade": 1,
+      "readings": [
+        "でん",
+        "た"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "土",
+      "grade": 1,
+      "readings": [
+        "ど",
+        "と",
+        "つち"
+      ],
+      "strokeCount": 3
+    },
+    {
+      "char": "二",
+      "grade": 1,
+      "readings": [
+        "に",
+        "ふた",
+        "ふた.つ"
+      ],
+      "strokeCount": 2
+    },
+    {
+      "char": "日",
+      "grade": 1,
+      "readings": [
+        "にち",
+        "じつ",
+        "ひ",
+        "か"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "入",
+      "grade": 1,
+      "readings": [
+        "にゅう",
+        "い.る",
+        "い.れる",
+        "はい.る"
+      ],
+      "strokeCount": 2
+    },
+    {
+      "char": "年",
+      "grade": 1,
+      "readings": [
+        "ねん",
+        "とし"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "白",
+      "grade": 1,
+      "readings": [
+        "はく",
+        "しろ",
+        "しら",
+        "しろ.い"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "八",
+      "grade": 1,
+      "readings": [
+        "はち",
+        "や",
+        "や.つ",
+        "やっ.つ",
+        "よう"
+      ],
+      "strokeCount": 2
+    },
+    {
+      "char": "百",
+      "grade": 1,
+      "readings": [
+        "ひゃく"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "文",
+      "grade": 1,
+      "readings": [
+        "ぶん",
+        "もん"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "木",
+      "grade": 1,
+      "readings": [
+        "ぼく",
+        "もく",
+        "き",
+        "こ"
+      ],
+      "strokeCount": 4
+    },
+    {
+      "char": "本",
+      "grade": 1,
+      "readings": [
+        "ほん"
+      ],
+      "strokeCount": 5,
+      "extraReadings": [
+        "もと"
+      ]
+    },
+    {
+      "char": "名",
+      "grade": 1,
+      "readings": [
+        "めい",
+        "みょう",
+        "な"
+      ],
+      "strokeCount": 6
+    },
+    {
+      "char": "目",
+      "grade": 1,
+      "readings": [
+        "もく",
+        "め"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "立",
+      "grade": 1,
+      "readings": [
+        "りつ",
+        "た.つ",
+        "た.てる"
+      ],
+      "strokeCount": 5
+    },
+    {
+      "char": "力",
+      "grade": 1,
+      "readings": [
+        "りょく",
+        "りき",
+        "ちから"
+      ],
+      "strokeCount": 2
+    },
+    {
+      "char": "林",
+      "grade": 1,
+      "readings": [
+        "りん",
+        "はやし"
+      ],
+      "strokeCount": 8
+    },
+    {
+      "char": "六",
+      "grade": 1,
+      "readings": [
+        "ろく",
+        "むっ.つ",
+        "むい"
+      ],
+      "strokeCount": 4,
+      "extraReadings": [
+        "む",
+        "む.つ"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "1-一-1",
+      "char": "一",
+      "targetReading": "いち",
+      "segments": [
+        {
+          "t": "ぼくは "
+        },
+        {
+          "t": "一",
+          "r": "いち",
+          "target": true
+        },
+        {
+          "t": "年",
+          "r": "ねん"
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        }
+      ]
+    },
+    {
+      "id": "1-一-2",
+      "char": "一",
+      "targetReading": "いち",
+      "segments": [
+        {
+          "t": "一",
+          "r": "いち",
+          "target": true
+        },
+        {
+          "t": "から "
+        },
+        {
+          "t": "十",
+          "r": "じゅう"
+        },
+        {
+          "t": "まで かぞえる"
+        }
+      ]
+    },
+    {
+      "id": "1-一-3",
+      "char": "一",
+      "targetReading": "ひと",
+      "segments": [
+        {
+          "t": "一",
+          "r": "ひと",
+          "target": true
+        },
+        {
+          "t": "休",
+          "r": "やす"
+        },
+        {
+          "t": "みして おやつを たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-一-4",
+      "char": "一",
+      "targetReading": "ひと",
+      "segments": [
+        {
+          "t": "一",
+          "r": "ひと",
+          "target": true
+        },
+        {
+          "t": "口",
+          "r": "くち"
+        },
+        {
+          "t": "だけ たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-一-5",
+      "char": "一",
+      "targetReading": "ひと",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "りんごを "
+        },
+        {
+          "t": "一",
+          "r": "ひと",
+          "target": true
+        },
+        {
+          "t": "つ ください"
+        }
+      ]
+    },
+    {
+      "id": "1-一-6",
+      "char": "一",
+      "targetReading": "ひと",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "一",
+          "r": "ひと",
+          "target": true
+        },
+        {
+          "t": "つずつ くばる"
+        }
+      ]
+    },
+    {
+      "id": "1-右-1",
+      "char": "右",
+      "targetReading": "う",
+      "segments": [
+        {
+          "t": "くるまが "
+        },
+        {
+          "t": "右",
+          "r": "う",
+          "target": true
+        },
+        {
+          "t": "折",
+          "r": "せつ"
+        },
+        {
+          "t": "する"
+        }
+      ]
+    },
+    {
+      "id": "1-右-2",
+      "char": "右",
+      "targetReading": "ゆう",
+      "segments": [
+        {
+          "t": "左",
+          "r": "さ"
+        },
+        {
+          "t": "右",
+          "r": "ゆう",
+          "target": true
+        },
+        {
+          "t": "を よく "
+        },
+        {
+          "t": "見",
+          "r": "み"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-右-3",
+      "char": "右",
+      "targetReading": "みぎ",
+      "segments": [
+        {
+          "t": "右",
+          "r": "みぎ",
+          "target": true
+        },
+        {
+          "t": "手",
+          "r": "て"
+        },
+        {
+          "t": "を あげる"
+        }
+      ]
+    },
+    {
+      "id": "1-右-4",
+      "char": "右",
+      "targetReading": "みぎ",
+      "segments": [
+        {
+          "t": "右",
+          "r": "みぎ",
+          "target": true
+        },
+        {
+          "t": "に まがる"
+        }
+      ]
+    },
+    {
+      "id": "1-雨-1",
+      "char": "雨",
+      "targetReading": "う",
+      "segments": [
+        {
+          "t": "雨",
+          "r": "う",
+          "target": true
+        },
+        {
+          "t": "天",
+          "r": "てん"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "日",
+          "r": "ひ"
+        },
+        {
+          "t": "は ちゅうし"
+        }
+      ]
+    },
+    {
+      "id": "1-雨-2",
+      "char": "雨",
+      "targetReading": "あめ",
+      "segments": [
+        {
+          "t": "雨",
+          "r": "あめ",
+          "target": true
+        },
+        {
+          "t": "が ふる"
+        }
+      ]
+    },
+    {
+      "id": "1-雨-3",
+      "char": "雨",
+      "targetReading": "あめ",
+      "segments": [
+        {
+          "t": "雨",
+          "r": "あめ",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "日",
+          "r": "ひ"
+        },
+        {
+          "t": "は かさを さす"
+        }
+      ]
+    },
+    {
+      "id": "1-雨-4",
+      "char": "雨",
+      "targetReading": "あま",
+      "segments": [
+        {
+          "t": "雨",
+          "r": "あま",
+          "target": true
+        },
+        {
+          "t": "水",
+          "r": "みず"
+        },
+        {
+          "t": "を ためる"
+        }
+      ]
+    },
+    {
+      "id": "1-雨-5",
+      "char": "雨",
+      "targetReading": "あま",
+      "segments": [
+        {
+          "t": "雨",
+          "r": "あま",
+          "target": true
+        },
+        {
+          "t": "戸",
+          "r": "ど"
+        },
+        {
+          "t": "を しめる"
+        }
+      ]
+    },
+    {
+      "id": "1-円-1",
+      "char": "円",
+      "targetReading": "えん",
+      "segments": [
+        {
+          "t": "百",
+          "r": "ひゃく"
+        },
+        {
+          "t": "円",
+          "r": "えん",
+          "target": true
+        },
+        {
+          "t": "の ノートを かう"
+        }
+      ]
+    },
+    {
+      "id": "1-円-2",
+      "char": "円",
+      "targetReading": "えん",
+      "segments": [
+        {
+          "t": "大",
+          "r": "おお"
+        },
+        {
+          "t": "きな "
+        },
+        {
+          "t": "円",
+          "r": "えん",
+          "target": true
+        },
+        {
+          "t": "を かく"
+        }
+      ]
+    },
+    {
+      "id": "1-王-1",
+      "char": "王",
+      "targetReading": "おう",
+      "segments": [
+        {
+          "t": "王",
+          "r": "おう",
+          "target": true
+        },
+        {
+          "t": "様",
+          "r": "さま"
+        },
+        {
+          "t": "に あう"
+        }
+      ]
+    },
+    {
+      "id": "1-王-2",
+      "char": "王",
+      "targetReading": "おう",
+      "segments": [
+        {
+          "t": "王",
+          "r": "おう",
+          "target": true
+        },
+        {
+          "t": "子",
+          "r": "じ"
+        },
+        {
+          "t": "さまが わらう"
+        }
+      ]
+    },
+    {
+      "id": "1-音-1",
+      "char": "音",
+      "targetReading": "おん",
+      "segments": [
+        {
+          "t": "音",
+          "r": "おん",
+          "target": true
+        },
+        {
+          "t": "楽",
+          "r": "がく"
+        },
+        {
+          "t": "が すき"
+        }
+      ]
+    },
+    {
+      "id": "1-音-2",
+      "char": "音",
+      "targetReading": "おん",
+      "segments": [
+        {
+          "t": "音",
+          "r": "おん",
+          "target": true
+        },
+        {
+          "t": "読",
+          "r": "よ"
+        },
+        {
+          "t": "みを ならう"
+        }
+      ]
+    },
+    {
+      "id": "1-音-3",
+      "char": "音",
+      "targetReading": "おと",
+      "segments": [
+        {
+          "t": "音",
+          "r": "おと",
+          "target": true
+        },
+        {
+          "t": "が きこえる"
+        }
+      ]
+    },
+    {
+      "id": "1-音-4",
+      "char": "音",
+      "targetReading": "おと",
+      "segments": [
+        {
+          "t": "音",
+          "r": "おと",
+          "target": true
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "出",
+          "r": "だ"
+        },
+        {
+          "t": "さない"
+        }
+      ]
+    },
+    {
+      "id": "1-音-5",
+      "char": "音",
+      "targetReading": "ね",
+      "segments": [
+        {
+          "t": "本",
+          "r": "ほん"
+        },
+        {
+          "t": "音",
+          "r": "ね",
+          "target": true
+        },
+        {
+          "t": "を いう"
+        }
+      ]
+    },
+    {
+      "id": "1-音-6",
+      "char": "音",
+      "targetReading": "ね",
+      "segments": [
+        {
+          "t": "きれいな "
+        },
+        {
+          "t": "音",
+          "r": "ね",
+          "target": true
+        },
+        {
+          "t": "色",
+          "r": "いろ"
+        }
+      ]
+    },
+    {
+      "id": "1-下-1",
+      "char": "下",
+      "targetReading": "か",
+      "segments": [
+        {
+          "t": "地",
+          "r": "ち"
+        },
+        {
+          "t": "下",
+          "r": "か",
+          "target": true
+        },
+        {
+          "t": "の へや"
+        }
+      ]
+    },
+    {
+      "id": "1-下-2",
+      "char": "下",
+      "targetReading": "げ",
+      "segments": [
+        {
+          "t": "下",
+          "r": "げ",
+          "target": true
+        },
+        {
+          "t": "校",
+          "r": "こう"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "時",
+          "r": "じ"
+        },
+        {
+          "t": "かん"
+        }
+      ]
+    },
+    {
+      "id": "1-下-3",
+      "char": "下",
+      "targetReading": "した",
+      "segments": [
+        {
+          "t": "つくえの "
+        },
+        {
+          "t": "下",
+          "r": "した",
+          "target": true
+        },
+        {
+          "t": "に おちる"
+        }
+      ]
+    },
+    {
+      "id": "1-下-4",
+      "char": "下",
+      "targetReading": "した",
+      "segments": [
+        {
+          "t": "下",
+          "r": "した",
+          "target": true
+        },
+        {
+          "t": "を むく"
+        }
+      ]
+    },
+    {
+      "id": "1-下-5",
+      "char": "下",
+      "targetReading": "しも",
+      "segments": [
+        {
+          "t": "川",
+          "r": "かわ"
+        },
+        {
+          "t": "下",
+          "r": "しも",
+          "target": true
+        },
+        {
+          "t": "に ボートが ある"
+        }
+      ]
+    },
+    {
+      "id": "1-下-6",
+      "char": "下",
+      "targetReading": "さ",
+      "okurigana": "げる",
+      "segments": [
+        {
+          "t": "あたまを "
+        },
+        {
+          "t": "下",
+          "r": "さ",
+          "target": true
+        },
+        {
+          "t": "げる"
+        }
+      ]
+    },
+    {
+      "id": "1-下-7",
+      "char": "下",
+      "targetReading": "さ",
+      "okurigana": "がる",
+      "segments": [
+        {
+          "t": "きおんが "
+        },
+        {
+          "t": "下",
+          "r": "さ",
+          "target": true
+        },
+        {
+          "t": "がる"
+        }
+      ]
+    },
+    {
+      "id": "1-下-8",
+      "char": "下",
+      "targetReading": "さ",
+      "okurigana": "がる",
+      "segments": [
+        {
+          "t": "うしろに "
+        },
+        {
+          "t": "下",
+          "r": "さ",
+          "target": true
+        },
+        {
+          "t": "がる"
+        }
+      ]
+    },
+    {
+      "id": "1-下-9",
+      "char": "下",
+      "targetReading": "くだ",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "さかを "
+        },
+        {
+          "t": "下",
+          "r": "くだ",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-下-10",
+      "char": "下",
+      "targetReading": "くだ",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "山",
+          "r": "やま"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "下",
+          "r": "くだ",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-下-11",
+      "char": "下",
+      "targetReading": "くだ",
+      "okurigana": "す",
+      "segments": [
+        {
+          "t": "おなかを "
+        },
+        {
+          "t": "下",
+          "r": "くだ",
+          "target": true
+        },
+        {
+          "t": "す"
+        }
+      ]
+    },
+    {
+      "id": "1-下-12",
+      "char": "下",
+      "targetReading": "くだ",
+      "okurigana": "さる",
+      "segments": [
+        {
+          "t": "先",
+          "r": "せん"
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        },
+        {
+          "t": "が ほんを "
+        },
+        {
+          "t": "下",
+          "r": "くだ",
+          "target": true
+        },
+        {
+          "t": "さる"
+        }
+      ]
+    },
+    {
+      "id": "1-下-13",
+      "char": "下",
+      "targetReading": "お",
+      "okurigana": "ろす",
+      "segments": [
+        {
+          "t": "たなから にもつを "
+        },
+        {
+          "t": "下",
+          "r": "お",
+          "target": true
+        },
+        {
+          "t": "ろす"
+        }
+      ]
+    },
+    {
+      "id": "1-下-14",
+      "char": "下",
+      "targetReading": "お",
+      "okurigana": "ろす",
+      "segments": [
+        {
+          "t": "かばんを "
+        },
+        {
+          "t": "下",
+          "r": "お",
+          "target": true
+        },
+        {
+          "t": "ろす"
+        }
+      ]
+    },
+    {
+      "id": "1-下-15",
+      "char": "下",
+      "targetReading": "お",
+      "okurigana": "りる",
+      "segments": [
+        {
+          "t": "かいだんを "
+        },
+        {
+          "t": "下",
+          "r": "お",
+          "target": true
+        },
+        {
+          "t": "りる"
+        }
+      ]
+    },
+    {
+      "id": "1-下-16",
+      "char": "下",
+      "targetReading": "お",
+      "okurigana": "りる",
+      "segments": [
+        {
+          "t": "山",
+          "r": "やま"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "下",
+          "r": "お",
+          "target": true
+        },
+        {
+          "t": "りる"
+        }
+      ]
+    },
+    {
+      "id": "1-火-1",
+      "char": "火",
+      "targetReading": "か",
+      "segments": [
+        {
+          "t": "火",
+          "r": "か",
+          "target": true
+        },
+        {
+          "t": "曜",
+          "r": "よう"
+        },
+        {
+          "t": "日",
+          "r": "び"
+        },
+        {
+          "t": "は ピアノ"
+        }
+      ]
+    },
+    {
+      "id": "1-火-2",
+      "char": "火",
+      "targetReading": "か",
+      "segments": [
+        {
+          "t": "火",
+          "r": "か",
+          "target": true
+        },
+        {
+          "t": "山",
+          "r": "ざん"
+        },
+        {
+          "t": "の しゃしん"
+        }
+      ]
+    },
+    {
+      "id": "1-火-3",
+      "char": "火",
+      "targetReading": "ひ",
+      "segments": [
+        {
+          "t": "火",
+          "r": "ひ",
+          "target": true
+        },
+        {
+          "t": "を つける"
+        }
+      ]
+    },
+    {
+      "id": "1-火-4",
+      "char": "火",
+      "targetReading": "ひ",
+      "segments": [
+        {
+          "t": "火",
+          "r": "ひ",
+          "target": true
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "気",
+          "r": "き"
+        },
+        {
+          "t": "を つける"
+        }
+      ]
+    },
+    {
+      "id": "1-花-1",
+      "char": "花",
+      "targetReading": "か",
+      "segments": [
+        {
+          "t": "花",
+          "r": "か",
+          "target": true
+        },
+        {
+          "t": "だんに "
+        },
+        {
+          "t": "水",
+          "r": "みず"
+        },
+        {
+          "t": "を やる"
+        }
+      ]
+    },
+    {
+      "id": "1-花-2",
+      "char": "花",
+      "targetReading": "はな",
+      "segments": [
+        {
+          "t": "花",
+          "r": "はな",
+          "target": true
+        },
+        {
+          "t": "が さく"
+        }
+      ]
+    },
+    {
+      "id": "1-花-3",
+      "char": "花",
+      "targetReading": "はな",
+      "segments": [
+        {
+          "t": "花",
+          "r": "はな",
+          "target": true
+        },
+        {
+          "t": "火",
+          "r": "び"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-貝-1",
+      "char": "貝",
+      "targetReading": "かい",
+      "segments": [
+        {
+          "t": "うみで "
+        },
+        {
+          "t": "貝",
+          "r": "かい",
+          "target": true
+        },
+        {
+          "t": "を ひろう"
+        }
+      ]
+    },
+    {
+      "id": "1-貝-2",
+      "char": "貝",
+      "targetReading": "かい",
+      "segments": [
+        {
+          "t": "貝",
+          "r": "かい",
+          "target": true
+        },
+        {
+          "t": "がらを あつめる"
+        }
+      ]
+    },
+    {
+      "id": "1-学-1",
+      "char": "学",
+      "targetReading": "がっ",
+      "allowSoundChange": true,
+      "segments": [
+        {
+          "t": "学",
+          "r": "がっ",
+          "target": true
+        },
+        {
+          "t": "校",
+          "r": "こう"
+        },
+        {
+          "t": "へ いく"
+        }
+      ]
+    },
+    {
+      "id": "1-学-2",
+      "char": "学",
+      "targetReading": "がく",
+      "segments": [
+        {
+          "t": "学",
+          "r": "がく",
+          "target": true
+        },
+        {
+          "t": "年",
+          "r": "ねん"
+        },
+        {
+          "t": "が "
+        },
+        {
+          "t": "上",
+          "r": "あ"
+        },
+        {
+          "t": "がる"
+        }
+      ]
+    },
+    {
+      "id": "1-学-3",
+      "char": "学",
+      "targetReading": "まな",
+      "okurigana": "ぶ",
+      "segments": [
+        {
+          "t": "みんなで "
+        },
+        {
+          "t": "学",
+          "r": "まな",
+          "target": true
+        },
+        {
+          "t": "ぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-学-4",
+      "char": "学",
+      "targetReading": "まな",
+      "okurigana": "ぶ",
+      "segments": [
+        {
+          "t": "字",
+          "r": "じ"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "学",
+          "r": "まな",
+          "target": true
+        },
+        {
+          "t": "ぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-気-1",
+      "char": "気",
+      "targetReading": "き",
+      "segments": [
+        {
+          "t": "天",
+          "r": "てん"
+        },
+        {
+          "t": "気",
+          "r": "き",
+          "target": true
+        },
+        {
+          "t": "が いい"
+        }
+      ]
+    },
+    {
+      "id": "1-気-2",
+      "char": "気",
+      "targetReading": "き",
+      "segments": [
+        {
+          "t": "気",
+          "r": "き",
+          "target": true
+        },
+        {
+          "t": "を つける"
+        }
+      ]
+    },
+    {
+      "id": "1-気-3",
+      "char": "気",
+      "targetReading": "け",
+      "segments": [
+        {
+          "t": "気",
+          "r": "け",
+          "target": true
+        },
+        {
+          "t": "はいが する"
+        }
+      ]
+    },
+    {
+      "id": "1-気-4",
+      "char": "気",
+      "targetReading": "け",
+      "segments": [
+        {
+          "t": "さむ"
+        },
+        {
+          "t": "気",
+          "r": "け",
+          "target": true
+        },
+        {
+          "t": "が する"
+        }
+      ]
+    },
+    {
+      "id": "1-九-1",
+      "char": "九",
+      "targetReading": "きゅう",
+      "segments": [
+        {
+          "t": "九",
+          "r": "きゅう",
+          "target": true
+        },
+        {
+          "t": "本",
+          "r": "ほん"
+        },
+        {
+          "t": "の えんぴつ"
+        }
+      ]
+    },
+    {
+      "id": "1-九-2",
+      "char": "九",
+      "targetReading": "きゅう",
+      "segments": [
+        {
+          "t": "九",
+          "r": "きゅう",
+          "target": true
+        },
+        {
+          "t": "さいに なる"
+        }
+      ]
+    },
+    {
+      "id": "1-九-3",
+      "char": "九",
+      "targetReading": "く",
+      "segments": [
+        {
+          "t": "九",
+          "r": "く",
+          "target": true
+        },
+        {
+          "t": "月",
+          "r": "がつ"
+        },
+        {
+          "t": "に なる"
+        }
+      ]
+    },
+    {
+      "id": "1-九-4",
+      "char": "九",
+      "targetReading": "く",
+      "segments": [
+        {
+          "t": "九",
+          "r": "く",
+          "target": true
+        },
+        {
+          "t": "時",
+          "r": "じ"
+        },
+        {
+          "t": "に ねる"
+        }
+      ]
+    },
+    {
+      "id": "1-九-5",
+      "char": "九",
+      "targetReading": "ここの",
+      "segments": [
+        {
+          "t": "九",
+          "r": "ここの",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "か"
+        },
+        {
+          "t": "に えんそくが ある"
+        }
+      ]
+    },
+    {
+      "id": "1-九-6",
+      "char": "九",
+      "targetReading": "ここの",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "りんごが "
+        },
+        {
+          "t": "九",
+          "r": "ここの",
+          "target": true
+        },
+        {
+          "t": "つ ある"
+        }
+      ]
+    },
+    {
+      "id": "1-休-1",
+      "char": "休",
+      "targetReading": "きゅう",
+      "segments": [
+        {
+          "t": "休",
+          "r": "きゅう",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "じつ"
+        },
+        {
+          "t": "は こうえんへ いく"
+        }
+      ]
+    },
+    {
+      "id": "1-休-2",
+      "char": "休",
+      "targetReading": "きゅう",
+      "segments": [
+        {
+          "t": "休",
+          "r": "きゅう",
+          "target": true
+        },
+        {
+          "t": "校",
+          "r": "こう"
+        },
+        {
+          "t": "の おしらせ"
+        }
+      ]
+    },
+    {
+      "id": "1-休-3",
+      "char": "休",
+      "targetReading": "やす",
+      "okurigana": "む",
+      "segments": [
+        {
+          "t": "かぜで "
+        },
+        {
+          "t": "休",
+          "r": "やす",
+          "target": true
+        },
+        {
+          "t": "む"
+        }
+      ]
+    },
+    {
+      "id": "1-休-4",
+      "char": "休",
+      "targetReading": "やす",
+      "okurigana": "む",
+      "segments": [
+        {
+          "t": "学",
+          "r": "がっ"
+        },
+        {
+          "t": "校",
+          "r": "こう"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "休",
+          "r": "やす",
+          "target": true
+        },
+        {
+          "t": "む"
+        }
+      ]
+    },
+    {
+      "id": "1-休-5",
+      "char": "休",
+      "targetReading": "やす",
+      "okurigana": "まる",
+      "segments": [
+        {
+          "t": "こころが "
+        },
+        {
+          "t": "休",
+          "r": "やす",
+          "target": true
+        },
+        {
+          "t": "まる"
+        }
+      ]
+    },
+    {
+      "id": "1-休-6",
+      "char": "休",
+      "targetReading": "やす",
+      "okurigana": "める",
+      "segments": [
+        {
+          "t": "からだを "
+        },
+        {
+          "t": "休",
+          "r": "やす",
+          "target": true
+        },
+        {
+          "t": "める"
+        }
+      ]
+    },
+    {
+      "id": "1-玉-1",
+      "char": "玉",
+      "targetReading": "たま",
+      "segments": [
+        {
+          "t": "玉",
+          "r": "たま",
+          "target": true
+        },
+        {
+          "t": "を ころがす"
+        }
+      ]
+    },
+    {
+      "id": "1-玉-2",
+      "char": "玉",
+      "targetReading": "たま",
+      "segments": [
+        {
+          "t": "うんどうかいの "
+        },
+        {
+          "t": "玉",
+          "r": "たま",
+          "target": true
+        },
+        {
+          "t": "入",
+          "r": "い"
+        },
+        {
+          "t": "れ"
+        }
+      ]
+    },
+    {
+      "id": "1-金-1",
+      "char": "金",
+      "targetReading": "きん",
+      "segments": [
+        {
+          "t": "金",
+          "r": "きん",
+          "target": true
+        },
+        {
+          "t": "メダルを とる"
+        }
+      ]
+    },
+    {
+      "id": "1-金-2",
+      "char": "金",
+      "targetReading": "きん",
+      "segments": [
+        {
+          "t": "金",
+          "r": "きん",
+          "target": true
+        },
+        {
+          "t": "曜",
+          "r": "よう"
+        },
+        {
+          "t": "日",
+          "r": "び"
+        },
+        {
+          "t": "は プール"
+        }
+      ]
+    },
+    {
+      "id": "1-金-3",
+      "char": "金",
+      "targetReading": "かね",
+      "segments": [
+        {
+          "t": "お"
+        },
+        {
+          "t": "金",
+          "r": "かね",
+          "target": true
+        },
+        {
+          "t": "を ためる"
+        }
+      ]
+    },
+    {
+      "id": "1-金-4",
+      "char": "金",
+      "targetReading": "かね",
+      "segments": [
+        {
+          "t": "金",
+          "r": "かね",
+          "target": true
+        },
+        {
+          "t": "もちに なる"
+        }
+      ]
+    },
+    {
+      "id": "1-金-5",
+      "char": "金",
+      "targetReading": "かな",
+      "segments": [
+        {
+          "t": "金",
+          "r": "かな",
+          "target": true
+        },
+        {
+          "t": "づちで くぎを うつ"
+        }
+      ]
+    },
+    {
+      "id": "1-空-1",
+      "char": "空",
+      "targetReading": "くう",
+      "segments": [
+        {
+          "t": "空",
+          "r": "くう",
+          "target": true
+        },
+        {
+          "t": "気",
+          "r": "き"
+        },
+        {
+          "t": "を すう"
+        }
+      ]
+    },
+    {
+      "id": "1-空-2",
+      "char": "空",
+      "targetReading": "くう",
+      "segments": [
+        {
+          "t": "空",
+          "r": "くう",
+          "target": true
+        },
+        {
+          "t": "中",
+          "r": "ちゅう"
+        },
+        {
+          "t": "で まわる"
+        }
+      ]
+    },
+    {
+      "id": "1-空-3",
+      "char": "空",
+      "targetReading": "そら",
+      "segments": [
+        {
+          "t": "空",
+          "r": "そら",
+          "target": true
+        },
+        {
+          "t": "が "
+        },
+        {
+          "t": "青",
+          "r": "あお"
+        },
+        {
+          "t": "い"
+        }
+      ]
+    },
+    {
+      "id": "1-空-4",
+      "char": "空",
+      "targetReading": "そら",
+      "segments": [
+        {
+          "t": "空",
+          "r": "そら",
+          "target": true
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み"
+        },
+        {
+          "t": "あげる"
+        }
+      ]
+    },
+    {
+      "id": "1-空-5",
+      "char": "空",
+      "targetReading": "あ",
+      "okurigana": "く",
+      "segments": [
+        {
+          "t": "バスの いすが "
+        },
+        {
+          "t": "空",
+          "r": "あ",
+          "target": true
+        },
+        {
+          "t": "く"
+        }
+      ]
+    },
+    {
+      "id": "1-空-6",
+      "char": "空",
+      "targetReading": "あ",
+      "okurigana": "ける",
+      "segments": [
+        {
+          "t": "時",
+          "r": "じ"
+        },
+        {
+          "t": "かんを "
+        },
+        {
+          "t": "空",
+          "r": "あ",
+          "target": true
+        },
+        {
+          "t": "ける"
+        }
+      ]
+    },
+    {
+      "id": "1-空-7",
+      "char": "空",
+      "targetReading": "あ",
+      "okurigana": "ける",
+      "segments": [
+        {
+          "t": "せきを "
+        },
+        {
+          "t": "一",
+          "r": "ひと"
+        },
+        {
+          "t": "つ "
+        },
+        {
+          "t": "空",
+          "r": "あ",
+          "target": true
+        },
+        {
+          "t": "ける"
+        }
+      ]
+    },
+    {
+      "id": "1-空-8",
+      "char": "空",
+      "targetReading": "から",
+      "segments": [
+        {
+          "t": "空",
+          "r": "から",
+          "target": true
+        },
+        {
+          "t": "の はこを すてる"
+        }
+      ]
+    },
+    {
+      "id": "1-月-1",
+      "char": "月",
+      "targetReading": "げつ",
+      "segments": [
+        {
+          "t": "月",
+          "r": "げつ",
+          "target": true
+        },
+        {
+          "t": "曜",
+          "r": "よう"
+        },
+        {
+          "t": "日",
+          "r": "び"
+        },
+        {
+          "t": "は "
+        },
+        {
+          "t": "学",
+          "r": "がっ"
+        },
+        {
+          "t": "校",
+          "r": "こう"
+        }
+      ]
+    },
+    {
+      "id": "1-月-2",
+      "char": "月",
+      "targetReading": "げつ",
+      "segments": [
+        {
+          "t": "先",
+          "r": "せん"
+        },
+        {
+          "t": "月",
+          "r": "げつ",
+          "target": true
+        },
+        {
+          "t": "は "
+        },
+        {
+          "t": "雨",
+          "r": "あめ"
+        },
+        {
+          "t": "が おおかった"
+        }
+      ]
+    },
+    {
+      "id": "1-月-3",
+      "char": "月",
+      "targetReading": "がつ",
+      "segments": [
+        {
+          "t": "五",
+          "r": "ご"
+        },
+        {
+          "t": "月",
+          "r": "がつ",
+          "target": true
+        },
+        {
+          "t": "に なる"
+        }
+      ]
+    },
+    {
+      "id": "1-月-4",
+      "char": "月",
+      "targetReading": "がつ",
+      "segments": [
+        {
+          "t": "一",
+          "r": "いち"
+        },
+        {
+          "t": "月",
+          "r": "がつ",
+          "target": true
+        },
+        {
+          "t": "は さむい"
+        }
+      ]
+    },
+    {
+      "id": "1-月-5",
+      "char": "月",
+      "targetReading": "つき",
+      "segments": [
+        {
+          "t": "月",
+          "r": "つき",
+          "target": true
+        },
+        {
+          "t": "が きれい"
+        }
+      ]
+    },
+    {
+      "id": "1-月-6",
+      "char": "月",
+      "targetReading": "つき",
+      "segments": [
+        {
+          "t": "まるい "
+        },
+        {
+          "t": "月",
+          "r": "つき",
+          "target": true
+        },
+        {
+          "t": "が でる"
+        }
+      ]
+    },
+    {
+      "id": "1-犬-1",
+      "char": "犬",
+      "targetReading": "けん",
+      "segments": [
+        {
+          "t": "番",
+          "r": "ばん"
+        },
+        {
+          "t": "犬",
+          "r": "けん",
+          "target": true
+        },
+        {
+          "t": "が ほえる"
+        }
+      ]
+    },
+    {
+      "id": "1-犬-2",
+      "char": "犬",
+      "targetReading": "いぬ",
+      "segments": [
+        {
+          "t": "犬",
+          "r": "いぬ",
+          "target": true
+        },
+        {
+          "t": "と さんぽする"
+        }
+      ]
+    },
+    {
+      "id": "1-犬-3",
+      "char": "犬",
+      "targetReading": "いぬ",
+      "segments": [
+        {
+          "t": "かわいい "
+        },
+        {
+          "t": "犬",
+          "r": "いぬ",
+          "target": true
+        }
+      ]
+    },
+    {
+      "id": "1-見-1",
+      "char": "見",
+      "targetReading": "けん",
+      "segments": [
+        {
+          "t": "見",
+          "r": "けん",
+          "target": true
+        },
+        {
+          "t": "学",
+          "r": "がく"
+        },
+        {
+          "t": "に いく"
+        }
+      ]
+    },
+    {
+      "id": "1-見-2",
+      "char": "見",
+      "targetReading": "けん",
+      "segments": [
+        {
+          "t": "見",
+          "r": "けん",
+          "target": true
+        },
+        {
+          "t": "学",
+          "r": "がく"
+        },
+        {
+          "t": "で メモを とる"
+        }
+      ]
+    },
+    {
+      "id": "1-見-3",
+      "char": "見",
+      "targetReading": "み",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "ほしを "
+        },
+        {
+          "t": "見",
+          "r": "み",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-見-4",
+      "char": "見",
+      "targetReading": "み",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "月",
+          "r": "つき"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-見-5",
+      "char": "見",
+      "targetReading": "み",
+      "okurigana": "える",
+      "segments": [
+        {
+          "t": "山",
+          "r": "やま"
+        },
+        {
+          "t": "が "
+        },
+        {
+          "t": "見",
+          "r": "み",
+          "target": true
+        },
+        {
+          "t": "える"
+        }
+      ]
+    },
+    {
+      "id": "1-見-6",
+      "char": "見",
+      "targetReading": "み",
+      "okurigana": "える",
+      "segments": [
+        {
+          "t": "あそこに "
+        },
+        {
+          "t": "家",
+          "r": "いえ"
+        },
+        {
+          "t": "が "
+        },
+        {
+          "t": "見",
+          "r": "み",
+          "target": true
+        },
+        {
+          "t": "える"
+        }
+      ]
+    },
+    {
+      "id": "1-見-7",
+      "char": "見",
+      "targetReading": "み",
+      "okurigana": "せる",
+      "segments": [
+        {
+          "t": "ノートを "
+        },
+        {
+          "t": "見",
+          "r": "み",
+          "target": true
+        },
+        {
+          "t": "せる"
+        }
+      ]
+    },
+    {
+      "id": "1-見-8",
+      "char": "見",
+      "targetReading": "み",
+      "okurigana": "せる",
+      "segments": [
+        {
+          "t": "先",
+          "r": "せん"
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "絵",
+          "r": "え"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み",
+          "target": true
+        },
+        {
+          "t": "せる"
+        }
+      ]
+    },
+    {
+      "id": "1-五-1",
+      "char": "五",
+      "targetReading": "ご",
+      "segments": [
+        {
+          "t": "五",
+          "r": "ご",
+          "target": true
+        },
+        {
+          "t": "人",
+          "r": "にん"
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-五-2",
+      "char": "五",
+      "targetReading": "ご",
+      "segments": [
+        {
+          "t": "五",
+          "r": "ご",
+          "target": true
+        },
+        {
+          "t": "円",
+          "r": "えん"
+        },
+        {
+          "t": "を ひろう"
+        }
+      ]
+    },
+    {
+      "id": "1-五-3",
+      "char": "五",
+      "targetReading": "いつ",
+      "segments": [
+        {
+          "t": "五",
+          "r": "いつ",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "か"
+        },
+        {
+          "t": "に あおう"
+        }
+      ]
+    },
+    {
+      "id": "1-五-4",
+      "char": "五",
+      "targetReading": "いつ",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "あめを "
+        },
+        {
+          "t": "五",
+          "r": "いつ",
+          "target": true
+        },
+        {
+          "t": "つ たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-口-1",
+      "char": "口",
+      "targetReading": "こう",
+      "segments": [
+        {
+          "t": "人",
+          "r": "じん"
+        },
+        {
+          "t": "口",
+          "r": "こう",
+          "target": true
+        },
+        {
+          "t": "の おおい "
+        },
+        {
+          "t": "町",
+          "r": "まち"
+        }
+      ]
+    },
+    {
+      "id": "1-口-2",
+      "char": "口",
+      "targetReading": "くち",
+      "segments": [
+        {
+          "t": "口",
+          "r": "くち",
+          "target": true
+        },
+        {
+          "t": "を あける"
+        }
+      ]
+    },
+    {
+      "id": "1-口-3",
+      "char": "口",
+      "targetReading": "くち",
+      "segments": [
+        {
+          "t": "口",
+          "r": "くち",
+          "target": true
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "大",
+          "r": "おお"
+        },
+        {
+          "t": "きく あけて わらう"
+        }
+      ]
+    },
+    {
+      "id": "1-校-1",
+      "char": "校",
+      "targetReading": "こう",
+      "segments": [
+        {
+          "t": "校",
+          "r": "こう",
+          "target": true
+        },
+        {
+          "t": "庭",
+          "r": "てい"
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-校-2",
+      "char": "校",
+      "targetReading": "こう",
+      "segments": [
+        {
+          "t": "校",
+          "r": "こう",
+          "target": true
+        },
+        {
+          "t": "歌",
+          "r": "か"
+        },
+        {
+          "t": "を うたう"
+        }
+      ]
+    },
+    {
+      "id": "1-校-3",
+      "char": "校",
+      "targetReading": "こう",
+      "segments": [
+        {
+          "t": "校",
+          "r": "こう",
+          "target": true
+        },
+        {
+          "t": "門",
+          "r": "もん"
+        },
+        {
+          "t": "の まえ"
+        }
+      ]
+    },
+    {
+      "id": "1-左-1",
+      "char": "左",
+      "targetReading": "さ",
+      "segments": [
+        {
+          "t": "くるまが "
+        },
+        {
+          "t": "左",
+          "r": "さ",
+          "target": true
+        },
+        {
+          "t": "折",
+          "r": "せつ"
+        },
+        {
+          "t": "する"
+        }
+      ]
+    },
+    {
+      "id": "1-左-2",
+      "char": "左",
+      "targetReading": "ひだり",
+      "segments": [
+        {
+          "t": "左",
+          "r": "ひだり",
+          "target": true
+        },
+        {
+          "t": "手",
+          "r": "て"
+        },
+        {
+          "t": "で かく"
+        }
+      ]
+    },
+    {
+      "id": "1-左-3",
+      "char": "左",
+      "targetReading": "ひだり",
+      "segments": [
+        {
+          "t": "左",
+          "r": "ひだり",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "道",
+          "r": "みち"
+        },
+        {
+          "t": "を すすむ"
+        }
+      ]
+    },
+    {
+      "id": "1-三-1",
+      "char": "三",
+      "targetReading": "さん",
+      "segments": [
+        {
+          "t": "三",
+          "r": "さん",
+          "target": true
+        },
+        {
+          "t": "角",
+          "r": "かく"
+        },
+        {
+          "t": "の おにぎり"
+        }
+      ]
+    },
+    {
+      "id": "1-三-2",
+      "char": "三",
+      "targetReading": "さん",
+      "segments": [
+        {
+          "t": "三",
+          "r": "さん",
+          "target": true
+        },
+        {
+          "t": "月",
+          "r": "がつ"
+        },
+        {
+          "t": "は ひなまつり"
+        }
+      ]
+    },
+    {
+      "id": "1-三-3",
+      "char": "三",
+      "targetReading": "み",
+      "segments": [
+        {
+          "t": "三",
+          "r": "み",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "か"
+        },
+        {
+          "t": "月",
+          "r": "づき"
+        },
+        {
+          "t": "が でる"
+        }
+      ]
+    },
+    {
+      "id": "1-三-4",
+      "char": "三",
+      "targetReading": "みっ",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "りんごを "
+        },
+        {
+          "t": "三",
+          "r": "みっ",
+          "target": true
+        },
+        {
+          "t": "つ たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-三-5",
+      "char": "三",
+      "targetReading": "み",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "三",
+          "r": "み",
+          "target": true
+        },
+        {
+          "t": "つ"
+        },
+        {
+          "t": "子",
+          "r": "ご"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "赤",
+          "r": "あか"
+        },
+        {
+          "t": "ちゃん"
+        }
+      ]
+    },
+    {
+      "id": "1-山-1",
+      "char": "山",
+      "targetReading": "さん",
+      "segments": [
+        {
+          "t": "ふじ"
+        },
+        {
+          "t": "山",
+          "r": "さん",
+          "target": true
+        },
+        {
+          "t": "に のぼる"
+        }
+      ]
+    },
+    {
+      "id": "1-山-2",
+      "char": "山",
+      "targetReading": "やま",
+      "segments": [
+        {
+          "t": "山",
+          "r": "やま",
+          "target": true
+        },
+        {
+          "t": "に のぼる"
+        }
+      ]
+    },
+    {
+      "id": "1-山-3",
+      "char": "山",
+      "targetReading": "やま",
+      "segments": [
+        {
+          "t": "山",
+          "r": "やま",
+          "target": true
+        },
+        {
+          "t": "道",
+          "r": "みち"
+        },
+        {
+          "t": "を あるく"
+        }
+      ]
+    },
+    {
+      "id": "1-子-1",
+      "char": "子",
+      "targetReading": "し",
+      "segments": [
+        {
+          "t": "女",
+          "r": "じょ"
+        },
+        {
+          "t": "子",
+          "r": "し",
+          "target": true
+        },
+        {
+          "t": "が なわとびを する"
+        }
+      ]
+    },
+    {
+      "id": "1-子-2",
+      "char": "子",
+      "targetReading": "す",
+      "segments": [
+        {
+          "t": "様",
+          "r": "よう"
+        },
+        {
+          "t": "子",
+          "r": "す",
+          "target": true
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-子-3",
+      "char": "子",
+      "targetReading": "こ",
+      "segments": [
+        {
+          "t": "子",
+          "r": "こ",
+          "target": true
+        },
+        {
+          "t": "どもが あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-子-4",
+      "char": "子",
+      "targetReading": "こ",
+      "segments": [
+        {
+          "t": "親",
+          "r": "おや"
+        },
+        {
+          "t": "子",
+          "r": "こ",
+          "target": true
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-四-1",
+      "char": "四",
+      "targetReading": "し",
+      "segments": [
+        {
+          "t": "四",
+          "r": "し",
+          "target": true
+        },
+        {
+          "t": "角",
+          "r": "かく"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "箱",
+          "r": "はこ"
+        }
+      ]
+    },
+    {
+      "id": "1-四-2",
+      "char": "四",
+      "targetReading": "し",
+      "segments": [
+        {
+          "t": "四",
+          "r": "し",
+          "target": true
+        },
+        {
+          "t": "月",
+          "r": "がつ"
+        },
+        {
+          "t": "は はるです"
+        }
+      ]
+    },
+    {
+      "id": "1-四-3",
+      "char": "四",
+      "targetReading": "よ",
+      "segments": [
+        {
+          "t": "四",
+          "r": "よ",
+          "target": true
+        },
+        {
+          "t": "人",
+          "r": "にん"
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-四-4",
+      "char": "四",
+      "targetReading": "よ",
+      "segments": [
+        {
+          "t": "四",
+          "r": "よ",
+          "target": true
+        },
+        {
+          "t": "時",
+          "r": "じ"
+        },
+        {
+          "t": "に かえる"
+        }
+      ]
+    },
+    {
+      "id": "1-四-5",
+      "char": "四",
+      "targetReading": "よ",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "四",
+          "r": "よ",
+          "target": true
+        },
+        {
+          "t": "つ"
+        },
+        {
+          "t": "葉",
+          "r": "ば"
+        },
+        {
+          "t": "の クローバー"
+        }
+      ]
+    },
+    {
+      "id": "1-四-6",
+      "char": "四",
+      "targetReading": "よっ",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "りんごを "
+        },
+        {
+          "t": "四",
+          "r": "よっ",
+          "target": true
+        },
+        {
+          "t": "つ たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-四-7",
+      "char": "四",
+      "targetReading": "よん",
+      "segments": [
+        {
+          "t": "四",
+          "r": "よん",
+          "target": true
+        },
+        {
+          "t": "本",
+          "r": "ほん"
+        },
+        {
+          "t": "の えんぴつ"
+        }
+      ]
+    },
+    {
+      "id": "1-糸-1",
+      "char": "糸",
+      "targetReading": "いと",
+      "segments": [
+        {
+          "t": "糸",
+          "r": "いと",
+          "target": true
+        },
+        {
+          "t": "を とおす"
+        }
+      ]
+    },
+    {
+      "id": "1-糸-2",
+      "char": "糸",
+      "targetReading": "いと",
+      "segments": [
+        {
+          "t": "糸",
+          "r": "いと",
+          "target": true
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "切",
+          "r": "き"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-字-1",
+      "char": "字",
+      "targetReading": "じ",
+      "segments": [
+        {
+          "t": "字",
+          "r": "じ",
+          "target": true
+        },
+        {
+          "t": "を ていねいに かく"
+        }
+      ]
+    },
+    {
+      "id": "1-字-2",
+      "char": "字",
+      "targetReading": "じ",
+      "segments": [
+        {
+          "t": "漢",
+          "r": "かん"
+        },
+        {
+          "t": "字",
+          "r": "じ",
+          "target": true
+        },
+        {
+          "t": "を おぼえる"
+        }
+      ]
+    },
+    {
+      "id": "1-耳-1",
+      "char": "耳",
+      "targetReading": "みみ",
+      "segments": [
+        {
+          "t": "耳",
+          "r": "みみ",
+          "target": true
+        },
+        {
+          "t": "を すます"
+        }
+      ]
+    },
+    {
+      "id": "1-耳-2",
+      "char": "耳",
+      "targetReading": "みみ",
+      "segments": [
+        {
+          "t": "耳",
+          "r": "みみ",
+          "target": true
+        },
+        {
+          "t": "が いたい"
+        }
+      ]
+    },
+    {
+      "id": "1-七-1",
+      "char": "七",
+      "targetReading": "しち",
+      "segments": [
+        {
+          "t": "七",
+          "r": "しち",
+          "target": true
+        },
+        {
+          "t": "五",
+          "r": "ご"
+        },
+        {
+          "t": "三",
+          "r": "さん"
+        },
+        {
+          "t": "の おいわい"
+        }
+      ]
+    },
+    {
+      "id": "1-七-2",
+      "char": "七",
+      "targetReading": "しち",
+      "segments": [
+        {
+          "t": "七",
+          "r": "しち",
+          "target": true
+        },
+        {
+          "t": "月",
+          "r": "がつ"
+        },
+        {
+          "t": "は あつい"
+        }
+      ]
+    },
+    {
+      "id": "1-七-3",
+      "char": "七",
+      "targetReading": "なな",
+      "segments": [
+        {
+          "t": "七",
+          "r": "なな",
+          "target": true
+        },
+        {
+          "t": "色",
+          "r": "いろ"
+        },
+        {
+          "t": "の にじ"
+        }
+      ]
+    },
+    {
+      "id": "1-七-4",
+      "char": "七",
+      "targetReading": "なな",
+      "segments": [
+        {
+          "t": "学",
+          "r": "がっ"
+        },
+        {
+          "t": "校",
+          "r": "こう"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "七",
+          "r": "なな",
+          "target": true
+        },
+        {
+          "t": "ふしぎ"
+        }
+      ]
+    },
+    {
+      "id": "1-七-5",
+      "char": "七",
+      "targetReading": "なな",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "ケーキが "
+        },
+        {
+          "t": "七",
+          "r": "なな",
+          "target": true
+        },
+        {
+          "t": "つ ある"
+        }
+      ]
+    },
+    {
+      "id": "1-七-6",
+      "char": "七",
+      "targetReading": "なの",
+      "segments": [
+        {
+          "t": "あと "
+        },
+        {
+          "t": "七",
+          "r": "なの",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "か"
+        },
+        {
+          "t": " まつ"
+        }
+      ]
+    },
+    {
+      "id": "1-車-1",
+      "char": "車",
+      "targetReading": "しゃ",
+      "segments": [
+        {
+          "t": "電",
+          "r": "でん"
+        },
+        {
+          "t": "車",
+          "r": "しゃ",
+          "target": true
+        },
+        {
+          "t": "に のる"
+        }
+      ]
+    },
+    {
+      "id": "1-車-2",
+      "char": "車",
+      "targetReading": "しゃ",
+      "segments": [
+        {
+          "t": "車",
+          "r": "しゃ",
+          "target": true
+        },
+        {
+          "t": "内",
+          "r": "ない"
+        },
+        {
+          "t": "では しずかに"
+        }
+      ]
+    },
+    {
+      "id": "1-車-3",
+      "char": "車",
+      "targetReading": "くるま",
+      "segments": [
+        {
+          "t": "あかい "
+        },
+        {
+          "t": "車",
+          "r": "くるま",
+          "target": true
+        }
+      ]
+    },
+    {
+      "id": "1-車-4",
+      "char": "車",
+      "targetReading": "くるま",
+      "segments": [
+        {
+          "t": "車",
+          "r": "くるま",
+          "target": true
+        },
+        {
+          "t": "が とまる"
+        }
+      ]
+    },
+    {
+      "id": "1-手-1",
+      "char": "手",
+      "targetReading": "しゅ",
+      "segments": [
+        {
+          "t": "手",
+          "r": "しゅ",
+          "target": true
+        },
+        {
+          "t": "話",
+          "r": "わ"
+        },
+        {
+          "t": "で はなす"
+        }
+      ]
+    },
+    {
+      "id": "1-手-2",
+      "char": "手",
+      "targetReading": "しゅ",
+      "segments": [
+        {
+          "t": "歌",
+          "r": "か"
+        },
+        {
+          "t": "手",
+          "r": "しゅ",
+          "target": true
+        },
+        {
+          "t": "が うたう"
+        }
+      ]
+    },
+    {
+      "id": "1-手-3",
+      "char": "手",
+      "targetReading": "て",
+      "segments": [
+        {
+          "t": "手",
+          "r": "て",
+          "target": true
+        },
+        {
+          "t": "を あらう"
+        }
+      ]
+    },
+    {
+      "id": "1-手-4",
+      "char": "手",
+      "targetReading": "て",
+      "segments": [
+        {
+          "t": "手",
+          "r": "て",
+          "target": true
+        },
+        {
+          "t": "を つなぐ"
+        }
+      ]
+    },
+    {
+      "id": "1-十-1",
+      "char": "十",
+      "targetReading": "じゅう",
+      "segments": [
+        {
+          "t": "十",
+          "r": "じゅう",
+          "target": true
+        },
+        {
+          "t": "人",
+          "r": "にん"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "先",
+          "r": "せん"
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        }
+      ]
+    },
+    {
+      "id": "1-十-2",
+      "char": "十",
+      "targetReading": "じゅっ",
+      "allowSoundChange": true,
+      "segments": [
+        {
+          "t": "あと "
+        },
+        {
+          "t": "十",
+          "r": "じゅっ",
+          "target": true
+        },
+        {
+          "t": "分",
+          "r": "ぷん"
+        },
+        {
+          "t": "で おわる"
+        }
+      ]
+    },
+    {
+      "id": "1-十-3",
+      "char": "十",
+      "targetReading": "とお",
+      "segments": [
+        {
+          "t": "十",
+          "r": "とお",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "か"
+        },
+        {
+          "t": "の あさに "
+        },
+        {
+          "t": "出",
+          "r": "で"
+        },
+        {
+          "t": "かける"
+        }
+      ]
+    },
+    {
+      "id": "1-出-1",
+      "char": "出",
+      "targetReading": "しゅっ",
+      "allowSoundChange": true,
+      "segments": [
+        {
+          "t": "バスが "
+        },
+        {
+          "t": "出",
+          "r": "しゅっ",
+          "target": true
+        },
+        {
+          "t": "発",
+          "r": "ぱつ"
+        },
+        {
+          "t": "する"
+        }
+      ]
+    },
+    {
+      "id": "1-出-2",
+      "char": "出",
+      "targetReading": "で",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "へやから "
+        },
+        {
+          "t": "出",
+          "r": "で",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-出-3",
+      "char": "出",
+      "targetReading": "で",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "月",
+          "r": "つき"
+        },
+        {
+          "t": "が "
+        },
+        {
+          "t": "出",
+          "r": "で",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-出-4",
+      "char": "出",
+      "targetReading": "だ",
+      "okurigana": "す",
+      "segments": [
+        {
+          "t": "手",
+          "r": "て"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "出",
+          "r": "だ",
+          "target": true
+        },
+        {
+          "t": "す"
+        }
+      ]
+    },
+    {
+      "id": "1-出-5",
+      "char": "出",
+      "targetReading": "だ",
+      "okurigana": "す",
+      "segments": [
+        {
+          "t": "ごみを "
+        },
+        {
+          "t": "出",
+          "r": "だ",
+          "target": true
+        },
+        {
+          "t": "す"
+        }
+      ]
+    },
+    {
+      "id": "1-女-1",
+      "char": "女",
+      "targetReading": "じょ",
+      "segments": [
+        {
+          "t": "女",
+          "r": "じょ",
+          "target": true
+        },
+        {
+          "t": "王",
+          "r": "おう"
+        },
+        {
+          "t": "の かんむり"
+        }
+      ]
+    },
+    {
+      "id": "1-女-2",
+      "char": "女",
+      "targetReading": "じょ",
+      "segments": [
+        {
+          "t": "女",
+          "r": "じょ",
+          "target": true
+        },
+        {
+          "t": "子",
+          "r": "し"
+        },
+        {
+          "t": "が はしる"
+        }
+      ]
+    },
+    {
+      "id": "1-女-3",
+      "char": "女",
+      "targetReading": "おんな",
+      "segments": [
+        {
+          "t": "女",
+          "r": "おんな",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "子",
+          "r": "こ"
+        },
+        {
+          "t": "が わらう"
+        }
+      ]
+    },
+    {
+      "id": "1-女-4",
+      "char": "女",
+      "targetReading": "おんな",
+      "segments": [
+        {
+          "t": "女",
+          "r": "おんな",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "人",
+          "r": "ひと"
+        }
+      ]
+    },
+    {
+      "id": "1-小-1",
+      "char": "小",
+      "targetReading": "しょう",
+      "segments": [
+        {
+          "t": "小",
+          "r": "しょう",
+          "target": true
+        },
+        {
+          "t": "学",
+          "r": "がっ"
+        },
+        {
+          "t": "校",
+          "r": "こう"
+        }
+      ]
+    },
+    {
+      "id": "1-小-2",
+      "char": "小",
+      "targetReading": "しょう",
+      "segments": [
+        {
+          "t": "小",
+          "r": "しょう",
+          "target": true
+        },
+        {
+          "t": "学",
+          "r": "がく"
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        },
+        {
+          "t": "に なる"
+        }
+      ]
+    },
+    {
+      "id": "1-小-3",
+      "char": "小",
+      "targetReading": "ちい",
+      "okurigana": "さい",
+      "segments": [
+        {
+          "t": "小",
+          "r": "ちい",
+          "target": true
+        },
+        {
+          "t": "さい "
+        },
+        {
+          "t": "犬",
+          "r": "いぬ"
+        }
+      ]
+    },
+    {
+      "id": "1-小-4",
+      "char": "小",
+      "targetReading": "ちい",
+      "okurigana": "さい",
+      "segments": [
+        {
+          "t": "小",
+          "r": "ちい",
+          "target": true
+        },
+        {
+          "t": "さい "
+        },
+        {
+          "t": "手",
+          "r": "て"
+        }
+      ]
+    },
+    {
+      "id": "1-小-5",
+      "char": "小",
+      "targetReading": "こ",
+      "segments": [
+        {
+          "t": "小",
+          "r": "こ",
+          "target": true
+        },
+        {
+          "t": "鳥",
+          "r": "とり"
+        },
+        {
+          "t": "が なく"
+        }
+      ]
+    },
+    {
+      "id": "1-小-6",
+      "char": "小",
+      "targetReading": "こ",
+      "segments": [
+        {
+          "t": "小",
+          "r": "こ",
+          "target": true
+        },
+        {
+          "t": "雨",
+          "r": "さめ"
+        },
+        {
+          "t": "が ふる"
+        }
+      ]
+    },
+    {
+      "id": "1-小-7",
+      "char": "小",
+      "targetReading": "お",
+      "segments": [
+        {
+          "t": "小",
+          "r": "お",
+          "target": true
+        },
+        {
+          "t": "川",
+          "r": "がわ"
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-上-1",
+      "char": "上",
+      "targetReading": "じょう",
+      "segments": [
+        {
+          "t": "屋",
+          "r": "おく"
+        },
+        {
+          "t": "上",
+          "r": "じょう",
+          "target": true
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-上-2",
+      "char": "上",
+      "targetReading": "じょう",
+      "segments": [
+        {
+          "t": "上",
+          "r": "じょう",
+          "target": true
+        },
+        {
+          "t": "空",
+          "r": "くう"
+        },
+        {
+          "t": "を とぶ とり"
+        }
+      ]
+    },
+    {
+      "id": "1-上-3",
+      "char": "上",
+      "targetReading": "うえ",
+      "segments": [
+        {
+          "t": "つくえの "
+        },
+        {
+          "t": "上",
+          "r": "うえ",
+          "target": true
+        }
+      ]
+    },
+    {
+      "id": "1-上-4",
+      "char": "上",
+      "targetReading": "うえ",
+      "segments": [
+        {
+          "t": "木",
+          "r": "き"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "上",
+          "r": "うえ",
+          "target": true
+        },
+        {
+          "t": "の とり"
+        }
+      ]
+    },
+    {
+      "id": "1-上-5",
+      "char": "上",
+      "targetReading": "うわ",
+      "segments": [
+        {
+          "t": "上",
+          "r": "うわ",
+          "target": true
+        },
+        {
+          "t": "ぎを きる"
+        }
+      ]
+    },
+    {
+      "id": "1-上-6",
+      "char": "上",
+      "targetReading": "うわ",
+      "segments": [
+        {
+          "t": "上",
+          "r": "うわ",
+          "target": true
+        },
+        {
+          "t": "ばきを はく"
+        }
+      ]
+    },
+    {
+      "id": "1-上-7",
+      "char": "上",
+      "targetReading": "かみ",
+      "segments": [
+        {
+          "t": "川",
+          "r": "かわ"
+        },
+        {
+          "t": "上",
+          "r": "かみ",
+          "target": true
+        },
+        {
+          "t": "に ダムが ある"
+        }
+      ]
+    },
+    {
+      "id": "1-上-8",
+      "char": "上",
+      "targetReading": "あ",
+      "okurigana": "げる",
+      "segments": [
+        {
+          "t": "かおを "
+        },
+        {
+          "t": "上",
+          "r": "あ",
+          "target": true
+        },
+        {
+          "t": "げる"
+        }
+      ]
+    },
+    {
+      "id": "1-上-9",
+      "char": "上",
+      "targetReading": "あ",
+      "okurigana": "げる",
+      "segments": [
+        {
+          "t": "スピードを "
+        },
+        {
+          "t": "上",
+          "r": "あ",
+          "target": true
+        },
+        {
+          "t": "げる"
+        }
+      ]
+    },
+    {
+      "id": "1-上-10",
+      "char": "上",
+      "targetReading": "あ",
+      "okurigana": "がる",
+      "segments": [
+        {
+          "t": "かいだんを "
+        },
+        {
+          "t": "上",
+          "r": "あ",
+          "target": true
+        },
+        {
+          "t": "がる"
+        }
+      ]
+    },
+    {
+      "id": "1-上-11",
+      "char": "上",
+      "targetReading": "あ",
+      "okurigana": "がる",
+      "segments": [
+        {
+          "t": "雨",
+          "r": "あめ"
+        },
+        {
+          "t": "が "
+        },
+        {
+          "t": "上",
+          "r": "あ",
+          "target": true
+        },
+        {
+          "t": "がる"
+        }
+      ]
+    },
+    {
+      "id": "1-上-12",
+      "char": "上",
+      "targetReading": "のぼ",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "さけが "
+        },
+        {
+          "t": "川",
+          "r": "かわ"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "上",
+          "r": "のぼ",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-上-13",
+      "char": "上",
+      "targetReading": "のぼ",
+      "okurigana": "り",
+      "segments": [
+        {
+          "t": "上",
+          "r": "のぼ",
+          "target": true
+        },
+        {
+          "t": "りの でんしゃに のる"
+        }
+      ]
+    },
+    {
+      "id": "1-森-1",
+      "char": "森",
+      "targetReading": "しん",
+      "segments": [
+        {
+          "t": "森",
+          "r": "しん",
+          "target": true
+        },
+        {
+          "t": "林",
+          "r": "りん"
+        },
+        {
+          "t": "を あるく"
+        }
+      ]
+    },
+    {
+      "id": "1-森-2",
+      "char": "森",
+      "targetReading": "もり",
+      "segments": [
+        {
+          "t": "森",
+          "r": "もり",
+          "target": true
+        },
+        {
+          "t": "の どうぶつ"
+        }
+      ]
+    },
+    {
+      "id": "1-森-3",
+      "char": "森",
+      "targetReading": "もり",
+      "segments": [
+        {
+          "t": "森",
+          "r": "もり",
+          "target": true
+        },
+        {
+          "t": "で "
+        },
+        {
+          "t": "虫",
+          "r": "むし"
+        },
+        {
+          "t": "を とる"
+        }
+      ]
+    },
+    {
+      "id": "1-人-1",
+      "char": "人",
+      "targetReading": "じん",
+      "segments": [
+        {
+          "t": "日",
+          "r": "に"
+        },
+        {
+          "t": "本",
+          "r": "ほん"
+        },
+        {
+          "t": "人",
+          "r": "じん",
+          "target": true
+        },
+        {
+          "t": "の ともだち"
+        }
+      ]
+    },
+    {
+      "id": "1-人-2",
+      "char": "人",
+      "targetReading": "じん",
+      "segments": [
+        {
+          "t": "外",
+          "r": "がい"
+        },
+        {
+          "t": "国",
+          "r": "こく"
+        },
+        {
+          "t": "人",
+          "r": "じん",
+          "target": true
+        },
+        {
+          "t": "と はなす"
+        }
+      ]
+    },
+    {
+      "id": "1-人-3",
+      "char": "人",
+      "targetReading": "にん",
+      "segments": [
+        {
+          "t": "三",
+          "r": "さん"
+        },
+        {
+          "t": "人",
+          "r": "にん",
+          "target": true
+        },
+        {
+          "t": "で ごはんを たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-人-4",
+      "char": "人",
+      "targetReading": "にん",
+      "segments": [
+        {
+          "t": "人",
+          "r": "にん",
+          "target": true
+        },
+        {
+          "t": "気",
+          "r": "き"
+        },
+        {
+          "t": "の あそび"
+        }
+      ]
+    },
+    {
+      "id": "1-人-5",
+      "char": "人",
+      "targetReading": "ひと",
+      "segments": [
+        {
+          "t": "人",
+          "r": "ひと",
+          "target": true
+        },
+        {
+          "t": "が おおい"
+        }
+      ]
+    },
+    {
+      "id": "1-人-6",
+      "char": "人",
+      "targetReading": "ひと",
+      "segments": [
+        {
+          "t": "人",
+          "r": "ひと",
+          "target": true
+        },
+        {
+          "t": "に やさしく する"
+        }
+      ]
+    },
+    {
+      "id": "1-水-1",
+      "char": "水",
+      "targetReading": "すい",
+      "segments": [
+        {
+          "t": "水",
+          "r": "すい",
+          "target": true
+        },
+        {
+          "t": "曜",
+          "r": "よう"
+        },
+        {
+          "t": "日",
+          "r": "び"
+        },
+        {
+          "t": "は ピアノ"
+        }
+      ]
+    },
+    {
+      "id": "1-水-2",
+      "char": "水",
+      "targetReading": "すい",
+      "segments": [
+        {
+          "t": "水",
+          "r": "すい",
+          "target": true
+        },
+        {
+          "t": "道",
+          "r": "どう"
+        },
+        {
+          "t": "の じゃぐち"
+        }
+      ]
+    },
+    {
+      "id": "1-水-3",
+      "char": "水",
+      "targetReading": "みず",
+      "segments": [
+        {
+          "t": "水",
+          "r": "みず",
+          "target": true
+        },
+        {
+          "t": "を のむ"
+        }
+      ]
+    },
+    {
+      "id": "1-水-4",
+      "char": "水",
+      "targetReading": "みず",
+      "segments": [
+        {
+          "t": "花",
+          "r": "はな"
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "水",
+          "r": "みず",
+          "target": true
+        },
+        {
+          "t": "を やる"
+        }
+      ]
+    },
+    {
+      "id": "1-正-1",
+      "char": "正",
+      "targetReading": "せい",
+      "segments": [
+        {
+          "t": "正",
+          "r": "せい",
+          "target": true
+        },
+        {
+          "t": "門",
+          "r": "もん"
+        },
+        {
+          "t": "から "
+        },
+        {
+          "t": "入",
+          "r": "はい"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-正-2",
+      "char": "正",
+      "targetReading": "しょう",
+      "segments": [
+        {
+          "t": "正",
+          "r": "しょう",
+          "target": true
+        },
+        {
+          "t": "月",
+          "r": "がつ"
+        },
+        {
+          "t": "は もちを たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-正-3",
+      "char": "正",
+      "targetReading": "しょう",
+      "segments": [
+        {
+          "t": "正",
+          "r": "しょう",
+          "target": true
+        },
+        {
+          "t": "直",
+          "r": "じき"
+        },
+        {
+          "t": "に はなす"
+        }
+      ]
+    },
+    {
+      "id": "1-正-4",
+      "char": "正",
+      "targetReading": "ただ",
+      "okurigana": "しい",
+      "segments": [
+        {
+          "t": "正",
+          "r": "ただ",
+          "target": true
+        },
+        {
+          "t": "しい "
+        },
+        {
+          "t": "答",
+          "r": "こた"
+        },
+        {
+          "t": "え"
+        }
+      ]
+    },
+    {
+      "id": "1-正-5",
+      "char": "正",
+      "targetReading": "ただ",
+      "okurigana": "しい",
+      "segments": [
+        {
+          "t": "正",
+          "r": "ただ",
+          "target": true
+        },
+        {
+          "t": "しい "
+        },
+        {
+          "t": "字",
+          "r": "じ"
+        },
+        {
+          "t": "を かく"
+        }
+      ]
+    },
+    {
+      "id": "1-正-6",
+      "char": "正",
+      "targetReading": "ただ",
+      "okurigana": "す",
+      "segments": [
+        {
+          "t": "まちがいを "
+        },
+        {
+          "t": "正",
+          "r": "ただ",
+          "target": true
+        },
+        {
+          "t": "す"
+        }
+      ]
+    },
+    {
+      "id": "1-正-7",
+      "char": "正",
+      "targetReading": "まさ",
+      "segments": [
+        {
+          "t": "正",
+          "r": "まさ",
+          "target": true
+        },
+        {
+          "t": "夢",
+          "r": "ゆめ"
+        },
+        {
+          "t": "に なった"
+        }
+      ]
+    },
+    {
+      "id": "1-生-1",
+      "char": "生",
+      "targetReading": "せい",
+      "segments": [
+        {
+          "t": "生",
+          "r": "せい",
+          "target": true
+        },
+        {
+          "t": "活",
+          "r": "かつ"
+        },
+        {
+          "t": "科",
+          "r": "か"
+        },
+        {
+          "t": "の じゅぎょう"
+        }
+      ]
+    },
+    {
+      "id": "1-生-2",
+      "char": "生",
+      "targetReading": "せい",
+      "segments": [
+        {
+          "t": "先",
+          "r": "せん"
+        },
+        {
+          "t": "生",
+          "r": "せい",
+          "target": true
+        },
+        {
+          "t": "に ならう"
+        }
+      ]
+    },
+    {
+      "id": "1-生-3",
+      "char": "生",
+      "targetReading": "しょう",
+      "segments": [
+        {
+          "t": "一",
+          "r": "いっ"
+        },
+        {
+          "t": "生",
+          "r": "しょう",
+          "target": true
+        },
+        {
+          "t": "の おもいで"
+        }
+      ]
+    },
+    {
+      "id": "1-生-4",
+      "char": "生",
+      "targetReading": "い",
+      "okurigana": "きる",
+      "segments": [
+        {
+          "t": "ながく "
+        },
+        {
+          "t": "生",
+          "r": "い",
+          "target": true
+        },
+        {
+          "t": "きる"
+        }
+      ]
+    },
+    {
+      "id": "1-生-5",
+      "char": "生",
+      "targetReading": "い",
+      "okurigana": "きる",
+      "segments": [
+        {
+          "t": "さかなが "
+        },
+        {
+          "t": "生",
+          "r": "い",
+          "target": true
+        },
+        {
+          "t": "きる"
+        }
+      ]
+    },
+    {
+      "id": "1-生-6",
+      "char": "生",
+      "targetReading": "い",
+      "okurigana": "かす",
+      "segments": [
+        {
+          "t": "つった さかなを "
+        },
+        {
+          "t": "生",
+          "r": "い",
+          "target": true
+        },
+        {
+          "t": "かす"
+        }
+      ]
+    },
+    {
+      "id": "1-生-7",
+      "char": "生",
+      "targetReading": "い",
+      "okurigana": "ける",
+      "segments": [
+        {
+          "t": "花",
+          "r": "はな"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "生",
+          "r": "い",
+          "target": true
+        },
+        {
+          "t": "ける"
+        }
+      ]
+    },
+    {
+      "id": "1-生-8",
+      "char": "生",
+      "targetReading": "う",
+      "okurigana": "まれる",
+      "segments": [
+        {
+          "t": "いい アイデアが "
+        },
+        {
+          "t": "生",
+          "r": "う",
+          "target": true
+        },
+        {
+          "t": "まれる"
+        }
+      ]
+    },
+    {
+      "id": "1-生-9",
+      "char": "生",
+      "targetReading": "う",
+      "okurigana": "まれる",
+      "segments": [
+        {
+          "t": "春",
+          "r": "はる"
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "生",
+          "r": "う",
+          "target": true
+        },
+        {
+          "t": "まれる"
+        }
+      ]
+    },
+    {
+      "id": "1-生-10",
+      "char": "生",
+      "targetReading": "う",
+      "okurigana": "む",
+      "segments": [
+        {
+          "t": "れんしゅうが いい けっかを "
+        },
+        {
+          "t": "生",
+          "r": "う",
+          "target": true
+        },
+        {
+          "t": "む"
+        }
+      ]
+    },
+    {
+      "id": "1-生-11",
+      "char": "生",
+      "targetReading": "は",
+      "okurigana": "える",
+      "segments": [
+        {
+          "t": "草",
+          "r": "くさ"
+        },
+        {
+          "t": "が "
+        },
+        {
+          "t": "生",
+          "r": "は",
+          "target": true
+        },
+        {
+          "t": "える"
+        }
+      ]
+    },
+    {
+      "id": "1-生-12",
+      "char": "生",
+      "targetReading": "は",
+      "okurigana": "やす",
+      "segments": [
+        {
+          "t": "ひげを "
+        },
+        {
+          "t": "生",
+          "r": "は",
+          "target": true
+        },
+        {
+          "t": "やす"
+        }
+      ]
+    },
+    {
+      "id": "1-生-13",
+      "char": "生",
+      "targetReading": "なま",
+      "segments": [
+        {
+          "t": "生",
+          "r": "なま",
+          "target": true
+        },
+        {
+          "t": "の さかな"
+        }
+      ]
+    },
+    {
+      "id": "1-生-14",
+      "char": "生",
+      "targetReading": "なま",
+      "segments": [
+        {
+          "t": "ごはんに "
+        },
+        {
+          "t": "生",
+          "r": "なま",
+          "target": true
+        },
+        {
+          "t": "たまごを かける"
+        }
+      ]
+    },
+    {
+      "id": "1-青-1",
+      "char": "青",
+      "targetReading": "せい",
+      "segments": [
+        {
+          "t": "青",
+          "r": "せい",
+          "target": true
+        },
+        {
+          "t": "年",
+          "r": "ねん"
+        },
+        {
+          "t": "が はしる"
+        }
+      ]
+    },
+    {
+      "id": "1-青-2",
+      "char": "青",
+      "targetReading": "あお",
+      "segments": [
+        {
+          "t": "青",
+          "r": "あお",
+          "target": true
+        },
+        {
+          "t": "空",
+          "r": "ぞら"
+        },
+        {
+          "t": "の した"
+        }
+      ]
+    },
+    {
+      "id": "1-青-3",
+      "char": "青",
+      "targetReading": "あお",
+      "segments": [
+        {
+          "t": "青",
+          "r": "あお",
+          "target": true
+        },
+        {
+          "t": "虫",
+          "r": "むし"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み"
+        },
+        {
+          "t": "つける"
+        }
+      ]
+    },
+    {
+      "id": "1-青-4",
+      "char": "青",
+      "targetReading": "あお",
+      "okurigana": "い",
+      "segments": [
+        {
+          "t": "青",
+          "r": "あお",
+          "target": true
+        },
+        {
+          "t": "い "
+        },
+        {
+          "t": "空",
+          "r": "そら"
+        }
+      ]
+    },
+    {
+      "id": "1-青-5",
+      "char": "青",
+      "targetReading": "あお",
+      "okurigana": "い",
+      "segments": [
+        {
+          "t": "青",
+          "r": "あお",
+          "target": true
+        },
+        {
+          "t": "い うみ"
+        }
+      ]
+    },
+    {
+      "id": "1-夕-1",
+      "char": "夕",
+      "targetReading": "ゆう",
+      "segments": [
+        {
+          "t": "夕",
+          "r": "ゆう",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "ひ"
+        },
+        {
+          "t": "が しずむ"
+        }
+      ]
+    },
+    {
+      "id": "1-夕-2",
+      "char": "夕",
+      "targetReading": "ゆう",
+      "segments": [
+        {
+          "t": "夕",
+          "r": "ゆう",
+          "target": true
+        },
+        {
+          "t": "方",
+          "r": "がた"
+        },
+        {
+          "t": "に かえる"
+        }
+      ]
+    },
+    {
+      "id": "1-夕-3",
+      "char": "夕",
+      "targetReading": "ゆう",
+      "segments": [
+        {
+          "t": "夕",
+          "r": "ゆう",
+          "target": true
+        },
+        {
+          "t": "ごはんを たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-石-1",
+      "char": "石",
+      "targetReading": "せき",
+      "segments": [
+        {
+          "t": "化",
+          "r": "か"
+        },
+        {
+          "t": "石",
+          "r": "せき",
+          "target": true
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-石-2",
+      "char": "石",
+      "targetReading": "せき",
+      "segments": [
+        {
+          "t": "石",
+          "r": "せき",
+          "target": true
+        },
+        {
+          "t": "油",
+          "r": "ゆ"
+        },
+        {
+          "t": "ストーブ"
+        }
+      ]
+    },
+    {
+      "id": "1-石-3",
+      "char": "石",
+      "targetReading": "しゃく",
+      "segments": [
+        {
+          "t": "磁",
+          "r": "じ"
+        },
+        {
+          "t": "石",
+          "r": "しゃく",
+          "target": true
+        },
+        {
+          "t": "に くっつく"
+        }
+      ]
+    },
+    {
+      "id": "1-石-4",
+      "char": "石",
+      "targetReading": "いし",
+      "segments": [
+        {
+          "t": "石",
+          "r": "いし",
+          "target": true
+        },
+        {
+          "t": "を なげる"
+        }
+      ]
+    },
+    {
+      "id": "1-石-5",
+      "char": "石",
+      "targetReading": "いし",
+      "segments": [
+        {
+          "t": "石",
+          "r": "いし",
+          "target": true
+        },
+        {
+          "t": "を ひろう"
+        }
+      ]
+    },
+    {
+      "id": "1-赤-1",
+      "char": "赤",
+      "targetReading": "せき",
+      "segments": [
+        {
+          "t": "赤",
+          "r": "せき",
+          "target": true
+        },
+        {
+          "t": "道",
+          "r": "どう"
+        },
+        {
+          "t": "は あつい"
+        }
+      ]
+    },
+    {
+      "id": "1-赤-2",
+      "char": "赤",
+      "targetReading": "せき",
+      "segments": [
+        {
+          "t": "赤",
+          "r": "せき",
+          "target": true
+        },
+        {
+          "t": "十",
+          "r": "じゅう"
+        },
+        {
+          "t": "字",
+          "r": "じ"
+        },
+        {
+          "t": "の マーク"
+        }
+      ]
+    },
+    {
+      "id": "1-赤-3",
+      "char": "赤",
+      "targetReading": "あか",
+      "segments": [
+        {
+          "t": "赤",
+          "r": "あか",
+          "target": true
+        },
+        {
+          "t": "ちゃんが ねる"
+        }
+      ]
+    },
+    {
+      "id": "1-赤-4",
+      "char": "赤",
+      "targetReading": "あか",
+      "segments": [
+        {
+          "t": "赤",
+          "r": "あか",
+          "target": true
+        },
+        {
+          "t": "組",
+          "r": "ぐみ"
+        },
+        {
+          "t": "が かつ"
+        }
+      ]
+    },
+    {
+      "id": "1-赤-5",
+      "char": "赤",
+      "targetReading": "あか",
+      "okurigana": "い",
+      "segments": [
+        {
+          "t": "赤",
+          "r": "あか",
+          "target": true
+        },
+        {
+          "t": "い "
+        },
+        {
+          "t": "花",
+          "r": "はな"
+        }
+      ]
+    },
+    {
+      "id": "1-赤-6",
+      "char": "赤",
+      "targetReading": "あか",
+      "okurigana": "い",
+      "segments": [
+        {
+          "t": "赤",
+          "r": "あか",
+          "target": true
+        },
+        {
+          "t": "い "
+        },
+        {
+          "t": "車",
+          "r": "くるま"
+        }
+      ]
+    },
+    {
+      "id": "1-赤-7",
+      "char": "赤",
+      "targetReading": "あか",
+      "okurigana": "らむ",
+      "segments": [
+        {
+          "t": "かおが "
+        },
+        {
+          "t": "赤",
+          "r": "あか",
+          "target": true
+        },
+        {
+          "t": "らむ"
+        }
+      ]
+    },
+    {
+      "id": "1-赤-8",
+      "char": "赤",
+      "targetReading": "あか",
+      "okurigana": "らめる",
+      "segments": [
+        {
+          "t": "かおを "
+        },
+        {
+          "t": "赤",
+          "r": "あか",
+          "target": true
+        },
+        {
+          "t": "らめる"
+        }
+      ]
+    },
+    {
+      "id": "1-千-1",
+      "char": "千",
+      "targetReading": "せん",
+      "segments": [
+        {
+          "t": "千",
+          "r": "せん",
+          "target": true
+        },
+        {
+          "t": "円",
+          "r": "えん"
+        },
+        {
+          "t": "さつ"
+        }
+      ]
+    },
+    {
+      "id": "1-千-2",
+      "char": "千",
+      "targetReading": "せん",
+      "segments": [
+        {
+          "t": "千",
+          "r": "せん",
+          "target": true
+        },
+        {
+          "t": "羽",
+          "r": "ば"
+        },
+        {
+          "t": "づるを おる"
+        }
+      ]
+    },
+    {
+      "id": "1-千-3",
+      "char": "千",
+      "targetReading": "ち",
+      "segments": [
+        {
+          "t": "千",
+          "r": "ち",
+          "target": true
+        },
+        {
+          "t": "よがみで おる"
+        }
+      ]
+    },
+    {
+      "id": "1-川-1",
+      "char": "川",
+      "targetReading": "かわ",
+      "segments": [
+        {
+          "t": "川",
+          "r": "かわ",
+          "target": true
+        },
+        {
+          "t": "で さかなを つる"
+        }
+      ]
+    },
+    {
+      "id": "1-川-2",
+      "char": "川",
+      "targetReading": "かわ",
+      "segments": [
+        {
+          "t": "川",
+          "r": "かわ",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "水",
+          "r": "みず"
+        }
+      ]
+    },
+    {
+      "id": "1-先-1",
+      "char": "先",
+      "targetReading": "せん",
+      "segments": [
+        {
+          "t": "先",
+          "r": "せん",
+          "target": true
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        },
+        {
+          "t": "の はなしを きく"
+        }
+      ]
+    },
+    {
+      "id": "1-先-2",
+      "char": "先",
+      "targetReading": "せん",
+      "segments": [
+        {
+          "t": "先",
+          "r": "せん",
+          "target": true
+        },
+        {
+          "t": "週",
+          "r": "しゅう"
+        },
+        {
+          "t": "は "
+        },
+        {
+          "t": "雨",
+          "r": "あめ"
+        },
+        {
+          "t": "が おおかった"
+        }
+      ]
+    },
+    {
+      "id": "1-先-3",
+      "char": "先",
+      "targetReading": "さき",
+      "segments": [
+        {
+          "t": "先",
+          "r": "さき",
+          "target": true
+        },
+        {
+          "t": "に いく"
+        }
+      ]
+    },
+    {
+      "id": "1-先-4",
+      "char": "先",
+      "targetReading": "さき",
+      "segments": [
+        {
+          "t": "えんぴつの "
+        },
+        {
+          "t": "先",
+          "r": "さき",
+          "target": true
+        }
+      ]
+    },
+    {
+      "id": "1-早-1",
+      "char": "早",
+      "targetReading": "そう",
+      "segments": [
+        {
+          "t": "早",
+          "r": "そう",
+          "target": true
+        },
+        {
+          "t": "朝",
+          "r": "ちょう"
+        },
+        {
+          "t": "に おきる"
+        }
+      ]
+    },
+    {
+      "id": "1-早-2",
+      "char": "早",
+      "targetReading": "はや",
+      "okurigana": "い",
+      "segments": [
+        {
+          "t": "早",
+          "r": "はや",
+          "target": true
+        },
+        {
+          "t": "い "
+        },
+        {
+          "t": "朝",
+          "r": "あさ"
+        },
+        {
+          "t": "に おきる"
+        }
+      ]
+    },
+    {
+      "id": "1-早-3",
+      "char": "早",
+      "targetReading": "はや",
+      "okurigana": "い",
+      "segments": [
+        {
+          "t": "早",
+          "r": "はや",
+          "target": true
+        },
+        {
+          "t": "い "
+        },
+        {
+          "t": "時",
+          "r": "じ"
+        },
+        {
+          "t": "かん"
+        }
+      ]
+    },
+    {
+      "id": "1-早-4",
+      "char": "早",
+      "targetReading": "はや",
+      "okurigana": "まる",
+      "segments": [
+        {
+          "t": "出",
+          "r": "しゅっ"
+        },
+        {
+          "t": "発",
+          "r": "ぱつ"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "時",
+          "r": "じ"
+        },
+        {
+          "t": "こくが "
+        },
+        {
+          "t": "早",
+          "r": "はや",
+          "target": true
+        },
+        {
+          "t": "まる"
+        }
+      ]
+    },
+    {
+      "id": "1-早-5",
+      "char": "早",
+      "targetReading": "はや",
+      "okurigana": "める",
+      "segments": [
+        {
+          "t": "出",
+          "r": "しゅっ"
+        },
+        {
+          "t": "発",
+          "r": "ぱつ"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "早",
+          "r": "はや",
+          "target": true
+        },
+        {
+          "t": "める"
+        }
+      ]
+    },
+    {
+      "id": "1-早-6",
+      "char": "早",
+      "targetReading": "はや",
+      "okurigana": "める",
+      "segments": [
+        {
+          "t": "出",
+          "r": "で"
+        },
+        {
+          "t": "かけるのを "
+        },
+        {
+          "t": "早",
+          "r": "はや",
+          "target": true
+        },
+        {
+          "t": "める"
+        }
+      ]
+    },
+    {
+      "id": "1-草-1",
+      "char": "草",
+      "targetReading": "そう",
+      "segments": [
+        {
+          "t": "草",
+          "r": "そう",
+          "target": true
+        },
+        {
+          "t": "原",
+          "r": "げん"
+        },
+        {
+          "t": "を はしる"
+        }
+      ]
+    },
+    {
+      "id": "1-草-2",
+      "char": "草",
+      "targetReading": "そう",
+      "segments": [
+        {
+          "t": "雑",
+          "r": "ざっ"
+        },
+        {
+          "t": "草",
+          "r": "そう",
+          "target": true
+        },
+        {
+          "t": "を ぬく"
+        }
+      ]
+    },
+    {
+      "id": "1-草-3",
+      "char": "草",
+      "targetReading": "くさ",
+      "segments": [
+        {
+          "t": "草",
+          "r": "くさ",
+          "target": true
+        },
+        {
+          "t": "を かる"
+        }
+      ]
+    },
+    {
+      "id": "1-草-4",
+      "char": "草",
+      "targetReading": "くさ",
+      "segments": [
+        {
+          "t": "草",
+          "r": "くさ",
+          "target": true
+        },
+        {
+          "t": "花",
+          "r": "ばな"
+        },
+        {
+          "t": "を つむ"
+        }
+      ]
+    },
+    {
+      "id": "1-足-1",
+      "char": "足",
+      "targetReading": "そく",
+      "segments": [
+        {
+          "t": "遠",
+          "r": "えん"
+        },
+        {
+          "t": "足",
+          "r": "そく",
+          "target": true
+        },
+        {
+          "t": "に いく"
+        }
+      ]
+    },
+    {
+      "id": "1-足-2",
+      "char": "足",
+      "targetReading": "あし",
+      "segments": [
+        {
+          "t": "足",
+          "r": "あし",
+          "target": true
+        },
+        {
+          "t": "が いたい"
+        }
+      ]
+    },
+    {
+      "id": "1-足-3",
+      "char": "足",
+      "targetReading": "あし",
+      "segments": [
+        {
+          "t": "足",
+          "r": "あし",
+          "target": true
+        },
+        {
+          "t": "を あらう"
+        }
+      ]
+    },
+    {
+      "id": "1-足-4",
+      "char": "足",
+      "targetReading": "た",
+      "okurigana": "りる",
+      "segments": [
+        {
+          "t": "おかねが "
+        },
+        {
+          "t": "足",
+          "r": "た",
+          "target": true
+        },
+        {
+          "t": "りる"
+        }
+      ]
+    },
+    {
+      "id": "1-足-5",
+      "char": "足",
+      "targetReading": "た",
+      "okurigana": "す",
+      "segments": [
+        {
+          "t": "二",
+          "r": "に"
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "三",
+          "r": "さん"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "足",
+          "r": "た",
+          "target": true
+        },
+        {
+          "t": "す"
+        }
+      ]
+    },
+    {
+      "id": "1-村-1",
+      "char": "村",
+      "targetReading": "そん",
+      "segments": [
+        {
+          "t": "村",
+          "r": "そん",
+          "target": true
+        },
+        {
+          "t": "長",
+          "r": "ちょう"
+        },
+        {
+          "t": "さんの はなし"
+        }
+      ]
+    },
+    {
+      "id": "1-村-2",
+      "char": "村",
+      "targetReading": "むら",
+      "segments": [
+        {
+          "t": "村",
+          "r": "むら",
+          "target": true
+        },
+        {
+          "t": "の まつり"
+        }
+      ]
+    },
+    {
+      "id": "1-村-3",
+      "char": "村",
+      "targetReading": "むら",
+      "segments": [
+        {
+          "t": "小",
+          "r": "ちい"
+        },
+        {
+          "t": "さな "
+        },
+        {
+          "t": "村",
+          "r": "むら",
+          "target": true
+        }
+      ]
+    },
+    {
+      "id": "1-大-1",
+      "char": "大",
+      "targetReading": "だい",
+      "segments": [
+        {
+          "t": "大",
+          "r": "だい",
+          "target": true
+        },
+        {
+          "t": "好",
+          "r": "す"
+        },
+        {
+          "t": "きな おやつ"
+        }
+      ]
+    },
+    {
+      "id": "1-大-2",
+      "char": "大",
+      "targetReading": "だい",
+      "segments": [
+        {
+          "t": "大",
+          "r": "だい",
+          "target": true
+        },
+        {
+          "t": "工",
+          "r": "く"
+        },
+        {
+          "t": "さんが "
+        },
+        {
+          "t": "家",
+          "r": "いえ"
+        },
+        {
+          "t": "を たてる"
+        }
+      ]
+    },
+    {
+      "id": "1-大-3",
+      "char": "大",
+      "targetReading": "たい",
+      "segments": [
+        {
+          "t": "大",
+          "r": "たい",
+          "target": true
+        },
+        {
+          "t": "切",
+          "r": "せつ"
+        },
+        {
+          "t": "な "
+        },
+        {
+          "t": "本",
+          "r": "ほん"
+        }
+      ]
+    },
+    {
+      "id": "1-大-4",
+      "char": "大",
+      "targetReading": "たい",
+      "segments": [
+        {
+          "t": "大",
+          "r": "たい",
+          "target": true
+        },
+        {
+          "t": "変",
+          "r": "へん"
+        },
+        {
+          "t": "だ"
+        }
+      ]
+    },
+    {
+      "id": "1-大-5",
+      "char": "大",
+      "targetReading": "おお",
+      "segments": [
+        {
+          "t": "大",
+          "r": "おお",
+          "target": true
+        },
+        {
+          "t": "雨",
+          "r": "あめ"
+        },
+        {
+          "t": "が ふる"
+        }
+      ]
+    },
+    {
+      "id": "1-大-6",
+      "char": "大",
+      "targetReading": "おお",
+      "segments": [
+        {
+          "t": "大",
+          "r": "おお",
+          "target": true
+        },
+        {
+          "t": "声",
+          "r": "ごえ"
+        },
+        {
+          "t": "で うたう"
+        }
+      ]
+    },
+    {
+      "id": "1-大-7",
+      "char": "大",
+      "targetReading": "おお",
+      "okurigana": "きい",
+      "segments": [
+        {
+          "t": "大",
+          "r": "おお",
+          "target": true
+        },
+        {
+          "t": "きい "
+        },
+        {
+          "t": "犬",
+          "r": "いぬ"
+        }
+      ]
+    },
+    {
+      "id": "1-大-8",
+      "char": "大",
+      "targetReading": "おお",
+      "okurigana": "きい",
+      "segments": [
+        {
+          "t": "大",
+          "r": "おお",
+          "target": true
+        },
+        {
+          "t": "きい "
+        },
+        {
+          "t": "木",
+          "r": "き"
+        }
+      ]
+    },
+    {
+      "id": "1-大-9",
+      "char": "大",
+      "targetReading": "おお",
+      "okurigana": "いに",
+      "segments": [
+        {
+          "t": "大",
+          "r": "おお",
+          "target": true
+        },
+        {
+          "t": "いに たのしむ"
+        }
+      ]
+    },
+    {
+      "id": "1-男-1",
+      "char": "男",
+      "targetReading": "だん",
+      "segments": [
+        {
+          "t": "男",
+          "r": "だん",
+          "target": true
+        },
+        {
+          "t": "子",
+          "r": "し"
+        },
+        {
+          "t": "が はしる"
+        }
+      ]
+    },
+    {
+      "id": "1-男-2",
+      "char": "男",
+      "targetReading": "だん",
+      "segments": [
+        {
+          "t": "男",
+          "r": "だん",
+          "target": true
+        },
+        {
+          "t": "女",
+          "r": "じょ"
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-男-3",
+      "char": "男",
+      "targetReading": "なん",
+      "segments": [
+        {
+          "t": "長",
+          "r": "ちょう"
+        },
+        {
+          "t": "男",
+          "r": "なん",
+          "target": true
+        },
+        {
+          "t": "が うまれる"
+        }
+      ]
+    },
+    {
+      "id": "1-男-4",
+      "char": "男",
+      "targetReading": "おとこ",
+      "segments": [
+        {
+          "t": "男",
+          "r": "おとこ",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "子",
+          "r": "こ"
+        }
+      ]
+    },
+    {
+      "id": "1-男-5",
+      "char": "男",
+      "targetReading": "おとこ",
+      "segments": [
+        {
+          "t": "男",
+          "r": "おとこ",
+          "target": true
+        },
+        {
+          "t": "の ひとが きた"
+        }
+      ]
+    },
+    {
+      "id": "1-竹-1",
+      "char": "竹",
+      "targetReading": "ちく",
+      "segments": [
+        {
+          "t": "竹",
+          "r": "ちく",
+          "target": true
+        },
+        {
+          "t": "林",
+          "r": "りん"
+        },
+        {
+          "t": "を あるく"
+        }
+      ]
+    },
+    {
+      "id": "1-竹-2",
+      "char": "竹",
+      "targetReading": "たけ",
+      "segments": [
+        {
+          "t": "竹",
+          "r": "たけ",
+          "target": true
+        },
+        {
+          "t": "馬",
+          "r": "うま"
+        },
+        {
+          "t": "に のる"
+        }
+      ]
+    },
+    {
+      "id": "1-竹-3",
+      "char": "竹",
+      "targetReading": "たけ",
+      "segments": [
+        {
+          "t": "竹",
+          "r": "たけ",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "子",
+          "r": "こ"
+        }
+      ]
+    },
+    {
+      "id": "1-中-1",
+      "char": "中",
+      "targetReading": "ちゅう",
+      "segments": [
+        {
+          "t": "中",
+          "r": "ちゅう",
+          "target": true
+        },
+        {
+          "t": "学",
+          "r": "がく"
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        },
+        {
+          "t": "に なる"
+        }
+      ]
+    },
+    {
+      "id": "1-中-2",
+      "char": "中",
+      "targetReading": "ちゅう",
+      "segments": [
+        {
+          "t": "中",
+          "r": "ちゅう",
+          "target": true
+        },
+        {
+          "t": "心",
+          "r": "しん"
+        },
+        {
+          "t": "に たつ"
+        }
+      ]
+    },
+    {
+      "id": "1-中-3",
+      "char": "中",
+      "targetReading": "じゅう",
+      "segments": [
+        {
+          "t": "一",
+          "r": "いち"
+        },
+        {
+          "t": "日",
+          "r": "にち"
+        },
+        {
+          "t": "中",
+          "r": "じゅう",
+          "target": true
+        },
+        {
+          "t": " あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-中-4",
+      "char": "中",
+      "targetReading": "なか",
+      "segments": [
+        {
+          "t": "はこの "
+        },
+        {
+          "t": "中",
+          "r": "なか",
+          "target": true
+        }
+      ]
+    },
+    {
+      "id": "1-中-5",
+      "char": "中",
+      "targetReading": "なか",
+      "segments": [
+        {
+          "t": "中",
+          "r": "なか",
+          "target": true
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "入",
+          "r": "はい"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-虫-1",
+      "char": "虫",
+      "targetReading": "ちゅう",
+      "segments": [
+        {
+          "t": "こん"
+        },
+        {
+          "t": "虫",
+          "r": "ちゅう",
+          "target": true
+        },
+        {
+          "t": "の ずかん"
+        }
+      ]
+    },
+    {
+      "id": "1-虫-2",
+      "char": "虫",
+      "targetReading": "ちゅう",
+      "segments": [
+        {
+          "t": "害",
+          "r": "がい"
+        },
+        {
+          "t": "虫",
+          "r": "ちゅう",
+          "target": true
+        },
+        {
+          "t": "を とる"
+        }
+      ]
+    },
+    {
+      "id": "1-虫-3",
+      "char": "虫",
+      "targetReading": "むし",
+      "segments": [
+        {
+          "t": "虫",
+          "r": "むし",
+          "target": true
+        },
+        {
+          "t": "を とる"
+        }
+      ]
+    },
+    {
+      "id": "1-虫-4",
+      "char": "虫",
+      "targetReading": "むし",
+      "segments": [
+        {
+          "t": "虫",
+          "r": "むし",
+          "target": true
+        },
+        {
+          "t": "歯",
+          "r": "ば"
+        },
+        {
+          "t": "が いたい"
+        }
+      ]
+    },
+    {
+      "id": "1-町-1",
+      "char": "町",
+      "targetReading": "ちょう",
+      "segments": [
+        {
+          "t": "町",
+          "r": "ちょう",
+          "target": true
+        },
+        {
+          "t": "内",
+          "r": "ない"
+        },
+        {
+          "t": "の まつり"
+        }
+      ]
+    },
+    {
+      "id": "1-町-2",
+      "char": "町",
+      "targetReading": "ちょう",
+      "segments": [
+        {
+          "t": "町",
+          "r": "ちょう",
+          "target": true
+        },
+        {
+          "t": "長",
+          "r": "ちょう"
+        },
+        {
+          "t": "さんに あう"
+        }
+      ]
+    },
+    {
+      "id": "1-町-3",
+      "char": "町",
+      "targetReading": "まち",
+      "segments": [
+        {
+          "t": "となりの "
+        },
+        {
+          "t": "町",
+          "r": "まち",
+          "target": true
+        },
+        {
+          "t": "に ひっこす"
+        }
+      ]
+    },
+    {
+      "id": "1-町-4",
+      "char": "町",
+      "targetReading": "まち",
+      "segments": [
+        {
+          "t": "下",
+          "r": "した"
+        },
+        {
+          "t": "町",
+          "r": "まち",
+          "target": true
+        },
+        {
+          "t": "の おまつり"
+        }
+      ]
+    },
+    {
+      "id": "1-天-1",
+      "char": "天",
+      "targetReading": "てん",
+      "segments": [
+        {
+          "t": "天",
+          "r": "てん",
+          "target": true
+        },
+        {
+          "t": "ぷらを たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-天-2",
+      "char": "天",
+      "targetReading": "てん",
+      "segments": [
+        {
+          "t": "天",
+          "r": "てん",
+          "target": true
+        },
+        {
+          "t": "国",
+          "r": "ごく"
+        },
+        {
+          "t": "の ような "
+        },
+        {
+          "t": "庭",
+          "r": "にわ"
+        }
+      ]
+    },
+    {
+      "id": "1-天-3",
+      "char": "天",
+      "targetReading": "あま",
+      "segments": [
+        {
+          "t": "天",
+          "r": "あま",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "川",
+          "r": "がわ"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-田-1",
+      "char": "田",
+      "targetReading": "でん",
+      "segments": [
+        {
+          "t": "水",
+          "r": "すい"
+        },
+        {
+          "t": "田",
+          "r": "でん",
+          "target": true
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "水",
+          "r": "みず"
+        },
+        {
+          "t": "を ひく"
+        }
+      ]
+    },
+    {
+      "id": "1-田-2",
+      "char": "田",
+      "targetReading": "た",
+      "segments": [
+        {
+          "t": "田",
+          "r": "た",
+          "target": true
+        },
+        {
+          "t": "うえを する"
+        }
+      ]
+    },
+    {
+      "id": "1-田-3",
+      "char": "田",
+      "targetReading": "た",
+      "segments": [
+        {
+          "t": "田",
+          "r": "た",
+          "target": true
+        },
+        {
+          "t": "んぼで あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-土-1",
+      "char": "土",
+      "targetReading": "ど",
+      "segments": [
+        {
+          "t": "土",
+          "r": "ど",
+          "target": true
+        },
+        {
+          "t": "曜",
+          "r": "よう"
+        },
+        {
+          "t": "日",
+          "r": "び"
+        },
+        {
+          "t": "は やすみ"
+        }
+      ]
+    },
+    {
+      "id": "1-土-2",
+      "char": "土",
+      "targetReading": "ど",
+      "segments": [
+        {
+          "t": "土",
+          "r": "ど",
+          "target": true
+        },
+        {
+          "t": "手",
+          "r": "て"
+        },
+        {
+          "t": "を あるく"
+        }
+      ]
+    },
+    {
+      "id": "1-土-3",
+      "char": "土",
+      "targetReading": "と",
+      "segments": [
+        {
+          "t": "ひろい "
+        },
+        {
+          "t": "土",
+          "r": "と",
+          "target": true
+        },
+        {
+          "t": "地",
+          "r": "ち"
+        }
+      ]
+    },
+    {
+      "id": "1-土-4",
+      "char": "土",
+      "targetReading": "つち",
+      "segments": [
+        {
+          "t": "土",
+          "r": "つち",
+          "target": true
+        },
+        {
+          "t": "を ほる"
+        }
+      ]
+    },
+    {
+      "id": "1-土-5",
+      "char": "土",
+      "targetReading": "つち",
+      "segments": [
+        {
+          "t": "土",
+          "r": "つち",
+          "target": true
+        },
+        {
+          "t": "に たねを まく"
+        }
+      ]
+    },
+    {
+      "id": "1-二-1",
+      "char": "二",
+      "targetReading": "に",
+      "segments": [
+        {
+          "t": "ぼくは "
+        },
+        {
+          "t": "二",
+          "r": "に",
+          "target": true
+        },
+        {
+          "t": "年",
+          "r": "ねん"
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        }
+      ]
+    },
+    {
+      "id": "1-二-2",
+      "char": "二",
+      "targetReading": "に",
+      "segments": [
+        {
+          "t": "二",
+          "r": "に",
+          "target": true
+        },
+        {
+          "t": "月",
+          "r": "がつ"
+        },
+        {
+          "t": "は さむい"
+        }
+      ]
+    },
+    {
+      "id": "1-二-3",
+      "char": "二",
+      "targetReading": "ふた",
+      "segments": [
+        {
+          "t": "二",
+          "r": "ふた",
+          "target": true
+        },
+        {
+          "t": "手",
+          "r": "て"
+        },
+        {
+          "t": "に わかれる"
+        }
+      ]
+    },
+    {
+      "id": "1-二-4",
+      "char": "二",
+      "targetReading": "ふた",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "あめを "
+        },
+        {
+          "t": "二",
+          "r": "ふた",
+          "target": true
+        },
+        {
+          "t": "つ たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-二-5",
+      "char": "二",
+      "targetReading": "ふた",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "二",
+          "r": "ふた",
+          "target": true
+        },
+        {
+          "t": "つの "
+        },
+        {
+          "t": "山",
+          "r": "やま"
+        }
+      ]
+    },
+    {
+      "id": "1-日-1",
+      "char": "日",
+      "targetReading": "にち",
+      "segments": [
+        {
+          "t": "日",
+          "r": "にち",
+          "target": true
+        },
+        {
+          "t": "曜",
+          "r": "よう"
+        },
+        {
+          "t": "びは やすみ"
+        }
+      ]
+    },
+    {
+      "id": "1-日-2",
+      "char": "日",
+      "targetReading": "にち",
+      "segments": [
+        {
+          "t": "毎",
+          "r": "まい"
+        },
+        {
+          "t": "日",
+          "r": "にち",
+          "target": true
+        },
+        {
+          "t": " "
+        },
+        {
+          "t": "本",
+          "r": "ほん"
+        },
+        {
+          "t": "を よむ"
+        }
+      ]
+    },
+    {
+      "id": "1-日-3",
+      "char": "日",
+      "targetReading": "じつ",
+      "segments": [
+        {
+          "t": "休",
+          "r": "きゅう"
+        },
+        {
+          "t": "日",
+          "r": "じつ",
+          "target": true
+        },
+        {
+          "t": "に あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-日-4",
+      "char": "日",
+      "targetReading": "じつ",
+      "segments": [
+        {
+          "t": "先",
+          "r": "せん"
+        },
+        {
+          "t": "日",
+          "r": "じつ",
+          "target": true
+        },
+        {
+          "t": "は ありがとう"
+        }
+      ]
+    },
+    {
+      "id": "1-日-5",
+      "char": "日",
+      "targetReading": "ひ",
+      "segments": [
+        {
+          "t": "日",
+          "r": "ひ",
+          "target": true
+        },
+        {
+          "t": "が のぼる"
+        }
+      ]
+    },
+    {
+      "id": "1-日-6",
+      "char": "日",
+      "targetReading": "ひ",
+      "segments": [
+        {
+          "t": "日",
+          "r": "ひ",
+          "target": true
+        },
+        {
+          "t": "が しずむ"
+        }
+      ]
+    },
+    {
+      "id": "1-日-7",
+      "char": "日",
+      "targetReading": "か",
+      "segments": [
+        {
+          "t": "あと "
+        },
+        {
+          "t": "四",
+          "r": "よっ"
+        },
+        {
+          "t": "日",
+          "r": "か",
+          "target": true
+        },
+        {
+          "t": "で おまつり"
+        }
+      ]
+    },
+    {
+      "id": "1-入-1",
+      "char": "入",
+      "targetReading": "にゅう",
+      "segments": [
+        {
+          "t": "入",
+          "r": "にゅう",
+          "target": true
+        },
+        {
+          "t": "学",
+          "r": "がく"
+        },
+        {
+          "t": "式",
+          "r": "しき"
+        },
+        {
+          "t": "に でる"
+        }
+      ]
+    },
+    {
+      "id": "1-入-2",
+      "char": "入",
+      "targetReading": "にゅう",
+      "segments": [
+        {
+          "t": "入",
+          "r": "にゅう",
+          "target": true
+        },
+        {
+          "t": "場",
+          "r": "じょう"
+        },
+        {
+          "t": "する"
+        }
+      ]
+    },
+    {
+      "id": "1-入-3",
+      "char": "入",
+      "targetReading": "い",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "気",
+          "r": "き"
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "入",
+          "r": "い",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-入-5",
+      "char": "入",
+      "targetReading": "い",
+      "okurigana": "れる",
+      "segments": [
+        {
+          "t": "かばんに ほんを "
+        },
+        {
+          "t": "入",
+          "r": "い",
+          "target": true
+        },
+        {
+          "t": "れる"
+        }
+      ]
+    },
+    {
+      "id": "1-入-6",
+      "char": "入",
+      "targetReading": "い",
+      "okurigana": "れる",
+      "segments": [
+        {
+          "t": "水",
+          "r": "みず"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "入",
+          "r": "い",
+          "target": true
+        },
+        {
+          "t": "れる"
+        }
+      ]
+    },
+    {
+      "id": "1-入-7",
+      "char": "入",
+      "targetReading": "はい",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "へやに "
+        },
+        {
+          "t": "入",
+          "r": "はい",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-入-8",
+      "char": "入",
+      "targetReading": "はい",
+      "okurigana": "る",
+      "segments": [
+        {
+          "t": "おふろに "
+        },
+        {
+          "t": "入",
+          "r": "はい",
+          "target": true
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-年-1",
+      "char": "年",
+      "targetReading": "ねん",
+      "segments": [
+        {
+          "t": "三",
+          "r": "さん"
+        },
+        {
+          "t": "年",
+          "r": "ねん",
+          "target": true
+        },
+        {
+          "t": "生",
+          "r": "せい"
+        },
+        {
+          "t": "に なる"
+        }
+      ]
+    },
+    {
+      "id": "1-年-2",
+      "char": "年",
+      "targetReading": "ねん",
+      "segments": [
+        {
+          "t": "来",
+          "r": "らい"
+        },
+        {
+          "t": "年",
+          "r": "ねん",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "夏",
+          "r": "なつ"
+        },
+        {
+          "t": "に いく"
+        }
+      ]
+    },
+    {
+      "id": "1-年-3",
+      "char": "年",
+      "targetReading": "とし",
+      "segments": [
+        {
+          "t": "年",
+          "r": "とし",
+          "target": true
+        },
+        {
+          "t": "を とる"
+        }
+      ]
+    },
+    {
+      "id": "1-年-4",
+      "char": "年",
+      "targetReading": "とし",
+      "segments": [
+        {
+          "t": "年",
+          "r": "とし",
+          "target": true
+        },
+        {
+          "t": "下",
+          "r": "した"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "子",
+          "r": "こ"
+        },
+        {
+          "t": "と あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-白-1",
+      "char": "白",
+      "targetReading": "はく",
+      "segments": [
+        {
+          "t": "白",
+          "r": "はく",
+          "target": true
+        },
+        {
+          "t": "鳥",
+          "r": "ちょう"
+        },
+        {
+          "t": "が およぐ"
+        }
+      ]
+    },
+    {
+      "id": "1-白-2",
+      "char": "白",
+      "targetReading": "はく",
+      "segments": [
+        {
+          "t": "白",
+          "r": "はく",
+          "target": true
+        },
+        {
+          "t": "紙",
+          "r": "し"
+        },
+        {
+          "t": "に かく"
+        }
+      ]
+    },
+    {
+      "id": "1-白-3",
+      "char": "白",
+      "targetReading": "しろ",
+      "segments": [
+        {
+          "t": "白",
+          "r": "しろ",
+          "target": true
+        },
+        {
+          "t": "黒",
+          "r": "くろ"
+        },
+        {
+          "t": "の しゃしん"
+        }
+      ]
+    },
+    {
+      "id": "1-白-4",
+      "char": "白",
+      "targetReading": "しら",
+      "segments": [
+        {
+          "t": "白",
+          "r": "しら",
+          "target": true
+        },
+        {
+          "t": "玉",
+          "r": "たま"
+        },
+        {
+          "t": "を たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-白-5",
+      "char": "白",
+      "targetReading": "しろ",
+      "okurigana": "い",
+      "segments": [
+        {
+          "t": "白",
+          "r": "しろ",
+          "target": true
+        },
+        {
+          "t": "い "
+        },
+        {
+          "t": "雲",
+          "r": "くも"
+        }
+      ]
+    },
+    {
+      "id": "1-白-6",
+      "char": "白",
+      "targetReading": "しろ",
+      "okurigana": "い",
+      "segments": [
+        {
+          "t": "白",
+          "r": "しろ",
+          "target": true
+        },
+        {
+          "t": "い ゆき"
+        }
+      ]
+    },
+    {
+      "id": "1-八-1",
+      "char": "八",
+      "targetReading": "はち",
+      "segments": [
+        {
+          "t": "八",
+          "r": "はち",
+          "target": true
+        },
+        {
+          "t": "月",
+          "r": "がつ"
+        },
+        {
+          "t": "の なつやすみ"
+        }
+      ]
+    },
+    {
+      "id": "1-八-2",
+      "char": "八",
+      "targetReading": "はち",
+      "segments": [
+        {
+          "t": "八",
+          "r": "はち",
+          "target": true
+        },
+        {
+          "t": "人",
+          "r": "にん"
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-八-3",
+      "char": "八",
+      "targetReading": "や",
+      "segments": [
+        {
+          "t": "八",
+          "r": "や",
+          "target": true
+        },
+        {
+          "t": "重",
+          "r": "え"
+        },
+        {
+          "t": "の さくら"
+        }
+      ]
+    },
+    {
+      "id": "1-八-4",
+      "char": "八",
+      "targetReading": "や",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "八",
+          "r": "や",
+          "target": true
+        },
+        {
+          "t": "つ"
+        },
+        {
+          "t": "当",
+          "r": "あ"
+        },
+        {
+          "t": "たり"
+        }
+      ]
+    },
+    {
+      "id": "1-八-5",
+      "char": "八",
+      "targetReading": "やっ",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "みかんを "
+        },
+        {
+          "t": "八",
+          "r": "やっ",
+          "target": true
+        },
+        {
+          "t": "つ たべる"
+        }
+      ]
+    },
+    {
+      "id": "1-八-6",
+      "char": "八",
+      "targetReading": "よう",
+      "segments": [
+        {
+          "t": "八",
+          "r": "よう",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "か"
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "出",
+          "r": "で"
+        },
+        {
+          "t": "かける"
+        }
+      ]
+    },
+    {
+      "id": "1-百-1",
+      "char": "百",
+      "targetReading": "ひゃく",
+      "segments": [
+        {
+          "t": "百",
+          "r": "ひゃく",
+          "target": true
+        },
+        {
+          "t": "円",
+          "r": "えん"
+        },
+        {
+          "t": "の ガム"
+        }
+      ]
+    },
+    {
+      "id": "1-百-2",
+      "char": "百",
+      "targetReading": "ひゃく",
+      "segments": [
+        {
+          "t": "テストで "
+        },
+        {
+          "t": "百",
+          "r": "ひゃく",
+          "target": true
+        },
+        {
+          "t": "点",
+          "r": "てん"
+        }
+      ]
+    },
+    {
+      "id": "1-文-1",
+      "char": "文",
+      "targetReading": "ぶん",
+      "segments": [
+        {
+          "t": "作",
+          "r": "さく"
+        },
+        {
+          "t": "文",
+          "r": "ぶん",
+          "target": true
+        },
+        {
+          "t": "を かく"
+        }
+      ]
+    },
+    {
+      "id": "1-文-2",
+      "char": "文",
+      "targetReading": "ぶん",
+      "segments": [
+        {
+          "t": "文",
+          "r": "ぶん",
+          "target": true
+        },
+        {
+          "t": "を つくる"
+        }
+      ]
+    },
+    {
+      "id": "1-文-3",
+      "char": "文",
+      "targetReading": "もん",
+      "segments": [
+        {
+          "t": "文",
+          "r": "もん",
+          "target": true
+        },
+        {
+          "t": "句",
+          "r": "く"
+        },
+        {
+          "t": "を いう"
+        }
+      ]
+    },
+    {
+      "id": "1-木-1",
+      "char": "木",
+      "targetReading": "ぼく",
+      "segments": [
+        {
+          "t": "大",
+          "r": "たい"
+        },
+        {
+          "t": "木",
+          "r": "ぼく",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "下",
+          "r": "した"
+        }
+      ]
+    },
+    {
+      "id": "1-木-2",
+      "char": "木",
+      "targetReading": "もく",
+      "segments": [
+        {
+          "t": "木",
+          "r": "もく",
+          "target": true
+        },
+        {
+          "t": "曜",
+          "r": "よう"
+        },
+        {
+          "t": "日",
+          "r": "び"
+        },
+        {
+          "t": "は ゲーム"
+        }
+      ]
+    },
+    {
+      "id": "1-木-3",
+      "char": "木",
+      "targetReading": "き",
+      "segments": [
+        {
+          "t": "木",
+          "r": "き",
+          "target": true
+        },
+        {
+          "t": "に のぼる"
+        }
+      ]
+    },
+    {
+      "id": "1-木-4",
+      "char": "木",
+      "targetReading": "き",
+      "segments": [
+        {
+          "t": "木",
+          "r": "き",
+          "target": true
+        },
+        {
+          "t": "の えだ"
+        }
+      ]
+    },
+    {
+      "id": "1-木-5",
+      "char": "木",
+      "targetReading": "こ",
+      "segments": [
+        {
+          "t": "木",
+          "r": "こ",
+          "target": true
+        },
+        {
+          "t": "かげで "
+        },
+        {
+          "t": "休",
+          "r": "やす"
+        },
+        {
+          "t": "む"
+        }
+      ]
+    },
+    {
+      "id": "1-本-1",
+      "char": "本",
+      "targetReading": "ほん",
+      "segments": [
+        {
+          "t": "本",
+          "r": "ほん",
+          "target": true
+        },
+        {
+          "t": "を よむ"
+        }
+      ]
+    },
+    {
+      "id": "1-本-2",
+      "char": "本",
+      "targetReading": "ほん",
+      "segments": [
+        {
+          "t": "本",
+          "r": "ほん",
+          "target": true
+        },
+        {
+          "t": "当",
+          "r": "とう"
+        },
+        {
+          "t": "に すごい"
+        }
+      ]
+    },
+    {
+      "id": "1-本-3",
+      "char": "本",
+      "targetReading": "ぽん",
+      "allowSoundChange": true,
+      "segments": [
+        {
+          "t": "一",
+          "r": "いっ"
+        },
+        {
+          "t": "本",
+          "r": "ぽん",
+          "target": true
+        },
+        {
+          "t": "の えんぴつ"
+        }
+      ]
+    },
+    {
+      "id": "1-本-4",
+      "char": "本",
+      "targetReading": "ぼん",
+      "allowSoundChange": true,
+      "segments": [
+        {
+          "t": "三",
+          "r": "さん"
+        },
+        {
+          "t": "本",
+          "r": "ぼん",
+          "target": true
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "木",
+          "r": "き"
+        }
+      ]
+    },
+    {
+      "id": "1-名-1",
+      "char": "名",
+      "targetReading": "めい",
+      "segments": [
+        {
+          "t": "名",
+          "r": "めい",
+          "target": true
+        },
+        {
+          "t": "人",
+          "r": "じん"
+        },
+        {
+          "t": "の わざ"
+        }
+      ]
+    },
+    {
+      "id": "1-名-2",
+      "char": "名",
+      "targetReading": "めい",
+      "segments": [
+        {
+          "t": "名",
+          "r": "めい",
+          "target": true
+        },
+        {
+          "t": "作",
+          "r": "さく"
+        },
+        {
+          "t": "を よむ"
+        }
+      ]
+    },
+    {
+      "id": "1-名-3",
+      "char": "名",
+      "targetReading": "みょう",
+      "segments": [
+        {
+          "t": "名",
+          "r": "みょう",
+          "target": true
+        },
+        {
+          "t": "字",
+          "r": "じ"
+        },
+        {
+          "t": "を かく"
+        }
+      ]
+    },
+    {
+      "id": "1-名-4",
+      "char": "名",
+      "targetReading": "な",
+      "segments": [
+        {
+          "t": "名",
+          "r": "な",
+          "target": true
+        },
+        {
+          "t": "を よぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-名-5",
+      "char": "名",
+      "targetReading": "な",
+      "segments": [
+        {
+          "t": "名",
+          "r": "な",
+          "target": true
+        },
+        {
+          "t": "前",
+          "r": "まえ"
+        },
+        {
+          "t": "を かく"
+        }
+      ]
+    },
+    {
+      "id": "1-目-1",
+      "char": "目",
+      "targetReading": "もく",
+      "segments": [
+        {
+          "t": "目",
+          "r": "もく",
+          "target": true
+        },
+        {
+          "t": "次",
+          "r": "じ"
+        },
+        {
+          "t": "を ひらく"
+        }
+      ]
+    },
+    {
+      "id": "1-目-2",
+      "char": "目",
+      "targetReading": "め",
+      "segments": [
+        {
+          "t": "目",
+          "r": "め",
+          "target": true
+        },
+        {
+          "t": "が いたい"
+        }
+      ]
+    },
+    {
+      "id": "1-目-3",
+      "char": "目",
+      "targetReading": "め",
+      "segments": [
+        {
+          "t": "目",
+          "r": "め",
+          "target": true
+        },
+        {
+          "t": "を とじる"
+        }
+      ]
+    },
+    {
+      "id": "1-立-1",
+      "char": "立",
+      "targetReading": "りっ",
+      "allowSoundChange": true,
+      "segments": [
+        {
+          "t": "立",
+          "r": "りっ",
+          "target": true
+        },
+        {
+          "t": "体",
+          "r": "たい"
+        },
+        {
+          "t": "の かたち"
+        }
+      ]
+    },
+    {
+      "id": "1-立-2",
+      "char": "立",
+      "targetReading": "りつ",
+      "segments": [
+        {
+          "t": "国",
+          "r": "こく"
+        },
+        {
+          "t": "立",
+          "r": "りつ",
+          "target": true
+        },
+        {
+          "t": "の はくぶつかん"
+        }
+      ]
+    },
+    {
+      "id": "1-立-3",
+      "char": "立",
+      "targetReading": "た",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "ここに "
+        },
+        {
+          "t": "立",
+          "r": "た",
+          "target": true
+        },
+        {
+          "t": "つ"
+        }
+      ]
+    },
+    {
+      "id": "1-立-4",
+      "char": "立",
+      "targetReading": "た",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "木",
+          "r": "き"
+        },
+        {
+          "t": "の "
+        },
+        {
+          "t": "下",
+          "r": "した"
+        },
+        {
+          "t": "に "
+        },
+        {
+          "t": "立",
+          "r": "た",
+          "target": true
+        },
+        {
+          "t": "つ"
+        }
+      ]
+    },
+    {
+      "id": "1-立-5",
+      "char": "立",
+      "targetReading": "た",
+      "okurigana": "てる",
+      "segments": [
+        {
+          "t": "はたを "
+        },
+        {
+          "t": "立",
+          "r": "た",
+          "target": true
+        },
+        {
+          "t": "てる"
+        }
+      ]
+    },
+    {
+      "id": "1-立-6",
+      "char": "立",
+      "targetReading": "た",
+      "okurigana": "てる",
+      "segments": [
+        {
+          "t": "えんぴつを "
+        },
+        {
+          "t": "立",
+          "r": "た",
+          "target": true
+        },
+        {
+          "t": "てる"
+        }
+      ]
+    },
+    {
+      "id": "1-力-1",
+      "char": "力",
+      "targetReading": "りょく",
+      "segments": [
+        {
+          "t": "体",
+          "r": "たい"
+        },
+        {
+          "t": "力",
+          "r": "りょく",
+          "target": true
+        },
+        {
+          "t": "が ある"
+        }
+      ]
+    },
+    {
+      "id": "1-力-2",
+      "char": "力",
+      "targetReading": "りょく",
+      "segments": [
+        {
+          "t": "努",
+          "r": "ど"
+        },
+        {
+          "t": "力",
+          "r": "りょく",
+          "target": true
+        },
+        {
+          "t": "する"
+        }
+      ]
+    },
+    {
+      "id": "1-力-3",
+      "char": "力",
+      "targetReading": "りき",
+      "segments": [
+        {
+          "t": "力",
+          "r": "りき",
+          "target": true
+        },
+        {
+          "t": "士",
+          "r": "し"
+        },
+        {
+          "t": "が すもうを とる"
+        }
+      ]
+    },
+    {
+      "id": "1-力-4",
+      "char": "力",
+      "targetReading": "りき",
+      "segments": [
+        {
+          "t": "力",
+          "r": "りき",
+          "target": true
+        },
+        {
+          "t": "作",
+          "r": "さく"
+        },
+        {
+          "t": "を "
+        },
+        {
+          "t": "見",
+          "r": "み"
+        },
+        {
+          "t": "る"
+        }
+      ]
+    },
+    {
+      "id": "1-力-5",
+      "char": "力",
+      "targetReading": "ちから",
+      "segments": [
+        {
+          "t": "力",
+          "r": "ちから",
+          "target": true
+        },
+        {
+          "t": "を だす"
+        }
+      ]
+    },
+    {
+      "id": "1-力-6",
+      "char": "力",
+      "targetReading": "ちから",
+      "segments": [
+        {
+          "t": "力",
+          "r": "ちから",
+          "target": true
+        },
+        {
+          "t": "もち"
+        }
+      ]
+    },
+    {
+      "id": "1-林-1",
+      "char": "林",
+      "targetReading": "りん",
+      "segments": [
+        {
+          "t": "林",
+          "r": "りん",
+          "target": true
+        },
+        {
+          "t": "道",
+          "r": "どう"
+        },
+        {
+          "t": "を あるく"
+        }
+      ]
+    },
+    {
+      "id": "1-林-2",
+      "char": "林",
+      "targetReading": "りん",
+      "segments": [
+        {
+          "t": "森",
+          "r": "しん"
+        },
+        {
+          "t": "林",
+          "r": "りん",
+          "target": true
+        },
+        {
+          "t": "を まもる"
+        }
+      ]
+    },
+    {
+      "id": "1-林-3",
+      "char": "林",
+      "targetReading": "はやし",
+      "segments": [
+        {
+          "t": "林",
+          "r": "はやし",
+          "target": true
+        },
+        {
+          "t": "の なか"
+        }
+      ]
+    },
+    {
+      "id": "1-林-4",
+      "char": "林",
+      "targetReading": "はやし",
+      "segments": [
+        {
+          "t": "林",
+          "r": "はやし",
+          "target": true
+        },
+        {
+          "t": "で "
+        },
+        {
+          "t": "虫",
+          "r": "むし"
+        },
+        {
+          "t": "を とる"
+        }
+      ]
+    },
+    {
+      "id": "1-六-1",
+      "char": "六",
+      "targetReading": "ろく",
+      "segments": [
+        {
+          "t": "六",
+          "r": "ろく",
+          "target": true
+        },
+        {
+          "t": "人",
+          "r": "にん"
+        },
+        {
+          "t": "で あそぶ"
+        }
+      ]
+    },
+    {
+      "id": "1-六-2",
+      "char": "六",
+      "targetReading": "ろく",
+      "segments": [
+        {
+          "t": "六",
+          "r": "ろく",
+          "target": true
+        },
+        {
+          "t": "月",
+          "r": "がつ"
+        },
+        {
+          "t": "に なる"
+        }
+      ]
+    },
+    {
+      "id": "1-六-3",
+      "char": "六",
+      "targetReading": "むっ",
+      "okurigana": "つ",
+      "segments": [
+        {
+          "t": "ケーキを "
+        },
+        {
+          "t": "六",
+          "r": "むっ",
+          "target": true
+        },
+        {
+          "t": "つ かう"
+        }
+      ]
+    },
+    {
+      "id": "1-六-4",
+      "char": "六",
+      "targetReading": "むい",
+      "segments": [
+        {
+          "t": "あと "
+        },
+        {
+          "t": "六",
+          "r": "むい",
+          "target": true
+        },
+        {
+          "t": "日",
+          "r": "か"
+        },
+        {
+          "t": "で なつやすみ"
+        }
+      ]
+    }
+  ]
+}
