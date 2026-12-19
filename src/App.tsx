@@ -106,13 +106,14 @@ function SoundBridge() {
   return null
 }
 
-/** 前に Lv.1 で なかまに なった 子を、敵として 出る レベルまで 上げる（ひらく たびに たしかめる。上げたあとは 何も しない） */
+/** 前に Lv.1 で なかまに なった 子を、つかまえた ときの 敵の レベルまで 上げる（ひらく たびに たしかめる。上げたあとは 何も しない） */
 function LiftCaughtLevels() {
   const { store, art, stages } = useApp()
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      const lifts = liftsFor(art, stages, await store.allCreatures())
+      const [rows, records] = await Promise.all([store.allCreatures(), store.listTestRecords()])
+      const lifts = liftsFor(art, stages, rows, records)
       for (const l of lifts) {
         if (cancelled) return
         await store.addExp(l.id, l.amount)

@@ -31,6 +31,21 @@ const art = parseArtManifest({
 
 const newStore = async (): Promise<Store> => withMonster(await openStore('test-companion-' + Math.random()))
 
+test('an old Lv.1 catch is raised to the level of the battle it was caught in; a higher one stays', async () => {
+  const store = await newStore()
+  const T = 1_700_000_000_000
+  // ステージ2（敵 Lv.8）の バトルの すぐあとに つかまえた（前は Lv.1 で 入った）
+  await store.saveTestRecord({ at: T - 1000, grade: 1, type: 'read', score: 10, max: 10, items: [], kind: 'stage', stageId: 'g1-02' })
+  await store.catchCreature('g1-02', 0, T)
+  await store.catchCreature('g1-01', 0, T + 60_000)
+  await store.addExp('g1-01', expOfLevel(12))
+  await open(store, '#/stages/g1-01/battle')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'enemy2 Lv.8' })).toBeInTheDocument())
+  expect(screen.getByRole('button', { name: 'enemy1 Lv.12' })).toBeInTheDocument()
+  expect((await store.getCreature('g1-02'))?.exp).toBe(expOfLevel(8))
+  expect((await store.getCreature('g1-01'))?.exp).toBe(expOfLevel(12))
+})
+
 async function open(store: Store, hash: string) {
   window.location.hash = hash
   render(<App context={makeTestContext(store, { gradeMap, rng: seededRng(5), art })} />)
